@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#14112e">
+<title>アストラ号 エンジニア訓練</title>
+<meta name="claude:search" content="高校物理を学ぶドット絵の学習ゲーム．宇宙船のエンジニア見習いとして，予想してからシミュレーションで確かめ，理由を説明し，計算した値で装置を動かす．物理基礎・物理・統合物理のページを選べ，力学の訓練ステージと修了試験，訓練記録の画面がある．レトロゲーム風の教育用シミュレーション．">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <button class="home" id="homeBtn">アストラ号 エンジニア訓練</button>
+    <div class="tb">
+      <button class="sm cbtn" id="courseBtn" hidden></button>
+      <button class="sm" id="recBtn">訓練記録</button>
+      <button class="sm" id="sndBtn">音：ON</button>
+    </div>
+  </header>
+  <main id="screen"></main>
+</div>
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/scenes_core.js"></script>
+<script src="js/scenes_kiso.js"></script>
+<script src="js/scenes_bu.js"></script>
+<script src="js/stages_data.js"></script>
+<script src="js/stages_kiso.js"></script>
+<script src="js/stages_bu.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
