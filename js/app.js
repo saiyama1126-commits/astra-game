@@ -1,16 +1,30 @@
 'use strict';
 
 /* ===================== 修了試験（進行） ===================== */
-function bossPool(course) {
-  if (!course || course === 'all') return BOSS_Q.filter(q => q.featured);
-  return BOSS_Q.filter(q => q.course === course);
+/* 修了試験の種類（分野ごと）．問題は BOSS_Q の course と field（なければ力学）で選ぶ */
+const BOSS_META = {
+  boss: { field: '力学', title: '地上訓練 修了試験', tag: ['基礎', '(1) まとめ'], done: 'アストラ号への乗船許可を得た．' },
+  boss_bu: { field: '力学', title: '推進・航法 修了試験', tag: ['物理', '(1)(ｱ)〜(ｴ) まとめ'], done: '推進・航法区画の力学試験に合格した！' },
+  boss_all: { field: '力学', title: '統合物理 力学修了試験', tag: ['統合', '力学'], done: '統合物理の力学混合試験に合格した！' },
+  boss_heat: { field: '熱', title: '生命維持区画 修了試験', tag: ['基礎', '(2)(ｲ) まとめ'], done: '生命維持区画（物理基礎の熱）の試験に合格した！' },
+  boss_heat_bu: { field: '熱', title: '生命維持区画 修了試験（物理）', tag: ['物理', '(1)(ｵ) まとめ'], done: '生命維持区画（物理の気体と熱）の試験に合格した！' },
+  boss_heat_all: { field: '熱', title: '統合物理 熱修了試験', tag: ['統合', '熱'], done: '統合物理の熱の混合試験に合格した！' },
+  boss_wave: { field: '波', title: '通信区画 修了試験', tag: ['基礎', '(2)(ｱ) まとめ'], done: '通信区画（物理基礎の波）の試験に合格した！' },
+  boss_wave_bu: { field: '波', title: '通信区画 修了試験（物理）', tag: ['物理', '(2) まとめ'], done: '通信区画（物理の波と光）の試験に合格した！' },
+  boss_wave_all: { field: '波', title: '統合物理 波修了試験', tag: ['統合', '波'], done: '統合物理の波の混合試験に合格した！' }
+};
+function bossPool(course, field = '力学') {
+  const inField = q => (q.field || '力学') === field;
+  if (!course || course === 'all') return BOSS_Q.filter(q => q.featured && inField(q));
+  return BOSS_Q.filter(q => q.course === course && inField(q));
 }
 async function runBoss(course = 'kiso', bossId = null) {
   const id = bossId || (course === 'butsuri' ? 'boss_bu' : course === 'all' ? 'boss_all' : 'boss');
+  const meta = BOSS_META[id] || BOSS_META.boss;
   const tok = newFlow();
-  const pool = bossPool(course);
-  const tagHTML = course === 'all' ? tag('統合', '力学') : course === 'butsuri' ? tag('物理', '(1)(ｱ)〜(ｴ) まとめ') : tag('基礎', '(1) まとめ');
-  const title = id === 'boss_bu' ? '推進・航法 修了試験' : id === 'boss_all' ? '統合物理 力学修了試験' : '地上訓練 修了試験';
+  const pool = bossPool(course, meta.field);
+  const tagHTML = tag(meta.tag[0], meta.tag[1]);
+  const title = meta.title;
   stageDOM(tagHTML, title);
   const sc = bossScene(); mount(sc);
   if (!pool.length) {
@@ -54,12 +68,8 @@ async function runBoss(course = 'kiso', bossId = null) {
     }
     if (sc.hp <= 0) {
       bRec.cleared = true; bRec.at = today(); save();
-      const doneMsg = id === 'boss_bu'
-        ? '推進・航法区画の力学試験に合格した！'
-        : id === 'boss_all'
-          ? '統合物理の力学混合試験に合格した！'
-          : 'アストラ号への乗船許可を得た．';
-      await talk([['nova', '試験合格だ！ おめでとう．'], ['sora', 'やった！ 力学のつながりがしっかり見えたね！'], ['nova', 'ほかの区画（熱・波・電磁気・原子）は，これから追加していく．']]); guard(tok);
+      const doneMsg = meta.done;
+      await talk([['nova', '試験合格だ！ おめでとう．'], ['sora', 'やった！ 学んだことのつながりがしっかり見えたね！'], ['nova', 'ほかの区画も，これから追加していく．']]); guard(tok);
       clearPanel(title + ' 合格', [doneMsg, '訓練記録の画面は，スクリーンショットで提出できる．']);
     } else {
       await talk([['nova', 'ここまでだ．でも，まちがえた問題こそ伸びしろだ．'], ['sora', 'もう一回やろう！']]); guard(tok);
@@ -85,6 +95,16 @@ function iconCanvas(kind) {
   if (kind === 'circ') { for (let a = 0; a < 24; a++) { const th = a / 24 * Math.PI * 2; R(x, '#cfa8ff', 12 + Math.cos(th) * 7, 12 + Math.sin(th) * 7, 1, 1); } disc(x, '#66d4ff', 12, 12, 2); disc(x, '#8fe3c0', 19, 12, 2); }
   if (kind === 'shm') { line(x, '#c9c4f0', 2, 12, 5, 8); line(x, '#c9c4f0', 5, 8, 8, 16); line(x, '#c9c4f0', 8, 16, 11, 8); line(x, '#c9c4f0', 11, 8, 14, 12); R(x, '#ff9f43', 14, 8, 6, 8); }
   if (kind === 'grav') { disc(x, '#4a7cf0', 11, 12, 5); for (let a = 0; a < 28; a++) { const th = a / 28 * Math.PI * 2; R(x, '#cfa8ff', 11 + Math.cos(th) * 9, 12 + Math.sin(th) * 9, 1, 1); } disc(x, '#eef0ff', 20, 12, 2); }
+  if (kind === 'temp') { R(x, '#9aa3d6', 3, 8, 1, 13); R(x, '#9aa3d6', 14, 8, 1, 13); R(x, '#9aa3d6', 3, 20, 12, 1); R(x, '#ff9f43', 4, 11, 5, 9); R(x, '#66d4ff', 9, 11, 5, 9); R(x, '#eef0ff', 18, 3, 3, 15); R(x, '#ff4d5e', 19, 9, 1, 9); disc(x, '#ff4d5e', 19, 19, 2); }
+  if (kind === 'engine') { disc(x, '#9aa3d6', 12, 12, 7); disc(x, '#0e0b24', 12, 12, 3); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; R(x, '#9aa3d6', 11 + Math.cos(a) * 8, 11 + Math.sin(a) * 8, 3, 3); } R(x, '#ff5a4d', 1, 10, 3, 4); R(x, '#4a7cf0', 20, 10, 3, 4); }
+  if (kind === 'tank') { R(x, '#9aa3d6', 2, 6, 15, 1); R(x, '#9aa3d6', 2, 18, 15, 1); R(x, '#9aa3d6', 2, 6, 1, 13); R(x, '#c9c4f0', 16, 7, 2, 11); R(x, '#7b82a3', 18, 11, 5, 2); for (let i = 0; i < 7; i++) R(x, '#eef0ff', 4 + (i * 5) % 11, 8 + (i * 7) % 9, 1, 1); }
+  if (kind === 'cycle') { R(x, '#9aa3d6', 3, 3, 1, 18); R(x, '#9aa3d6', 3, 20, 18, 1); for (let i = 0; i < 15; i++) R(x, '#ff9f43', 5 + i, 4 + 15 * Math.pow(4 / (4 + i), 1.6) - 4, 1, 1); R(x, '#8fe3c055', 8, 12, 10, 8); }
+  if (kind === 'wform') { for (let i = 0; i < 20; i++) R(x, '#c9c4f0', 2 + i, 12 - Math.sin(i / 20 * Math.PI * 4) * 6, 1, 2); disc(x, '#ff4d5e', 12, 12, 2); }
+  if (kind === 'sound') { R(x, '#9aa3d6', 2, 8, 4, 8); line(x, '#9aa3d6', 6, 8, 10, 4); line(x, '#9aa3d6', 6, 15, 10, 19); for (let i = 0; i < 3; i++) for (let a = -4; a <= 4; a++) R(x, '#ffd166', 13 + i * 3 + Math.abs(a) * 0.3, 12 + a, 1, 1); }
+  if (kind === 'ripple') { for (let r = 3; r < 13; r += 3) for (let a = 0; a < 20; a++) { const th = a / 20 * Math.PI * 2; R(x, '#66d4ff', 9 + Math.cos(th) * r, 12 + Math.sin(th) * r, 1, 1); R(x, '#8fe3c0', 15 + Math.cos(th) * r, 12 + Math.sin(th) * r, 1, 1); } }
+  if (kind === 'doppler') { for (let k = 0; k < 4; k++) for (let a = 0; a < 24; a++) { const th = a / 24 * Math.PI * 2, r = 2 + k * 3; R(x, '#66d4ff', 8 + k * 1.5 + Math.cos(th) * r, 12 + Math.sin(th) * r, 1, 1); } disc(x, '#ffd166', 14, 12, 2); }
+  if (kind === 'fiber') { R(x, '#1d2a6e', 0, 8, 24, 8); R(x, '#66d4ff', 0, 8, 24, 1); R(x, '#66d4ff', 0, 15, 24, 1); line(x, '#ff4d5e', 0, 12, 5, 9); line(x, '#ff4d5e', 5, 9, 12, 15); line(x, '#ff4d5e', 12, 15, 19, 9); line(x, '#ff4d5e', 19, 9, 23, 12); }
+  if (kind === 'young') { R(x, '#9aa3d6', 6, 3, 2, 18); R(x, '#0e0b24', 6, 9, 2, 2); R(x, '#0e0b24', 6, 13, 2, 2); for (let y = 3; y < 21; y++) { const I = Math.pow(Math.cos((y - 12) * 0.7), 2); x.globalAlpha = I; R(x, '#ff4d5e', 18, y, 4, 1); x.globalAlpha = 1; } }
   if (kind === 'drone') spr(x, SPR.drone, 4, 4, 1);
   if (kind === 'ship') spr(x, SPR.ship, -4, 8, 1);
   return c;
@@ -126,28 +146,35 @@ function showHub() {
   const open = openList();
   const done = id => !!(S.stages[id] && S.stages[id].cleared) || (id === 'boss' && S.boss.cleared);
   const bannerCfg = {
-    kiso: { title: '地上訓練センター', desc: '物理基礎のステージを表示している．力学5訓練と修了試験に挑戦しよう．' },
-    butsuri: { title: '宇宙船アストラ号', desc: '物理のステージを表示している．推進・航法区画（力学6訓練）に挑戦できる．地上訓練は下で復習できる．' },
+    kiso: { title: '地上訓練センター', desc: '物理基礎のステージを表示している．地上訓練（力学）と，乗船後の生命維持区画（熱）・通信区画（波）に挑戦しよう．' },
+    butsuri: { title: '宇宙船アストラ号', desc: '物理のステージを表示している．推進・航法区画（力学），生命維持区画（気体と熱），通信区画（波と光）に挑戦できる．物理基礎の訓練は下で復習できる．' },
     all: { title: 'アストラ号 統合物理', desc: '物理基礎と物理の両方を，分野ごとにまとめて表示している．' }
   }[c];
+  // 物理基礎・物理のページでは，ステージのある分野ごとに見出しを付けて並べる
+  const SEC = {
+    '力学': { kiso: ['地上訓練センター（力学）', ''], butsuri: ['推進・航法区画（力学）', '物理の力学の訓練と修了試験．最初から乗船して挑戦できる．'] },
+    '熱': { kiso: ['生命維持区画（熱）', '乗船して取り組む区画．授業の進み具合に合わせて，いつでも挑戦できる．'], butsuri: ['生命維持区画（気体と熱）', '気体分子の運動と熱力学の訓練と修了試験．'] },
+    '波': { kiso: ['通信区画（波）', '船の通信を支える波と音の区画．いつでも挑戦できる．'], butsuri: ['通信区画（波と光）', '波の干渉，ドップラー効果，光の訓練と修了試験．'] }
+  };
+  const secHTML = cc => FIELDS.filter(f => FAC.some(x => x.field === f && x.courses.includes(cc))).map(f => {
+    const [h, sub] = (SEC[f] && SEC[f][cc]) || [f, ''];
+    return `<h3${cc === 'butsuri' ? ' class="bu"' : ''}>${h}</h3>${sub ? `<p class="sub">${sub}</p>` : ''}<div class="grid" id="sec-${cc}-${f}"></div>`;
+  }).join('');
   const bodyHTML = c === 'all'
     ? FIELDS.map(f => `<div class="fsec" data-field="${f}"><div class="fhead"><h3>${f}</h3><span id="fc-${f}"></span></div><div class="grid" id="fg-${f}"></div></div>`).join('')
     : c === 'butsuri'
-      ? `<h3 class="bu">推進・航法区画（力学）</h3>
-         <p class="sub">物理の力学6訓練と修了試験．最初から乗船して挑戦できる．</p>
-         <div class="grid" id="facBu"></div>
+      ? `${secHTML('butsuri')}
          <h3 class="bu">その他の区画（準備中）</h3>
          <p class="sub">各区画は今後追加する予定．</p>
          <div class="grid" id="ship"></div>
          <section class="review-sec" id="revSec">
-           <h3>復習：地上訓練センター（物理基礎）</h3>
+           <h3>復習：物理基礎の訓練</h3>
            <p class="sub">物理基礎を学び終えている前提なので，すべての訓練を復習用として開いている．</p>
            <div class="grid" id="fac"></div>
          </section>`
-      : `<h3>訓練施設（力学）</h3>
-         <div class="grid" id="fac"></div>
+      : `${secHTML('kiso')}
          <h3>宇宙船アストラ号（今後の区画）</h3>
-         <p class="sub">${S.boss.cleared ? '乗船許可を得ている．各区画は今後追加する予定．' : '地上の訓練を修了すると乗船できる．各区画は今後追加する予定．'}</p>
+         <p class="sub">各区画は今後追加する予定．</p>
          <div class="grid" id="ship"></div>`;
   app.innerHTML = `<section class="hub">
     <div class="banner cvw"><canvas id="cv" class="pixel" width="${W}" height="120"></canvas>
@@ -171,15 +198,13 @@ function showHub() {
       $(`#fc-${field}`).textContent = ready > 0 ? `プレイ可能 ${ready} / 全 ${total}` : `準備中（全 ${total}）`;
     });
   } else if (c === 'butsuri') {
-    const facBu = $('#facBu');
-    FAC.filter(f => f.courses.includes('butsuri')).forEach(f => facBu.appendChild(buildFacCard(f, { open, done, tagCourse: 'butsuri' })));
+    FIELDS.forEach(field => { const g = $(`#sec-butsuri-${field}`); if (g) FAC.filter(f => f.field === field && f.courses.includes('butsuri')).forEach(f => g.appendChild(buildFacCard(f, { open, done, tagCourse: 'butsuri' }))); });
     const fac = $('#fac');
     FAC.filter(f => f.courses.includes('kiso')).forEach(f => fac.appendChild(buildFacCard(f, { open, done, tagCourse: 'kiso', review: true })));
     const ship = $('#ship');
     SHIP.filter(s => s.courses.includes('butsuri')).forEach(s => ship.appendChild(buildShipCard(s, 'butsuri')));
   } else {
-    const fac = $('#fac');
-    FAC.filter(f => f.courses.includes('kiso')).forEach(f => fac.appendChild(buildFacCard(f, { open, done, tagCourse: 'kiso' })));
+    FIELDS.forEach(field => { const g = $(`#sec-kiso-${field}`); if (g) FAC.filter(f => f.field === field && f.courses.includes('kiso')).forEach(f => g.appendChild(buildFacCard(f, { open, done, tagCourse: 'kiso' }))); });
     const ship = $('#ship');
     SHIP.filter(s => s.courses.includes('kiso')).forEach(s => ship.appendChild(buildShipCard(s, 'kiso')));
   }
