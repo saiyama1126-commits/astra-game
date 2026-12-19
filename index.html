@@ -231,6 +231,15 @@ textarea{font:14px/1.4 ui-monospace,monospace;width:100%;min-height:90px;color:v
 .zb.seen{border-color:var(--co)}
 .zb.got{border-color:var(--ac);background:#173a33}
 .zb.on{outline:3px solid var(--cy);outline-offset:1px}
+/* ===== 物語（js/story.js）：区画の見出しの「物語」ボタン，航海日誌 ===== */
+.sechd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.sechd h3{margin-right:auto}
+.logs{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.lg{background:#0e0b24;border:2px solid var(--ln);padding:8px 10px}
+.lg b{font-weight:400;color:var(--ac)}
+.lg p{font-size:15px;margin-top:2px}
+.lg.no{opacity:.55}
+.lg.no b{color:var(--mut)}
 
 </style>
 </head>
@@ -506,7 +515,7 @@ const FAC = [
   { id: 'track', name: '推進テストトラック', field: '力学', courses: ['kiso'], tg: [['基礎', '(1)(ｲ)㋒ 運動の法則']], shortTg: [['基礎', '(1)(ｲ)㋒']], desc: '一定の力で押し続けると，台車はどう動く？ v-t グラフで確かめ，推進機の出力を計算で決めよう．', run: () => stageTrack(), icon: 'cart' },
   { id: 'drop', name: '落下試験塔', field: '力学', courses: ['kiso'], tg: [['基礎', '(1)(ｲ)㋓ 物体の落下運動']], shortTg: [['基礎', '(1)(ｲ)㋓']], desc: '重さのちがう2つの球を落として，落ち方を確かめる．計算した時間で，回収アームを動かそう．', run: () => stageDrop(), icon: 'tower' },
   { id: 'energy', name: 'エネルギーコースター', field: '力学', courses: ['kiso'], tg: [['基礎', '(1)(ｳ)㋐㋑ 力学的エネルギー']], shortTg: [['基礎', '(1)(ｳ)']], desc: '運動エネルギー・位置エネルギーと摩擦熱の変化を，コースターと棒グラフで確かめよう．', run: () => stageEnergy(), icon: 'coaster' },
-  { id: 'boss', name: '地上訓練 修了試験', field: '力学', courses: ['kiso'], tg: [['基礎', '(1) まとめ']], shortTg: [['基礎', '(1)']], desc: '暴走した訓練用ドローンを止めろ．全5つの地上訓練を修了すると挑戦できる（全8問）．', run: () => runBoss('kiso', 'boss'), need: ['motion', 'balance', 'track', 'drop', 'energy'], icon: 'drone', isBoss: true },
+  { id: 'boss', name: '地上訓練 修了試験', field: '力学', courses: ['kiso'], tg: [['基礎', '(1) まとめ']], shortTg: [['基礎', '(1)']], desc: 'バグの親玉「グラビバグ」に取りつかれた訓練用ドローンを止めろ．全5つの地上訓練を修了すると挑戦できる（全8問）．', run: () => runBoss('kiso', 'boss'), need: ['motion', 'balance', 'track', 'drop', 'energy'], icon: 'drone', isBoss: true },
   // 物理：推進・航法区画（力学）
   { id: 'proj', name: '投射レンジ', field: '力学', courses: ['butsuri'], tg: [['物理', '(1)(ｱ) 平面内の運動']], shortTg: [['物理', '(1)(ｱ)']], desc: '水平投射と斜方投射．運動の独立性と到達距離を計算で確かめよう．', run: () => stageProj(), icon: 'proj' },
   { id: 'rigid', name: '構造バランス室', field: '力学', courses: ['butsuri'], tg: [['物理', '(1)(ｱ) 剛体のつり合い']], shortTg: [['物理', '(1)(ｱ)']], desc: '力のモーメントと重心．大きさのある棒を水平につり合わせよう．', run: () => stageRigid(), icon: 'rigid' },
@@ -557,7 +566,9 @@ const W = 320, H = 180;
 const KEY = 'astra-trainee-v1';
 const fresh = () => ({ v: 1, name: '', intro: false, course: null, stages: {}, boss: { cleared: false, tries: 0, at: null }, mis: {}, calc: {}, sound: true,
   // 遊び要素（js/meta.js）：経験値の項目，使ったチップ，かけら，持ち物，改造，見た目，称号，ソラを助けた記録，物理バグ，毎日の点検，表示ずみの階級
-  xp: {}, spent: 0, frag: 0, inv: {}, kai: {}, look: { suit: 'suit_blue', head: 'head_none', badge: 'badge_none', pet: 'pet_none', ship: 'ship_std' }, title: '', sora: {}, bugs: {}, daily: { last: '', streak: 0, days: 0, best: 0 }, rankSeen: 0 });
+  xp: {}, spent: 0, frag: 0, inv: {}, kai: {}, look: { suit: 'suit_blue', head: 'head_none', badge: 'badge_none', pet: 'pet_none', ship: 'ship_std' }, title: '', sora: {}, bugs: {}, daily: { last: '', streak: 0, days: 0, best: 0 }, rankSeen: 0,
+  // 物語（js/story.js）：見たムービー
+  story: { seen: {} } });
 let META_XP0 = 0, HELP_USED = 0;
 let S = fresh();
 function load() { try { const t = localStorage.getItem(KEY); if (t) S = Object.assign(fresh(), JSON.parse(t)); } catch (e) {} }
@@ -1330,8 +1341,8 @@ function trackScene() {
 /* ===================== ボス戦 ===================== */
 function bossScene() {
   return {
-    hp: 100, maxHp: 100, hearts: 3, maxHearts: 3, anim: null, t: 0,
-    read() { return `<b>訓練用ドローン</b><span>残りHP ${this.hp} / ${this.maxHp}</span><span>ライフ ${'●'.repeat(Math.max(0, this.hearts))}${'○'.repeat(Math.max(0, this.maxHearts - this.hearts))}</span>`; },
+    hp: 100, maxHp: 100, hearts: 3, maxHearts: 3, anim: null, t: 0, kind: null, name: '',
+    read() { return `<b>${this.name || '訓練用ドローン'}</b><span>残りHP ${this.hp} / ${this.maxHp}</span><span>ライフ ${'●'.repeat(Math.max(0, this.hearts))}${'○'.repeat(Math.max(0, this.maxHearts - this.hearts))}</span>`; },
     fx(kind) { return new Promise(res => { this.anim = { kind, t: 0, res }; kind === 'atk' ? SFX.laser() : SFX.hit(); }); },
     draw(dt) {
       const ctx = this.ctx; this.t += dt; const t = this.t;
@@ -1347,7 +1358,7 @@ function bossScene() {
       const flash = this.anim && this.anim.kind === 'atk' && this.anim.t > 0.15 && this.anim.t < 0.45 && Math.floor(this.anim.t * 30) % 2;
       if (this.hp > 0 || (this.anim && this.anim.kind === 'atk')) {
         if (flash) { ctx.globalAlpha = 0.4; }
-        spr(ctx, SPR.drone, dx, dy, 4);
+        if (this.kind && typeof drawBossBody === 'function') drawBossBody(ctx, this.kind, dx, dy, t); else spr(ctx, SPR.drone, dx, dy, 4);
         ctx.globalAlpha = 1;
       }
       // 砲台
@@ -5605,7 +5616,7 @@ const RANKS = [
   { name: '艦長', xp: 6000, perk: 'シールド +2（ライフが5つ）と「艦長の帽子」' }
 ];
 const CAPSULE_COST = 10, KAI_COST = 10, SHOP_COST = { N: 5, R: 10, SR: 20 };
-let META_T0 = [], META_B0 = 0;
+let META_T0 = [], META_B0 = 0, META_L0 = 0;
 
 function award(k, p) { if (!Object.prototype.hasOwnProperty.call(S.xp, k)) S.xp[k] = p; }
 function xpTotal() { let s = 0; for (const v of Object.values(S.xp || {})) s += +v || 0; return s; }
@@ -5620,6 +5631,7 @@ function metaFix() {
   if (!S.look || typeof S.look !== 'object') S.look = defaultLook();
   for (const [k, v] of Object.entries(defaultLook())) if (!ITEM_MAP[S.look[k]] || ITEM_MAP[S.look[k]].cat !== k) S.look[k] = v;
   if (!S.daily || typeof S.daily !== 'object') S.daily = { last: '', streak: 0, days: 0, best: 0 };
+  if (typeof storyFix === 'function') storyFix();
 }
 function metaSync() {
   metaFix();
@@ -5643,12 +5655,13 @@ function metaSync() {
   if (rankIdx() >= RANKS.length - 1 && !S.inv.head_captain) S.inv.head_captain = 1;
 }
 // ステージを始めたときの値（終わったときに増えた分を表示する）
-function metaSnap() { try { metaFix(); META_XP0 = xpTotal(); META_T0 = earnedTitles(); META_B0 = Object.keys(S.bugs).length; } catch (e) {} }
+function metaSnap() { try { metaFix(); META_XP0 = xpTotal(); META_T0 = earnedTitles(); META_B0 = Object.keys(S.bugs).length; META_L0 = typeof logCount === 'function' ? logCount() : 0; } catch (e) {} }
 function metaGainHTML() {
   try {
     const x = xpTotal(), g = x - META_XP0, out = [];
     if (g > 0) out.push(`経験値 +${g}（チップ +${Math.floor(x / 10) - Math.floor(META_XP0 / 10)}）`);
     const b = Object.keys(S.bugs).length - META_B0; if (b > 0) out.push(`物理バグを ${b} 匹つかまえた`);
+    const lg = typeof logCount === 'function' ? logCount() - META_L0 : 0; if (lg > 0) out.push('航海日誌に1ページ増えた');
     const nt = earnedTitles().filter(t => !META_T0.includes(t)); if (nt.length) out.push('称号「' + nt.map(t => TITLE_MAP[t].name).join('」「') + '」を手に入れた');
     return out.length ? `<p class="xpgain">${out.join('　')}</p>` : '';
   } catch (e) { return ''; }
@@ -6000,7 +6013,9 @@ function showRoom(cat = 'suit') {
     </div>
     <div class="panel mp"><h4>着せ替え</h4>${LESSON_MODE ? `<p class="note">${LESSON_MSG}</p>` : ''}
       <div class="tabs">${tabs}</div><div class="items" id="items"></div></div>
-    <div class="panel mp"><h4>称号</h4><p class="note">手に入れた称号を1つ選んで付けられる．</p><div class="titles" id="titles"></div></div>`);
+    <div class="panel mp"><h4>称号</h4><p class="note">手に入れた称号を1つ選んで付けられる．</p><div class="titles" id="titles"></div></div>
+    ${typeof storyLogPanel === 'function' ? storyLogPanel() : ''}`);
+  if (typeof bindStoryButtons === 'function') bindStoryButtons($('#mr'));
   mount(roomScene());
   document.querySelectorAll('.tab').forEach(t => t.onclick = () => { SFX.tap(); showRoom(t.dataset.cat); });
   const box = $('#items');
@@ -6237,6 +6252,351 @@ async function runDaily() {
 <script>
 'use strict';
 
+/* ===================== 物語（プロローグ・区画の入口ムービー・バグの親玉・航海日誌） =====================
+   大筋（HANDOFF.md 1節）：アストラ号は30日後に星系ルミナへ調査に出る．ところが船に「物理バグ」が入り込み，
+   装置がまちがった考え方で動き出した．見習いは区画を1つずつ直し，各区画の親玉を修了試験で追い出す．
+   ムービーは canvas のドット絵（SHOTS）と会話（talk）でできている．どれもスキップできる． */
+
+// 区画：A 地上訓練センター（物理基礎の力学），B 推進・航法区画（物理の力学），C 生命維持区画（熱），D 通信区画（波）
+const SECTION_NAME = { A: '地上訓練センター', B: '推進・航法区画', C: '生命維持区画', D: '通信区画' };
+const BOSS_STORY = {
+  '力学': { name: 'グラビバグ', kind: 'mech', host: '訓練用ドローン' },
+  '熱': { name: 'ヒートバグ', kind: 'heat', host: '空調の制御ドローン' },
+  '波': { name: 'ノイズバグ', kind: 'wave', host: '通信ドローン' }
+};
+function sectionOf(f) {
+  if (f.field === '熱') return 'C';
+  if (f.field === '波') return 'D';
+  return f.courses.includes('butsuri') ? 'B' : 'A';
+}
+const variantOf = f => (f && f.courses.includes('butsuri')) || activeCourse() === 'butsuri' ? 'bu' : 'ki';
+
+/* ===================== 台本 ===================== */
+function movieDef(id, v = 'ki') {
+  const bu = v === 'bu';
+  const M = {
+    prologue: { title: 'プロローグ', shots: [
+      { shot: 'port', ro: '<b>宇宙港</b><span>アストラ号</span><span>出航まで あと30日</span>', lines: [
+        ['nova', 'ようこそ，アストラ号へ．わたしは教官ロボのノヴァだ．きみは今日から，この船のエンジニア見習いになる．']] },
+      { shot: 'cross', ro: '<b>アストラ号の区画</b><span>推進・航法</span><span>生命維持</span><span>通信</span>', lines: [
+        ['nova', 'アストラ号は30日後，遠い星系ルミナへ調査に出る．推進も，生命維持も，通信も，すべて物理の法則で動いている．'],
+        ['sora', '同期のソラだよ！ よろしくね．物理はカンでなんとかなるって！']] },
+      { shot: 'alarm', ro: '<b>警報</b><span>船のシステムに異常</span>', lines: [
+        ['nova', '……警報だ．船のシステムに何かが入り込んだ．'],
+        ['sora', '見て！ 虫みたいなのが配線の中を走ってる！']] },
+      { shot: 'bugzoom', ro: '<b>物理バグ</b><span>まちがった考え方を食べて増える</span>', lines: [
+        ['nova', '「物理バグ」だ．まちがった考え方を食べて増える．取りつかれた装置は，まちがった物理で動き出す．'],
+        ['sora', 'まちがった物理って……「重い物ほど速く落ちる」とか？ え，それって正しいんじゃないの？'],
+        ['nova', '……さっそく1匹見つけたようだな．']] },
+      { shot: 'shipred', ro: '<b>アストラ号</b><span>区画の警報ランプ</span>', lines: [
+        ['nova', 'バグを追い出せるのは，物理を正しく使える技師だけだ．予想して，実験で確かめて，理由を説明する．そして計算した値で装置を動かす．出航までに，すべての区画を直すぞ．'],
+        ['nova', bu ? 'きみは物理基礎を終えている．すぐに乗船して，推進・航法区画へ向かおう．地上訓練も復習用に開いてある．' : 'まずは地上訓練センターで腕をみがこう．'],
+        ['sora', 'まかせて！ ……たぶん．'],
+        ['nova', '訓練の記録は右上の「訓練記録」，階級や航海日誌は「マイルーム」で見られる．では，はじめよう．']] }
+    ] },
+    A: { title: '地上訓練センター', shots: [
+      { shot: 'tower', ro: '<b>地上訓練センター</b><span>訓練用ドローンが止まらない</span>', lines: [
+        ['nova', '訓練センターのドローンにも，バグが入り込んだ．止まらなくなっている．'],
+        ['sora', '動き続けてるってことは，ずっと前向きに押されてるんだよね？']] },
+      { shot: 'bossA', ro: '<b>バグの親玉</b><span>グラビバグ</span>', lines: [
+        ['nova', '……それがバグの考え方だ．5つの訓練で運動と力の関係を確かめて，最後にバグの親玉「グラビバグ」を追い出す．合格すれば，乗船許可だ．']] }
+    ] },
+    B: { title: '推進・航法区画', shots: [
+      { shot: 'drift', ro: '<b>推進・航法区画</b><span>点線：予定の航路</span><span>実線：実際の航路</span>', lines: [
+        ['nova', '推進・航法区画に警報．航路の計算がずれている．'],
+        ['sora', '宇宙には重力がないから，船はまっすぐ進むだけでしょ？ 計算なんていらないよ．']] },
+      { shot: 'orbit', ro: '<b>惑星のまわり</b><span>衛星も船も，重力で引かれている</span>', lines: [
+        ['nova', '宇宙にも重力ははたらく．投射，剛体，衝突，円運動，単振動，万有引力．すべて正しく計算できないと，ルミナには着けない．'],
+        ['nova', 'この区画の親玉も「グラビバグ」だ．6つの訓練を終えたら，修了試験で追い出そう．']] }
+    ] },
+    C: { title: '生命維持区画', shots: [
+      { shot: 'cold', ro: '<b>生命維持区画</b><span>船内の温度が下がっている</span>', lines: [
+        ['nova', '生命維持区画で，船内の温度が下がっている．空調がバグに取りつかれた．'],
+        ['sora', '寒い……！「冷たさ」が外から入ってきてるんだよ．冷たさを追い出そう！']] },
+      { shot: 'heatflow', ro: '<b>熱の流れ</b><span>温かい船内 → 冷たい外</span>', lines: [
+        ['nova', '入ってきているのは冷たさではない．熱が外へ逃げているんだ．熱と温度の正しい見方で空調を直そう．親玉は「ヒートバグ」だ．'],
+        ...(bu ? [['nova', '酸素タンクの圧力も不安定だ．気体の分子の動きから考えよう．']] : [])] }
+    ] },
+    D: { title: '通信区画', shots: [
+      { shot: 'static', ro: '<b>通信区画</b><span>本部との通信が途切れた</span>', lines: [
+        ['nova', '通信区画で，本部との通信が途切れた．'],
+        ['sora', '音量を最大にすれば，速く届くんじゃない？']] },
+      { shot: 'clean', ro: '<b>通信の波形</b><span>ノイズバグ</span>', lines: [
+        ['nova', '波の速さは，大きさでは変わらない．波と音の性質を正しく使って，通信を取り戻そう．親玉は「ノイズバグ」だ．'],
+        ...(bu ? [['nova', '近づいてくる探査機の速さも，音から測ることになる．光の通信回線も点検しよう．']] : [])] }
+    ] }
+  };
+  return M[id];
+}
+const MOVIE_LIST = [['prologue', 'プロローグ'], ['A', '地上訓練センター'], ['B', '推進・航法区画'], ['C', '生命維持区画'], ['D', '通信区画']];
+
+/* ===================== 航海日誌（訓練を修了すると1ページずつ読める） ===================== */
+const LOG = {
+  motion: 'v-t グラフの傾きは加速度，グラフの下の面積は進んだ距離（変位）を表していた．グラフは，動きを記録する設計図だ．',
+  balance: 'つり合う2力は1つの物体にはたらき，作用・反作用は2つの物体にはたらく．似ているようで，まったく別のものだった．',
+  track: '押し続けると，台車は速さを増し続けた．推進機を止めても，台車はそのままの速さで進んだ．動き続けるのに，力はいらない．',
+  drop: '重さのちがう2つの球は，真空では同時に落ちた．「重い物ほど速い」というバグは，空気の抵抗から生まれた思いこみだった．',
+  energy: 'コースターが下ると位置エネルギーが運動エネルギーに変わり，上るともどった．摩擦があると，その分が熱になって減っていった．',
+  boss: '地上訓練 修了．グラビバグを追い出し，アストラ号への乗船許可を得た．',
+  proj: '投げた物の動きは，水平方向の等速運動と，鉛直方向の落下運動に分けて考えられた．2つの動きは，たがいにじゃまをしない．',
+  rigid: '大きさのある棒をつり合わせるには，力のつり合いだけでなく，力のモーメントのつり合いも必要だった．',
+  mom: '無重力のドックで2つの機体が合体しても，運動量の合計は変わらなかった．ぶつかって失われるのは，運動エネルギーの方だ．',
+  circ: '糸が切れた瞬間，物体は円の接線の向きへまっすぐ飛んでいった．外へ引く力がはたらいたのではなく，向心力がなくなったのだ．',
+  shm: 'ばね振り子の周期は，振幅を変えても同じだった．周期を決めるのは，おもりの質量とばね定数だ．',
+  grav: '人工衛星は，落ち続けながら地球のまわりを回っている．地表すれすれを回る速さは，約 7.9 km/s だった．',
+  boss_bu: '推進・航法区画 復旧．航路のずれが直り，アストラ号はルミナへの航路にもどった．',
+  boss_all: '統合物理 力学修了試験 合格．物理基礎と物理の力学が，1本の線でつながった．',
+  temp: 'お湯と水を混ぜると，お湯が失った熱量と水が得た熱量は等しかった．同じ熱量を加えても，比熱の小さい物ほど温度が大きく変わる．',
+  engine: 'おもりを落とす仕事で，水の温度が上がった．熱機関は熱の一部しか仕事に変えられず，熱効率は必ず1より小さい．',
+  boss_heat: '生命維持区画 復旧．ヒートバグを追い出し，船内の温度がもとにもどった．',
+  tank: '気体の圧力の正体は，たくさんの分子が壁にぶつかる力だった．体積を変えずに温度を上げると，分子は速くなり，圧力も大きくなる．',
+  cycle: '断熱圧縮では，外から仕事をされた分だけ内部エネルギーが増え，温度が上がった．Q = ΔU + W で，熱と仕事のやりとりを整理できた．',
+  boss_heat_bu: '生命維持区画（物理）復旧．酸素タンクの圧力と空調のサイクルが安定した．',
+  boss_heat_all: '統合物理 熱修了試験 合格．熱と温度，気体の分子の動きが1つにつながった．',
+  wform: '波が伝わっても，ロープの各点はその場で振動するだけだった．運ばれるのは物ではなく，振動とエネルギーだ．',
+  sound: '高い音も低い音も，空気中を同じ速さで伝わった．音量を上げても，音は速くならない．',
+  boss_wave: '通信区画 復旧．ノイズバグを追い出し，本部との通信がもどった．',
+  ripple: '2つの波源からの経路差が波長の整数倍の点で波は強め合い，半波長の奇数倍の点で弱め合った．',
+  doppler: '近づく探査機の信号音は高く，遠ざかると低く聞こえた．音源の振動数が変わったのではなく，届く波の間隔が変わったのだ．',
+  fiber: '屈折率の大きいコアから小さいクラッドへ進む光は，入射角が臨界角をこえると全反射した．光ファイバーは，これをくり返して光を遠くまで運ぶ．',
+  young: '2つのスリットを通った光は，スクリーンに明るいしまと暗いしまを作った．しまの間隔は，波長が長いほど，スリットの間隔が狭いほど広い．',
+  boss_wave_bu: '通信区画（物理）復旧．探査機との通信と，光の回線が安定した．',
+  boss_wave_all: '統合物理 波修了試験 合格．波と音と光が，同じ「波」の見方でつながった．'
+};
+const stageDone = id => id === 'boss' ? !!(S.boss && S.boss.cleared) : !!(S.stages[id] && S.stages[id].cleared);
+const logCount = () => Object.keys(LOG).filter(stageDone).length;
+function storyFix() { if (!S.story || typeof S.story !== 'object') S.story = { seen: {} }; if (!S.story.seen) S.story.seen = {}; }
+
+/* ===================== ムービーの絵 ===================== */
+// 物理バグ（ムービー用の大きな絵）
+const BUG_SPR = ['..k........k..', '...k......k...', '....kkkkkk....', '...kllllllk...', '..kmrrmmrrmk..', '..kmrrmmrrmk..', 'k.kmmmmmmmmk.k', '.kkmmllmmmmkk.', 'k.kmmmmmmmmk.k', '...kmmmmmmk...', '..k.kkkkkk.k..'];
+const BUG_PAL = { k: '#0a0820', m: '#7a4fc0', l: '#b48cff', r: '#ff4d5e' };
+function drawBugSprite(ctx, x, y, sc, t) {
+  const legs = Math.floor(t * 10) % 2, rows = BUG_SPR.map((r, j) => (j === 6 || j === 8) && legs ? r.replace(/^k\./, '.k').replace(/\.k$/, 'k.') : r);
+  sprP(ctx, rows, x, y, sc, BUG_PAL);
+}
+function bugShadow(ctx, x, y, t) { drawBugSprite(ctx, x, y - 6, 1, t); }
+function hullOutline(ctx, x0, y0, x1, y1) {
+  R(ctx, '#1d1a45', x0, y0, x1 - x0, y1 - y0);
+  R(ctx, '#9aa3d6', x0, y0, x1 - x0, 2); R(ctx, '#9aa3d6', x0, y1 - 2, x1 - x0, 2); R(ctx, '#9aa3d6', x0, y0, 2, y1 - y0); R(ctx, '#9aa3d6', x1 - 2, y0, 2, y1 - y0);
+  for (let i = 0; i < 10; i++) R(ctx, '#9aa3d6', x1 + i, y0 + 4 + i * 0.4 * (y1 - y0) / 10, 1, (y1 - y0) - 8 - i * 0.8 * (y1 - y0) / 10);
+}
+const ROOMS = [[30, 110, '#ff9f43'], [115, 205, '#8fe3c0'], [210, 290, '#66d4ff']];
+const SHOTS = {
+  port(ctx, t, now) {
+    sky(ctx, now, 0, H); skyline(ctx, 140, now * 2);
+    R(ctx, '#272347', 0, 140, W, 40); R(ctx, '#3b3566', 0, 140, W, 2);
+    R(ctx, '#4c4690', 70, 60, 4, 80); R(ctx, '#4c4690', 86, 60, 4, 80); for (let y = 64; y < 140; y += 12) line(ctx, '#3c3778', 72, y, 88, y + 12);
+    R(ctx, '#6a63b8', 70, 92, 50, 3);
+    spr(ctx, SPR.ship, 110, 80 + Math.sin(t * 1.5) * 2, 4);
+    if (Math.floor(t * 2) % 2) R(ctx, '#ff4d5e', 80, 56, 2, 2);
+    R(ctx, '#0a0820', 262, 8, 50, 22); ptext(ctx, '30', 272, 12, '#ffd166', 2, false);
+  },
+  cross(ctx, t, now) {
+    sky(ctx, now, 0, H);
+    hullOutline(ctx, 20, 40, 296, 132);
+    const ph = Math.min(3, Math.floor(t / 0.8));
+    ROOMS.forEach(([a, b, c], i) => {
+      R(ctx, i < ph ? c + '44' : '#14112e', a, 46, b - a, 80); R(ctx, i < ph ? c : '#3a3f5c', a, 46, b - a, 2);
+      const cx = (a + b) / 2;
+      if (i === 0) { R(ctx, '#9aa3d6', cx - 10, 80, 20, 14); for (let k = 0; k < 5; k++) R(ctx, i < ph ? (k % 2 ? '#ffd166' : '#ff4d5e') : '#3a3f5c', cx - 8 + k * 4, 96 + Math.sin(now * 12 + k) * 2, 3, 6); }
+      if (i === 1) { R(ctx, '#eef0ff', cx - 2, 62, 4, 40); R(ctx, i < ph ? '#ff4d5e' : '#3a3f5c', cx - 1, 80, 2, 22); disc(ctx, i < ph ? '#ff4d5e' : '#3a3f5c', cx, 104, 4); }
+      if (i === 2) { R(ctx, '#9aa3d6', cx - 1, 70, 2, 34); for (let r = 6; r <= 18; r += 6) for (let a2 = -6; a2 <= 6; a2++) R(ctx, i < ph ? '#66d4ff' : '#3a3f5c', cx + 4 + r * Math.cos(a2 * 0.12), 72 + r * Math.sin(a2 * 0.12), 1, 1); }
+    });
+  },
+  alarm(ctx, t, now) {
+    R(ctx, '#14112e', 0, 0, W, H);
+    [44, 90, 136].forEach((y, j) => { R(ctx, '#4c4690', 0, y, W, 5); R(ctx, '#6a63b8', 0, y, W, 1); for (let x = 20; x < W; x += 60) R(ctx, '#3b3566', x, y - 2, 6, 9); });
+    const a = 0.18 + 0.12 * Math.sin(t * 10); ctx.globalAlpha = a; R(ctx, '#ff4d5e', 0, 0, W, H); ctx.globalAlpha = 1;
+    for (let k = 0; k < 6; k++) { const y = [44, 90, 136][k % 3] - 3, x = ((t * (50 + k * 13) + k * 70) % (W + 40)) - 20; drawBugSprite(ctx, x, y - 10, 1, t + k); }
+    for (let k = 0; k < 4; k++) { const y = (Math.floor(now * 23 + k * 41) * 37) % H; R(ctx, '#cfa8ff55', 0, y, W, 1); }
+  },
+  bugzoom(ctx, t, now) {
+    R(ctx, '#2a2459', 0, 0, W, H);
+    for (let k = 0; k < 40; k++) R(ctx, '#3b3566', (k * 53 + Math.floor(now * 30) * 7) % W, (k * 29) % H, 3, 1);
+    const jx = Math.round(Math.sin(t * 17) * 2), sc = Math.min(8, Math.floor(2 + t * 8));
+    drawBugSprite(ctx, 160 - 7 * sc + jx, 92 - 6 * sc, sc, t);
+    if (Math.floor(t * 3) % 2) { ctx.globalAlpha = 0.35; disc(ctx, '#ff4d5e', 160 - 2 * sc + jx, 92 - sc, sc * 2); disc(ctx, '#ff4d5e', 160 + 2 * sc + jx, 92 - sc, sc * 2); ctx.globalAlpha = 1; }
+  },
+  shipred(ctx, t, now) {
+    sky(ctx, now, 0, H);
+    hullOutline(ctx, 20, 40, 296, 132);
+    ROOMS.forEach(([a, b], i) => {
+      R(ctx, '#14112e', a, 46, b - a, 80);
+      for (let k = 0; k < 3; k++) { const on = t > 0.4 + (i * 3 + k) * 0.25; disc(ctx, '#0a0820', a + 18 + k * 24, 86, 7); disc(ctx, on ? (Math.floor(now * 4 + k) % 2 ? '#ff4d5e' : '#a8283a') : '#3a3f5c', a + 18 + k * 24, 86, 5); }
+    });
+  },
+  tower(ctx, t, now) {
+    sky(ctx, now, 0, H); skyline(ctx, 150, now * 2);
+    R(ctx, '#272347', 0, 150, W, 30); R(ctx, '#3b3566', 0, 150, W, 2);
+    R(ctx, '#4c4690', 40, 60, 2, 90); R(ctx, '#4c4690', 54, 60, 2, 90); for (let y = 60; y < 150; y += 10) line(ctx, '#3c3778', 41, y, 54, y + 10);
+    const dx = 80 + ((t * 70) % 260), dy = 50 + Math.sin(t * 3) * 14;
+    for (let k = 1; k < 5; k++) { ctx.globalAlpha = 0.15 * (5 - k) / 4; spr(ctx, SPR.drone, dx - k * 12, dy, 2); }
+    ctx.globalAlpha = 1; spr(ctx, SPR.drone, dx, dy, 2);
+    bugShadow(ctx, dx + 13, dy - 4, t);
+  },
+  bossA(ctx, t, now) { bossBG(ctx, now, '#ff4d5e'); drawBossBody(ctx, 'mech', 128, 50, t); },
+  drift(ctx, t, now) {
+    R(ctx, '#0a0820', 0, 0, W, H); STARS.forEach(s => R(ctx, s.p % 3 ? '#3a3f5c' : '#9aa3d6', s.x, s.y + 15, 1, 1));
+    for (let x = 20; x < 290; x += 8) R(ctx, '#8fe3c0', x, 90, 4, 1);
+    disc(ctx, '#ffd166', 296, 90, 5); disc(ctx, '#fff6c8', 296, 90, 2);
+    const k = Math.min(1, t / 3), pts = 60;
+    let px = 20, py = 90;
+    for (let i = 0; i <= pts * k; i++) { const u = i / pts; px = 20 + u * 260; py = 90 + u * u * 60; R(ctx, '#ff4d5e', px, py, 2, 2); }
+    spr(ctx, SPR.ship, px - 16, py - 5, 1);
+  },
+  orbit(ctx, t, now) {
+    R(ctx, '#0a0820', 0, 0, W, H); STARS.forEach(s => R(ctx, s.p % 3 ? '#3a3f5c' : '#9aa3d6', s.x, s.y + 15, 1, 1));
+    disc(ctx, '#4a7cf0', 160, 95, 26); disc(ctx, '#66d4ff', 152, 88, 8); R(ctx, '#3fae7a', 166, 98, 8, 5);
+    for (let a = 0; a < 80; a++) { const th = a / 80 * Math.PI * 2; R(ctx, '#3a3f5c', 160 + Math.cos(th) * 60, 95 + Math.sin(th) * 40, 1, 1); }
+    const th = t * 1.2; disc(ctx, '#eef0ff', 160 + Math.cos(th) * 60, 95 + Math.sin(th) * 40, 3);
+    const u = Math.min(1, t / 3.5), sx = 300 - u * 150, sy = 30 + u * u * 50;
+    for (let i = 0; i < 40 * u; i++) { const v = i / 40; R(ctx, '#ff9f4388', 300 - v * 150, 30 + v * v * 50, 1, 1); }
+    spr(ctx, SPR.ship, sx - 16, sy - 5, 1);
+  },
+  cold(ctx, t, now) {
+    R(ctx, '#1e1a42', 0, 0, W, H); R(ctx, '#272347', 0, 142, W, 38); R(ctx, '#3b3566', 0, 142, W, 2);
+    R(ctx, '#0a0820', 20, 20, 110, 70); R(ctx, '#0e0b24', 24, 24, 102, 62); STARS.slice(0, 20).forEach(s => R(ctx, '#9aa3d6', 24 + s.x % 102, 24 + s.y % 62, 1, 1));
+    const fr = Math.min(1, t / 3);
+    for (let y = 24; y < 86; y++) for (let x = 24; x < 126; x++) {
+      const edge = Math.min(x - 24, 125 - x, y - 24, 85 - y), hsh = ((x * 73856093) ^ (y * 19349663)) >>> 0;
+      if (edge < fr * 16 && hsh % 100 < 55 - edge * 3) R(ctx, hsh % 7 ? '#cfe8ffaa' : '#ffffff', x, y, 1, 1);
+    }
+    const temp = Math.round(22 - 14 * fr);
+    R(ctx, '#0a0820', 250, 24, 40, 100); R(ctx, '#eef0ff', 266, 32, 8, 70); disc(ctx, '#eef0ff', 270, 108, 8);
+    R(ctx, '#66d4ff', 268, 102 - temp * 2.5, 4, temp * 2.5 + 2); disc(ctx, '#66d4ff', 270, 108, 6);
+    ptext(ctx, String(temp), 252, 128, '#66d4ff', 2, true);
+    spr(ctx, SPR.sora, 160 + (Math.floor(now * 20) % 2), 110, 2);
+    spr(ctx, SPR.nova, 110, 110, 2);
+  },
+  heatflow(ctx, t, now) {
+    R(ctx, '#0a0820', 0, 0, W, H); STARS.forEach(s => R(ctx, '#3a3f5c', s.x, s.y, 1, 1));
+    R(ctx, '#9aa3d6', 100, 30, 6, 120); R(ctx, '#9aa3d6', 214, 30, 6, 120); R(ctx, '#9aa3d6', 100, 30, 120, 6); R(ctx, '#9aa3d6', 100, 144, 120, 6);
+    R(ctx, '#ff9f4333', 106, 36, 108, 108);
+    for (let k = 0; k < 8; k++) {
+      const ph = (t * 0.6 + k / 8) % 1, side = k % 2 ? 1 : -1, y = 50 + (k * 13) % 84;
+      const x = 160 + side * (10 + ph * 130);
+      const c = ph < 0.35 ? '#ff9f43' : ph < 0.6 ? '#ffd166' : '#66d4ff';
+      arrow(ctx, c, x - side * 10, y, x, y, 3);
+    }
+    spr(ctx, SPR.sora, 150, 120, 1); spr(ctx, SPR.nova, 168, 120, 1);
+  },
+  static(ctx, t, now) {
+    R(ctx, '#14112e', 0, 0, W, H);
+    R(ctx, '#0a0820', 40, 20, 240, 120); R(ctx, '#211b52', 46, 26, 228, 108);
+    for (let k = 0; k < 900; k++) { const x = 46 + ((k * 97 + Math.floor(now * 60) * 131) % 228), y = 26 + ((k * 61 + Math.floor(now * 60) * 17) % 108); R(ctx, k % 3 ? '#3a3f5c' : '#9aa3d6', x, y, 1, 1); }
+    for (let x = 0; x < 220; x++) { const y = 80 + Math.sin(x * 0.4 + now * 9) * 10 + Math.sin(x * 1.7 + now * 23) * 14 * Math.sin(now * 3); R(ctx, '#cfa8ff', 50 + x, y, 1, 2); }
+    if (Math.floor(now * 3) % 2) R(ctx, '#ff4d5e', 262, 30, 6, 6);
+  },
+  clean(ctx, t, now) {
+    R(ctx, '#14112e', 0, 0, W, H);
+    R(ctx, '#0a0820', 40, 20, 240, 120); R(ctx, '#211b52', 46, 26, 228, 108);
+    const n = Math.max(0, 1 - t / 3);
+    for (let k = 0; k < 900 * n; k++) { const x = 46 + ((k * 97 + Math.floor(now * 60) * 131) % 228), y = 26 + ((k * 61 + Math.floor(now * 60) * 17) % 108); R(ctx, '#3a3f5c', x, y, 1, 1); }
+    for (let x = 0; x < 220; x++) { const y = 80 + Math.sin(x * 0.12 - now * 4) * 22 + Math.sin(x * 1.7 + now * 23) * 14 * n; R(ctx, n < 0.05 ? '#8fe3c0' : '#cfa8ff', 50 + x, y, 1, 2); }
+    R(ctx, n < 0.05 ? '#8fe3c0' : '#ff9f43', 262, 30, 6, 6);
+    ctx.globalAlpha = 0.5 * n; drawBossBody(ctx, 'wave', 128, 44, t); ctx.globalAlpha = 1;
+  },
+  restore(ctx, t, now, o) {
+    sky(ctx, now, 0, H);
+    hullOutline(ctx, 20, 40, 296, 132);
+    const i0 = o && o.room != null ? o.room : 0;
+    ROOMS.forEach(([a, b, c], i) => {
+      R(ctx, i === i0 ? c + '33' : '#14112e', a, 46, b - a, 80);
+      for (let k = 0; k < 3; k++) { const on = i !== i0 || t > 0.4 + k * 0.4; disc(ctx, '#0a0820', a + 18 + k * 24, 86, 7); disc(ctx, i === i0 ? (on ? '#8fe3c0' : '#ff4d5e') : '#3a3f5c', a + 18 + k * 24, 86, 5); }
+    });
+  }
+};
+function bossBG(ctx, now, col) {
+  sky(ctx, now, 0, H); R(ctx, '#211b52', 0, 150, W, 30);
+  ctx.globalAlpha = 0.12 + 0.06 * Math.sin(now * 4); R(ctx, col, 0, 0, W, H); ctx.globalAlpha = 1;
+}
+// 修了試験のボス（バグの親玉）の絵．scenes_core.js の bossScene から呼ぶ
+const BOSS_TINT = { mech: null, heat: '#ff7a3c', wave: '#9a6cff' }, BOSS_CACHE = {};
+function bossCanvas(kind) {
+  if (BOSS_CACHE[kind]) return BOSS_CACHE[kind];
+  const c = document.createElement('canvas'); c.width = 64; c.height = 64; const x = c.getContext('2d');
+  spr(x, SPR.drone, 0, 0, 4);
+  if (BOSS_TINT[kind]) { x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.45; x.fillStyle = BOSS_TINT[kind]; x.fillRect(0, 0, 64, 64); }
+  return (BOSS_CACHE[kind] = c);
+}
+function drawBossBody(ctx, kind, dx, dy, t) {
+  dx = Math.round(dx); dy = Math.round(dy);
+  const ac = kind === 'heat' ? '#ffd166' : kind === 'wave' ? '#cfa8ff' : '#8fe3c0', sw = Math.sin(t * 4) * 2;
+  line(ctx, ac, dx + 24, dy + 8, dx + 16 + sw, dy - 8); line(ctx, ac, dx + 40, dy + 8, dx + 48 - sw, dy - 8);
+  disc(ctx, ac, dx + 16 + sw, dy - 9, 2); disc(ctx, ac, dx + 48 - sw, dy - 9, 2);
+  ctx.drawImage(bossCanvas(kind), dx, dy);
+  if (kind === 'heat') for (let i = 0; i < 7; i++) { const h = 5 + Math.abs(Math.sin(t * 9 + i * 1.3)) * 8; R(ctx, i % 2 ? '#ffd166' : '#ff4d5e', dx + 6 + i * 8, dy + 62 - h, 4, h); }
+  if (kind === 'wave') for (let k = 0; k < 3; k++) { const y = dy + ((Math.floor(t * 40) * 7 + k * 23) % 60); R(ctx, '#cfa8ff99', dx - 6, y, 76, 2); }
+}
+
+/* ===================== ムービーを流す ===================== */
+function movieScene() {
+  return {
+    shot: 'port', t: 0, ro: '', opts: null,
+    setShot(s, ro, opts) { this.shot = s; this.t = 0; this.ro = ro || ''; this.opts = opts || null; },
+    read() { return this.ro; },
+    draw(dt) { this.t += dt; const f = SHOTS[this.shot]; if (f) f(this.ctx, this.t, performance.now() / 1000, this.opts); }
+  };
+}
+async function playMovie(id, { variant = 'ki', after = null } = {}) {
+  const M = movieDef(id, variant); if (!M) { if (after) after(); return; }
+  const tok = newFlow(); storyFix();
+  stageDOM('<span class="tag gr">物語</span>', M.title);
+  const done = () => { S.story.seen[id] = 1; save(); if (after) after(); else showHub(); };
+  const back = $('#back'); back.textContent = 'スキップ'; back.onclick = () => { SFX.tap(); done(); };
+  const sc = movieScene(); mount(sc);
+  try {
+    for (const sh of M.shots) { sc.setShot(sh.shot, sh.ro); await talk(sh.lines); guard(tok); }
+    done();
+  } catch (err) { if (err !== ABORT) console.error(err); }
+}
+// 区画の訓練を初めて開いたときに，その区画のムービーを流してから訓練を始める
+function storyGate(f) {
+  storyFix();
+  const key = sectionOf(f);
+  if (S.story.seen[key]) { f.run(); return; }
+  playMovie(key, { variant: variantOf(f), after: () => f.run() });
+}
+// 修了試験の前後のセリフ（app.js の runBoss から使う）
+function bossStory(meta, id) {
+  const B = BOSS_STORY[meta.field] || BOSS_STORY['力学'];
+  const area = meta.field === '熱' ? '生命維持区画' : meta.field === '波' ? '通信区画' : id === 'boss' ? '地上訓練センター' : '推進・航法区画';
+  const room = meta.field === '熱' ? 1 : meta.field === '波' ? 2 : 0;
+  return {
+    B, area, room,
+    intro: [['nova', `バグの親玉「${B.name}」が${B.host}に取りついた．`], ['nova', '正しく答えると親玉にダメージを与えられる．まちがえると反撃される．']],
+    win: [['nova', `${B.name}を追い出した！ ${area}，復旧．よくやった．`], ['sora', '直った！ ……わたしのおかげだね！'], ['nova', '……．'],
+      ...(id === 'boss' ? [['nova', '乗船許可が出た．次は宇宙船アストラ号の区画だ．']] : [])]
+  };
+}
+
+/* ===================== マイルームの航海日誌 ===================== */
+function storyLogPanel() {
+  storyFix();
+  const movies = MOVIE_LIST.map(([id, n]) => {
+    const seen = id === 'prologue' || !!S.story.seen[id];
+    return `<button class="sm" data-mv="${id}" ${seen ? '' : 'disabled'}>${seen ? '▶ ' + n : '？？？'}</button>`;
+  }).join('');
+  const entries = Object.entries(LOG).map(([id, txt]) => {
+    const f = FAC.find(x => x.id === id); if (!f) return '';
+    return stageDone(id)
+      ? `<div class="lg"><b>${esc(f.name)}</b><p>${esc(txt)}</p></div>`
+      : `<div class="lg no"><b>？？？</b><p>「${esc(f.name)}」を修了すると読める．</p></div>`;
+  }).join('');
+  return `<div class="panel mp"><h4>航海日誌（${logCount()} / ${Object.keys(LOG).length} ページ）</h4>
+    <p class="note">見たムービーは，ここからもう一度見られる．</p><div class="row">${movies}</div>
+    <div class="logs">${entries}</div></div>`;
+}
+function bindStoryButtons(root = document) {
+  root.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { SFX.tap(); audioInit(); playMovie(b.dataset.mv, { variant: activeCourse() === 'butsuri' ? 'bu' : 'ki', after: () => showRoom() }); });
+  root.querySelectorAll('[data-story]').forEach(b => b.onclick = () => { SFX.tap(); audioInit(); playMovie(b.dataset.story, { variant: b.dataset.var || 'ki' }); });
+}
+
+</script>
+<script>
+'use strict';
+
 /* ===================== 修了試験（進行） ===================== */
 /* 修了試験の種類（分野ごと）．問題は BOSS_Q の course と field（なければ力学）で選ぶ */
 const BOSS_META = {
@@ -6264,6 +6624,8 @@ async function runBoss(course = 'kiso', bossId = null) {
   const title = meta.title;
   stageDOM(tagHTML, title);
   const sc = bossScene(); mount(sc);
+  const ST = typeof bossStory === 'function' ? bossStory(meta, id) : null;
+  if (ST) { sc.kind = ST.B.kind; sc.name = ST.B.name; }
   if (!pool.length) {
     await talk([['nova', 'この科目の修了試験問題は，まだ準備中だ．']]); guard(tok);
     clearPanel('準備中', ['この科目の問題を追加してから挑戦できる．']);
@@ -6279,8 +6641,8 @@ async function runBoss(course = 'kiso', bossId = null) {
   let missed = false; const hitCalc = new Map();
   try {
     await talk([
-      ['nova', `${title}だ．訓練用ドローンが暴走したという設定で行う（全${pool.length}問）．`],
-      ['nova', '正しく答えるとドローンにダメージを与えられる．まちがえると反撃される．'],
+      ['nova', `${title}だ（全${pool.length}問）．`],
+      ...(ST ? ST.intro : [['nova', '訓練用ドローンが暴走したという設定で行う．正しく答えるとダメージを与えられる．まちがえると反撃される．']]),
       ['sora', `ライフは${GR.hearts}つ．まちがえた問題は，あとでもう一度出てくるんだって．`],
       ...(perks.length ? [['nova', `階級の装備を使える：${perks.join('，')}．`]] : []),
       ['nova', '準備はいいか．試験開始！']
@@ -6313,7 +6675,8 @@ async function runBoss(course = 'kiso', bossId = null) {
     if (sc.hp <= 0) {
       bRec.cleared = true; bRec.at = today(); if (!missed) bRec.nomiss = true; save();
       const doneMsg = meta.done;
-      await talk([['nova', '試験合格だ！ おめでとう．'], ['sora', 'やった！ 学んだことのつながりがしっかり見えたね！'], ['nova', 'ほかの区画も，これから追加していく．']]); guard(tok);
+      await talk([['nova', '試験合格だ！ おめでとう．']]); guard(tok);
+      if (ST && typeof movieScene === 'function') { const ms = movieScene(); ms.setShot('restore', `<b>${ST.area}</b><span>復旧</span>`, { room: ST.room }); mount(ms); await talk(ST.win); guard(tok); }
       clearPanel(title + ' 合格', [doneMsg, '訓練記録の画面は，スクリーンショットで提出できる．']);
     } else {
       await talk([['nova', 'ここまでだ．でも，まちがえた問題こそ伸びしろだ．'], ['sora', 'もう一回やろう！']]); guard(tok);
@@ -6372,7 +6735,7 @@ function buildFacCard(f, { open, done, tagCourse, review = false }) {
   const card = document.createElement('div'); card.className = 'card' + (locked ? ' lock' : '');
   card.innerHTML = `<div class="hd"></div><div class="tags">${tagRow(f.tg, tagCourse)}</div><p>${f.desc}</p><div class="st">${st}</div>${locked ? '' : `<button class="go">${btnTxt}</button>`}`;
   const hd = card.querySelector('.hd'); hd.appendChild(iconCanvas(f.icon)); hd.insertAdjacentHTML('beforeend', `<h4>${f.name}</h4>`);
-  if (!locked) card.querySelector('button').onclick = () => { SFX.tap(); audioInit(); f.run(); };
+  if (!locked) card.querySelector('button').onclick = () => { SFX.tap(); audioInit(); typeof storyGate === 'function' ? storyGate(f) : f.run(); };
   return card;
 }
 function buildShipCard(s, tagCourse) {
@@ -6384,6 +6747,10 @@ function buildShipCard(s, tagCourse) {
 function showHub() {
   const c = activeCourse();
   if (!c) { showCourseSelect(); return; }
+  // 物語を入れる前から遊んでいる生徒にも，プロローグを1回だけ流す（授業モードでは流さない）
+  if (typeof playMovie === 'function' && S.intro && !(S.story && S.story.seen && S.story.seen.prologue) && !(typeof LESSON_MODE !== 'undefined' && LESSON_MODE)) {
+    playMovie('prologue', { variant: c === 'butsuri' ? 'bu' : 'ki', after: () => showHub() }); return;
+  }
   newFlow();
   updateCourseBtn();
   const info = COURSE_MAP[c];
@@ -6402,7 +6769,8 @@ function showHub() {
   };
   const secHTML = cc => FIELDS.filter(f => FAC.some(x => x.field === f && x.courses.includes(cc))).map(f => {
     const [h, sub] = (SEC[f] && SEC[f][cc]) || [f, ''];
-    return `<h3${cc === 'butsuri' ? ' class="bu"' : ''}>${h}</h3>${sub ? `<p class="sub">${sub}</p>` : ''}<div class="grid" id="sec-${cc}-${f}"></div>`;
+    const sk = f === '熱' ? 'C' : f === '波' ? 'D' : cc === 'butsuri' ? 'B' : 'A';
+    return `<div class="sechd"><h3${cc === 'butsuri' ? ' class="bu"' : ''}>${h}</h3><button class="sm" data-story="${sk}" data-var="${cc === 'butsuri' ? 'bu' : 'ki'}">▶ 物語</button></div>${sub ? `<p class="sub">${sub}</p>` : ''}<div class="grid" id="sec-${cc}-${f}"></div>`;
   }).join('');
   const bodyHTML = c === 'all'
     ? FIELDS.map(f => `<div class="fsec" data-field="${f}"><div class="fhead"><h3>${f}</h3><span id="fc-${f}"></span></div><div class="grid" id="fg-${f}"></div></div>`).join('')
@@ -6454,6 +6822,7 @@ function showHub() {
     SHIP.filter(s => s.courses.includes('kiso')).forEach(s => ship.appendChild(buildShipCard(s, 'kiso')));
   }
   if (typeof metaHubBar === 'function') { try { metaHubBar($('#pbar')); } catch (e) { console.error(e); } }
+  if (typeof bindStoryButtons === 'function') bindStoryButtons(app);
   mount(hubScene());
   window.scrollTo(0, 0);
   if (typeof metaCheckPromotion === 'function') setTimeout(metaCheckPromotion, 400);
@@ -6577,29 +6946,9 @@ function showCourseSelect() {
   window.scrollTo(0, 0);
 }
 async function showIntro() {
-  const tok = newFlow();
-  stageDOM('', 'ようこそ');
-  $('#back').textContent = 'とばす';
-  $('#back').onclick = () => { SFX.tap(); S.intro = true; save(); showHub(); };
-  mount(hubScene());
-  const isButsuri = activeCourse() === 'butsuri';
-  const firstLine = isButsuri
-    ? ['nova', 'ようこそ，アストラ号へ．わたしは教官ロボのノヴァだ．']
-    : ['nova', 'ようこそ，地上訓練センターへ．わたしは教官ロボのノヴァだ．'];
-  const lastLine = isButsuri
-    ? ['nova', '……きみは物理基礎を終えている前提なので，すぐに宇宙船アストラ号へ乗船できる．地上訓練も復習用として開いてあるぞ．']
-    : ['nova', '……まずは地上で訓練しよう．予想して，実験で確かめて，理由を説明する．そして計算した値で装置を動かす．'];
-  try {
-    await talk([
-      firstLine,
-      ['nova', 'きみはこれから，宇宙船アストラ号のエンジニア見習いになる．'],
-      ['nova', '船の推進も，生命維持も，通信も，すべて物理の法則で動いている．故障したとき頼りになるのは，物理の見方だ．'],
-      ['sora', '同期のソラだよ！ よろしくね．物理はカンでなんとかなるって！'],
-      lastLine,
-      ['nova', '訓練の記録は，右上の「訓練記録」から見られる．では，はじめよう．']
-    ]); guard(tok);
-    S.intro = true; save(); showHub();
-  } catch (err) { if (err !== ABORT) console.error(err); }
+  // プロローグのムービー（js/story.js）．スキップすると，そのままハブへ進む
+  if (typeof playMovie === 'function') { playMovie('prologue', { variant: activeCourse() === 'butsuri' ? 'bu' : 'ki', after: () => { S.intro = true; save(); showHub(); } }); return; }
+  S.intro = true; save(); showHub();
 }
 
 /* ===================== 起動 ===================== */
