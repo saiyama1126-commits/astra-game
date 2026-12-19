@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#14112e">
 <title>アストラ号 エンジニア訓練</title>
-<meta name="claude:search" content="高校物理を学ぶドット絵の学習ゲーム．宇宙船のエンジニア見習いとして，予想してからシミュレーションで確かめ，理由を説明し，計算した値で装置を動かす．物理基礎・物理・統合物理のページを選べ，力学・熱・波の訓練ステージと修了試験，訓練記録の画面がある．レトロゲーム風の教育用シミュレーション．">
+<meta name="claude:search" content="高校物理を学ぶドット絵の学習ゲーム．宇宙船のエンジニア見習いとして，予想してからシミュレーションで確かめ，理由を説明し，計算した値で装置を動かす．物理基礎・物理・統合物理のページを選べ，力学・熱・波の訓練ステージと修了試験，訓練記録の画面がある．階級，補給カプセルで集めるアバター，称号，物理バグ図鑑，毎日の点検などの遊び要素もある．レトロゲーム風の教育用シミュレーション．">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -180,6 +180,57 @@ textarea{font:14px/1.4 ui-monospace,monospace;width:100%;min-height:90px;color:v
 .iox{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 /* カード内の区分タグは，長いときに折り返してカードからはみ出さないようにする */
 .card .tag{white-space:normal;max-width:100%}
+/* ===== 遊び要素（js/meta.js）：階級の表示，マイルーム，補給所，物理バグ図鑑 ===== */
+.pbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 12px;margin-top:14px}
+.pav{width:60px;height:70px;flex:none;background:#0e0b24;border:2px solid var(--ln)}
+.pinfo{flex:1;min-width:220px}
+.prk{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.prk b{font-weight:400;font-size:21px;color:var(--ac)}
+.ptl{font-size:14px;color:var(--bu)}
+.xpbar{height:12px;background:#0e0b24;border:2px solid var(--ln);margin:6px 0}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#2f7f63,#8fe3c0)}
+.pnums{font-size:14px;color:var(--mut)}
+.pnums b{color:var(--ink);font-weight:400;font-size:18px}
+.pbtn{display:flex;flex-wrap:wrap;gap:6px}
+.hot{border-color:var(--co);color:#ffd8c9}
+.mp{padding:12px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
+.mp h4{font-weight:400;font-size:19px;color:var(--ac);margin:0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.tab.on{border-color:var(--cy);background:#143247}
+.items,.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.res{margin:6px 0}
+.it{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;font-size:14px;line-height:1.3;background:var(--p2);border:3px solid var(--ln);text-align:center}
+.it.on{border-color:var(--ac);background:#173a33}
+.it.no{opacity:.6}
+.it .iic{width:64px;height:64px}
+.rar{font-size:12px;letter-spacing:.05em}
+.rn{color:#9aa3d6}.rr2{color:#66d4ff}.rsr{color:#ffd166}
+.eq{font-size:12px;color:var(--ac)}
+.warn{color:var(--co)}
+.gearl{color:var(--cy);font-size:15px}
+.titles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
+.ttl{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:8px 10px;font-size:13px}
+.ttl b{font-weight:400;font-size:16px}
+.ttl span{color:var(--mut)}
+.ttl.on{border-color:var(--ac);background:#173a33}
+.ttl.no{opacity:.55}
+.modal{position:fixed;inset:0;background:#0a0820cc;display:grid;place-items:center;z-index:50;padding:16px}
+.mbox{padding:20px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
+.mbox h3{font-size:26px;color:var(--ac);font-weight:400}
+.mbox ul{text-align:left;margin:0;padding-left:1.2em}
+.mbox button{width:100%}
+.mav{width:96px;height:112px}
+.xpgain{color:#ffd166}
+.rkline{color:var(--ac);margin:4px 0 8px}
+.opt.gone{opacity:.35;text-decoration:line-through}
+.scan{align-self:flex-start;border-color:var(--cy)}
+.zgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin-top:12px}
+.zb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:12px}
+.zb canvas{width:48px;height:36px}
+.zb.none{opacity:.45}
+.zb.seen{border-color:var(--co)}
+.zb.got{border-color:var(--ac);background:#173a33}
+.zb.on{outline:3px solid var(--cy);outline-offset:1px}
 
 </style>
 </head>
@@ -504,10 +555,13 @@ const W = 320, H = 180;
 
 /* ===================== 保存 ===================== */
 const KEY = 'astra-trainee-v1';
-const fresh = () => ({ v: 1, name: '', intro: false, course: null, stages: {}, boss: { cleared: false, tries: 0, at: null }, mis: {}, calc: {}, sound: true });
+const fresh = () => ({ v: 1, name: '', intro: false, course: null, stages: {}, boss: { cleared: false, tries: 0, at: null }, mis: {}, calc: {}, sound: true,
+  // 遊び要素（js/meta.js）：経験値の項目，使ったチップ，かけら，持ち物，改造，見た目，称号，ソラを助けた記録，物理バグ，毎日の点検，表示ずみの階級
+  xp: {}, spent: 0, frag: 0, inv: {}, kai: {}, look: { suit: 'suit_blue', head: 'head_none', badge: 'badge_none', pet: 'pet_none', ship: 'ship_std' }, title: '', sora: {}, bugs: {}, daily: { last: '', streak: 0, days: 0, best: 0 }, rankSeen: 0 });
+let META_XP0 = 0, HELP_USED = 0;
 let S = fresh();
 function load() { try { const t = localStorage.getItem(KEY); if (t) S = Object.assign(fresh(), JSON.parse(t)); } catch (e) {} }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { try { if (typeof metaSync === 'function') metaSync(); } catch (e) { console.error(e); } try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function rec(id) { return S.stages[id] || (S.stages[id] = { cleared: false, predict: null, explain: null, twist: null, missions: {}, at: null }); }
 function noteMis(id) { if (!id) return; S.mis[id] = (S.mis[id] || 0) + 1; save(); }
 function noteCalc(id) { if (!id) return; S.calc[id] = (S.calc[id] || 0) + 1; save(); }
@@ -731,6 +785,7 @@ function setSpeaker(w) {
 }
 function stageDOM(tagHTML, title) {
   updateCourseBtn();
+  if (typeof metaSnap === 'function') metaSnap();
   app.innerHTML = `<section class="stage">
     <div class="lcol">
       <div class="shead">${tagHTML}<h2>${title}</h2><button class="sm" id="back">${hubLabel()}</button></div>
@@ -783,14 +838,24 @@ function talk(lines) {
   });
 }
 
-function choose({ q, opts, mode }) {
+function choose({ q, opts, mode, aid }) {
   return new Promise(res => {
     const ctrl = $('#ctrl'), L = 'ABCD';
     ctrl.innerHTML = `<p class="q">${q}</p>` + opts.map((o, i) => `<button class="opt" data-i="${i}"><span class="k">${L[i]}</span><span>${o.t}</span></button>`).join('');
     const bs = [...ctrl.querySelectorAll('.opt')];
+    // 解析スキャン（修了試験の装備）：まちがいの選択肢を1つ消す．1問に1回まで
+    if (aid && aid.n > 0 && mode === 'quiz') {
+      ctrl.insertAdjacentHTML('beforeend', `<button class="sm scan" id="scanB">解析スキャンを使う（のこり ${aid.n} 回）</button>`);
+      $('#scanB').onclick = e => {
+        const wrong = bs.filter((x, j) => !opts[j].ok && !x.disabled); if (!wrong.length) return;
+        const w = wrong[Math.floor(Math.random() * wrong.length)]; w.disabled = true; w.classList.add('gone');
+        aid.n--; if (aid.use) aid.use(); SFX.laser(); e.currentTarget.remove();
+      };
+    }
     bs.forEach(b => b.onclick = () => {
       const i = +b.dataset.i, o = opts[i];
-      SFX.tap(); bs.forEach(x => x.disabled = true); b.classList.add('sel');
+      SFX.tap(); bs.forEach(x => x.disabled = true); b.classList.add('sel'); const sb0 = $('#scanB'); if (sb0) sb0.remove();
+      if (typeof metaChoice === 'function') { try { metaChoice(opts, i); } catch (e) { console.error(e); } }
       if (mode === 'predict') { setTimeout(() => res({ i, ok: !!o.ok, opt: o }), 250); return; }
       bs.forEach((x, j) => { if (opts[j].ok) x.classList.add('right'); else if (j === i) x.classList.add('wrong'); });
       o.ok ? SFX.ok() : (SFX.ng(), noteMis(o.mis));
@@ -995,14 +1060,15 @@ function askNumber({ q, unit, help, note }) {
     };
     if (help) {
       const hb = $('#hb');
-      hb.onclick = () => { SFX.tap(); if (hi < help.hints.length) { $('#hx').insertAdjacentHTML('beforeend', `<p>ヒント${hi + 1}：${help.hints[hi]}</p>`); hi++; } if (hi >= help.hints.length) hb.disabled = true; };
-      const sb = $('#sb'); if (sb) sb.onclick = () => { SFX.tap(); $('#hx').insertAdjacentHTML('beforeend', `<p class="sol">解き方：${help.solution}</p>`); sb.disabled = true; };
+      hb.onclick = () => { SFX.tap(); HELP_USED++; if (hi < help.hints.length) { $('#hx').insertAdjacentHTML('beforeend', `<p>ヒント${hi + 1}：${help.hints[hi]}</p>`); hi++; } if (hi >= help.hints.length) hb.disabled = true; };
+      const sb = $('#sb'); if (sb) sb.onclick = () => { SFX.tap(); HELP_USED++; $('#hx').insertAdjacentHTML('beforeend', `<p class="sol">解き方：${help.solution}</p>`); sb.disabled = true; };
     }
   });
 }
 
 async function mission(tok, sid, M) {
-  const Rr = rec(sid); let tries = 0;
+  const Rr = rec(sid); let tries = 0; const hit = new Set();
+  HELP_USED = 0;
   M.setup && M.setup();
   await talk(M.brief); guard(tok);
   for (;;) {
@@ -1010,10 +1076,15 @@ async function mission(tok, sid, M) {
     tries++;
     const r = M.check(v);
     if (r.run) { $('#ctrl').innerHTML = `<p class="q">入力した値：${v} ${M.unit}　装置を動かしています……</p>`; await r.run(); guard(tok); }
-    if (r.ok) { SFX.ok(); Rr.missions[M.id] = { ok: true, tries }; save(); await talk([['nova', r.msg]]); guard(tok); return; }
+    if (r.ok) {
+      SFX.ok(); Rr.missions[M.id] = { ok: true, tries, hint: HELP_USED > 0 };
+      if ((M.diag || []).some(d => d.sora) && S.sora) S.sora[sid + ':' + M.id] = 1;
+      if (typeof metaCalcFixed === 'function') metaCalcFixed([...hit]);
+      save(); await talk([['nova', r.msg]]); guard(tok); return;
+    }
     SFX.ng(); Rr.missions[M.id] = { ok: false, tries }; save();
     const d = (M.diag || []).find(d => Math.abs(v - d.v) <= Math.abs(d.v) * 0.03 + 0.001);
-    if (d) noteCalc(d.calc);
+    if (d) { noteCalc(d.calc); hit.add(d.calc); }
     const lines = [['nova', r.msg]];
     if (d) { if (d.sora) lines.push(['sora', 'あ……それ，さっきのわたしの計算と同じだ．']); lines.push(['nova', d.msg]); }
     else lines.push(['nova', '使った式と計算を，もう一度見直そう．「ヒント」も使っていいぞ．']);
@@ -1025,9 +1096,11 @@ async function mission(tok, sid, M) {
 
 function clearPanel(title, lines, extra = '') {
   SFX.clear();
-  $('#ctrl').innerHTML = `<div class="panel clear"><h3>${title}</h3>${lines.map(l => `<p>${l}</p>`).join('')}${extra}<div class="row"><button class="go" id="toHub">${hubLabel()}</button><button id="toRec">訓練記録を見る</button></div></div>`;
+  const gain = typeof metaGainHTML === 'function' ? metaGainHTML() : '';
+  $('#ctrl').innerHTML = `<div class="panel clear"><h3>${title}</h3>${lines.map(l => `<p>${l}</p>`).join('')}${gain}${extra}<div class="row"><button class="go" id="toHub">${hubLabel()}</button><button id="toRec">訓練記録を見る</button></div></div>`;
   $('#toHub').onclick = () => { SFX.tap(); showHub(); };
   $('#toRec').onclick = () => { SFX.tap(); showRecord(); };
+  if (typeof metaCheckPromotion === 'function') setTimeout(metaCheckPromotion, 600);
 }
 const mText = id => { const ms = Object.values(rec(id).missions); return `計算ミッション：${ms.filter(m => m.ok).length} / ${ms.length} 成功`; };
 
@@ -1257,8 +1330,8 @@ function trackScene() {
 /* ===================== ボス戦 ===================== */
 function bossScene() {
   return {
-    hp: 100, maxHp: 100, hearts: 3, anim: null, t: 0,
-    read() { return `<b>訓練用ドローン</b><span>残りHP ${this.hp} / ${this.maxHp}</span><span>ライフ ${'●'.repeat(this.hearts)}${'○'.repeat(3 - this.hearts)}</span>`; },
+    hp: 100, maxHp: 100, hearts: 3, maxHearts: 3, anim: null, t: 0,
+    read() { return `<b>訓練用ドローン</b><span>残りHP ${this.hp} / ${this.maxHp}</span><span>ライフ ${'●'.repeat(Math.max(0, this.hearts))}${'○'.repeat(Math.max(0, this.maxHearts - this.hearts))}</span>`; },
     fx(kind) { return new Promise(res => { this.anim = { kind, t: 0, res }; kind === 'atk' ? SFX.laser() : SFX.hit(); }); },
     draw(dt) {
       const ctx = this.ctx; this.t += dt; const t = this.t;
@@ -1290,7 +1363,7 @@ function bossScene() {
       ctx.restore();
       // HPバー
       R(ctx, '#0a0820', 88, 6, 144, 10); R(ctx, '#3a3f5c', 90, 8, 140, 6); R(ctx, '#ff4d5e', 90, 8, 140 * this.hp / this.maxHp, 6); R(ctx, '#ffd16688', 90, 8, 140 * this.hp / this.maxHp, 1);
-      for (let i = 0; i < 3; i++) spr(ctx, i < this.hearts ? SPR.heart : SPR.heartE, 8 + i * 18, 162, 2);
+      for (let i = 0; i < this.maxHearts; i++) spr(ctx, i < this.hearts ? SPR.heart : SPR.heartE, 8 + i * 18, 162, 2);
     }
   };
 }
@@ -5505,6 +5578,665 @@ async function stageYoung() {
 <script>
 'use strict';
 
+/* ===================== 遊び要素（階級・装備・補給カプセル・アバター・称号・物理バグ図鑑・毎日の点検） =====================
+   方針（HANDOFF.md 1節）：
+   - 強さとごほうびは「学んだ行動」から生まれる（予想・説明・計算ミッション・間違いを直す）．
+   - 補給カプセルで出るのは見た目だけ．強さには関係させない．課金はない．
+   - 他の生徒と比べるランキングは入れない（サーバーを使わない）．
+   経験値は「一度だけもらえる項目」の集まり S.xp で数える．同じ訓練をくり返しても増えすぎず，
+   昔の記録からも計算し直せる（save() のたびに metaSync() が記録を見て項目を足す）． */
+
+// 授業モード：?open=…（#open-…）で訓練を指定したとき，または ?lesson=1（#lesson）のときは，補給所と着せ替えを閉じる
+const LESSON_MODE = (() => {
+  try { const q = new URLSearchParams(location.search); return !!openList() || q.get('lesson') === '1' || /(^#|-)lesson($|-)/.test(location.hash); }
+  catch (e) { return false; }
+})();
+const LESSON_MSG = '授業モードのため，補給所と着せ替えは閉じています．授業のあとで開けます．';
+
+/* ===================== 経験値と階級 ===================== */
+const XP_RULE = { clear: 100, predict: 20, twist: 20, explain: 30, mission: 40, first: 20, nohint: 10, boss: 300, nomiss: 100, daily: 30, bug: 10 };
+const RANKS = [
+  { name: '見習い', xp: 0, perk: '' },
+  { name: '三等技師', xp: 300, perk: '解析スキャン 1回（修了試験の選択問題で，まちがいの選択肢を1つ消せる）' },
+  { name: '二等技師', xp: 1000, perk: 'シールド +1（修了試験のライフが4つになる）' },
+  { name: '一等技師', xp: 2000, perk: '主砲強化 Lv1（正解したときのダメージが1.2倍）' },
+  { name: '主任技師', xp: 3200, perk: '解析スキャン 2回' },
+  { name: '副艦長', xp: 4500, perk: '主砲強化 Lv2（ダメージが1.4倍）' },
+  { name: '艦長', xp: 6000, perk: 'シールド +2（ライフが5つ）と「艦長の帽子」' }
+];
+const CAPSULE_COST = 10, KAI_COST = 10, SHOP_COST = { N: 5, R: 10, SR: 20 };
+let META_T0 = [], META_B0 = 0;
+
+function award(k, p) { if (!Object.prototype.hasOwnProperty.call(S.xp, k)) S.xp[k] = p; }
+function xpTotal() { let s = 0; for (const v of Object.values(S.xp || {})) s += +v || 0; return s; }
+function rankIdx(xp = xpTotal()) { let i = 0; RANKS.forEach((r, j) => { if (xp >= r.xp) i = j; }); return i; }
+function gear(ri = rankIdx()) { return { hearts: 3 + (ri >= 2 ? 1 : 0) + (ri >= 6 ? 1 : 0), dmg: ri >= 5 ? 1.4 : ri >= 3 ? 1.2 : 1, scan: ri >= 4 ? 2 : ri >= 1 ? 1 : 0 }; }
+const chips = () => Math.max(0, Math.floor(xpTotal() / 10) - (S.spent || 0));
+const isBossId = id => id === 'boss' || (typeof BOSS_META === 'object' && !!BOSS_META[id]);
+
+function metaFix() {
+  if (!S.xp || typeof S.xp !== 'object') S.xp = {};
+  for (const k of ['inv', 'kai', 'sora', 'bugs']) if (!S[k] || typeof S[k] !== 'object') S[k] = {};
+  if (!S.look || typeof S.look !== 'object') S.look = defaultLook();
+  for (const [k, v] of Object.entries(defaultLook())) if (!ITEM_MAP[S.look[k]] || ITEM_MAP[S.look[k]].cat !== k) S.look[k] = v;
+  if (!S.daily || typeof S.daily !== 'object') S.daily = { last: '', streak: 0, days: 0, best: 0 };
+}
+function metaSync() {
+  metaFix();
+  for (const [sid, r] of Object.entries(S.stages || {})) {
+    if (!r || typeof r !== 'object') continue;
+    if (isBossId(sid)) { if (r.cleared) award('boss:' + sid, XP_RULE.boss); if (r.nomiss) award('boss:' + sid + ':nomiss', XP_RULE.nomiss); continue; }
+    if (r.cleared) award(sid + ':clear', XP_RULE.clear);
+    if (r.predict === true) award(sid + ':predict', XP_RULE.predict);
+    if (r.twist === true) award(sid + ':twist', XP_RULE.twist);
+    if (r.explain === true) award(sid + ':explain', XP_RULE.explain);
+    for (const [mid, m] of Object.entries(r.missions || {})) {
+      if (!m || !m.ok) continue;
+      award(`${sid}:${mid}`, XP_RULE.mission);
+      if (m.tries === 1) award(`${sid}:${mid}:first`, XP_RULE.first);
+      if (m.hint === false) award(`${sid}:${mid}:nohint`, XP_RULE.nohint);
+    }
+  }
+  if (S.boss && S.boss.cleared) award('boss:boss', XP_RULE.boss);
+  if (S.boss && S.boss.nomiss) award('boss:boss:nomiss', XP_RULE.nomiss);
+  for (const k of Object.keys(S.bugs)) award('bug:' + k, XP_RULE.bug);
+  if (rankIdx() >= RANKS.length - 1 && !S.inv.head_captain) S.inv.head_captain = 1;
+}
+// ステージを始めたときの値（終わったときに増えた分を表示する）
+function metaSnap() { try { metaFix(); META_XP0 = xpTotal(); META_T0 = earnedTitles(); META_B0 = Object.keys(S.bugs).length; } catch (e) {} }
+function metaGainHTML() {
+  try {
+    const x = xpTotal(), g = x - META_XP0, out = [];
+    if (g > 0) out.push(`経験値 +${g}（チップ +${Math.floor(x / 10) - Math.floor(META_XP0 / 10)}）`);
+    const b = Object.keys(S.bugs).length - META_B0; if (b > 0) out.push(`物理バグを ${b} 匹つかまえた`);
+    const nt = earnedTitles().filter(t => !META_T0.includes(t)); if (nt.length) out.push('称号「' + nt.map(t => TITLE_MAP[t].name).join('」「') + '」を手に入れた');
+    return out.length ? `<p class="xpgain">${out.join('　')}</p>` : '';
+  } catch (e) { return ''; }
+}
+function metaCheckPromotion() {
+  const ri = rankIdx(), from = Math.min(S.rankSeen || 0, ri);
+  if (ri <= (S.rankSeen || 0)) return;
+  S.rankSeen = ri; save();
+  const perks = RANKS.slice(from + 1, ri + 1).filter(r => r.perk).map(r => `<li>${r.perk}</li>`).join('');
+  const ov = document.createElement('div'); ov.className = 'modal'; ov.setAttribute('role', 'dialog');
+  ov.innerHTML = `<div class="panel mbox"><p class="kick">昇進</p><h3>${RANKS[ri].name}になった！</h3><canvas class="pixel mav" width="24" height="28"></canvas>${perks ? `<p>手に入れた装備</p><ul>${perks}</ul>` : ''}<p class="note">装備は修了試験で使える．答えは自分で解く．</p><button class="go" id="mok">閉じる</button></div>`;
+  document.body.appendChild(ov); SFX.clear();
+  drawAvatarSmall(ov.querySelector('canvas'));
+  ov.querySelector('#mok').onclick = () => { SFX.tap(); ov.remove(); };
+}
+
+/* ===================== アイテム ===================== */
+const RARITY = { N: { p: 0.70, star: '★', cls: 'rn' }, R: { p: 0.25, star: '★★', cls: 'rr2' }, SR: { p: 0.05, star: '★★★', cls: 'rsr' } };
+const CATS = [['suit', 'スーツ'], ['head', '頭'], ['badge', 'バッジ'], ['pet', '相棒'], ['ship', '宇宙船の塗装']];
+const ITEMS = [
+  { id: 'suit_blue', cat: 'suit', name: '青のスーツ', rar: 'N', base: true },
+  { id: 'suit_red', cat: 'suit', name: '赤のスーツ', rar: 'N' },
+  { id: 'suit_green', cat: 'suit', name: '緑のスーツ', rar: 'N' },
+  { id: 'suit_yellow', cat: 'suit', name: '黄のスーツ', rar: 'N' },
+  { id: 'suit_purple', cat: 'suit', name: '紫のスーツ', rar: 'N' },
+  { id: 'suit_white', cat: 'suit', name: '白のスーツ', rar: 'N' },
+  { id: 'suit_orange', cat: 'suit', name: 'オレンジのスーツ', rar: 'N' },
+  { id: 'suit_pink', cat: 'suit', name: '桃色のスーツ', rar: 'N' },
+  { id: 'suit_black', cat: 'suit', name: '黒のスーツ', rar: 'R' },
+  { id: 'suit_cyan', cat: 'suit', name: '水色のスーツ', rar: 'R' },
+  { id: 'suit_gold', cat: 'suit', name: '黄金のスーツ', rar: 'SR' },
+  { id: 'suit_star', cat: 'suit', name: '星空のスーツ', rar: 'SR' },
+  { id: 'head_none', cat: 'head', name: 'なし', rar: 'N', base: true, none: true },
+  { id: 'head_cap', cat: 'head', name: 'キャップ', rar: 'N' },
+  { id: 'head_goggles', cat: 'head', name: 'ゴーグル', rar: 'N' },
+  { id: 'head_band', cat: 'head', name: 'ハチマキ', rar: 'N' },
+  { id: 'head_phones', cat: 'head', name: 'ヘッドホン', rar: 'R' },
+  { id: 'head_cat', cat: 'head', name: 'ネコ耳', rar: 'R' },
+  { id: 'head_antenna', cat: 'head', name: 'アンテナ', rar: 'R' },
+  { id: 'head_helmet', cat: 'head', name: '宇宙ヘルメット', rar: 'R' },
+  { id: 'head_crown', cat: 'head', name: '王冠', rar: 'SR' },
+  { id: 'head_halo', cat: 'head', name: '光の輪', rar: 'SR' },
+  { id: 'head_captain', cat: 'head', name: '艦長の帽子', rar: 'SR', special: '階級が艦長になるともらえる' },
+  { id: 'badge_none', cat: 'badge', name: 'なし', rar: 'N', base: true, none: true },
+  { id: 'badge_star', cat: 'badge', name: '星のバッジ', rar: 'N' },
+  { id: 'badge_heart', cat: 'badge', name: 'ハートのバッジ', rar: 'N' },
+  { id: 'badge_moon', cat: 'badge', name: '月のバッジ', rar: 'N' },
+  { id: 'badge_snow', cat: 'badge', name: '雪のバッジ', rar: 'N' },
+  { id: 'badge_wave', cat: 'badge', name: '波のバッジ', rar: 'R' },
+  { id: 'badge_bolt', cat: 'badge', name: '雷のバッジ', rar: 'R' },
+  { id: 'badge_gear', cat: 'badge', name: '歯車のバッジ', rar: 'R' },
+  { id: 'badge_flame', cat: 'badge', name: '炎のバッジ', rar: 'R' },
+  { id: 'badge_atom', cat: 'badge', name: '原子のバッジ', rar: 'SR' },
+  { id: 'pet_none', cat: 'pet', name: 'なし', rar: 'N', base: true, none: true },
+  { id: 'pet_drone', cat: 'pet', name: 'ミニドローン', rar: 'N' },
+  { id: 'pet_ball', cat: 'pet', name: 'ボールロボ', rar: 'N' },
+  { id: 'pet_rocket', cat: 'pet', name: 'ミニロケット', rar: 'R' },
+  { id: 'pet_cat', cat: 'pet', name: 'ネコロボ', rar: 'R' },
+  { id: 'pet_jelly', cat: 'pet', name: 'クラゲロボ', rar: 'R' },
+  { id: 'pet_fairy', cat: 'pet', name: '星の精', rar: 'SR' },
+  { id: 'ship_std', cat: 'ship', name: '標準の塗装', rar: 'N', base: true },
+  { id: 'ship_red', cat: 'ship', name: '赤い塗装', rar: 'N' },
+  { id: 'ship_green', cat: 'ship', name: '緑の塗装', rar: 'N' },
+  { id: 'ship_navy', cat: 'ship', name: '紺の塗装', rar: 'N' },
+  { id: 'ship_sakura', cat: 'ship', name: '桜の塗装', rar: 'R' },
+  { id: 'ship_black', cat: 'ship', name: '黒い塗装', rar: 'R' },
+  { id: 'ship_gold', cat: 'ship', name: '黄金の塗装', rar: 'SR' }
+];
+const ITEM_MAP = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+const GACHA = ITEMS.filter(i => !i.base && !i.special);
+function defaultLook() { return { suit: 'suit_blue', head: 'head_none', badge: 'badge_none', pet: 'pet_none', ship: 'ship_std' }; }
+const owned = id => { const it = ITEM_MAP[id]; return !!it && (it.base || (S.inv[id] || 0) > 0); };
+const itemName = id => (ITEM_MAP[id] ? ITEM_MAP[id].name : id) + (S.kai[id] ? '・改' : '');
+
+/* ===================== ドット絵（アバター・相棒・宇宙船） ===================== */
+function sprP(ctx, rows, x, y, sc, pal) {
+  for (let j = 0; j < rows.length; j++) { const row = rows[j]; for (let i = 0; i < row.length; i++) { const c = pal[row[i]]; if (c) R(ctx, c, x + i * sc, y + j * sc, sc, sc); } }
+}
+// 16×21 の見習いの体（h 髪，s 肌，e 目，m 口，S スーツ，L 襟，X バッジの場所，T ベルト，P ズボン，B ブーツ）
+const AV_BASE = [
+  '.....kkkkkk.....', '....khhhhhhk....', '...khhhhhhhhk...', '...khsssssshk...', '...ksessssesk...', '...ksessssesk...',
+  '...kssssssssk...', '...ksssmmsssk...', '....kssssssk....', '......kssk......', '...kkLLLLLLkk...', '..kSSSSSSSSSSk..',
+  '.kSSkSSSSXXXkSSk', '.kSSkSSSSXXXkSSk', '.kSSkSSSSXXXkSSk', '.ksskTTTTTTTkssk', '..kk.kPPkPPk.kk.', '.....kPPkPPk....',
+  '.....kPPkPPk....', '....kBBBkBBBk...', '....kkkkkkkkk...'
+];
+const SUIT_COL = {
+  suit_blue: ['#4a7cf0', '#8fb4ff', '#2c4a9a'], suit_red: ['#e0485a', '#ff8a9a', '#8f2636'], suit_green: ['#3fae7a', '#8fe3c0', '#22694a'],
+  suit_yellow: ['#e8b93a', '#ffe7a3', '#8f6d1c'], suit_purple: ['#8a5cd6', '#cfa8ff', '#4f3288'], suit_white: ['#dfe3f5', '#ffffff', '#8d93b3'],
+  suit_orange: ['#f08a3c', '#ffc28a', '#94501d'], suit_pink: ['#f28bb5', '#ffd0e3', '#a34e74'], suit_black: ['#2a2840', '#5f6799', '#15132a'],
+  suit_cyan: ['#3cc6e0', '#a8f0ff', '#1f7a8c'], suit_gold: ['#e5b53b', '#fff0a8', '#9a7417'], suit_star: ['#1b1f4a', '#4a5ab0', '#0f1230']
+};
+// 頭のアイテム：[色, x, y, 幅, 高さ]（体の座標．y が負なら頭より上）
+const HEAD_RECTS = {
+  head_cap: [['#e0485a', 4, -1, 8, 3], ['#b8303f', 10, 2, 5, 1], ['#eef0ff', 7, -1, 2, 1]],
+  head_goggles: [['#5f6799', 3, 2, 10, 1], ['#0a0820', 4, 1, 4, 2], ['#0a0820', 8, 1, 4, 2], ['#66d4ff', 5, 1, 2, 1], ['#66d4ff', 9, 1, 2, 1]],
+  head_band: [['#eef0ff', 3, 2, 10, 1], ['#eef0ff', 13, 3, 2, 1], ['#eef0ff', 14, 4, 1, 1], ['#ff4d5e', 7, 2, 2, 1]],
+  head_phones: [['#3a3f5c', 4, -1, 8, 1], ['#3a3f5c', 3, 0, 1, 3], ['#3a3f5c', 12, 0, 1, 3], ['#ff9f43', 2, 3, 2, 3], ['#ff9f43', 12, 3, 2, 3]],
+  head_cat: [['#3b2a4a', 4, -2, 2, 2], ['#3b2a4a', 10, -2, 2, 2], ['#ff8a9a', 4, -1, 1, 1], ['#ff8a9a', 11, -1, 1, 1]],
+  head_antenna: [['#9aa3d6', 8, -3, 1, 3], ['#ff4d5e', 7, -5, 3, 2]],
+  head_crown: [['#ffd166', 4, -2, 8, 2], ['#ffd166', 4, -4, 1, 2], ['#ffd166', 7, -4, 2, 2], ['#ffd166', 11, -4, 1, 2], ['#ff4d5e', 7, -2, 2, 1], ['#66d4ff', 5, -1, 1, 1], ['#66d4ff', 10, -1, 1, 1]],
+  head_halo: [['#ffe7a3', 5, -5, 6, 1], ['#ffe7a3', 4, -4, 1, 1], ['#ffe7a3', 11, -4, 1, 1], ['#ffe7a3', 5, -3, 6, 1]],
+  head_captain: [['#1d2a6e', 3, -3, 10, 3], ['#ffd166', 3, 0, 10, 1], ['#0a0820', 3, 1, 11, 1], ['#ffd166', 7, -2, 2, 2]]
+};
+const BADGE_ROWS = {
+  badge_star: ['.y.', 'yyy', '.y.'], badge_heart: ['p.p', 'ppp', '.p.'], badge_moon: ['aa.', 'a..', 'aa.'], badge_snow: ['w.w', '.w.', 'w.w'],
+  badge_wave: ['...', 'C.C', '.C.'], badge_bolt: ['.yy', '.y.', 'yy.'], badge_gear: ['ggg', 'g.g', 'ggg'], badge_flame: ['.o.', 'oro', '.o.'], badge_atom: ['C.C', '.r.', 'C.C']
+};
+const PET_ROWS = {
+  pet_drone: ['ww....ww', '.k....k.', '.kkkkkk.', 'kmmmmmmk', 'kmCCmmmk', '.kkkkkk.'],
+  pet_ball: ['..kkk..', '.kwwwk.', 'kwCwCwk', 'kwwwwwk', 'kgwwwgk', '.kgggk.', '..kkk..'],
+  pet_rocket: ['..kk..', '.kwwk.', '.kCCk.', '.kwwk.', 'kkwwkk', 'k.oo.k', '..yy..', '...y..'],
+  pet_cat: ['k.....k', 'kk...kk', 'kgggggk', 'kgCgCgk', 'kgggggk', '.kgggk.', '..k.k..'],
+  pet_jelly: ['..kkk..', '.kpppk.', 'kpwpwpk', 'kpppppk', '.k.k.k.', '.p.p.p.', 'p.p.p..'],
+  pet_fairy: ['...y...', '..yay..', 'yyyyyyy', '.yCyCy.', '..yyy..', '.yy.yy.', 'y.....y']
+};
+const SHIP_TINT = { ship_red: '#ff4d5e', ship_green: '#3fae7a', ship_navy: '#1d2a6e', ship_sakura: '#ff8ab5', ship_black: '#15132a', ship_gold: '#ffd166' };
+
+function sparkle(ctx, x, y, sc, t, k) {
+  const ph = (t * 2 + k * 0.37) % 1;
+  if (ph > 0.6) return;
+  const c = ph < 0.3 ? '#fff6c8' : '#ffd166';
+  R(ctx, c, x, y - sc, sc, sc * 3); R(ctx, c, x - sc, y, sc * 3, sc);
+}
+function drawAvatar(ctx, x, y, sc, look = S.look, t = 0) {
+  const su = SUIT_COL[look.suit] || SUIT_COL.suit_blue;
+  const pal = { k: '#0a0820', h: '#3b2a4a', s: '#ffd3a8', e: '#0a0820', m: '#d9826b', S: su[0], L: su[1], X: su[0], T: '#3a3f5c', P: su[2], B: '#3a3f5c' };
+  sprP(ctx, AV_BASE, x, y, sc, pal);
+  if (look.suit === 'suit_star') [[2, 12], [6, 11], [10, 12], [13, 13], [7, 14], [3, 14], [5, 13]].forEach(([i, j], n) => R(ctx, n % 3 ? '#eef0ff' : '#ffd166', x + i * sc, y + j * sc, sc, sc));
+  if (look.suit === 'suit_gold') { R(ctx, '#fff6c8', x + 5 * sc, y + 11 * sc, sc, sc * 3); R(ctx, '#fff6c8', x + 2 * sc, y + 12 * sc, sc, sc); }
+  if (S.kai[look.suit]) { R(ctx, '#ffd166', x + 5 * sc, y + 15 * sc, 7 * sc, sc); R(ctx, '#ffd166', x + 4 * sc, y + 10 * sc, sc, sc); R(ctx, '#ffd166', x + 11 * sc, y + 10 * sc, sc, sc); }
+  if (BADGE_ROWS[look.badge]) sprP(ctx, BADGE_ROWS[look.badge], x + 9 * sc, y + 12 * sc, sc, PAL);
+  if (look.head === 'head_helmet') {
+    ctx.globalAlpha = 0.22; for (let j = -3; j <= 11; j++) for (let i = 0; i <= 16; i++) { const d = Math.hypot(i - 8, j - 4.5); if (d <= 7.6) R(ctx, '#cfe8ff', x + i * sc, y + j * sc, sc, sc); }
+    ctx.globalAlpha = 1; for (let j = -4; j <= 12; j++) for (let i = -1; i <= 17; i++) { const d = Math.hypot(i - 8, j - 4.5); if (d > 7.6 && d <= 8.5 && j < 10) R(ctx, '#cfe8ff', x + i * sc, y + j * sc, sc, sc); }
+    R(ctx, '#ffffff', x + 3 * sc, y - 1 * sc, sc, 2 * sc);
+  } else if (HEAD_RECTS[look.head]) HEAD_RECTS[look.head].forEach(([c, i, j, w, h]) => R(ctx, c, x + i * sc, y + j * sc, w * sc, h * sc));
+  let k = 0;
+  for (const cat of ['suit', 'head', 'badge']) if (S.kai[look[cat]]) { const p = [[-1, 4], [16, 8], [0, 15], [15, 1]][k % 4]; sparkle(ctx, x + p[0] * sc, y + p[1] * sc, sc, t, k); k++; }
+}
+function drawPet(ctx, id, x, y, sc, t = 0) {
+  const rows = PET_ROWS[id]; if (!rows) return;
+  const by = Math.round(Math.sin(t * 3) * 1.5) * sc;
+  sprP(ctx, rows, x, y + by, sc, PAL);
+  if (S.kai[id]) sparkle(ctx, x + rows[0].length * sc, y + by, sc, t, 2);
+}
+const SHIP_CACHE = {};
+function shipCanvas(id, sc) {
+  const key = id + ':' + sc; if (SHIP_CACHE[key]) return SHIP_CACHE[key];
+  const c = document.createElement('canvas'); c.width = 32 * sc; c.height = 9 * sc;
+  const x = c.getContext('2d'); spr(x, SPR.ship, 0, 0, sc);
+  if (SHIP_TINT[id]) { x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.5; x.fillStyle = SHIP_TINT[id]; x.fillRect(0, 0, c.width, c.height); }
+  return (SHIP_CACHE[key] = c);
+}
+function drawShip(ctx, id, x, y, sc, t = 0) {
+  ctx.drawImage(shipCanvas(id, sc), Math.round(x), Math.round(y));
+  if (id === 'ship_gold' || S.kai[id]) sparkle(ctx, x + 6 * sc, y + 2 * sc, sc, t, 1);
+}
+function drawAvatarSmall(cv, look = S.look) {
+  const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.clearRect(0, 0, cv.width, cv.height);
+  drawAvatar(x, Math.floor((cv.width - 16) / 2), 6, 1, look, 0.2);
+}
+// 一覧に出すアイコン（持っていないものは影だけ）
+function itemIcon(it, hidden = false) {
+  const c = document.createElement('canvas'); c.width = 32; c.height = 32; c.className = 'pixel iic';
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  const look = Object.assign(defaultLook(), { [it.cat]: it.id });
+  if (it.cat === 'suit') drawAvatar(x, 8, 7, 1, look, 0.2);
+  else if (it.cat === 'head') { drawAvatar(x, 8, 8, 1, look, 0.2); }
+  else if (it.cat === 'badge') { if (BADGE_ROWS[it.id]) sprP(x, BADGE_ROWS[it.id], 7, 7, 6, PAL); else R(x, '#3a3f5c', 12, 15, 8, 2); }
+  else if (it.cat === 'pet') { const rows = PET_ROWS[it.id]; if (rows) sprP(x, rows, Math.floor((32 - rows[0].length * 3) / 2), Math.floor((32 - rows.length * 3) / 2), 3, PAL); else R(x, '#3a3f5c', 12, 15, 8, 2); }
+  else x.drawImage(shipCanvas(it.id, 1), 0, 11);
+  if (hidden) { x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#4c4690'; x.fillRect(0, 0, 32, 32); }
+  return c;
+}
+function drawItemBig(ctx, it, cx, cy, t) {
+  const look = Object.assign({}, S.look, { [it.cat]: it.id });
+  if (it.cat === 'suit' || it.cat === 'head') drawAvatar(ctx, cx - 24, cy - 32, 3, look, t);
+  else if (it.cat === 'badge') sprP(ctx, BADGE_ROWS[it.id], cx - 12, cy - 12, 8, PAL);
+  else if (it.cat === 'pet') { const rows = PET_ROWS[it.id]; drawPet(ctx, it.id, cx - rows[0].length * 2, cy - rows.length * 2, 4, t); }
+  else drawShip(ctx, it.id, cx - 48, cy - 14, 3, t);
+}
+
+/* ===================== 称号 ===================== */
+const TITLES = [
+  { id: 'first', name: 'はじめの一歩', desc: '訓練を1つ修了する', test: s => s.cleared >= 1 },
+  { id: 'pred10', name: '予想の名人', desc: '予想を10回当てる', test: s => s.pred >= 10 },
+  { id: 'exp10', name: '理由が言える技師', desc: '理由の説明に10回正解する', test: s => s.exp >= 10 },
+  { id: 'first10', name: '一発成功', desc: '計算ミッションを1回目の入力で10回成功させる', test: s => s.first >= 10 },
+  { id: 'nohint10', name: '自力の技師', desc: 'ヒントを使わずに計算ミッションを10回成功させる', test: s => s.nohint >= 10 },
+  { id: 'sora10', name: 'ソラの相棒', desc: 'ソラの計算ミスを10回直す', test: s => s.sora >= 10 },
+  { id: 'mech', name: '力学の修了者', desc: '力学の修了試験に合格する', test: s => s.field('力学') },
+  { id: 'heat', name: '熱の修了者', desc: '熱の修了試験に合格する', test: s => s.field('熱') },
+  { id: 'wave', name: '波の修了者', desc: '波の修了試験に合格する', test: s => s.field('波') },
+  { id: 'nomiss', name: '無傷の合格', desc: 'ライフを1つも減らさずに修了試験に合格する', test: s => s.nomiss },
+  { id: 'bug10', name: 'バグハンター', desc: '物理バグを10匹つかまえる', test: s => s.bugs >= 10 },
+  { id: 'bug40', name: 'バグ博士', desc: '物理バグを40匹つかまえる', test: s => s.bugs >= 40 },
+  { id: 'daily7', name: '毎日点検', desc: '毎日の点検を7日分終える（続けてでなくてよい）', test: s => s.daily >= 7 },
+  { id: 'items20', name: 'コレクター', desc: 'アバターのアイテムを20種類集める', test: s => s.items >= 20 },
+  { id: 'kai1', name: '改造職人', desc: 'アイテムを1つ「改」にする', test: s => s.kai >= 1 },
+  { id: 'captain', name: 'アストラ号の艦長', desc: '階級が艦長になる', test: s => s.rank >= RANKS.length - 1 }
+];
+const TITLE_MAP = Object.fromEntries(TITLES.map(t => [t.id, t]));
+function metaStats() {
+  const s = { cleared: 0, pred: 0, exp: 0, first: 0, nohint: 0 };
+  for (const [sid, r] of Object.entries(S.stages || {})) {
+    if (!r || isBossId(sid)) continue;
+    if (r.cleared) s.cleared++;
+    if (r.predict === true) s.pred++;
+    if (r.twist === true) s.pred++;
+    if (r.explain === true) s.exp++;
+    for (const m of Object.values(r.missions || {})) { if (m && m.ok && m.tries === 1) s.first++; if (m && m.ok && m.hint === false) s.nohint++; }
+  }
+  const bossDone = id => id === 'boss' ? !!(S.boss && S.boss.cleared) : !!(S.stages[id] && S.stages[id].cleared);
+  s.field = f => Object.entries(BOSS_META).some(([id, m]) => m.field === f && bossDone(id));
+  s.nomiss = !!(S.boss && S.boss.nomiss) || Object.keys(BOSS_META).some(id => S.stages[id] && S.stages[id].nomiss);
+  s.sora = Object.keys(S.sora || {}).length; s.bugs = Object.keys(S.bugs || {}).length;
+  s.items = ITEMS.filter(i => !i.base && (S.inv[i.id] || 0) > 0).length; s.kai = Object.keys(S.kai || {}).length;
+  s.daily = (S.daily && S.daily.days) || 0; s.rank = rankIdx();
+  return s;
+}
+function earnedTitles() { const s = metaStats(); return TITLES.filter(t => t.test(s)).map(t => t.id); }
+
+/* ===================== 物理バグ図鑑（誤概念と計算のつまずき） ===================== */
+function bugKeys(kind) { return kind === 'c' ? Object.keys(CALC).map(k => 'c:' + k) : Object.keys(MIS).map(k => 'm:' + k); }
+function bugState(key) {
+  if (S.bugs[key]) return 'got';
+  const id = key.slice(2), n = key[0] === 'm' ? S.mis[id] : S.calc[id];
+  return n > 0 ? 'seen' : 'none';
+}
+// 正しく答えたとき：選ばなかった選択肢の誤概念のうち，前に出会ったものをつかまえる
+function metaChoice(opts, i) {
+  const o = opts[i]; if (!o || !o.ok) return;
+  metaFix();
+  for (const x of opts) if (x.mis && (S.mis[x.mis] || 0) > 0) S.bugs['m:' + x.mis] = 1;
+}
+// 計算のつまずきのあとで正しく計算できたとき
+function metaCalcFixed(ids) { metaFix(); for (const id of ids) if (id && (S.calc[id] || 0) > 0) S.bugs['c:' + id] = 1; }
+function hashStr(s) { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+const BUG_COLS = ['#8fe3c0', '#66d4ff', '#ffd166', '#ff9f43', '#ff8a9a', '#cfa8ff', '#9aa3d6', '#7fd36b'];
+function drawBug(ctx, key, x, y, sc, state) {
+  const h = hashStr(key), rn = k => (h >>> (k * 3)) & 7;
+  const dark = '#0a0820', col = state === 'none' ? '#4c4690' : BUG_COLS[rn(0)], col2 = state === 'none' ? '#4c4690' : BUG_COLS[(rn(1) + 3) % 8];
+  const bw = 6 + (rn(2) % 3) * 2, bh = 4 + (rn(3) % 3), left = 8 - bw / 2, top = 5;
+  const legs = 2 + (rn(4) % 2);
+  for (let i = 0; i < legs; i++) { const lx = left + 1 + i * (bw - 3) / (legs - 1); R(ctx, state === 'none' ? '#4c4690' : '#3a3f5c', x + lx * sc, y + (top + bh - 1) * sc, sc, 2 * sc); }
+  for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) {
+    const dx = (i + 0.5 - bw / 2) / (bw / 2), dy = (j + 0.5 - bh / 2) / (bh / 2);
+    if (dx * dx + dy * dy <= 1.08) R(ctx, (rn(5) % 2 ? j < bh / 2 : i % 3 === 0) ? col2 : col, x + (left + i) * sc, y + (top + j) * sc, sc, sc);
+  }
+  const ant = rn(6) % 3;
+  if (ant >= 1) { R(ctx, col, x + (left + 1) * sc, y + (top - 2) * sc, sc, 2 * sc); }
+  if (ant >= 2) { R(ctx, col, x + (left + bw - 2) * sc, y + (top - 2) * sc, sc, 2 * sc); }
+  if (state !== 'none') {
+    const eyes = 1 + (rn(7) % 2), ey = top + 1;
+    if (eyes === 1) { R(ctx, '#eef0ff', x + 7 * sc, y + ey * sc, 2 * sc, sc); R(ctx, dark, x + 8 * sc, y + ey * sc, sc, sc); }
+    else { R(ctx, '#eef0ff', x + (left + 2) * sc, y + ey * sc, sc, sc); R(ctx, '#eef0ff', x + (left + bw - 3) * sc, y + ey * sc, sc, sc); }
+  } else { R(ctx, '#5f6799', x + 7 * sc, y + (top + 1) * sc, 2 * sc, sc); }
+}
+let BUG_WHERE = null;
+function bugWhere(key) {
+  if (!BUG_WHERE) {
+    BUG_WHERE = {};
+    const add = (mis, place) => { if (!mis) return; const k = 'm:' + mis; (BUG_WHERE[k] = BUG_WHERE[k] || new Set()).add(place); };
+    for (const [sid, D] of Object.entries(typeof STAGE_DATA === 'object' ? STAGE_DATA : {})) {
+      const f = FAC.find(x => x.id === sid); if (!f) continue;
+      for (const k of ['predictOpts', 'explainOpts', 'twistOpts']) (D[k] || []).forEach(o => add(o.mis, f.name));
+    }
+    BOSS_Q.forEach(q => (q.opts || []).forEach(o => add(o.mis, `修了試験（${q.field || '力学'}）`)));
+  }
+  return BUG_WHERE[key] ? [...BUG_WHERE[key]] : [];
+}
+
+/* ===================== 画面：ハブの上の表示 ===================== */
+function rankBar() {
+  const x = xpTotal(), ri = rankIdx(x), cur = RANKS[ri], nx = RANKS[ri + 1];
+  const pct = nx ? Math.round((x - cur.xp) / (nx.xp - cur.xp) * 100) : 100;
+  return { x, ri, cur, nx, pct };
+}
+function metaHubBar(el) {
+  if (!el) return;
+  metaFix();
+  const b = rankBar(), dailyDone = S.daily.last === today();
+  el.className = 'pbar panel';
+  el.innerHTML = `<canvas class="pixel pav" width="24" height="28" aria-hidden="true"></canvas>
+    <div class="pinfo">
+      <div class="prk"><b>${b.cur.name}</b>${S.title && TITLE_MAP[S.title] ? `<span class="ptl">称号：${TITLE_MAP[S.title].name}</span>` : ''}</div>
+      <div class="xpbar" role="img" aria-label="次の階級まで ${b.pct}%"><i style="width:${b.pct}%"></i></div>
+      <div class="pnums">経験値 ${b.x}${b.nx ? `（次の「${b.nx.name}」まで ${b.nx.xp - b.x}）` : '（最高の階級）'}　チップ ${chips()}　かけら ${S.frag || 0}</div>
+    </div>
+    <div class="pbtn"><button class="sm" id="toRoom">マイルーム</button><button class="sm" id="toCap">補給所</button><button class="sm" id="toZk">物理バグ図鑑</button><button class="sm${dailyDone ? '' : ' hot'}" id="toDaily">毎日の点検${dailyDone ? '（済）' : ''}</button></div>`;
+  drawAvatarSmall(el.querySelector('canvas'));
+  $('#toRoom').onclick = () => { SFX.tap(); showRoom(); };
+  $('#toCap').onclick = () => { SFX.tap(); showDepot(); };
+  $('#toZk').onclick = () => { SFX.tap(); showZukan(); };
+  $('#toDaily').onclick = () => { SFX.tap(); audioInit(); runDaily(); };
+}
+function metaRecordLine() {
+  try { metaFix(); return `<p class="rkline">階級：${RANKS[rankIdx()].name}　経験値 ${xpTotal()}　称号 ${earnedTitles().length} / ${TITLES.length}　物理バグ ${Object.keys(S.bugs).length} 匹　毎日の点検 ${S.daily.days || 0} 日</p>`; }
+  catch (e) { return ''; }
+}
+
+/* ===================== 画面：マイルーム ===================== */
+function roomScene() {
+  return {
+    read() { const b = rankBar(); return `<b>マイルーム</b><span>階級 ${b.cur.name}</span><span>相棒 ${itemName(S.look.pet)}</span>`; },
+    draw(dt) {
+      const ctx = this.ctx, t = performance.now() / 1000;
+      R(ctx, '#1e1a42', 0, 0, W, H); for (let x = 0; x < W; x += 16) R(ctx, '#231e4c', x, 0, 1, 142);
+      // 窓と宇宙船
+      R(ctx, '#0a0820', 14, 14, 120, 76);
+      ctx.save(); ctx.beginPath(); ctx.rect(18, 18, 112, 68); ctx.clip();
+      R(ctx, '#0e0b24', 18, 18, 112, 68); STARS.slice(0, 30).forEach(s => R(ctx, s.p % 3 ? '#5f6799' : '#eef0ff', 18 + s.x % 112, 18 + s.y % 68, 1, 1));
+      drawShip(ctx, S.look.ship, 40 + Math.sin(t * 0.7) * 8, 42 + Math.sin(t * 1.3) * 3, 2, t);
+      ctx.restore();
+      R(ctx, '#5f6799', 14, 14, 120, 3); R(ctx, '#5f6799', 14, 87, 120, 3);
+      // 階級のプレート
+      const ri = rankIdx();
+      R(ctx, '#0a0820', 232, 22, 64, 46); R(ctx, '#352e6e', 234, 24, 60, 42);
+      for (let i = 0; i < RANKS.length - 1; i++) { const on = i < ri; R(ctx, on ? '#ffd166' : '#5f6799', 242 + (i % 3) * 16, 30 + Math.floor(i / 3) * 14, 12, 3); R(ctx, on ? '#ffd166' : '#5f6799', 245 + (i % 3) * 16, 33 + Math.floor(i / 3) * 14, 6, 2); }
+      if (ri >= RANKS.length - 1) { R(ctx, '#ffd166', 256, 56, 16, 6); R(ctx, '#ff4d5e', 262, 57, 4, 4); }
+      // 床
+      R(ctx, '#272347', 0, 142, W, 38); R(ctx, '#3b3566', 0, 142, W, 2); for (let x = 0; x < W; x += 24) R(ctx, '#2f2a58', x, 144, 1, 36);
+      R(ctx, '#0a082066', 120, 140, 72, 4);
+      drawAvatar(ctx, 124, 58, 4, S.look, t);
+      drawPet(ctx, S.look.pet, 204, 100, 3, t);
+    }
+  };
+}
+function metaPageDOM(title, body) {
+  updateCourseBtn();
+  app.innerHTML = `<section class="stage meta"><div class="lcol"><div class="shead"><span class="tag gr">あなたの部屋</span><h2>${title}</h2><button class="sm" id="back">${activeCourse() ? hubLabel() : '戻る'}</button></div>
+    <div class="cvw"><canvas id="cv" class="pixel" width="${W}" height="${H}"></canvas></div><div id="ro" class="ro"></div></div>
+    <div class="rcol" id="mr">${body}</div></section>`;
+  $('#back').onclick = () => { SFX.tap(); activeCourse() ? showHub() : showCourseSelect(); };
+  window.scrollTo(0, 0);
+}
+function showRoom(cat = 'suit') {
+  newFlow(); metaFix();
+  const b = rankBar(), g = gear(b.ri);
+  const tabs = CATS.map(([k, n]) => `<button class="sm tab${k === cat ? ' on' : ''}" data-cat="${k}">${n}</button>`).join('');
+  const nextPerk = RANKS.slice(b.ri + 1).find(r => r.perk);
+  metaPageDOM('マイルーム', `
+    <div class="panel mp">
+      <div class="prk"><b>${b.cur.name}</b><span>経験値 ${b.x}</span></div>
+      <div class="xpbar"><i style="width:${b.pct}%"></i></div>
+      <p class="note">${b.nx ? `次の階級「${b.nx.name}」まで あと ${b.nx.xp - b.x}．` : 'アストラ号の艦長になった！'}${nextPerk ? `次の装備：${nextPerk.name}で「${nextPerk.perk}」．` : ''}</p>
+      <p class="gearl">いまの装備：ライフ ${g.hearts}　ダメージ ×${g.dmg}　解析スキャン ${g.scan}回</p>
+      <p class="note">経験値は，予想を当てる・理由を説明する・計算ミッションに成功する（1回目の入力やヒントなしならボーナス）・修了試験に合格する・物理バグをつかまえる・毎日の点検で増える．</p>
+    </div>
+    <div class="panel mp"><h4>着せ替え</h4>${LESSON_MODE ? `<p class="note">${LESSON_MSG}</p>` : ''}
+      <div class="tabs">${tabs}</div><div class="items" id="items"></div></div>
+    <div class="panel mp"><h4>称号</h4><p class="note">手に入れた称号を1つ選んで付けられる．</p><div class="titles" id="titles"></div></div>`);
+  mount(roomScene());
+  document.querySelectorAll('.tab').forEach(t => t.onclick = () => { SFX.tap(); showRoom(t.dataset.cat); });
+  const box = $('#items');
+  ITEMS.filter(i => i.cat === cat).forEach(it => {
+    const have = owned(it.id), on = S.look[cat] === it.id;
+    const btn = document.createElement('button');
+    btn.className = 'it' + (on ? ' on' : '') + (have ? '' : ' no');
+    btn.disabled = !have || LESSON_MODE;
+    btn.appendChild(itemIcon(it, !have));
+    btn.insertAdjacentHTML('beforeend', `<span class="inm">${have ? esc(itemName(it.id)) : '？？？'}</span><span class="rar ${RARITY[it.rar].cls}">${it.none ? '' : RARITY[it.rar].star}</span>${on ? '<span class="eq">装備中</span>' : ''}${!have && it.special ? `<span class="note">${it.special}</span>` : ''}`);
+    if (have && !LESSON_MODE) btn.onclick = () => { SFX.ok(); S.look[cat] = it.id; save(); showRoom(cat); };
+    box.appendChild(btn);
+  });
+  const earned = earnedTitles(), tb = $('#titles');
+  TITLES.forEach(tt => {
+    const has = earned.includes(tt.id), on = S.title === tt.id;
+    const btn = document.createElement('button'); btn.className = 'ttl' + (on ? ' on' : '') + (has ? '' : ' no'); btn.disabled = !has;
+    btn.innerHTML = `<b>${has ? tt.name : '？？？'}</b><span>${tt.desc}</span>`;
+    if (has) btn.onclick = () => { SFX.tap(); S.title = on ? '' : tt.id; save(); showRoom(cat); };
+    tb.appendChild(btn);
+  });
+}
+
+/* ===================== 画面：補給所（カプセル・交換所・改造） ===================== */
+function capsuleScene() {
+  return {
+    anim: null, shown: null,
+    read() { return `<b>補給カプセル</b><span>チップ ${chips()}</span><span>かけら ${S.frag || 0}</span>`; },
+    play(res) { return new Promise(done => { this.anim = { t: 0, res, done }; this.shown = null; SFX.tap(); }); },
+    draw(dt) {
+      const ctx = this.ctx, t = performance.now() / 1000;
+      sky(ctx, t, 0, 150); R(ctx, '#272347', 0, 150, W, 30); R(ctx, '#3b3566', 0, 150, W, 2);
+      const a = this.anim; if (a) a.t += dt;
+      const shake = a && a.t < 0.6 ? Math.sin(a.t * 60) * 2 : 0;
+      const mx = 160 + shake;
+      // 機械
+      R(ctx, '#0a0820', mx - 34, 86, 68, 64); R(ctx, '#5f6799', mx - 32, 88, 64, 60); R(ctx, '#4c4690', mx - 32, 88, 64, 4);
+      R(ctx, '#0a0820', mx - 11, 126, 22, 12); R(ctx, '#211b52', mx - 9, 128, 18, 8);
+      const hr = a && a.t < 0.6 ? a.t * 10 : 0; disc(ctx, '#9aa3d6', mx, 106, 7); line(ctx, '#0a0820', mx, 106, mx + Math.cos(hr) * 6, 106 + Math.sin(hr) * 6);
+      for (let j = 0; j < 60; j++) for (let i = 0; i < 64; i++) { const d = Math.hypot(i - 32, j - 32); if (d < 31) { if (d > 29) R(ctx, '#cfe8ff', mx - 32 + i, 28 + j, 1, 1); } }
+      ctx.globalAlpha = 0.15; disc(ctx, '#cfe8ff', mx, 60, 29); ctx.globalAlpha = 1;
+      const cc = ['#ff4d5e', '#66d4ff', '#ffd166', '#8fe3c0', '#cfa8ff', '#ff9f43'];
+      for (let i = 0; i < 12; i++) { const cx = mx - 18 + (i % 4) * 12, cy = 72 - Math.floor(i / 4) * 10 + (a && a.t < 0.6 ? Math.sin(a.t * 40 + i) * 2 : 0); disc(ctx, cc[i % 6], cx, cy, 4); R(ctx, '#eef0ff88', cx - 2, cy - 2, 2, 1); }
+      R(ctx, '#0a0820', mx - 32, 84, 64, 4);
+      if (a) {
+        const best = a.res.reduce((m, r) => (r.it.rar === 'SR' ? 2 : r.it.rar === 'R' ? 1 : 0) > m ? (r.it.rar === 'SR' ? 2 : r.it.rar === 'R' ? 1 : 0) : m, 0);
+        const col = best === 2 ? cc[Math.floor(t * 10) % 6] : best === 1 ? '#66d4ff' : '#9aa3d6';
+        if (a.t > 0.6 && a.t < 1.1) { const k = (a.t - 0.6) / 0.5, cy = 132 + k * 14; disc(ctx, col, 160, cy, 6); R(ctx, '#eef0ff', 156, cy - 1, 8, 1); }
+        if (a.t >= 1.1 && a.t < 1.4) { const k = (a.t - 1.1) / 0.3; disc(ctx, col, 160 - k * 10, 146, 5); disc(ctx, col, 160 + k * 10, 146, 5); ctx.globalAlpha = 1 - k; R(ctx, '#ffffff', 0, 0, W, H); ctx.globalAlpha = 1; }
+        if (a.t >= 1.4) { this.shown = a.res[a.res.length - 1].it; const d = a.done; this.anim = null; d(); }
+      }
+      if (this.shown) {
+        const it = this.shown, glow = it.rar === 'SR' ? '#ffd166' : it.rar === 'R' ? '#66d4ff' : '#9aa3d6';
+        ctx.globalAlpha = 0.25 + 0.1 * Math.sin(t * 4); disc(ctx, glow, 250, 70, 34); ctx.globalAlpha = 1;
+        drawItemBig(ctx, it, 250, 74, t);
+        ptext(ctx, it.rar === 'SR' ? 'SR' : it.rar, 236, 120, glow, 2, true);
+      }
+    }
+  };
+}
+function rollItem() {
+  const r = Math.random(), rar = r < RARITY.SR.p ? 'SR' : r < RARITY.SR.p + RARITY.R.p ? 'R' : 'N';
+  const pool = GACHA.filter(i => i.rar === rar);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function pullCapsules(n) {
+  if (LESSON_MODE || chips() < n * CAPSULE_COST) return null;
+  S.spent = (S.spent || 0) + n * CAPSULE_COST;
+  const out = [];
+  for (let i = 0; i < n; i++) { const it = rollItem(), dup = (S.inv[it.id] || 0) > 0; S.inv[it.id] = (S.inv[it.id] || 0) + 1; if (dup) S.frag = (S.frag || 0) + 1; out.push({ it, dup }); }
+  save(); return out;
+}
+function showDepot(tab = 'cap', last = null) {
+  newFlow(); metaFix();
+  const pct = rar => (RARITY[rar].p * 100 / GACHA.filter(i => i.rar === rar).length).toFixed(1);
+  const tabs = [['cap', '補給カプセル'], ['shop', '交換所'], ['kai', '改造']].map(([k, n]) => `<button class="sm tab${k === tab ? ' on' : ''}" data-tab="${k}">${n}</button>`).join('');
+  const head = `<div class="panel mp"><p class="pnums">チップ <b>${chips()}</b>　かけら <b>${S.frag || 0}</b></p><p class="note">チップは経験値10ごとに1枚たまる．カプセルで出るのは見た目のアイテムだけで，強さには関係しない．</p>${LESSON_MODE ? `<p class="note warn">${LESSON_MSG}</p>` : ''}<div class="tabs">${tabs}</div></div>`;
+  let body = '';
+  if (tab === 'cap') {
+    body = `<div class="panel mp"><h4>補給カプセル</h4>
+      <div class="row"><button class="go" id="p1" ${LESSON_MODE || chips() < CAPSULE_COST ? 'disabled' : ''}>1回引く（チップ ${CAPSULE_COST}）</button><button class="go" id="p10" ${LESSON_MODE || chips() < CAPSULE_COST * 10 ? 'disabled' : ''}>10回引く（チップ ${CAPSULE_COST * 10}）</button></div>
+      <div id="res" class="res"></div>
+      <p class="note">出る確率：★ ${RARITY.N.p * 100}%，★★ ${RARITY.R.p * 100}%，★★★ ${RARITY.SR.p * 100}%．同じ★の中では，どれも同じ確率（1つあたり ★ 約${pct('N')}%，★★ 約${pct('R')}%，★★★ 約${pct('SR')}%）．</p>
+      <p class="note">すでに持っているアイテムが出たら「かけら」1つになる．かけらは交換所と改造で使える．</p></div>`;
+  } else if (tab === 'shop') {
+    body = `<div class="panel mp"><h4>交換所</h4><p class="note">まだ持っていないアイテムを，かけらと交換できる（★ ${SHOP_COST.N}個，★★ ${SHOP_COST.R}個，★★★ ${SHOP_COST.SR}個）．</p><div class="items" id="items"></div></div>`;
+  } else {
+    body = `<div class="panel mp"><h4>改造</h4><p class="note">ダブりでたまった「かけら」${KAI_COST}個で，持っているアイテムを1つ「改」にランクアップできる．「改」になると，金色の飾りやきらめきが付く．</p><div class="items" id="items"></div></div>`;
+  }
+  metaPageDOM('補給所', head + body);
+  const sc = capsuleScene(); mount(sc);
+  document.querySelectorAll('.tab').forEach(t => t.onclick = () => { SFX.tap(); showDepot(t.dataset.tab); });
+  const showRes = res => {
+    const box = $('#res'); if (!box) return;
+    box.innerHTML = '';
+    res.forEach(({ it, dup }) => { const d = document.createElement('div'); d.className = 'it'; d.appendChild(itemIcon(it)); d.insertAdjacentHTML('beforeend', `<span class="inm">${esc(it.name)}</span><span class="rar ${RARITY[it.rar].cls}">${RARITY[it.rar].star}</span>${dup ? '<span class="note">ダブり → かけら +1</span>' : '<span class="eq">NEW</span>'}`); box.appendChild(d); });
+  };
+  const doPull = async n => {
+    const res = pullCapsules(n); if (!res) return;
+    document.querySelectorAll('#mr button').forEach(b => b.disabled = true);
+    await sc.play(res);
+    res.some(r => r.it.rar === 'SR') ? SFX.clear() : SFX.ok();
+    const keep = sc.shown;
+    showDepot('cap', res);
+    const sc2 = scene; if (sc2 && keep) sc2.shown = keep;
+  };
+  if (tab === 'cap') {
+    const p1 = $('#p1'), p10 = $('#p10');
+    if (p1) p1.onclick = () => doPull(1);
+    if (p10) p10.onclick = () => doPull(10);
+    if (last) showRes(last);
+  } else {
+    const box = $('#items');
+    const list = tab === 'shop' ? GACHA.filter(i => !owned(i.id)) : ITEMS.filter(i => owned(i.id) && !i.none && !S.kai[i.id]);
+    if (!list.length) box.innerHTML = `<p class="note">${tab === 'shop' ? '交換できるアイテムは，もうない．すべて集めた！' : '改造できるアイテムがない．'}</p>`;
+    list.forEach(it => {
+      const cost = tab === 'shop' ? SHOP_COST[it.rar] : KAI_COST;
+      const btn = document.createElement('button'); btn.className = 'it'; btn.disabled = LESSON_MODE || (S.frag || 0) < cost;
+      btn.appendChild(itemIcon(it, tab === 'shop'));
+      btn.insertAdjacentHTML('beforeend', `<span class="inm">${tab === 'shop' ? '？？？' : esc(it.name)}</span><span class="rar ${RARITY[it.rar].cls}">${RARITY[it.rar].star}</span><span class="note">かけら ${cost}</span>`);
+      btn.onclick = () => {
+        if ((S.frag || 0) < cost || LESSON_MODE) return;
+        S.frag -= cost;
+        if (tab === 'shop') S.inv[it.id] = (S.inv[it.id] || 0) + 1; else S.kai[it.id] = true;
+        save(); SFX.clear();
+        showDepot(tab);
+        if (scene) scene.shown = it;
+      };
+      box.appendChild(btn);
+    });
+  }
+}
+
+/* ===================== 画面：物理バグ図鑑 ===================== */
+function showZukan(kind = 'm', sel = null) {
+  newFlow(); metaFix(); updateCourseBtn();
+  const keys = bugKeys(kind), cnt = s => keys.filter(k => bugState(k) === s).length;
+  const got = cnt('got'), seen = cnt('seen');
+  const tabs = [['m', '考え方のバグ（誤概念）'], ['c', '計算のバグ']].map(([k, n]) => `<button class="sm tab${k === kind ? ' on' : ''}" data-k="${k}">${n}</button>`).join('');
+  let detail = '<p class="note">バグをタップすると，くわしく見られる．</p>';
+  if (sel) {
+    const st = bugState(sel), id = sel.slice(2), txt = kind === 'm' ? MIS[id] : CALC[id], where = kind === 'm' ? bugWhere(sel) : [];
+    const no = String(keys.indexOf(sel) + 1).padStart(3, '0');
+    detail = st === 'none'
+      ? `<p><b>No.${no}　？？？</b></p><p class="note">まだ出会っていないバグ．</p>`
+      : `<p><b>No.${no}　「${esc(txt)}」バグ</b>　${st === 'got' ? '<span class="eq">つかまえた</span>' : '<span class="warn">出会った（まだつかまえていない）</span>'}</p>
+         <p class="note">${kind === 'm' ? 'この考え方を選ばずに，正しい選択肢を選べるとつかまえられる．' : 'この計算のつまずきのあとで，正しく計算できるとつかまえられる．'}${st === 'seen' ? '毎日の点検でも出てきやすい．' : ''}</p>
+         ${where.length ? `<p class="note">出てくる場所：${where.map(esc).join('，')}</p>` : ''}`;
+  }
+  app.innerHTML = `<section class="rec zk"><div class="shead"><span class="tag gr">あなたの部屋</span><h2>物理バグ図鑑</h2><button class="sm" id="back">${activeCourse() ? hubLabel() : '戻る'}</button></div>
+    <div class="panel mp"><p class="note">間違えた考え方や計算のつまずきは「物理バグ」として図鑑に出てくる．あとで正しく答えるとつかまえられる（1匹につき経験値 +${XP_RULE.bug}）．間違えるのは，バグを見つけたということ．</p>
+    <div class="tabs">${tabs}</div><p class="pnums">つかまえた ${got}　出会った ${got + seen}　全 ${keys.length}</p><div class="zdet">${detail}</div></div>
+    <div class="zgrid" id="zg"></div></section>`;
+  $('#back').onclick = () => { SFX.tap(); activeCourse() ? showHub() : showCourseSelect(); };
+  document.querySelectorAll('.tab').forEach(t => t.onclick = () => { SFX.tap(); showZukan(t.dataset.k); });
+  const zg = $('#zg');
+  keys.forEach((k, i) => {
+    const st = bugState(k), b = document.createElement('button'); b.className = 'zb ' + st + (k === sel ? ' on' : '');
+    b.setAttribute('aria-label', `No.${i + 1} ${st === 'got' ? 'つかまえた' : st === 'seen' ? '出会った' : 'まだ出会っていない'}`);
+    const c = document.createElement('canvas'); c.width = 16; c.height = 12; c.className = 'pixel';
+    const x = c.getContext('2d'); drawBug(x, k, 0, 0, 1, st); b.appendChild(c);
+    b.insertAdjacentHTML('beforeend', `<span>${String(i + 1).padStart(3, '0')}</span>`);
+    b.onclick = () => { SFX.tap(); showZukan(kind, k); };
+    zg.appendChild(b);
+  });
+  if (sel) window.scrollTo(0, 0);
+}
+
+/* ===================== 毎日の点検（1日3問の復習） ===================== */
+function dayStr(off = 0) { const d = new Date(Date.now() + off * 864e5); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; }
+function pickDaily(n = 3) {
+  const c = activeCourse() || 'kiso';
+  const fields = new Set(FAC.filter(f => !f.isBoss && S.stages[f.id] && S.stages[f.id].cleared).map(f => f.field));
+  if (!fields.size) fields.add('力学');
+  let pool = BOSS_Q.filter(q => fields.has(q.field || '力学') && (c === 'kiso' ? q.course === 'kiso' : true));
+  if (!pool.length) pool = BOSS_Q.filter(q => (q.field || '力学') === '力学' && q.course === 'kiso');
+  const score = q => {
+    let s = Math.random();
+    if (q.type === 'mc' && q.opts.some(o => o.mis && bugState('m:' + o.mis) === 'seen')) s += 2;
+    if (q.type !== 'mc' && (q.diag || []).some(d => d.calc && bugState('c:' + d.calc) === 'seen')) s += 2;
+    return s;
+  };
+  return pool.map(q => [score(q), q]).sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1]);
+}
+function dailyScene() {
+  return {
+    lamps: ['', '', ''],
+    read() { return `<b>毎日の点検</b><span>${this.lamps.map((l, i) => `${i + 1}問目 ${l === 'ok' ? '○' : l === 'ng' ? '△' : '－'}`).join('　')}</span>`; },
+    draw() {
+      const ctx = this.ctx, t = performance.now() / 1000;
+      sky(ctx, t, 0, H);
+      R(ctx, '#0a0820', 60, 40, 200, 96); R(ctx, '#352e6e', 62, 42, 196, 92); R(ctx, '#211b52', 72, 52, 176, 40);
+      for (let i = 0; i < 40; i++) R(ctx, '#8fe3c0', 76 + i * 4, 72 - Math.sin(i * 0.5 + t * 3) * 10, 2, 2);
+      this.lamps.forEach((l, i) => { const x = 104 + i * 48; disc(ctx, '#0a0820', x, 112, 9); disc(ctx, l === 'ok' ? '#8fe3c0' : l === 'ng' ? '#ff9f43' : (Math.floor(t * 2) % 2 && this.lamps.indexOf('') === i ? '#5f6799' : '#3a3f5c'), x, 112, 7); });
+      R(ctx, '#272347', 0, 150, W, 30); R(ctx, '#3b3566', 0, 150, W, 2);
+      spr(ctx, SPR.nova, 20, 120, 2);
+    }
+  };
+}
+async function runDaily() {
+  const tok = newFlow(); metaFix();
+  stageDOM('<span class="tag gr">毎日の点検</span>', '毎日の点検');
+  const sc = dailyScene(); mount(sc);
+  const already = S.daily.last === today();
+  const qs = pickDaily(3); let right = 0;
+  try {
+    await talk(already
+      ? [['nova', '今日の点検はもう終わっている．練習として，もう一度やってみよう（経験値は1日1回）．']]
+      : [['nova', '毎日の点検だ．これまでの訓練から3問出す．まちがえても，記録が減ることはない．'], ['sora', '前にまちがえた考え方のバグも，ここで出てきやすいんだって．つかまえよう！']]); guard(tok);
+    for (let i = 0; i < qs.length; i++) {
+      const Q = qs[i]; let ok;
+      if (Q.type === 'mc') { const r = await choose({ mode: 'quiz', q: Q.q, opts: Q.opts }); guard(tok); ok = r.ok; }
+      else {
+        const v = await askNumber({ q: Q.q, unit: Q.unit, note: Q.note, help: { hints: Q.hints } }); guard(tok);
+        ok = Math.abs(v - Q.ans) <= Q.tol;
+        if (ok) { SFX.ok(); await talk([['nova', '正解．' + Q.sol]]); guard(tok); }
+        else { SFX.ng(); const d = (Q.diag || []).find(d => Math.abs(v - d.v) <= Math.abs(d.v) * 0.03 + 0.001); if (d) noteCalc(d.calc); await talk([['nova', d ? d.msg : '式の立て方を見直そう．'], ['nova', '解き方：' + Q.sol]]); guard(tok); }
+      }
+      sc.lamps[i] = ok ? 'ok' : 'ng'; if (ok) right++;
+    }
+    if (!already) {
+      S.daily.streak = S.daily.last === dayStr(-1) ? (S.daily.streak || 0) + 1 : 1;
+      S.daily.best = Math.max(S.daily.best || 0, S.daily.streak);
+      S.daily.days = (S.daily.days || 0) + 1; S.daily.last = today();
+      award('daily:' + today(), XP_RULE.daily);
+    }
+    save();
+    await talk([['nova', right === qs.length ? '全問正解だ．よく覚えている．' : 'おつかれさま．△の問題は，もう一度訓練で確かめておこう．']]); guard(tok);
+    clearPanel('毎日の点検 完了', [`正解 ${right} / ${qs.length}`, `点検した日 ${S.daily.days} 日（連続 ${S.daily.streak} 日．休んでも大丈夫）`]);
+  } catch (err) { if (err !== ABORT) console.error(err); }
+}
+
+</script>
+<script>
+'use strict';
+
 /* ===================== 修了試験（進行） ===================== */
 /* 修了試験の種類（分野ごと）．問題は BOSS_Q の course と field（なければ力学）で選ぶ */
 const BOSS_META = {
@@ -5539,11 +6271,18 @@ async function runBoss(course = 'kiso', bossId = null) {
   }
   const bRec = id === 'boss' ? S.boss : rec(id);
   bRec.tries = (bRec.tries || 0) + 1; save();
+  // 階級の装備（js/meta.js）：ライフ・ダメージ・解析スキャン．答えは自分で解く
+  const GR = typeof gear === 'function' ? gear() : { hearts: 3, dmg: 1, scan: 0 };
+  sc.hearts = sc.maxHearts = GR.hearts;
+  const aid = { n: GR.scan };
+  const perks = [GR.hearts > 3 ? `シールド（ライフ ${GR.hearts}つ）` : '', GR.dmg > 1 ? `主砲強化（ダメージ ×${GR.dmg}）` : '', GR.scan ? `解析スキャン ${GR.scan}回` : ''].filter(Boolean);
+  let missed = false; const hitCalc = new Map();
   try {
     await talk([
       ['nova', `${title}だ．訓練用ドローンが暴走したという設定で行う（全${pool.length}問）．`],
       ['nova', '正しく答えるとドローンにダメージを与えられる．まちがえると反撃される．'],
-      ['sora', 'ライフは3つ．まちがえた問題は，あとでもう一度出てくるんだって．'],
+      ['sora', `ライフは${GR.hearts}つ．まちがえた問題は，あとでもう一度出てくるんだって．`],
+      ...(perks.length ? [['nova', `階級の装備を使える：${perks.join('，')}．`]] : []),
       ['nova', '準備はいいか．試験開始！']
     ]); guard(tok);
     const queue = pool.slice();
@@ -5551,28 +6290,28 @@ async function runBoss(course = 'kiso', bossId = null) {
     while (queue.length && sc.hearts > 0 && sc.hp > 0) {
       const Q = queue.shift(); let ok;
       if (Q.pre) { await talk(Q.pre); guard(tok); }
-      if (Q.type === 'mc') { const r = await choose({ mode: 'quiz', q: Q.q, opts: Q.opts }); guard(tok); ok = r.ok; }
+      if (Q.type === 'mc') { const r = await choose({ mode: 'quiz', q: Q.q, opts: Q.opts, aid }); guard(tok); ok = r.ok; }
       else {
         const v = await askNumber({ q: Q.q, unit: Q.unit, note: Q.note, help: { hints: Q.hints } }); guard(tok);
         ok = Math.abs(v - Q.ans) <= Q.tol;
-        if (ok) { SFX.ok(); await talk([['nova', '正解．' + Q.sol]]); guard(tok); }
+        if (ok) { SFX.ok(); if (hitCalc.has(Q) && typeof metaCalcFixed === 'function') { metaCalcFixed([hitCalc.get(Q)]); save(); } await talk([['nova', '正解．' + Q.sol]]); guard(tok); }
         else {
-          SFX.ng(); const d = Q.diag.find(d => Math.abs(v - d.v) <= Math.abs(d.v) * 0.03 + 0.001); if (d) noteCalc(d.calc);
+          SFX.ng(); const d = Q.diag.find(d => Math.abs(v - d.v) <= Math.abs(d.v) * 0.03 + 0.001); if (d) { noteCalc(d.calc); hitCalc.set(Q, d.calc); }
           await talk([['nova', d ? d.msg : '式の立て方を見直そう．'], ['nova', 'この問題は，あとでもう一度出てくる．']]); guard(tok);
         }
       }
       if (ok) {
         solved++;
         await sc.fx('atk'); guard(tok);
-        sc.hp = Math.max(0, Math.round(sc.maxHp * (pool.length - solved) / pool.length));
+        sc.hp = Math.max(0, Math.round(sc.maxHp - solved * sc.maxHp / pool.length * GR.dmg));
       } else {
         await sc.fx('hit'); guard(tok);
-        sc.hearts--; queue.push(Q);
+        sc.hearts--; missed = true; queue.push(Q);
         $('#cvw').classList.remove('shake'); void $('#cvw').offsetWidth; $('#cvw').classList.add('shake');
       }
     }
     if (sc.hp <= 0) {
-      bRec.cleared = true; bRec.at = today(); save();
+      bRec.cleared = true; bRec.at = today(); if (!missed) bRec.nomiss = true; save();
       const doneMsg = meta.done;
       await talk([['nova', '試験合格だ！ おめでとう．'], ['sora', 'やった！ 学んだことのつながりがしっかり見えたね！'], ['nova', 'ほかの区画も，これから追加していく．']]); guard(tok);
       clearPanel(title + ' 合格', [doneMsg, '訓練記録の画面は，スクリーンショットで提出できる．']);
@@ -5688,6 +6427,7 @@ function showHub() {
         <h1>${bannerCfg.title}</h1>
         <p>${bannerCfg.desc}</p>
       </div></div>
+    <div id="pbar"></div>
     ${bodyHTML}
   </section>`;
   $('#swCourse').onclick = () => { SFX.tap(); showCourseSelect(); };
@@ -5713,8 +6453,10 @@ function showHub() {
     const ship = $('#ship');
     SHIP.filter(s => s.courses.includes('kiso')).forEach(s => ship.appendChild(buildShipCard(s, 'kiso')));
   }
+  if (typeof metaHubBar === 'function') { try { metaHubBar($('#pbar')); } catch (e) { console.error(e); } }
   mount(hubScene());
   window.scrollTo(0, 0);
+  if (typeof metaCheckPromotion === 'function') setTimeout(metaCheckPromotion, 400);
 }
 
 /* ===================== 記録 ===================== */
@@ -5743,6 +6485,7 @@ function showRecord() {
     <h2>訓練記録</h2>
     <div class="panel cert" id="cert">
       <div class="nm"><label for="nm">名前</label><input id="nm" maxlength="24" autocomplete="off" placeholder="名前を入力"><span class="note">記録日 ${today()}</span></div>
+      ${typeof metaRecordLine === 'function' ? metaRecordLine() : ''}
       <div class="rows">
         <div class="rr h"><span>訓練</span><span>予想</span><span>理由の説明</span><span>計算ミッション</span></div>
         ${stageRows}
