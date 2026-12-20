@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#14112e">
 <title>アストラ号 エンジニア訓練</title>
-<meta name="claude:search" content="高校物理を学ぶドット絵の学習ゲーム．宇宙船のエンジニア見習いとして，予想してからシミュレーションで確かめ，理由を説明し，計算した値で装置を動かす．物理基礎・物理・統合物理のページを選べ，力学・熱・波の訓練ステージと修了試験，訓練記録の画面がある．階級，補給カプセルで集めるアバター，称号，物理バグ図鑑，毎日の点検などの遊び要素もある．レトロゲーム風の教育用シミュレーション．">
+<meta name="claude:search" content="高校物理を学ぶドット絵の学習ゲーム．宇宙船のエンジニア見習いとして，予想してからシミュレーションで確かめ，理由を説明し，計算した値で装置を動かす．物理基礎・物理・統合物理のページを選べ，力学・熱・波・電磁気・原子の訓練ステージと修了試験，訓練記録の画面がある．階級，補給カプセルで集めるアバター，称号，物理バグ図鑑，毎日の点検などの遊び要素もある．レトロゲーム風の教育用シミュレーション．">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -260,8 +260,8 @@ textarea{font:14px/1.4 ui-monospace,monospace;width:100%;min-height:90px;color:v
 
 /* ページ（科目）の定義 */
 const COURSES = [
-  { id: 'kiso', name: '物理基礎', grade: '目安：高1', badge: 'ki', desc: '地上訓練センター（力学），生命維持区画（熱），通信区画（波）など，物理基礎のステージを表示する．' },
-  { id: 'butsuri', name: '物理', grade: '目安：高2・高3', badge: 'bu', desc: '推進・航法区画（力学），生命維持区画（気体と熱），通信区画（波と光）など，物理のステージを表示する．物理基礎の訓練は復習できる．' },
+  { id: 'kiso', name: '物理基礎', grade: '目安：高1', badge: 'ki', desc: '地上訓練センター（力学），生命維持区画（熱），通信区画（波），電源区画（電気），放射線防護区画（放射線）など，物理基礎のステージを表示する．' },
+  { id: 'butsuri', name: '物理', grade: '目安：高2・高3', badge: 'bu', desc: '推進・航法区画（力学），生命維持区画（気体と熱），通信区画（波と光），電源区画（電気と磁気），放射線防護区画（原子）など，物理のステージを表示する．物理基礎の訓練は復習できる．' },
   { id: 'all', name: '統合物理', grade: '目安：全学年', badge: 'al', desc: '物理基礎と物理の両方を，分野ごとにまとめて表示する．' }
 ];
 const COURSE_MAP = Object.fromEntries(COURSES.map(c => [c.id, c]));
@@ -328,7 +328,28 @@ const MIS = {
   refract_wrong: '屈折で曲がる向きを逆に考える', no_refraction: '光は物質の境界で曲がらないと思う', light_faster_dense: '密度の大きい物質中ほど光が速いと思う',
   light_attracted: '物質が光を引きつけて曲げると思う', no_total_reflection: '全反射は起こらないと思う', tir_wrong: '全反射が起こる向きを逆に考える',
   slit_narrow_fringe: 'スリット間隔を狭くすると明線の間隔も狭くなると思う', fringe_fixed: '明線の間隔はスリットによらないと思う',
-  fringe_is_shadow: '明線をスリットの影だと思う', blue_wider: '波長の短い光ほど明線の間隔が広いと思う', color_no_effect: '光の色（波長）で明線の間隔は変わらないと思う'
+  fringe_is_shadow: '明線をスリットの影だと思う', blue_wider: '波長の短い光ほど明線の間隔が広いと思う', color_no_effect: '光の色（波長）で明線の間隔は変わらないと思う',
+  // 電気（物理基礎）
+  current_consumed: '電流は豆電球などで使われて減ると思う', current_used_up: '電流は豆電球ですべて使い切られると思う', electron_lost: '電子が回路の途中でなくなると思う',
+  long_less_resistance: '導線が長いほど抵抗が小さいと思う', length_no_effect: '導線の長さは抵抗に関係ないと思う', thick_more_resistance: '導線が太いほど抵抗が大きいと思う',
+  static_induction: '磁石を止めていても電磁誘導が続くと思う', no_induction: '磁石を動かしても電流は生まれないと思う', magnet_electrons: '磁石から電子が飛び移って電流になると思う',
+  high_voltage_more_loss: '高い電圧で送ると送電の損失が増えると思う', loss_linear: '送電の損失は電流に比例すると思う',
+  // 電気と磁気（物理）
+  inverse_linear: '静電気力は距離に反比例すると思う', distance_no_effect: '静電気力は距離によらないと思う', charge_decrease: '離すと電荷そのものが減ると思う',
+  uniform_field_varies: '一様な電界でも場所によって力がちがうと思う', gap_more_capacity: '極板の間隔を広げると電気容量が大きくなると思う', gap_no_effect: '極板の間隔は電気容量に関係ないと思う',
+  cap_like_resistor: 'コンデンサーの合成を抵抗と同じ式で考える', wire_attracts_compass: '方位磁針は電流の流れる導線の方を向くと思う',
+  field_parallel_current: '電流のまわりの磁界は電流と同じ向きだと思う', field_radial: '電流のまわりの磁界は放射状だと思う',
+  force_along_field: '電流は磁界の向きに力を受けると思う', force_along_current: '電流は電流の向きに力を受けると思う',
+  lenz_attract: '誘導電流は磁石を引き寄せる向きに流れると思う', ind_square: '誘導起電力は動かす速さの2乗に比例すると思う', ind_speed_no_effect: '誘導起電力は動かす速さによらないと思う',
+  // 放射線（物理基礎）と原子（物理）
+  radiation_all_penetrate: '放射線はどれも紙を突きぬけると思う', gamma_weak: 'γ線の透過力がいちばん弱いと思う',
+  halflife_linear: '半減期の2倍の時間ですべて崩壊すると思う', halflife_const_amount: '半減期ごとに同じ数ずつ減ると思う',
+  bright_light_ejects: '明るい光なら，どんな色でも電子が飛び出すと思う', any_light_ejects: 'どんな光でも当てれば電子が飛び出すと思う',
+  light_wave_only: '光を波としてだけ考える', intensity_energy: '光を強くすると飛び出す電子のエネルギーが大きくなると思う', uv_heat: '紫外線の熱で電子が飛び出すと思う',
+  electron_particle_only: '電子は粒子なので干渉しないと思う', random_uniform: '電子は一様に散らばると思う', electron_collide: '電子どうしがぶつかってしま模様ができると思う',
+  faster_longer_wave: '粒子が速いほど物質波の波長が長いと思う', spectrum_continuous: '原子の出す光は連続スペクトルだと思う', prism_absorbs: 'プリズムが一部の色を吸収すると思う',
+  level_order: 'エネルギー準位の差の大小を取り違える', beta_mass: 'β崩壊で質量数が変わると思う', beta_sign: 'β崩壊で原子番号が減ると思う',
+  electron_in_nucleus: '原子核の中に電子が入っていると思う', mass_additive: '原子核の質量は陽子と中性子の質量の和に等しいと思う', proton_structure: '陽子のつくり（クォーク）を取り違える'
 };
 
 const CALC = {
@@ -346,7 +367,10 @@ const CALC = {
   celsius: 'セルシウス温度（°C）のまま計算する', unit_L: 'L と m³ の取り違え', sign_W: 'Q = ΔU + W の W（気体がした仕事）の向きの取り違え',
   exp: '10 の累乗の計算ミス', adiabatic_zero: '断熱で ΔU = 0 としてしまう', same_c: '比熱のちがいを考えない',
   pipe_end: '弦・開管・閉管の波長と長さの関係の取り違え', pd_half: '強め合う点の間隔（半波長）の取り違え',
-  source_observer_swap: '音源が動く式と観測者が動く式の取り違え', phase_flip: '反射による位相の反転の扱い'
+  source_observer_swap: '音源が動く式と観測者が動く式の取り違え', phase_flip: '反射による位相の反転の扱い',
+  power_time: '電力と電力量（ジュール熱）の取り違え（時間のかけ忘れ）', unit_ms: 'ms と s の取り違え', unit_cm: 'cm を m に直し忘れ', unit_mm: 'mm を m に直し忘れ',
+  v2r: '損失の計算で，送電の電圧をそのまま使う', mu0: '磁界の強さ H と磁束密度 B の取り違え', forgot_N: 'コイルの巻数のかけ忘れ', unit_mhz: 'MHz を Hz に直し忘れ',
+  work_add: '仕事関数を引かずに足してしまう'
 };
 
 /* ===================== 修了試験（問題データ） ===================== */
@@ -504,7 +528,93 @@ const BOSS_Q = [
   { course: 'butsuri', field: '波', type: 'mc', q: '回折が目立つのは，どのようなとき？', opts: [
     { t: 'すき間の幅が，波長より十分広いとき', mis: 'no_diffraction', why: 'すき間が波長より十分広いと，波はほぼまっすぐ進み，回折は目立たない．' },
     { t: 'すき間の幅が，波長と同じくらいか，それより狭いとき', ok: true, why: '正しい．すき間の幅が波長に比べて小さいほど，回折は目立つ．' },
-    { t: '波長に関係なく，いつも同じように目立つ', mis: 'no_diffraction', why: '回折の目立ち方は，すき間の幅と波長の関係で決まる．' }] }
+    { t: '波長に関係なく，いつも同じように目立つ', mis: 'no_diffraction', why: '回折の目立ち方は，すき間の幅と波長の関係で決まる．' }] },
+  // ---------- 電気（物理基礎） ----------
+  { course: 'kiso', field: '電磁気', featured: true, type: 'mc', q: '豆電球を1つつないだ回路で，豆電球に流れこむ電流と，豆電球から流れ出る電流の大きさをくらべると？', opts: [
+    { t: '流れ出る電流の方が小さい', mis: 'current_consumed', why: '電流は豆電球で使われて減ることはない．使われるのは電気エネルギーだ．' },
+    { t: '同じ', ok: true, why: '正しい．枝分かれのない回路では，電流はどこでも同じ大きさだ．' },
+    { t: '流れ出る電流は 0 になる', mis: 'current_used_up', why: '電流が 0 になったら，回路のその先には電荷が流れないことになる．電荷は回路を回り続ける．' }] },
+  { course: 'kiso', field: '電磁気', featured: true, type: 'num', q: '抵抗 3.0 Ω の電熱線に 6.0 V の電圧を加えた．流れる電流は何 A？', unit: 'A', ans: 2.0, tol: 0.05,
+    sol: 'オームの法則 V = RI より I = V ÷ R = 6.0 ÷ 3.0 = 2.0 A．', hints: ['オームの法則 V = RI．'],
+    diag: [{ v: 18, calc: 'inverse', msg: '6.0 × 3.0 になっていないかな．I = V ÷ R だ．' }, { v: 0.5, calc: 'inverse', msg: '3.0 ÷ 6.0 になっていないかな．I = V ÷ R だ．' }] },
+  { course: 'kiso', field: '電磁気', type: 'mc', q: '同じ材料・同じ長さで，断面積が2倍の導線の抵抗は？', opts: [
+    { t: '2倍になる', mis: 'thick_more_resistance', why: '太い導線ほど電流が流れやすい．抵抗は断面積に反比例する．' },
+    { t: '1/2 倍になる', ok: true, why: '正しい．R = ρL/S で，抵抗は断面積 S に反比例する．' },
+    { t: '変わらない', mis: 'length_no_effect', why: '抵抗は長さと断面積の両方で決まる．' }] },
+  { course: 'kiso', field: '電磁気', featured: true, type: 'num', q: '変圧器の一次コイルが 500 回巻き，二次コイルが 50 回巻きである．一次側に 100 V の交流電圧を加えると，二次側の電圧は何 V？', unit: 'V', ans: 10, tol: 0.1,
+    sol: '電圧の比は巻数の比に等しい．V₂ = 100 × 50 ÷ 500 = 10 V．', hints: ['V₁ : V₂ = N₁ : N₂．'],
+    diag: [{ v: 1000, calc: 'inverse', msg: '巻数の比が逆になっていないかな．巻数の少ない二次側の方が，電圧は低くなる．' }] },
+  { course: 'kiso', field: '電磁気', type: 'mc', q: '棒磁石をコイルの中に入れて止めたままにすると，コイルに電流は流れる？', opts: [
+    { t: '流れ続ける', mis: 'static_induction', why: '磁石が止まっていると，コイルを貫く磁束は変化しないので，電流は流れない．' },
+    { t: '流れない', ok: true, why: '正しい．電磁誘導で電流が流れるのは，磁束が変化している間だけだ．' },
+    { t: '磁石が強いほど，強い電流が流れ続ける', mis: 'static_induction', why: '磁石が強くても，止まっていれば磁束は変化しない．' }] },
+  { course: 'kiso', field: '電磁気', type: 'num', q: '100 V の電圧で 2.0 A の電流が流れる電気器具の消費電力は何 W？', unit: 'W', ans: 200, tol: 2,
+    sol: 'P = VI = 100 × 2.0 = 200 W．', hints: ['電力 P = VI．'],
+    diag: [{ v: 50, calc: 'inverse', msg: '100 ÷ 2.0 になっていないかな．電力は P = VI だ．' }, { v: 0.02, calc: 'inverse', msg: '2.0 ÷ 100 になっていないかな．電力は P = VI だ．' }] },
+  // ---------- 電気と磁気（物理） ----------
+  { course: 'butsuri', field: '電磁気', featured: true, type: 'mc', q: '2つの点電荷の距離を3倍にすると，静電気力の大きさは何倍？', opts: [
+    { t: '1/3 倍', mis: 'inverse_linear', why: '静電気力は距離に反比例するのではなく，距離の2乗に反比例する．' },
+    { t: '1/9 倍', ok: true, why: '正しい．F = kq₁q₂/r² なので，距離が3倍なら力は 1/3² = 1/9 倍だ．' },
+    { t: '変わらない', mis: 'distance_no_effect', why: '静電気力は距離によって変わる．' }] },
+  { course: 'butsuri', field: '電磁気', featured: true, type: 'num', q: '電気容量 3.0 μF のコンデンサーを 10 V の電池につないだ．たまる電気量は何 μC？', unit: 'μC', ans: 30, tol: 0.3,
+    sol: 'Q = CV = 3.0 × 10 = 30 μC．', hints: ['Q = CV．μF のまま計算すると μC になる．'],
+    diag: [{ v: 0.3, calc: 'inverse', msg: '3.0 ÷ 10 になっていないかな．Q = CV だ．' }, { v: 3.33, calc: 'inverse', msg: '10 ÷ 3.0 になっていないかな．Q = CV だ．' }] },
+  { course: 'butsuri', field: '電磁気', type: 'mc', q: '電気容量 C のコンデンサー2つを並列につないだときの合成容量は？', opts: [
+    { t: 'C/2', mis: 'cap_like_resistor', why: 'C/2 になるのは直列のときだ．抵抗とは逆の形になる．' },
+    { t: '2C', ok: true, why: '正しい．並列では同じ電圧がかかり，電荷が足し合わされるので，合成容量は C + C = 2C．' },
+    { t: 'C', mis: 'cap_like_resistor', why: '2つつなぐと，同じ電圧でためられる電荷が増える．' }] },
+  { course: 'butsuri', field: '電磁気', featured: true, type: 'num', q: '磁束密度 0.40 T の磁界に垂直に置いた長さ 0.50 m の導線に，1.5 A の電流を流した．導線が受ける力は何 N？', unit: 'N', ans: 0.30, tol: 0.005,
+    sol: 'F = IBL = 1.5 × 0.40 × 0.50 = 0.30 N．', hints: ['電流が磁界から受ける力 F = IBL．'],
+    diag: [{ v: 1.2, calc: 'inverse', msg: '1.5 × 0.40 ÷ 0.50 になっていないかな．F = IBL だ．' }] },
+  { course: 'butsuri', field: '電磁気', type: 'mc', q: '棒磁石の N 極をコイルに近づけるとき，コイルの磁石側の端は何極になる？', opts: [
+    { t: 'S 極', mis: 'lenz_attract', why: 'S 極なら磁石を引き寄せることになる．誘導電流は，磁束の変化をさまたげる向きに流れる．' },
+    { t: 'N 極', ok: true, why: '正しい（レンツの法則）．近づく N 極を押し返す向きに電流が流れ，磁石側の端は N 極になる．' },
+    { t: '極はできない', mis: 'no_induction', why: '磁石を動かすと誘導電流が流れ，コイルは電磁石になる．' }] },
+  { course: 'butsuri', field: '電磁気', type: 'num', q: '磁束密度 0.50 T の磁界の中を，長さ 0.40 m の導体棒が磁界に垂直に 2.0 m/s で動く．誘導起電力は何 V？', unit: 'V', ans: 0.40, tol: 0.01,
+    sol: 'V = vBL = 2.0 × 0.50 × 0.40 = 0.40 V．', hints: ['導体棒の誘導起電力 V = vBL．'],
+    diag: [{ v: 2.5, calc: 'inverse', msg: '2.0 × 0.50 ÷ 0.40 になっていないかな．V = vBL だ．' }, { v: 0.1, calc: 'inverse', msg: '0.50 × 0.40 ÷ 2.0 になっていないかな．V = vBL だ．' }] },
+  // ---------- 放射線（物理基礎） ----------
+  { course: 'kiso', field: '原子', featured: true, type: 'mc', q: '紙1枚でさえぎることができる放射線はどれ？', opts: [
+    { t: 'α線', ok: true, why: '正しい．α線は電離作用が強く，紙1枚で止まる．' },
+    { t: 'β線', mis: 'radiation_all_penetrate', why: 'β線は紙を通りぬけ，アルミニウム板などで止まる．' },
+    { t: 'γ線', mis: 'gamma_weak', why: 'γ線は透過力がいちばん強く，鉛板でも完全には止まらない．' }] },
+  { course: 'kiso', field: '原子', featured: true, type: 'num', q: '半減期 10 日の放射性原子核がある．30 日後に残っている原子核は，はじめの何分の1？', unit: '分の1', ans: 8, tol: 0.01,
+    sol: '30 日は半減期3回分．(1/2)³ = 1/8 なので，8分の1．', hints: ['30 日は，半減期の何回分かな．'],
+    diag: [{ v: 3, calc: 'other', msg: '3 は半減期の回数だ．残る割合は (1/2)³ になる．' }, { v: 6, calc: 'other', msg: '半減期ごとに「半分」になるので，2 × 3 ではなく 2³ だ．' }] },
+  { course: 'kiso', field: '原子', type: 'mc', q: 'γ線の正体は何？', opts: [
+    { t: 'ヘリウムの原子核の流れ', mis: 'gamma_weak', why: 'それはα線だ．' },
+    { t: '電子の流れ', mis: 'gamma_weak', why: 'それはβ線だ．' },
+    { t: '波長のとても短い電磁波', ok: true, why: '正しい．γ線は光の仲間（電磁波）で，電荷をもたない．' }] },
+  { course: 'kiso', field: '原子', featured: true, type: 'num', q: 'ウラン235の核分裂1回で 3.2×10⁻¹¹ J のエネルギーが出る．1秒間に 5.0×10¹⁸ 回の核分裂が起こると，出力は何 ×10⁸ W？', unit: '×10⁸ W', ans: 1.6, tol: 0.03,
+    sol: '3.2×10⁻¹¹ × 5.0×10¹⁸ = 1.6×10⁸ J/s = 1.6×10⁸ W．入力する値は 1.6．', hints: ['1秒あたりのエネルギーが出力（W = J/s）だ．'],
+    diag: [{ v: 16, calc: 'exp', msg: '10 の累乗の計算を見直そう．' }, { v: 0.16, calc: 'exp', msg: '10 の累乗の計算を見直そう．' }] },
+  { course: 'kiso', field: '原子', type: 'mc', q: '半減期の2倍の時間がたつと，放射性原子核はどうなる？', opts: [
+    { t: 'すべて崩壊してなくなる', mis: 'halflife_linear', why: '半減期ごとに，そのとき残っている数の半分が崩壊する．0 にはならない．' },
+    { t: 'はじめの 1/4 が残る', ok: true, why: '正しい．(1/2)² = 1/4 が残る．' },
+    { t: 'はじめの 1/2 が残る', mis: 'halflife_const_amount', why: '1/2 が残るのは半減期1回分の時間だ．' }] },
+  // ---------- 原子（物理） ----------
+  { course: 'butsuri', field: '原子', featured: true, type: 'mc', q: '光電効果で，当てる光の振動数は変えずに強さだけを2倍にすると，飛び出す電子の運動エネルギーの最大値は？', opts: [
+    { t: '2倍になる', mis: 'intensity_energy', why: '光の強さは光子の数を変えるだけで，光子1個のエネルギー hf は変わらない．' },
+    { t: '変わらない', ok: true, why: '正しい．K = hf − W なので，振動数が同じなら最大値は変わらない．飛び出す電子の数が増える．' },
+    { t: '1/2 倍になる', mis: 'intensity_energy', why: '強さを変えても，最大値は変わらない．' }] },
+  { course: 'butsuri', field: '原子', featured: true, type: 'num', q: '振動数 5.0×10¹⁴ Hz の光子のエネルギーは何 ×10⁻¹⁹ J？（h = 6.6×10⁻³⁴ J·s）', unit: '×10⁻¹⁹ J', ans: 3.3, tol: 0.05,
+    sol: 'E = hf = 6.6×10⁻³⁴ × 5.0×10¹⁴ = 3.3×10⁻¹⁹ J．入力する値は 3.3．', hints: ['光子のエネルギー E = hf．'],
+    diag: [{ v: 33, calc: 'exp', msg: '10 の累乗の計算を見直そう．' }, { v: 0.33, calc: 'exp', msg: '10 の累乗の計算を見直そう．' }] },
+  { course: 'butsuri', field: '原子', type: 'mc', q: '電子の速さを2倍にすると，物質波（ド・ブロイ波）の波長は？', opts: [
+    { t: '2倍になる', mis: 'faster_longer_wave', why: 'λ = h/(mv) なので，速いほど波長は短い．' },
+    { t: '1/2 倍になる', ok: true, why: '正しい．λ = h/(mv) で，波長は速さに反比例する．' },
+    { t: '変わらない', mis: 'electron_particle_only', why: '物質波の波長は運動量で決まる．' }] },
+  { course: 'butsuri', field: '原子', featured: true, type: 'num', q: '核反応で質量が 1.0×10⁻²⁸ kg 減った．発生したエネルギーは何 ×10⁻¹² J？（c = 3.0×10⁸ m/s）', unit: '×10⁻¹² J', ans: 9.0, tol: 0.1,
+    sol: 'E = mc² = 1.0×10⁻²⁸ × (3.0×10⁸)² = 9.0×10⁻¹² J．入力する値は 9.0．', hints: ['質量とエネルギーの関係 E = mc²．'],
+    diag: [{ v: 90, calc: 'exp', msg: '10 の累乗の計算を見直そう．(3.0×10⁸)² = 9.0×10¹⁶．' }, { v: 0.9, calc: 'exp', msg: '10 の累乗の計算を見直そう．(3.0×10⁸)² = 9.0×10¹⁶．' }] },
+  { course: 'butsuri', field: '原子', type: 'mc', q: '水素原子が出す光のスペクトルが，とびとびの線になるのはなぜ？', opts: [
+    { t: 'プリズムがほかの色を吸収するから', mis: 'prism_absorbs', why: '同じプリズムで，白熱電球の光は連続スペクトルになる．' },
+    { t: '原子のエネルギーがとびとびの値（エネルギー準位）しかとれないから', ok: true, why: '正しい．準位の差に等しいエネルギー hf の光子だけが出る．' },
+    { t: '水素の原子がもともと色をもっているから', mis: 'spectrum_continuous', why: '色は，原子が出す光子のエネルギーで決まる．' }] },
+  { course: 'butsuri', field: '原子', type: 'mc', q: '陽子をつくっている素粒子の組み合わせはどれ？', opts: [
+    { t: 'アップクォーク2個とダウンクォーク1個', ok: true, why: '正しい．陽子は uud，中性子は udd でできている．電荷は ＋2/3 ＋2/3 −1/3 = ＋1．' },
+    { t: 'アップクォーク1個とダウンクォーク2個', mis: 'proton_structure', why: 'それは中性子（udd）だ．電荷は 0 になる．' },
+    { t: '電子3個', mis: 'proton_structure', why: '電子は陽子のなかまではない．陽子はクォークでできている．' }] }
 ];
 
 /* ===================== ハブ（施設・区画データ） ===================== */
@@ -545,12 +655,31 @@ const FAC = [
   { id: 'fiber', name: '光ファイバー室', field: '波', courses: ['butsuri'], tg: [['物理', '(2)(ｳ)㋐ 光の伝わり方']], shortTg: [['物理', '(2)(ｳ)㋐']], desc: '光の屈折と全反射．光がもれない光ファイバーを設計しよう．', run: () => stageFiber(), icon: 'fiber' },
   { id: 'young', name: '干渉計室', field: '波', courses: ['butsuri'], tg: [['物理', '(2)(ｳ)㋑ 光の回折と干渉']], shortTg: [['物理', '(2)(ｳ)㋑']], desc: 'ヤングの実験，回折格子，薄膜．しまの間隔から光の波長を求めよう．', run: () => stageYoung(), icon: 'young' },
   { id: 'boss_wave_bu', name: '通信区画 修了試験（物理）', field: '波', courses: ['butsuri'], tg: [['物理', '(2) まとめ']], shortTg: [['物理', '(2)']], desc: '波と光のまとめ（全6問）．4つの訓練を修了すると挑戦できる．', run: () => runBoss('butsuri', 'boss_wave_bu'), need: ['ripple', 'doppler', 'fiber', 'young'], icon: 'drone', isBoss: true },
-  { id: 'boss_wave_all', name: '統合物理 波修了試験', field: '波', courses: ['all'], tg: [['基礎', '(2)(ｱ)'], ['物理', '(2)']], shortTg: [['統合', '波']], desc: '物理基礎と物理から3問ずつ出題する混合試験（全6問）．いつでも力試しできる．', run: () => runBoss('all', 'boss_wave_all'), icon: 'drone', isBoss: true }
+  { id: 'boss_wave_all', name: '統合物理 波修了試験', field: '波', courses: ['all'], tg: [['基礎', '(2)(ｱ)'], ['物理', '(2)']], shortTg: [['統合', '波']], desc: '物理基礎と物理から3問ずつ出題する混合試験（全6問）．いつでも力試しできる．', run: () => runBoss('all', 'boss_wave_all'), icon: 'drone', isBoss: true },
+  // 物理基礎：電源区画（電気）
+  { id: 'ohm', name: '配電室', field: '電磁気', courses: ['kiso'], tg: [['基礎', '(2)(ｳ)㋐ 物質と電気抵抗']], shortTg: [['基礎', '(2)(ｳ)㋐']], desc: '電流は豆電球で使われる？ オームの法則，抵抗率，電力とジュール熱を確かめよう．', run: () => stageOhm(), icon: 'ohm' },
+  { id: 'gen', name: '発電・送電室', field: '電磁気', courses: ['kiso'], tg: [['基礎', '(2)(ｳ)㋑ 電気の利用']], shortTg: [['基礎', '(2)(ｳ)㋑']], desc: '磁石とコイルで電気を作る電磁誘導，交流，変圧器，高い電圧で送電するわけ．', run: () => stageGen(), icon: 'gen' },
+  { id: 'boss_em', name: '電源区画 修了試験', field: '電磁気', courses: ['kiso'], tg: [['基礎', '(2)(ｳ) まとめ']], shortTg: [['基礎', '(2)(ｳ)']], desc: '物理基礎の電気のまとめ（全6問）．配電室と発電・送電室を修了すると挑戦できる．', run: () => runBoss('kiso', 'boss_em'), need: ['ohm', 'gen'], icon: 'drone', isBoss: true },
+  // 物理：電源区画（電気と磁気）
+  { id: 'efield', name: '電界制御室', field: '電磁気', courses: ['butsuri'], tg: [['物理', '(3)(ｱ)㋐㋑ 電荷と電界・電界と電位']], shortTg: [['物理', '(3)(ｱ)㋐㋑']], desc: 'クーロンの法則，一様な電界と電位．電子を加速する装置を設定しよう．', run: () => stageEfield(), icon: 'efield' },
+  { id: 'cap', name: '蓄電室', field: '電磁気', courses: ['butsuri'], tg: [['物理', '(3)(ｱ)㋒㋓ 電気容量・電気回路']], shortTg: [['物理', '(3)(ｱ)㋒㋓']], desc: 'コンデンサーの電気容量と静電エネルギー，合成容量．船の非常用電源を設計しよう．', run: () => stageCap(), icon: 'cap' },
+  { id: 'mag', name: '磁場制御室', field: '電磁気', courses: ['butsuri'], tg: [['物理', '(3)(ｲ)㋐㋑ 電流と磁界']], shortTg: [['物理', '(3)(ｲ)㋐㋑']], desc: '電流のまわりの磁界，電流が磁界から受ける力，ローレンツ力で円運動する粒子．', run: () => stageMag(), icon: 'mag' },
+  { id: 'induct', name: '発電機室', field: '電磁気', courses: ['butsuri'], tg: [['物理', '(3)(ｲ)㋒㋓ 電磁誘導・電磁波']], shortTg: [['物理', '(3)(ｲ)㋒㋓']], desc: 'レンツの法則，導体棒の誘導起電力，ファラデーの法則，電磁波の波長．', run: () => stageInduct(), icon: 'induct' },
+  { id: 'boss_em_bu', name: '電源区画 修了試験（物理）', field: '電磁気', courses: ['butsuri'], tg: [['物理', '(3) まとめ']], shortTg: [['物理', '(3)']], desc: '電気と磁気のまとめ（全6問）．4つの訓練を修了すると挑戦できる．', run: () => runBoss('butsuri', 'boss_em_bu'), need: ['efield', 'cap', 'mag', 'induct'], icon: 'drone', isBoss: true },
+  { id: 'boss_em_all', name: '統合物理 電磁気修了試験', field: '電磁気', courses: ['all'], tg: [['基礎', '(2)(ｳ)'], ['物理', '(3)']], shortTg: [['統合', '電磁気']], desc: '物理基礎と物理から3問ずつ出題する混合試験（全6問）．いつでも力試しできる．', run: () => runBoss('all', 'boss_em_all'), icon: 'drone', isBoss: true },
+  // 物理基礎：放射線防護区画（放射線）
+  { id: 'rad', name: '放射線管理室', field: '原子', courses: ['kiso'], tg: [['基礎', '(2)(ｴ)㋐ エネルギーとその利用（放射線・原子力）']], shortTg: [['基礎', '(2)(ｴ)㋐']], desc: 'α線・β線・γ線の透過力，半減期，原子力のエネルギー．放射線を正しく管理しよう．', run: () => stageRad(), icon: 'rad' },
+  { id: 'boss_atom', name: '放射線防護区画 修了試験', field: '原子', courses: ['kiso'], tg: [['基礎', '(2)(ｴ) 放射線のまとめ']], shortTg: [['基礎', '(2)(ｴ)']], desc: '物理基礎の放射線のまとめ（全5問）．放射線管理室を修了すると挑戦できる．', run: () => runBoss('kiso', 'boss_atom'), need: ['rad'], icon: 'drone', isBoss: true },
+  // 物理：放射線防護区画（原子）
+  { id: 'photo', name: '光センサー室', field: '原子', courses: ['butsuri'], tg: [['物理', '(4)(ｱ)㋑ 粒子性と波動性（光電効果）']], shortTg: [['物理', '(4)(ｱ)㋑']], desc: '光電効果と光子．明るい光より，振動数の大きい光．センサーを正しく設定しよう．', run: () => stagePhoto(), icon: 'photo' },
+  { id: 'matter', name: '電子顕微鏡室', field: '原子', courses: ['butsuri'], tg: [['物理', '(4)(ｱ)㋐㋑ 電子・物質波']], shortTg: [['物理', '(4)(ｱ)㋐㋑']], desc: '電子の干渉と物質波（ド・ブロイ波）．電子を加速して，波長を求めよう．', run: () => stageMatter(), icon: 'matter' },
+  { id: 'spectrum', name: 'スペクトル室', field: '原子', courses: ['butsuri'], tg: [['物理', '(4)(ｲ)㋐ 原子とスペクトル']], shortTg: [['物理', '(4)(ｲ)㋐']], desc: '水素の線スペクトルとエネルギー準位．光の色から，原子の中のエネルギーを読み解こう．', run: () => stageSpectrum(), icon: 'spectrum' },
+  { id: 'nucleus', name: '原子核制御室', field: '原子', courses: ['butsuri'], tg: [['物理', '(4)(ｲ)㋑㋒ 原子核・素粒子']], shortTg: [['物理', '(4)(ｲ)㋑㋒']], desc: 'β崩壊，崩壊系列，質量欠損と結合エネルギー．原子核の変化を追いかけよう．', run: () => stageNucleus(), icon: 'nucleus' },
+  { id: 'boss_atom_bu', name: '放射線防護区画 修了試験（物理）', field: '原子', courses: ['butsuri'], tg: [['物理', '(4) まとめ']], shortTg: [['物理', '(4)']], desc: '原子のまとめ（全6問）．4つの訓練を修了すると挑戦できる．', run: () => runBoss('butsuri', 'boss_atom_bu'), need: ['photo', 'matter', 'spectrum', 'nucleus'], icon: 'drone', isBoss: true },
+  { id: 'boss_atom_all', name: '統合物理 原子修了試験', field: '原子', courses: ['all'], tg: [['基礎', '(2)(ｴ)'], ['物理', '(4)']], shortTg: [['統合', '原子']], desc: '物理基礎と物理から3問ずつ出題する混合試験（全6問）．いつでも力試しできる．', run: () => runBoss('all', 'boss_atom_all'), icon: 'drone', isBoss: true }
 ];
 
 const SHIP = [
-  { id: 'ship-em', name: '電源区画', field: '電磁気', courses: ['kiso', 'butsuri'], tg: [['基礎', '(2)(ｳ)'], ['物理', '(3)']], soon: true, icon: 'ship' },
-  { id: 'ship-atom', name: '放射線防護区画', field: '原子', courses: ['butsuri'], tg: [['物理', '(4)']], soon: true, icon: 'ship' }
 ];
 
 </script>
@@ -3100,6 +3229,518 @@ function youngScene() {
 <script>
 'use strict';
 
+/* ===================== 電磁気（電源区画）のシミュレーション =====================
+   黄色の矢印：電流の向き（正の電荷が動く向き）．青い点：電子の動き（電流と逆向き）．
+   定数：k = 9.0×10⁹ N·m²/C²，e = 1.6×10⁻¹⁹ C，ε₀ = 8.85×10⁻¹² F/m，μ₀ = 4π×10⁻⁷ N/A²，c = 3.0×10⁸ m/s */
+const K_C = 9.0e9, E_CH = 1.6e-19, EPS0 = 8.85e-12, MU0 = 4 * Math.PI * 1e-7, M_P = 1.67e-27;
+Object.assign(DIG, { '+': ['000', '010', '111', '010', '000'], 'A': ['010', '101', '111', '101', '101'], 'V': ['101', '101', '101', '101', '010'], 'W': ['10001', '10001', '10101', '10101', '01010'], 'J': ['001', '001', '001', '101', '010'], 'K': ['101', '101', '110', '101', '101'] });
+
+const EM_LEGEND = '<span>黄色の矢印：電流の向き</span><span>青い点：電子の動き（電流と逆向き）</span>';
+function emBg(ctx) { R(ctx, '#17143a', 0, 0, W, H); for (let x = 0; x < W; x += 20) R(ctx, '#1d1947', x, 0, 1, H); for (let y = 0; y < H; y += 20) R(ctx, '#1d1947', 0, y, W, 1); }
+// 長方形の回路（左上から時計回り）．s は道のりの位置
+function loopPath(x0, y0, x1, y1) {
+  const w = x1 - x0, h = y1 - y0, len = 2 * (w + h);
+  return {
+    len, x0, y0, x1, y1,
+    at(s) {
+      s = ((s % len) + len) % len;
+      if (s < w) return [x0 + s, y0, 1, 0];
+      if (s < w + h) return [x1, y0 + s - w, 0, 1];
+      if (s < 2 * w + h) return [x1 - (s - w - h), y1, -1, 0];
+      return [x0, y1 - (s - 2 * w - h), 0, -1];
+    }
+  };
+}
+function chevron(ctx, col, x, y, dx, dy) {
+  R(ctx, col, x, y, 2, 2);
+  R(ctx, col, x - dx * 2 - dy * 2, y - dy * 2 - dx * 2, 2, 2);
+  R(ctx, col, x - dx * 2 + dy * 2, y - dy * 2 + dx * 2, 2, 2);
+}
+// 電流（黄色）と電子（青）の流れ．I は電流の大きさの目安（0 なら止まる）
+function drawFlow(ctx, path, t, I, skip) {
+  const sp = Math.min(60, 22 * I);
+  for (let s = 0; s < path.len; s += 30) {
+    const [x, y, dx, dy] = path.at(s + t * sp); if (skip && skip(x, y)) continue;
+    if (I > 0) chevron(ctx, '#ffd166', x, y, dx, dy);
+  }
+  for (let s = 0; s < path.len; s += 11) {
+    const [x, y] = path.at(s - t * sp * 0.8); if (skip && skip(x, y)) continue;
+    R(ctx, '#66d4ff', x - 1, y - 1, 2, 2);
+  }
+}
+function wireRect(ctx, x0, y0, x1, y1, col = '#9aa3d6') { R(ctx, col, x0, y0 - 1, x1 - x0, 2); R(ctx, col, x0, y1 - 1, x1 - x0, 2); R(ctx, col, x0 - 1, y0, 2, y1 - y0); R(ctx, col, x1 - 1, y0, 2, y1 - y0); }
+function battery(ctx, x, y) { R(ctx, '#0a0820', x - 9, y - 12, 18, 24); R(ctx, '#eef0ff', x - 7, y - 4, 14, 2); R(ctx, '#eef0ff', x - 4, y + 2, 8, 2); ptext(ctx, '+', x + 4, y - 11, '#ff4d5e', 1, false); }
+function dial(ctx, cx, cy, r, frac, col = '#eef0ff', mark = null) {
+  disc(ctx, '#0a0820', cx, cy, r + 2); disc(ctx, '#e8e4ff', cx, cy, r);
+  for (let k = 0; k <= 10; k++) { const a = Math.PI * (1.15 + 0.7 * k / 10); R(ctx, '#5f6799', cx + Math.cos(a) * (r - 3), cy + Math.sin(a) * (r - 3), 1, 1); }
+  if (mark !== null) { const a = Math.PI * (1.15 + 0.7 * Math.max(0, Math.min(1, mark))); line(ctx, '#ffb000', cx + Math.cos(a) * (r - 6), cy + Math.sin(a) * (r - 6), cx + Math.cos(a) * (r - 1), cy + Math.sin(a) * (r - 1)); }
+  const a = Math.PI * (1.15 + 0.7 * Math.max(-0.1, Math.min(1.05, frac)));
+  line(ctx, '#ff4d5e', cx, cy, cx + Math.cos(a) * (r - 3), cy + Math.sin(a) * (r - 3)); disc(ctx, '#0a0820', cx, cy, 2);
+}
+// 0 を中央にした検流計（frac は −1〜1）
+function galvo(ctx, cx, cy, r, frac) {
+  disc(ctx, '#0a0820', cx, cy, r + 2); disc(ctx, '#e8e4ff', cx, cy, r);
+  R(ctx, '#5f6799', cx, cy - r + 2, 1, 3);
+  const a = -Math.PI / 2 + Math.max(-1, Math.min(1, frac)) * 1.1;
+  line(ctx, '#ff4d5e', cx, cy, cx + Math.cos(a) * (r - 3), cy + Math.sin(a) * (r - 3)); disc(ctx, '#0a0820', cx, cy, 2);
+}
+// 縦の棒メーター．val は実際の値，pred は入力した予想（黄色の線）
+function barMeter(ctx, x, y, h, val, max, pred, col = '#8fe3c0') {
+  R(ctx, '#0a0820', x, y, 16, h); R(ctx, '#211b52', x + 2, y + 2, 12, h - 4);
+  const f = Math.max(0, Math.min(1, val / max)); R(ctx, col, x + 3, y + h - 2 - (h - 4) * f, 10, (h - 4) * f);
+  if (pred !== null && pred !== undefined && isFinite(pred)) { const pf = Math.max(0, Math.min(1.03, pred / max)), py = y + h - 2 - (h - 4) * pf; R(ctx, '#ffd166', x - 4, py - 1, 24, 2); R(ctx, '#ffd166', x - 6, py - 3, 2, 6); }
+}
+function crossMarks(ctx, x0, y0, x1, y1, step = 20) { for (let y = y0 + step / 2; y < y1; y += step) for (let x = x0 + step / 2; x < x1; x += step) { R(ctx, '#7b6fd0', x - 2, y - 2, 1, 1); R(ctx, '#7b6fd0', x + 1, y - 2, 1, 1); R(ctx, '#7b6fd0', x - 1, y - 1, 2, 2); R(ctx, '#7b6fd0', x - 2, y + 1, 1, 1); R(ctx, '#7b6fd0', x + 1, y + 1, 1, 1); } }
+function chargeDot(ctx, x, y, sign, r = 6) { disc(ctx, '#0a0820', x, y, r + 1); disc(ctx, sign > 0 ? '#ff4d5e' : '#4a7cf0', x, y, r); R(ctx, '#eef0ff', x - 2, y, 5, 1); if (sign > 0) R(ctx, '#eef0ff', x, y - 2, 1, 5); }
+const fmt = (v, d = 2) => (v === null || v === undefined || !isFinite(v)) ? '?' : (+v.toFixed(d)).toString();
+
+function emScene() {
+  return baseScene({
+    init() { this.prevX = null; this.emf = 0; this.gap = 0; },
+    read() {
+      const p = this.p, m = this.mode;
+      if (m === 'loop') return `<b>電池と豆電球の回路</b><span>電圧 ${p.V} V</span><span>豆電球の抵抗 ${p.R} Ω</span><span>A₁ ${this.running || this.t > 0 ? fmt(p.V / p.R) + ' A' : '－'}　A₂ ${this.running || this.t > 0 ? fmt(p.V / p.R) + ' A' : '－'}</span>` + EM_LEGEND;
+      if (m === 'wire') return `<b>同じ材料・同じ太さの導線（抵抗率 ρ，断面積 S）</b><span>上：長さ L，抵抗 ${p.R} Ω</span><span>下：長さ 2L，抵抗 ${this.t > 0 ? p.R * 2 + ' Ω' : '?'}</span><span>電圧はどちらも ${p.V} V</span>` + EM_LEGEND;
+      if (m === 'ohm') return `<b>ヒーター回路</b><span>電圧 ${p.V} V</span><span>抵抗の設定 ${p.RU ?? '?'} Ω</span><span>目標の電流 ${p.It} A（黄色の目盛り）</span>` + EM_LEGEND;
+      if (m === 'rho') return `<b>ニクロム線の切り出し</b><span>抵抗率 1.1×10⁻⁶ Ω·m</span><span>断面積 2.2×10⁻⁷ m²</span><span>長さの設定 ${p.LU ?? '?'} m</span><span>目標の抵抗 ${p.Rt} Ω</span>`;
+      if (m === 'heat') return `<b>ヒーター</b><span>電圧 ${p.V} V，電流 ${p.I} A</span><span>時間 ${p.T} s（表示は早送り）</span><span>予想した熱量 ${p.QU ?? '?'} J（黄色の線）</span>`;
+      if (m === 'induct') return `<b>コイルと検流計</b><span>磁石の右はしが N 極</span><span>針は中央が 0，左右で電流の向きが逆</span>`;
+      if (m === 'grid') return `<b>同じ電力 1.0×10⁴ W を送る（送電線の抵抗 2.0 Ω）</b><span>上：1000 V → 電流 10 A，損失 ${this.t > 0 ? '200 W' : '?'}</span><span>下：10000 V → 電流 1.0 A，損失 ${this.t > 0 ? '2.0 W' : '?'}</span>` + EM_LEGEND;
+      if (m === 'scope') return `<b>交流の電圧（オシロスコープ）</b><span>周波数 ${p.f} Hz</span><span>横軸 1目盛り 0.01 s</span><span>入力した周期 ${p.TU ?? '?'} s（黄色の線）</span>`;
+      if (m === 'trans') { const v2 = p.N2U ? p.V1 * p.N2U / p.N1 : null; return `<b>変圧器</b><span>一次：${p.N1} 回巻き，${p.V1} V</span><span>二次：${p.N2U ?? '?'} 回巻き → ${v2 === null ? '?' : fmt(v2) + ' V'}</span><span>充電器に必要な電圧 ${p.Vt} V</span>`; }
+      if (m === 'gridloss') return `<b>送電線</b><span>送る電力 1.0×10⁴ W，送電の電圧 1000 V</span><span>送電線の抵抗 2.0 Ω</span><span>予想した損失 ${p.LU ?? '?'} W（黄色の線）</span>` + EM_LEGEND;
+      if (m === 'coulomb') return `<b>2つの正の点電荷</b><span>上：距離 r</span><span>下：距離を r から 2r へ</span><span>矢印：それぞれが受ける力</span>`;
+      if (m === 'plates') return `<b>平行板の間の一様な電界</b><span>左の極板 ＋100 V，右の極板 0 V</span><span>点線：等電位線（数字は電位 V）</span><span>赤い矢印：正の電荷が受ける力</span>`;
+      if (m === 'gauge') return `<b>静電気力の測定</b><span>電荷 2.0×10⁻⁶ C ずつ</span><span>距離 0.30 m</span><span>予想した力 ${p.FU ?? '?'} N（黄色の線）</span>`;
+      if (m === 'efm') return `<b>平行板</b><span>電圧 ${p.V} V</span><span>間隔 2.0 cm</span><span>予想した電界 ${p.EU ?? '?'} V/m（黄色の線）</span>`;
+      if (m === 'accel') return `<b>電子の加速</b><span>電位差 ${p.V} V</span><span>電子の電荷の大きさ 1.6×10⁻¹⁹ C</span><span>予想したエネルギー ${p.KU ?? '?'} ×10⁻¹⁷ J（黄色の線）</span>`;
+      if (m === 'cap') return `<b>電池につないだコンデンサー</b><span>極板の間隔 ${this.gap ? fmt(this.gap / 30, 2) : 1} d</span><span>電気容量 ${this.gap ? fmt(30 / this.gap, 2) : 1} C₀</span><span>赤：正の電荷，青：負の電荷</span>`;
+      if (m === 'capcomb') return `<b>同じコンデンサー2つを並列に</b><span>電圧は同じ ${p.V} V</span><span>たまる電荷の合計 ${this.t > 1 ? '2Q' : 'Q'}</span>`;
+      if (m === 'capq') return `<b>非常用電源のコンデンサー</b><span>電気容量 2.0 μF，電圧 12 V</span><span>予想した電気量 ${p.QU ?? '?'} μC（黄色の線）</span>`;
+      if (m === 'capS') return `<b>平行板コンデンサーの設計</b><span>極板の面積 0.10 m²</span><span>間隔 1.0 mm</span><span>予想した電気容量 ${p.CU ?? '?'} pF（黄色の線）</span>`;
+      if (m === 'capU') return `<b>コンデンサーの放電でモーターを回す</b><span>2.0 μF を 100 V で充電</span><span>予想したエネルギー ${p.UU ?? '?'} J（黄色の線）</span>`;
+      if (m === 'field') return `<b>直線電流のまわりの方位磁針</b><span>⊙：電流は紙面の裏から表へ</span><span>電子は表から裏へ（逆向き）</span><span>赤い側が N 極</span><span>地磁気の影響は無視できるとする</span>`;
+      if (m === 'force') return `<b>磁界（⊗：表から裏へ）の中の導線</b><span>フレミングの左手：中指＝電流，人差し指＝磁界，親指＝力</span><span>右ねじ：電流の向きから磁界の向きへ回すと，ねじの進む向きが力</span>` + EM_LEGEND;
+      if (m === 'ampere') return `<b>直線電流の磁界センサー</b><span>電流 5.0 A</span><span>導線からの距離 0.10 m</span><span>予想した磁束密度 ${p.BU ?? '?'} ×10⁻⁵ T（黄色の線）</span>`;
+      if (m === 'forceU') return `<b>導線が受ける力</b><span>電流 2.0 A，磁束密度 0.50 T</span><span>磁界の中の長さ 0.20 m</span><span>予想した力 ${p.FU ?? '?'} N（黄色の線）</span>`;
+      if (m === 'cyclo') return `<b>磁界（⊗）の中の陽子</b><span>速さ 1.0×10⁶ m/s，磁束密度 0.10 T</span><span>陽子の質量 1.67×10⁻²⁷ kg</span><span>検出器の位置：半径 ${p.rU ?? '?'} m</span>`;
+      if (m === 'lenz') return `<b>N 極を近づける</b><span>コイルの左はしにできる極を見よう</span>` + EM_LEGEND;
+      if (m === 'rail') return `<b>磁界（⊗）の中のレールと導体棒</b><span>速さ ${this.t > p.half ? '2v' : 'v'}</span><span>誘導起電力 ${this.t > 0 ? fmt(this.t > p.half ? 2 * p.V0 : p.V0, 2) + ' V' : '?'}</span>` + EM_LEGEND;
+      if (m === 'railm') return `<b>発電レール</b><span>速さ 4.0 m/s，磁束密度 0.50 T，棒の長さ 0.30 m</span><span>予想した起電力 ${p.VU ?? '?'} V（黄色の線）</span>`;
+      if (m === 'faraday') return `<b>200 回巻きのコイル</b><span>磁束の変化 3.0×10⁻³ Wb を 0.10 s で</span><span>予想した起電力 ${p.VU ?? '?'} V（黄色の線）</span>`;
+      if (m === 'emwave') return `<b>アンテナから出る電磁波</b><span>周波数 100 MHz</span><span>光の速さ 3.0×10⁸ m/s</span><span>入力した波長 ${p.lamU ?? '?'} m（黄色の印）</span>`;
+      return '';
+    },
+    draw(dt) {
+      this.tick(dt);
+      const ctx = this.ctx, p = this.p, t = this.t, m = this.mode, on = this.running || t > 0, now = performance.now() / 1000;
+      emBg(ctx);
+      if (m === 'loop' || m === 'ohm') {
+        const P = loopPath(40, 40, 260, 140);
+        const I = m === 'loop' ? (on ? p.V / p.R : 0) : (on && p.RU > 0 ? p.V / p.RU : 0);
+        wireRect(ctx, 40, 40, 260, 140);
+        drawFlow(ctx, P, t, I, (x, y) => (x === 40 && y > 76 && y < 104) || (x === 260 && y > 78 && y < 102) || (y === 40 && Math.abs(x - 120) < 12) || (y === 140 && Math.abs(x - 180) < 12));
+        battery(ctx, 40, 90);
+        if (m === 'loop') {
+          const glow = Math.min(1, I * 1.6); ctx.globalAlpha = 0.25 * glow; disc(ctx, '#ffd166', 260, 90, 22); ctx.globalAlpha = 1;
+          disc(ctx, '#0a0820', 260, 90, 10); disc(ctx, on ? '#ffe7a3' : '#5f6799', 260, 90, 8);
+          dial(ctx, 120, 40, 11, I / 1.0); dial(ctx, 180, 140, 11, I / 1.0);
+          ptext(ctx, 'A', 116, 54, '#eef0ff', 1, false); ptext(ctx, 'A', 176, 120, '#eef0ff', 1, false);
+          if (on) { ptext(ctx, fmt(I), 106, 18, '#ffd166', 2, true); ptext(ctx, fmt(I), 166, 156, '#ffd166', 2, true); }
+        } else {
+          R(ctx, '#0a0820', 252, 76, 16, 28); R(ctx, '#ff9f43', 254, 78, 12, 24); for (let k = 0; k < 4; k++) R(ctx, '#0a0820', 254, 82 + k * 6, 12, 1);
+          dial(ctx, 120, 40, 12, I / 6, '#eef0ff', p.It / 6); ptext(ctx, 'A', 116, 56, '#eef0ff', 1, false);
+          ptext(ctx, on ? fmt(I) : '?', 140, 18, '#ffd166', 2, true);
+          if (on && Math.abs(I - p.It) < 0.08) { R(ctx, '#8fe3c0', 284, 20, 24, 12); ptext(ctx, 'OK', 288, 23, '#0a0820', 1, false); }
+        }
+      } else if (m === 'wire') {
+        [[60, 1], [130, 2]].forEach(([y, k]) => {
+          const len = 90 * k, I = on ? p.V / (p.R * k) : 0, P = loopPath(30, y - 20, 50 + len, y + 20);
+          wireRect(ctx, 30, y - 20, 50 + len, y + 20, '#5f6799');
+          R(ctx, '#c98a5b', 40, y + 17, len, 6);
+          drawFlow(ctx, P, t, I * 3, (x, yy) => x === 30 && yy > y - 12 && yy < y + 12);
+          battery(ctx, 30, y);
+          dial(ctx, 290, y, 11, I / 0.4); ptext(ctx, 'A', 286, y + 13, '#eef0ff', 1, false);
+          if (on) ptext(ctx, fmt(I), 270, y - 22, '#ffd166', 1, true);
+        });
+      } else if (m === 'rho') {
+        const L = p.LU > 0 ? p.LU : 0, R_ = 1.1e-6 * L / 2.2e-7, px = Math.min(250, L * 60);
+        R(ctx, '#5f6799', 20, 70, 24, 40); disc(ctx, '#c98a5b', 32, 90, 10);
+        R(ctx, '#c98a5b', 44, 88, px * Math.min(1, on ? t / 1.2 : 0), 4);
+        for (let x = 0; x <= 4; x++) { R(ctx, '#9f99d8', 44 + x * 60, 96, 1, 4); ptext(ctx, String(x), 42 + x * 60, 102, '#9f99d8', 1, false); }
+        ptext(ctx, 'm', 290, 102, '#9f99d8', 1, false);
+        dial(ctx, 160, 145, 16, (on ? R_ : 0) / 20, '#eef0ff', p.Rt / 20);
+        if (on && t > 1.2) ptext(ctx, fmt(R_, 1), 186, 140, '#ffd166', 2, true);
+      } else if (m === 'heat') {
+        const k = on ? Math.min(1, t / 2.5) : 0, Q = p.V * p.I * p.T * k;
+        R(ctx, '#0a0820', 50, 60, 120, 90); R(ctx, '#2c5aa0', 54, 80, 112, 66);
+        for (let i = 0; i < 6; i++) R(ctx, k > 0 ? (Math.floor(now * 8 + i) % 2 ? '#ff4d5e' : '#ff9f43') : '#5f6799', 70 + i * 14, 120, 8, 4);
+        if (k > 0) for (let i = 0; i < 8; i++) R(ctx, '#cfe8ff88', 62 + (i * 37) % 100, 80 + ((now * 30 + i * 17) % 60), 2, 2);
+        ptext(ctx, String(Math.round(p.T * k)), 70, 30, '#eef0ff', 2, true);
+        barMeter(ctx, 230, 20, 140, Q, 40000, p.QU);
+        ptext(ctx, 'J', 252, 150, '#9f99d8', 1, false);
+      } else if (m === 'induct') {
+        // 0〜1.2 s 近づける，1.2〜2.8 s 止める，2.8〜4.0 s 遠ざける
+        const xm = t < 1.2 ? 20 + 135 * (t / 1.2) : t < 2.8 ? 155 : t < 4 ? 155 - 135 * ((t - 2.8) / 1.2) : 20;
+        const phi = x => 1 / (1 + Math.pow((x + 40 - 195) / 22, 2));
+        const emf = on ? -(phi(xm) - phi(this.prevX ?? xm)) / Math.max(dt, 1e-3) * 2.2 : 0; this.prevX = xm;
+        this.emf = (this.emf || 0) * 0.6 + emf * 0.4;
+        R(ctx, '#0a0820', 168, 66, 56, 48); R(ctx, '#211b52', 170, 68, 52, 44);
+        R(ctx, '#ff4d5e', xm + 20, 82, 20, 16); R(ctx, '#4a7cf0', xm, 82, 20, 16); ptext(ctx, 'N', xm + 28, 86, '#eef0ff', 1, false);
+        for (let i = 0; i < 8; i++) R(ctx, '#c98a5b', 172 + i * 6, 64, 3, 52);
+        line(ctx, '#9aa3d6', 196, 116, 196, 150); line(ctx, '#9aa3d6', 196, 150, 260, 150);
+        galvo(ctx, 260, 140, 14, this.emf);
+        if (Math.abs(this.emf) > 0.05) for (let i = 0; i < 4; i++) { const yy = 72 + ((now * 40 * Math.sign(this.emf) + i * 11) % 44 + 44) % 44; R(ctx, '#66d4ff', 176 + i * 12, yy, 2, 2); }
+      } else if (m === 'grid' || m === 'gridloss') {
+        const rows = m === 'grid' ? [[55, 10, 200], [130, 1, 2]] : [[95, 10, 200]];
+        rows.forEach(([y, I, loss], j) => {
+          R(ctx, '#4c4690', 14, y - 16, 30, 32); for (let k = 0; k < 3; k++) R(ctx, '#9aa3d6', 18 + k * 9, y - 24, 4, 8);
+          const P = loopPath(44, y - 4, 250, y + 4); R(ctx, on ? `rgb(${Math.round(90 + 160 * Math.min(1, loss / 200) * Math.min(1, t))},60,90)` : '#5f6799', 44, y - 5, 206, 2); R(ctx, '#5f6799', 44, y + 4, 206, 2);
+          if (on) drawFlow(ctx, P, t, I / 3);
+          for (let k = 0; k < 4; k++) { R(ctx, '#3b3566', 254 + k * 14, y - 18 + (k % 2) * 6, 12, 34 - (k % 2) * 6); for (let w = 0; w < 4; w++) R(ctx, on ? '#ffd166' : '#211b52', 257 + k * 14, y - 14 + (k % 2) * 6 + w * 7, 3, 3); }
+        });
+        if (m === 'gridloss') { barMeter(ctx, 150, 120, 56, on ? 200 * Math.min(1, t / 1.2) : 0, 400, p.LU, '#ff9f43'); ptext(ctx, 'W', 172, 170, '#9f99d8', 1, false); }
+      } else if (m === 'scope') {
+        R(ctx, '#0a0820', 20, 20, 280, 140); R(ctx, '#0e2a24', 24, 24, 272, 132);
+        for (let i = 0; i <= 6; i++) R(ctx, '#1f5a4c', 24 + i * 45, 24, 1, 132); R(ctx, '#1f5a4c', 24, 90, 272, 1);
+        const k = on ? Math.min(1, t / 1.5) : 1, sx = 45 / 0.01;
+        for (let x = 0; x < 270 * k; x++) { const tt = x / sx; R(ctx, '#8fe3c0', 24 + x, 90 - Math.sin(2 * Math.PI * p.f * tt) * 50, 2, 2); }
+        if (p.TU > 0) for (let n = 0; n * p.TU * sx <= 272; n++) R(ctx, '#ffd166', 24 + n * p.TU * sx, 30, 2, 120);
+      } else if (m === 'trans') {
+        R(ctx, '#5f6799', 110, 40, 100, 100); R(ctx, '#17143a', 126, 56, 68, 68);
+        for (let i = 0; i < 10; i++) R(ctx, '#c98a5b', 102, 50 + i * 8, 24, 3);
+        const n2 = p.N2U > 0 ? Math.max(1, Math.min(30, Math.round(p.N2U / 10))) : 0;
+        for (let i = 0; i < n2; i++) R(ctx, '#c98a5b', 194, 44 + i * (90 / Math.max(n2, 1)), 24, 2);
+        R(ctx, '#9aa3d6', 40, 60, 62, 2); R(ctx, '#9aa3d6', 40, 120, 62, 2); ptext(ctx, '100V', 48, 84, '#eef0ff', 1, false);
+        const v2 = p.N2U > 0 ? p.V1 * p.N2U / p.N1 : 0, good = Math.abs(v2 - p.Vt) <= 0.1;
+        R(ctx, '#9aa3d6', 218, 60, 40, 2); R(ctx, '#9aa3d6', 218, 120, 40, 2);
+        R(ctx, '#0a0820', 256, 56, 44, 68); R(ctx, '#3b3566', 258, 58, 40, 64);
+        if (on) { R(ctx, good ? '#8fe3c0' : v2 > p.Vt ? '#ff4d5e' : '#5f6799', 266, 68, 24, 24); if (v2 > p.Vt + 0.1 && Math.floor(now * 10) % 2) for (let k = 0; k < 5; k++) R(ctx, '#ffd166', 262 + k * 7, 50 - k % 2 * 4, 2, 4); }
+        if (on) ptext(ctx, fmt(v2, 1), 262, 100, '#ffd166', 1, true);
+      } else if (m === 'coulomb') {
+        const row = (y, d, a) => { chargeDot(ctx, 160 - d / 2, y, 1); chargeDot(ctx, 160 + d / 2, y, 1); arrow(ctx, '#ff4d5e', 160 - d / 2 - 8, y, 160 - d / 2 - 8 - a, y, 4); arrow(ctx, '#ff4d5e', 160 + d / 2 + 8, y, 160 + d / 2 + 8 + a, y, 4); };
+        row(55, 80, 48);
+        if (on) { const d = 80 + 80 * Math.min(1, t / 2); row(130, d, 48 * Math.pow(80 / d, 2)); ptext(ctx, d >= 159 ? '1/4' : '', 150, 152, '#ffd166', 2, true); }
+        else { R(ctx, '#3b3566', 60, 129, 200, 2); }
+      } else if (m === 'plates' || m === 'efm' || m === 'accel') {
+        R(ctx, '#ff4d5e', 56, 20, 6, 140); R(ctx, '#4a7cf0', 258, 20, 6, 140); ptext(ctx, '+', 44, 20, '#ff4d5e', 2, false);
+        for (let y = 36; y < 160; y += 24) { for (let x = 70; x < 250; x += 30) arrow(ctx, '#5f6799', x, y, x + 14, y, 3); }
+        if (m === 'plates') {
+          [100, 140, 180, 220].forEach((x, i) => { for (let y = 22; y < 158; y += 6) R(ctx, '#9f99d8', x, y, 1, 3); ptext(ctx, String(80 - i * 20), x - 4, 162, '#9f99d8', 1, false); });
+          ptext(ctx, '100', 48, 164, '#ff4d5e', 1, false); ptext(ctx, '0', 258, 164, '#66d4ff', 1, false);
+          const xs = [80, 160, 240], k = on ? Math.min(2, Math.floor(t / 1.2)) : -1;
+          if (k >= 0) { const x = xs[k], y = 96; chargeDot(ctx, x, y, 1, 5); arrow(ctx, '#ff4d5e', x + 8, y, x + 38, y, 4); for (let j = 0; j < k; j++) { ctx.globalAlpha = 0.35; chargeDot(ctx, xs[j], y, 1, 5); arrow(ctx, '#ff4d5e', xs[j] + 8, y, xs[j] + 38, y, 4); ctx.globalAlpha = 1; } }
+        } else if (m === 'efm') {
+          disc(ctx, '#ffd166', 160, 96, 4); line(ctx, '#ffd166', 160, 96, 160, 150);
+          barMeter(ctx, 290, 20, 140, on ? 5000 * Math.min(1, t / 1.2) : 0, 10000, p.EU);
+        } else {
+          const k = on ? Math.min(1, Math.pow(t / 1.8, 2)) : 0, x = 252 - 186 * k;
+          chargeDot(ctx, x, 96, -1, 5); if (on && k < 1) arrow(ctx, '#66d4ff', x - 8, 96, x - 20, 96, 3);
+          barMeter(ctx, 290, 20, 140, 1.6 * k, 3.2, p.KU, '#66d4ff');
+        }
+      } else if (m === 'gauge') {
+        chargeDot(ctx, 90, 100, 1, 8); chargeDot(ctx, 220, 100, 1, 8);
+        R(ctx, '#9aa3d6', 90, 108, 1, 40); R(ctx, '#9aa3d6', 60, 148, 200, 2);
+        const k = on ? Math.min(1, t / 1.2) : 0; arrow(ctx, '#ff4d5e', 232, 100, 232 + 40 * k, 100, 4);
+        barMeter(ctx, 290, 20, 140, 0.4 * k, 1.0, p.FU);
+      } else if (m === 'cap' || m === 'capq' || m === 'capS' || m === 'capU') {
+        const gap = m === 'cap' ? (on ? 30 + 30 * Math.min(1, t / 1.5) : 30) : m === 'capS' ? 10 : 30; this.gap = gap;
+        const x1 = 160 - gap / 2, x2 = 160 + gap / 2;
+        wireRect(ctx, 40, 40, 280, 140, '#5f6799'); battery(ctx, 40, 90);
+        R(ctx, '#ff4d5e', x1 - 4, 40, 4, 80); R(ctx, '#4a7cf0', x2, 40, 4, 80);
+        R(ctx, '#17143a', x1 + 1, 39, x2 - x1 - 2, 3);
+        const full = m === 'cap' ? Math.round(12 * 30 / gap) : m === 'capU' ? Math.round(12 * (1 - (on ? Math.min(1, t / 2) : 0))) : 12, n = on || m !== 'capq' ? full : 0;
+        for (let i = 0; i < n; i++) { const y = 44 + i * (72 / 12); ptext(ctx, '+', x1 - 12, y, '#ff4d5e', 1, false); R(ctx, '#66d4ff', x2 + 7, y + 2, 4, 1); }
+        if (m === 'cap' && on && t < 1.6) for (let k = 0; k < 4; k++) { const s = ((t * 2 + k / 4) % 1); R(ctx, '#ff4d5e', x1 - 60 * s - 4, 40, 2, 2); }
+        for (let y = 50; y < 116; y += 12) for (let x = x1 + 3; x < x2 - 3; x += 6) R(ctx, '#ffd16666', x, y, 3, 1);
+        if (m === 'capq') barMeter(ctx, 290, 20, 140, on ? 24 * Math.min(1, t / 1.2) : 0, 40, p.QU);
+        if (m === 'capS') { ptext(ctx, '1.0', 150, 146, '#9f99d8', 1, false); barMeter(ctx, 290, 20, 140, on ? 885 * Math.min(1, t / 1.2) : 0, 1200, p.CU); }
+        if (m === 'capU') {
+          const k = on ? Math.min(1, t / 2) : 0; disc(ctx, '#9aa3d6', 230, 60, 8); line(ctx, '#0a0820', 230, 60, 230 + Math.cos(t * 12) * 6, 60 + Math.sin(t * 12) * 6);
+          R(ctx, '#9aa3d6', 238, 60, 20, 1); R(ctx, '#9aa3d6', 257, 60, 1, 60 - 40 * k); R(ctx, '#ff9f43', 250, 120 - 40 * k, 14, 12);
+          barMeter(ctx, 290, 20, 140, 0.010 * k, 0.025, p.UU);
+        }
+      } else if (m === 'capcomb') {
+        wireRect(ctx, 40, 30, 280, 150, '#5f6799'); battery(ctx, 40, 90); R(ctx, '#5f6799', 120, 30, 2, 120); R(ctx, '#5f6799', 220, 30, 2, 120);
+        [[120, true], [220, on]].forEach(([x, live]) => {
+          R(ctx, '#17143a', x - 1, 80, 4, 20); R(ctx, '#ff4d5e', x - 10, 78, 20, 3); R(ctx, '#4a7cf0', x - 10, 99, 20, 3);
+          if (live) for (let i = 0; i < 6; i++) { R(ctx, '#ff4d5e', x - 9 + i * 3, 74, 2, 2); R(ctx, '#66d4ff', x - 9 + i * 3, 104, 2, 2); }
+        });
+        if (!on) { R(ctx, '#17143a', 200, 29, 20, 3); line(ctx, '#9aa3d6', 200, 30, 216, 22); }
+      } else if (m === 'field' || m === 'ampere') {
+        const cx = 160, cy = 92;
+        disc(ctx, '#0a0820', cx, cy, 9); disc(ctx, '#c98a5b', cx, cy, 7); disc(ctx, '#ffd166', cx, cy, 2);
+        const k = on ? Math.min(1, t / 1.2) : 0;
+        if (m === 'field') {
+          for (const r of [30, 55, 80]) { if (k > 0) { ctx.globalAlpha = 0.5 * k; ring(ctx, '#8fe3c0', cx, cy, r); ctx.globalAlpha = 1; }
+            for (let a = 0; a < 8; a++) {
+              const th = a / 8 * Math.PI * 2 + (r === 55 ? Math.PI / 8 : 0), x = cx + Math.cos(th) * r, y = cy + Math.sin(th) * r;
+              const tx = Math.sin(th), ty = -Math.cos(th), nx = 0, ny = -1;
+              let dx = nx + (tx - nx) * k, dy = ny + (ty - ny) * k; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+              disc(ctx, '#0a0820', x, y, 6); line(ctx, '#ff4d5e', x, y, x + dx * 5, y + dy * 5); line(ctx, '#eef0ff', x, y, x - dx * 5, y - dy * 5);
+            } }
+        } else {
+          ring(ctx, '#8fe3c0', cx, cy, 60); disc(ctx, '#ffd166', cx + 60, cy, 4); line(ctx, '#9f99d8', cx, cy, cx + 60, cy);
+          barMeter(ctx, 290, 20, 140, 1.0 * k, 3, p.BU);
+        }
+      } else if (m === 'force' || m === 'forceU') {
+        R(ctx, '#211b52', 70, 30, 180, 120); crossMarks(ctx, 70, 30, 250, 150);
+        const k = on ? Math.min(1, t / 1.0) : 0, dy = m === 'force' ? -22 * k : -8 * k, y = 112 + dy;
+        R(ctx, '#9aa3d6', 40, 20, 2, y - 20); R(ctx, '#9aa3d6', 280, 20, 2, y - 20); R(ctx, '#9aa3d6', 30, 18, 262, 3);
+        const P = loopPath(41, y - 2, 281, y + 2); R(ctx, '#c98a5b', 41, y - 2, 240, 4);
+        if (on) { for (let x = 60; x < 280; x += 34) chevron(ctx, '#ffd166', x + (t * 30) % 34, y - 1, 1, 0); for (let x = 50; x < 280; x += 12) R(ctx, '#66d4ff', x + 12 - (t * 24) % 12, y, 2, 2); arrow(ctx, '#ff4d5e', 160, y - 6, 160, y - 34, 5); }
+        if (m === 'forceU') barMeter(ctx, 296, 20, 140, 0.2 * k, 0.5, p.FU);
+      } else if (m === 'cyclo') {
+        R(ctx, '#211b52', 20, 10, 240, 160); crossMarks(ctx, 20, 10, 260, 170);
+        const sc = 600, r = 1.67e-27 * 1e6 / (1.6e-19 * 0.1), rp = r * sc, x0 = 80, y0 = 160;
+        const ru = p.rU > 0 ? p.rU * sc : null;
+        if (ru !== null) { R(ctx, '#ffd166', x0 - 10, y0 - 2 * ru - 4, 20, 8); }
+        const k = on ? Math.min(1, t / 2) : 0;
+        for (let i = 0; i <= 60 * k; i++) { const a = Math.PI * i / 60, x = x0 + Math.sin(a) * rp, y = y0 - rp + Math.cos(a) * rp; R(ctx, '#ff9f43', x, y, 2, 2); }
+        const a = Math.PI * k; chargeDot(ctx, x0 + Math.sin(a) * rp, y0 - rp + Math.cos(a) * rp, 1, 4);
+        R(ctx, '#9aa3d6', 20, y0 - 1, 60, 2);
+      } else if (m === 'lenz') {
+        const k = on ? Math.min(1, t / 2.4) : 0, xm = 20 + 90 * k;
+        R(ctx, '#211b52', 180, 56, 80, 68); for (let i = 0; i < 9; i++) R(ctx, '#c98a5b', 182 + i * 9, 52, 3, 76);
+        R(ctx, '#4a7cf0', xm, 80, 24, 20); R(ctx, '#ff4d5e', xm + 24, 80, 24, 20); ptext(ctx, 'N', xm + 34, 87, '#eef0ff', 1, false); ptext(ctx, 'S', xm + 9, 87, '#eef0ff', 1, false);
+        if (on && k < 1) {
+          for (let i = 0; i < 9; i++) { chevron(ctx, '#ffd166', 183 + i * 9, 120 - ((t * 40 + i * 7) % 64), 0, -1); R(ctx, '#66d4ff', 182 + i * 9, 58 + ((t * 32 + i * 5) % 64), 2, 2); }
+          ptext(ctx, 'N', 166, 84, '#ffd166', 2, true); arrow(ctx, '#8fe3c0', 250, 90, 200, 90, 4);
+          galvo(ctx, 290, 150, 12, 0.6);
+        } else { galvo(ctx, 290, 150, 12, 0); if (k >= 1) ptext(ctx, 'N', 166, 84, '#5f6799', 2, false); }
+      } else if (m === 'rail' || m === 'railm') {
+        R(ctx, '#211b52', 40, 40, 270, 100); crossMarks(ctx, 40, 40, 310, 140);
+        R(ctx, '#9aa3d6', 40, 50, 270, 3); R(ctx, '#9aa3d6', 40, 127, 270, 3);
+        R(ctx, '#0a0820', 30, 70, 20, 40); R(ctx, '#ff9f43', 32, 72, 16, 36);
+        const v = m === 'rail' ? (t > p.half ? 2 : 1) : 1, x = on ? 90 + (m === 'rail' ? (t <= p.half ? t * 40 : p.half * 40 + (t - p.half) * 80) : t * 60) : 90;
+        const xr = Math.min(300, x); R(ctx, '#c98a5b', xr - 2, 48, 5, 84);
+        if (on) {
+          for (let i = 0; i < 4; i++) { chevron(ctx, '#ffd166', xr, 124 - ((t * 50 * v + i * 18) % 72), 0, -1); R(ctx, '#66d4ff', xr - 1, 54 + ((t * 40 * v + i * 18) % 72), 2, 2); }
+          arrow(ctx, '#8fe3c0', xr + 6, 90, xr + 26, 90, 4);
+        }
+        if (m === 'rail') { const V = on ? p.V0 * v : 0; dial(ctx, 160, 160, 14, V / (p.V0 * 2.4)); if (on) ptext(ctx, v === 2 ? '2v' : 'v', xr + 8, 70, '#8fe3c0', 1, true); }
+        else barMeter(ctx, 296, 20, 140, on ? 0.6 * Math.min(1, t / 1.2) : 0, 1.2, p.VU);
+      } else if (m === 'faraday') {
+        R(ctx, '#211b52', 110, 50, 100, 80); for (let i = 0; i < 12; i++) R(ctx, '#c98a5b', 112 + i * 8, 46, 3, 88);
+        const k = on ? Math.min(1, t / 1.5) : 0;
+        for (let i = 0; i < 6 - Math.round(5 * k); i++) arrow(ctx, '#8fe3c0', 80, 60 + i * 12, 230, 60 + i * 12, 3);
+        disc(ctx, on ? '#ffe7a3' : '#5f6799', 60, 150, 8); line(ctx, '#9aa3d6', 68, 150, 110, 130);
+        barMeter(ctx, 290, 20, 140, on ? 6 * Math.min(1, t / 1.2) : 0, 12, p.VU);
+      } else if (m === 'emwave') {
+        R(ctx, '#9aa3d6', 20, 60, 3, 70); disc(ctx, '#ff4d5e', 21, 58, 3);
+        const lamPx = 3.0 * 30, k = on ? Math.min(1, t / 2) : 1, x1 = 24 + 270 * k;
+        for (let x = 24; x < x1; x += 2) { const ph = 2 * Math.PI * (x - 24) / lamPx - now * 2 * (on ? 1 : 0); R(ctx, '#ffd166', x, 95 - Math.sin(ph) * 26, 2, 2); R(ctx, '#66d4ff88', x, 95 - Math.sin(ph) * 10 * 0.6, 1, 1); }
+        R(ctx, '#3b3566', 24, 140, 270, 2); for (let m2 = 0; m2 <= 9; m2++) { R(ctx, '#9f99d8', 24 + m2 * 30, 138, 1, 6); ptext(ctx, String(m2), 22 + m2 * 30, 146, '#9f99d8', 1, false); }
+        ptext(ctx, 'm', 300, 146, '#9f99d8', 1, false);
+        if (p.lamU > 0) { const w = p.lamU * 30; R(ctx, '#ffd166', 24, 40, Math.min(270, w), 2); R(ctx, '#ffd166', 24, 36, 2, 10); if (w < 270) R(ctx, '#ffd166', 24 + w, 36, 2, 10); }
+      }
+    }
+  });
+}
+
+</script>
+<script>
+'use strict';
+
+/* ===================== 原子（放射線防護区画）のシミュレーション =====================
+   定数：h = 6.6×10⁻³⁴ J·s，1 eV = 1.6×10⁻¹⁹ J，電子の質量 9.1×10⁻³¹ kg，c = 3.0×10⁸ m/s．水素の準位 E_n = −13.6/n² eV */
+const H_PL = 6.6e-34, M_E = 9.1e-31;
+Object.assign(DIG, { 'Z': ['111', '001', '010', '100', '111'] });
+const nmCol = nm => nm < 400 ? '#b48cff' : nm < 450 ? '#7b5cff' : nm < 495 ? '#4a7cf0' : nm < 520 ? '#3cc6e0' : nm < 570 ? '#3fae7a' : nm < 590 ? '#e8d23a' : nm < 620 ? '#f08a3c' : '#e0485a';
+const RNG = seed => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+const NUC_ORDER = (() => { const r = RNG(11), a = Array.from({ length: 64 }, (_, i) => i); for (let i = 63; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; })();
+// 物質波の干渉じま：電子が当たる位置（しまの間隔 dx の cos² 分布）をあらかじめ作っておく
+function fringeHits(n, seed) {
+  const r = RNG(seed), out = [];
+  while (out.length < n) { const u = r() * 2 - 1, y = u * 60; const p = Math.pow(Math.cos(Math.PI * u * 3), 2) * Math.exp(-u * u * 1.2); if (r() < p) out.push([u, r()]); }
+  return out;
+}
+const HITS = fringeHits(700, 5);
+function axes(ctx, x0, y0, w, h) { R(ctx, '#9aa3d6', x0, y0, 1, h); R(ctx, '#9aa3d6', x0, y0 + h, w, 1); }
+
+function atomScene() {
+  return baseScene({
+    read() {
+      const p = this.p, m = this.mode, on = this.running || this.t > 0;
+      if (m === 'shield') return '<b>放射線の透過力</b><span>上：α線　中：β線　下：γ線</span><span>左から 紙，アルミニウム板，鉛板</span>';
+      if (m === 'decay') { const N = Math.round(64 * Math.pow(0.5, this.tdays() / 2)); return `<b>半減期 2 日の原子核（はじめ 64 個）</b><span>${fmt(this.tdays(), 1)} 日後</span><span>残り ${on ? N : 64} 個</span>`; }
+      if (m === 'decayM') return `<b>半減期 8.0 日のヨウ素131</b><span>24 日後に残る割合の予想 ${p.PU ?? '?'} %（黄色の線）</span>`;
+      if (m === 'bq') return `<b>半減期 30 年のセシウム137</b><span>はじめ 8000 Bq</span><span>予想：${p.YU ?? '?'} 年後に 1000 Bq（黄色の線）</span>`;
+      if (m === 'fission') return `<b>原子炉の出力</b><span>核分裂1回 3.2×10⁻¹¹ J</span><span>1秒間に 1.0×10¹⁹ 回</span><span>予想した出力 ${p.PU ?? '?'} ×10⁸ W（黄色の線）</span>`;
+      if (m === 'photo') return '<b>光電効果</b><span>上：明るい赤色の光</span><span>下：弱い紫外線</span><span>青い点：飛び出した電子</span>';
+      if (m === 'photo2') return '<b>紫外線の強さを変える</b><span>上：ふつうの強さ</span><span>下：2倍の強さ</span><span>右のメーター：いちばん速い電子の運動エネルギー</span>';
+      if (m === 'photon') return `<b>波長 500 nm の光</b><span>h = 6.6×10⁻³⁴ J·s，c = 3.0×10⁸ m/s</span><span>予想した光子のエネルギー ${p.EU ?? '?'} ×10⁻¹⁹ J（黄色の線）</span>`;
+      if (m === 'kmax') return `<b>光子 3.5 eV，仕事関数 2.3 eV</b><span>予想した最大運動エネルギー ${p.KU ?? '?'} eV（黄色の線）</span>`;
+      if (m === 'thresh') return `<b>振動数を少しずつ上げる</b><span>仕事関数 2.3 eV</span><span>予想した限界振動数 ${p.FU ?? '?'} ×10¹⁴ Hz（黄色の線）</span>`;
+      if (m === 'slit') return `<b>電子の二重スリット実験</b><span>電子は1個ずつ発射</span><span>電子の速さ ${p.fast ? '速い' : 'ふつう'}</span><span>スクリーンの点 ${on ? Math.min(HITS.length, Math.floor(this.t * 220)) : 0} 個</span>`;
+      if (m === 'egun') return `<b>電子銃</b><span>加速電圧 100 V</span><span>予想した速さ ${p.VU ?? '?'} ×10⁶ m/s（黄色の線）</span>`;
+      if (m === 'dbw') return `<b>速さ 7.3×10⁶ m/s の電子の物質波</b><span>目盛り：1目盛り 0.1×10⁻¹⁰ m</span><span>入力した波長 ${p.LU ?? '?'} ×10⁻¹⁰ m（黄色の印）</span>`;
+      if (m === 'ratio') return `<b>同じ速さの電子と陽子</b><span>予想：陽子の波長は電子の ${p.RU ?? '?'} 分の1（黄色の線）</span>`;
+      if (m === 'spec') return '<b>プリズムで光を分ける</b><span>上：白熱電球</span><span>下：水素の放電管</span>';
+      if (m === 'levels') return '<b>水素原子のエネルギー準位</b><span>E_n = −13.6/n² eV</span><span>赤：3 → 2，紫：2 → 1（紫外線）</span>';
+      if (m === 'lv') return `<b>n = ${p.from} → n = ${p.to}</b><span>E_n = −13.6/n² eV</span><span>予想した光子のエネルギー ${p.EU ?? '?'} eV（黄色の線）</span>`;
+      if (m === 'specline') return `<b>3 → 2 の光の波長</b><span>予想した波長 ${p.LU ?? '?'} nm（黄色の線）</span>`;
+      if (m === 'beta') return '<b>炭素14 の β⁻崩壊</b><span>赤：陽子，灰：中性子</span><span>青：電子，白：反ニュートリノ</span>';
+      if (m === 'massdef') return '<b>質量をくらべる</b><span>左：陽子2個＋中性子2個</span><span>右：ヘリウムの原子核</span>';
+      if (m === 'chain') return `<b>ウラン238（Z = 92）→ 鉛206（Z = 82）</b><span>α崩壊：Z −2，A −4</span><span>β⁻崩壊：Z ＋1，A そのまま</span><span>α崩壊 ${p.na ?? '?'} 回，β⁻崩壊 ${p.nb ?? '?'} 回</span>`;
+      if (m === 'mc2') return `<b>質量欠損 5.0×10⁻²⁹ kg</b><span>予想したエネルギー ${p.EU ?? '?'} ×10⁻¹² J（黄色の線）</span>`;
+      return '';
+    },
+    tdays() { return Math.min(4, (this.t / (this.dur || 3)) * 4); },
+    draw(dt) {
+      this.tick(dt);
+      const ctx = this.ctx, p = this.p, t = this.t, m = this.mode, on = this.running || t > 0, now = performance.now() / 1000;
+      emBg(ctx);
+      if (m === 'shield') {
+        [[30, '#ff4d5e', 122], [90, '#66d4ff', 182], [150, '#cfa8ff', 999]].forEach(([y, c, stop], k) => {
+          R(ctx, '#5f6799', 10, y - 8, 14, 16);
+          if (on) for (let i = 0; i < 9; i++) {
+            let x = 24 + ((t * 120 + i * 33) % 300);
+            if (x > stop) continue;
+            if (k === 2 && x > 242 && (i % 3)) continue;
+            R(ctx, c, x, y - 1, k === 2 ? 5 : 3, 3);
+          }
+        });
+        R(ctx, '#eef0ff', 122, 14, 3, 156); R(ctx, '#9aa3d6', 182, 14, 6, 156); R(ctx, '#3a3f5c', 240, 14, 14, 156); R(ctx, '#5f6799', 242, 14, 2, 156);
+      } else if (m === 'decay') {
+        const N = on ? Math.round(64 * Math.pow(0.5, this.tdays() / 2)) : 64;
+        for (let i = 0; i < 64; i++) { const alive = NUC_ORDER.indexOf(i) < N; disc(ctx, alive ? '#ff9f43' : '#3a3f5c', 24 + (i % 8) * 14, 30 + Math.floor(i / 8) * 14, 5); }
+        axes(ctx, 160, 24, 140, 120);
+        for (let d = 0; d <= 4; d++) { R(ctx, '#9f99d8', 160 + d * 35, 144, 1, 4); ptext(ctx, String(d), 158 + d * 35, 150, '#9f99d8', 1, false); }
+        [64, 32, 16].forEach(n => { R(ctx, '#3b3566', 160, 144 - n * 1.8, 140, 1); ptext(ctx, String(n), 142, 141 - n * 1.8, '#9f99d8', 1, false); });
+        const td = on ? this.tdays() : 0;
+        for (let x = 0; x <= td * 35; x++) { const n = 64 * Math.pow(0.5, x / 35 / 2); R(ctx, '#ff9f43', 160 + x, 144 - n * 1.8, 2, 2); }
+      } else if (m === 'decayM' || m === 'bq') {
+        const isB = m === 'bq', T = isB ? 30 : 8, tmax = isB ? 120 : 32, sx = 250 / tmax, top = isB ? 8000 : 100, sy = 120 / top;
+        axes(ctx, 40, 20, 260, 120);
+        for (let d = 0; d <= tmax; d += T) { R(ctx, '#9f99d8', 40 + d * sx, 140, 1, 4); ptext(ctx, String(d), 36 + d * sx, 148, '#9f99d8', 1, false); }
+        const k = on ? Math.min(1, t / 1.6) : 0;
+        for (let x = 0; x <= 250 * k; x++) { const v = top * Math.pow(0.5, x / sx / T); R(ctx, '#ff9f43', 40 + x, 140 - v * sy, 2, 2); }
+        if (isB) { R(ctx, '#3b3566', 40, 140 - 1000 * sy, 260, 1); ptext(ctx, '1000', 8, 136 - 1000 * sy, '#9f99d8', 1, false); if (p.YU > 0) R(ctx, '#ffd166', 40 + p.YU * sx, 20, 2, 120); }
+        else { R(ctx, '#3b3566', 40 + 24 * sx, 20, 1, 120); if (p.PU !== null && p.PU !== undefined) R(ctx, '#ffd166', 40, 140 - p.PU * sy, 260, 2); }
+      } else if (m === 'fission') {
+        const k = on ? Math.min(1, t / 1.0) : 0;
+        if (k < 0.5) { disc(ctx, '#ff9f43', 110, 90, 18); R(ctx, '#9aa3d6', 20 + 160 * k, 89, 4, 3); }
+        else { const s = (k - 0.5) * 80; disc(ctx, '#ff9f43', 110 - s, 80 - s * 0.4, 12); disc(ctx, '#ffd166', 110 + s, 100 + s * 0.4, 11); for (let i = 0; i < 3; i++) R(ctx, '#9aa3d6', 110 + Math.cos(i * 2.1) * s * 1.5, 90 + Math.sin(i * 2.1) * s * 1.5, 4, 3); ctx.globalAlpha = 0.4 * (1 - k) + 0.1; disc(ctx, '#ffffff', 110, 90, 30); ctx.globalAlpha = 1; }
+        barMeter(ctx, 290, 20, 140, on ? 3.2 * Math.min(1, t / 1.4) : 0, 6, p.PU);
+      } else if (m === 'photo' || m === 'photo2') {
+        const rows = m === 'photo' ? [[45, '#e0485a', 14, false], [130, '#b48cff', 3, true]] : [[45, '#b48cff', 3, true], [130, '#b48cff', 6, true]];
+        rows.forEach(([y, c, n, ej], j) => {
+          R(ctx, '#5f6799', 12, y - 12, 22, 24); R(ctx, c, 34, y - 4, 4, 8);
+          R(ctx, '#9aa3d6', 150, y - 26, 8, 52);
+          if (on) {
+            for (let i = 0; i < n; i++) { const x = 40 + ((t * 160 + i * (110 / n)) % 110); R(ctx, c, x, y - 6 + (i * 7) % 12, 3, 3); }
+            if (ej) for (let i = 0; i < n; i++) { const ph = (t * 1.3 + i / n) % 1, sp = m === 'photo2' ? 1 : (0.6 + 0.4 * ((i * 37) % 10) / 10); R(ctx, '#66d4ff', 160 + ph * 120 * sp, y - 14 + (i * 11) % 28, 3, 3); }
+          }
+          if (m === 'photo2') barMeter(ctx, 292, y - 34, 68, on ? 1.2 : 0, 2, null, '#66d4ff');
+        });
+      } else if (m === 'photon' || m === 'kmax' || m === 'thresh') {
+        R(ctx, '#9aa3d6', 150, 40, 8, 100);
+        const c = m === 'photon' ? '#3fae7a' : '#b48cff';
+        if (m === 'thresh') {
+          const k = on ? Math.min(1, t / 2) : 0, f = 2 + 8 * k, f0 = 2.3 * 1.6e-19 / H_PL / 1e14;
+          axes(ctx, 20, 150, 120, 0); for (let v = 2; v <= 10; v += 2) { R(ctx, '#9f99d8', 20 + (v - 2) * 15, 148, 1, 4); ptext(ctx, String(v), 18 + (v - 2) * 15, 156, '#9f99d8', 1, false); }
+          R(ctx, '#ff9f43', 20 + (f - 2) * 15, 140, 3, 8);
+          if (p.FU > 0) R(ctx, '#ffd166', 20 + (p.FU - 2) * 15, 120, 2, 30);
+          for (let i = 0; i < 6; i++) R(ctx, f < 4.5 ? '#e0485a' : f < 6 ? '#4a7cf0' : '#b48cff', 40 + ((now * 160 + i * 18) % 108), 70 + (i * 7) % 30, 3, 3);
+          if (f >= f0) for (let i = 0; i < 5; i++) { const ph = (now * 1.2 + i / 5) % 1; R(ctx, '#66d4ff', 160 + ph * 110 * Math.sqrt(Math.max(0.05, f - f0) / 4), 60 + (i * 13) % 60, 3, 3); }
+        } else {
+          for (let i = 0; i < 6; i++) R(ctx, c, 30 + ((now * 140 + i * 20) % 118), 70 + (i * 7) % 30, 3, 3);
+          if (m === 'kmax' && on) for (let i = 0; i < 4; i++) { const ph = (now * 1.2 + i / 4) % 1; R(ctx, '#66d4ff', 160 + ph * 100, 60 + (i * 13) % 60, 3, 3); }
+          if (m === 'photon') barMeter(ctx, 290, 20, 140, on ? 3.96 * Math.min(1, t / 1.2) : 0, 8, p.EU);
+          else { R(ctx, '#0a0820', 200, 20, 60, 130); R(ctx, '#3b3566', 214, 150 - 3.5 * 30, 12, 3.5 * 30); R(ctx, '#ff9f43', 230, 150 - 2.3 * 30, 12, 2.3 * 30); barMeter(ctx, 290, 20, 140, on ? 1.2 * Math.min(1, t / 1.2) : 0, 4, p.KU, '#66d4ff'); }
+        }
+      } else if (m === 'slit') {
+        R(ctx, '#5f6799', 10, 82, 20, 16); R(ctx, '#9aa3d6', 90, 20, 4, 140); R(ctx, '#17143a', 90, 80, 4, 6); R(ctx, '#17143a', 90, 94, 4, 6);
+        R(ctx, '#0a0820', 250, 20, 50, 140);
+        const n = on ? Math.min(HITS.length, Math.floor(t * 220)) : 0, sc = p.fast ? 0.55 : 1;
+        for (let i = 0; i < n; i++) { const [u, r] = HITS[i]; R(ctx, '#66d4ff', 252 + r * 46, 90 + u * 60 * sc, 1, 1); }
+        if (on) { const ph = (t * 3) % 1; R(ctx, '#66d4ff', 30 + ph * 220, 89, 2, 2); }
+      } else if (m === 'egun') {
+        R(ctx, '#4a7cf0', 60, 30, 6, 120); R(ctx, '#ff4d5e', 220, 30, 6, 120);
+        const k = on ? Math.min(1, Math.pow(t / 1.6, 2)) : 0; chargeDot(ctx, 70 + 145 * k, 90, -1, 5);
+        barMeter(ctx, 290, 20, 140, 5.93 * k ** 0.5, 10, p.VU, '#66d4ff');
+      } else if (m === 'dbw') {
+        const lamPx = 0.9935 * 120, k = on ? Math.min(1, t / 1.5) : 1;
+        for (let x = 20; x < 20 + 280 * k; x++) { const env = Math.exp(-Math.pow((x - 160) / 110, 2)); R(ctx, '#66d4ff', x, 90 - Math.sin(2 * Math.PI * (x - 20) / lamPx - now * 3) * 30 * env, 2, 2); }
+        R(ctx, '#3b3566', 20, 140, 280, 1); for (let i = 0; i <= 20; i++) R(ctx, '#9f99d8', 20 + i * 12, i % 10 ? 140 : 136, 1, i % 10 ? 3 : 8);
+        ptext(ctx, '0', 18, 148, '#9f99d8', 1, false); ptext(ctx, '1', 138, 148, '#9f99d8', 1, false); ptext(ctx, '2', 258, 148, '#9f99d8', 1, false);
+        if (p.LU > 0) { const w = Math.min(270, p.LU * 120); R(ctx, '#ffd166', 20, 40, w, 2); R(ctx, '#ffd166', 20, 36, 2, 10); R(ctx, '#ffd166', 20 + w, 36, 2, 10); }
+      } else if (m === 'ratio') {
+        for (let x = 20; x < 240; x++) R(ctx, '#66d4ff', x, 60 - Math.sin(2 * Math.PI * (x - 20) / 90) * 20, 2, 2);
+        for (let x = 20; x < 240; x++) R(ctx, '#ff9f43', x, 130 + ((x % 2) ? 1 : -1), 2, 2);
+        barMeter(ctx, 290, 20, 140, on ? 1835 * Math.min(1, t / 1.2) : 0, 2500, p.RU);
+      } else if (m === 'spec') {
+        [[50, false], [125, true]].forEach(([y, lines]) => {
+          disc(ctx, lines ? '#cfa8ff' : '#ffe7a3', 24, y, 8);
+          ctx.globalAlpha = 0.4; R(ctx, '#ffffff', 32, y - 2, 70, 4); ctx.globalAlpha = 1;
+          R(ctx, '#9aa3d6', 102, y - 14, 1, 28); line(ctx, '#9aa3d6', 102, y - 14, 122, y + 14); line(ctx, '#9aa3d6', 102, y + 14, 122, y + 14);
+          R(ctx, '#0a0820', 140, y - 18, 170, 36);
+          const show = !lines || on;
+          if (show) {
+            if (!lines) for (let x = 0; x < 160; x++) R(ctx, nmCol(380 + x * 2), 145 + x, y - 14, 1, 28);
+            else [410, 434, 486, 656].forEach(nm => R(ctx, nmCol(nm), 145 + (nm - 380) / 2, y - 14, 2, 28));
+          }
+        });
+      } else if (m === 'levels' || m === 'lv') {
+        const Ey = e => 150 + e * 9.5;
+        [1, 2, 3, 4, 5].forEach(n => { const e = -13.6 / n / n; R(ctx, '#9aa3d6', 40, Ey(e), 150, 1); ptext(ctx, String(n), 28, Ey(e) - 2, '#9f99d8', 1, false); });
+        R(ctx, '#5f6799', 40, Ey(0), 150, 1);
+        const tr = m === 'levels' ? [[3, 2, '#e0485a', 0], [2, 1, '#b48cff', 1.4]] : [[p.from, p.to, '#ffd166', 0]];
+        tr.forEach(([a, b, c, t0]) => {
+          const k = on ? Math.max(0, Math.min(1, (t - t0) / 1.0)) : 0, ya = Ey(-13.6 / a / a), yb = Ey(-13.6 / b / b), x = 80 + (a + b) * 12;
+          R(ctx, c, x, ya, 2, (yb - ya) * k);
+          if (k >= 1) for (let i = 0; i < 12; i++) R(ctx, c, x + 8 + ((now * 60 + i * 9) % 110), yb - 6 + Math.sin((now * 60 + i * 9) * 0.3) * 3, 2, 2);
+        });
+        if (m === 'lv') { const de = 13.6 / p.to / p.to - 13.6 / p.from / p.from; barMeter(ctx, 290, 20, 140, on ? de * Math.min(1, t / 1.2) : 0, 4, p.EU); }
+      } else if (m === 'specline') {
+        R(ctx, '#0a0820', 20, 50, 280, 60);
+        for (let x = 0; x < 280; x++) { ctx.globalAlpha = 0.25; R(ctx, nmCol(380 + x * (320 / 280)), 20 + x, 52, 1, 56); } ctx.globalAlpha = 1;
+        const X = nm => 20 + (nm - 380) * 280 / 320;
+        if (on) R(ctx, nmCol(655), X(655), 52, 3, 56);
+        for (let nm = 400; nm <= 700; nm += 50) { R(ctx, '#9f99d8', X(nm), 112, 1, 5); ptext(ctx, String(nm), X(nm) - 6, 120, '#9f99d8', 1, false); }
+        if (p.LU > 0) R(ctx, '#ffd166', X(p.LU), 40, 2, 76);
+      } else if (m === 'beta') {
+        const k = on ? Math.min(1, t / 1.5) : 0, cx = 120, cy = 90;
+        const ps = []; for (let i = 0; i < 14; i++) { const a = i * 2.4, r = 6 + (i % 4) * 4; ps.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, i < 6 ? 'p' : 'n']); }
+        ps.forEach(([x, y, s], i) => disc(ctx, s === 'p' || (i === 13 && k > 0.3) ? '#ff4d5e' : '#9aa3d6', x, y, 4));
+        if (k > 0.3) { const s = (k - 0.3) * 200; R(ctx, '#66d4ff', cx + 20 + s, cy - 10 - s * 0.2, 4, 4); R(ctx, '#eef0ff', cx + 20 + s * 0.8, cy + 10 + s * 0.3, 2, 2); }
+        ptext(ctx, 'Z', 220, 40, '#eef0ff', 2, false); ptext(ctx, k > 0.3 ? '7' : '6', 240, 40, k > 0.3 ? '#ffd166' : '#eef0ff', 2, false);
+        ptext(ctx, 'A', 220, 70, '#eef0ff', 2, false); ptext(ctx, '14', 240, 70, '#eef0ff', 2, false);
+      } else if (m === 'massdef') {
+        const k = on ? Math.min(1, t / 1.5) : 0, tilt = 10 * k;
+        R(ctx, '#9aa3d6', 158, 60, 4, 90); R(ctx, '#9aa3d6', 120, 150, 80, 4);
+        line(ctx, '#eef0ff', 80, 60 + tilt, 240, 60 - tilt);
+        const ly = 60 + tilt, ry = 60 - tilt;
+        R(ctx, '#5f6799', 60, ly + 10, 40, 3); R(ctx, '#5f6799', 220, ry + 10, 40, 3);
+        disc(ctx, '#ff4d5e', 66, ly + 2, 4); disc(ctx, '#ff4d5e', 76, ly + 2, 4); disc(ctx, '#9aa3d6', 86, ly + 2, 4); disc(ctx, '#9aa3d6', 96, ly + 2, 4);
+        disc(ctx, '#ff4d5e', 236, ry + 2, 4); disc(ctx, '#9aa3d6', 244, ry + 2, 4); disc(ctx, '#9aa3d6', 236, ry - 5, 4); disc(ctx, '#ff4d5e', 244, ry - 5, 4);
+        if (k > 0.6) for (let i = 0; i < 8; i++) { const a = i * 0.8 + now * 2; R(ctx, '#ffd166', 240 + Math.cos(a) * 22, ry - 2 + Math.sin(a) * 16, 2, 2); }
+      } else if (m === 'chain') {
+        const X = z => 30 + (z - 75) * 15, Y = a => 150 - (a - 204) * 3.6;
+        axes(ctx, 30, 20, 270, 130);
+        for (let z = 76; z <= 92; z += 2) { R(ctx, '#9f99d8', X(z), 150, 1, 3); ptext(ctx, String(z), X(z) - 4, 156, '#9f99d8', 1, false); }
+        for (let a = 206; a <= 238; a += 8) ptext(ctx, String(a), 4, Y(a) - 2, '#9f99d8', 1, false);
+        R(ctx, '#ffd166', X(82) - 3, Y(206) - 3, 7, 7); disc(ctx, '#ff9f43', X(92), Y(238), 4);
+        const na = p.na ?? 0, nb = p.nb ?? 0, steps = []; let z = 92, a = 238;
+        for (let i = 0; i < na; i++) { steps.push([z, a, z - 2, a - 4, '#ff4d5e']); z -= 2; a -= 4; }
+        for (let i = 0; i < nb; i++) { steps.push([z, a, z + 1, a, '#66d4ff']); z += 1; }
+        const k = on ? Math.min(steps.length, t * 8) : 0;
+        steps.forEach(([z0, a0, z1, a1, c], i) => { if (i < k) { line(ctx, c, X(z0), Y(a0), X(z1), Y(a1)); disc(ctx, c, X(z1), Y(a1), 2); } });
+      } else if (m === 'mc2') {
+        const k = on ? Math.min(1, t / 1.2) : 0;
+        R(ctx, '#9aa3d6', 100 - 20 * (1 - k), 80, 40 * (1 - k) + 2, 20 * (1 - k) + 2);
+        ctx.globalAlpha = 0.5 * k; disc(ctx, '#ffd166', 110, 90, 10 + 30 * k); ctx.globalAlpha = 1;
+        barMeter(ctx, 290, 20, 140, 4.5 * k, 9, p.EU);
+      }
+    }
+  });
+}
+
+</script>
+<script>
+'use strict';
+
 /* ===================== 各ステージの台本・問題データ =====================
    文章や数値だけを直したいときは，このファイルを編集してください． */
 const STAGE_DATA = {
@@ -3932,6 +4573,475 @@ Object.assign(STAGE_DATA, {
     outro: [
       ['nova', '干渉計室の訓練は修了だ．'],
       ['sora', '波長ってこんなに小さいのに，しまを見れば測れるんだね！']
+    ]
+  }
+});
+
+/* ===================== 電磁気（電源区画）の台本と選択問題 =====================
+   黄色の矢印は電流の向き，青い点は電子の流れ（電流と逆向き）．力の向きは「フレミングの左手の法則」と「右ねじ（ベクトル）」の両方で説明する． */
+Object.assign(STAGE_DATA, {
+  ohm: {
+    intro: [
+      ['nova', 'ここは電源区画の配電室だ．電池と豆電球をつないだ回路で，豆電球の前（A₁）と後ろ（A₂）に電流計を入れてある．'],
+      ['nova', '黄色の矢印は電流の向き，青い点は電子の動きだ．電子は負の電荷をもつので，電流とは逆向きに動く．'],
+      ['sora', '電流は豆電球で使われるから，豆電球の後ろの A₂ は小さくなるはず！'],
+      ['nova', 'どうなるか予想しよう．']
+    ],
+    predictQ: '豆電球の前の電流計 A₁ と，後ろの電流計 A₂ の値をくらべると？',
+    predictOpts: [
+      { t: 'A₂ の方が小さい（豆電球で電流が使われる）', mis: 'current_consumed' },
+      { t: 'A₁ と A₂ は同じ', ok: true },
+      { t: 'A₂ は 0 になる（豆電球ですべて使われる）', mis: 'current_used_up' }
+    ],
+    afterDemo1: [
+      ['sora', 'A₁ も A₂ も同じ値だ！ 電流は減ってない……．'],
+      ['nova', '枝分かれのない回路では，電流はどこでも同じ大きさだ．電子は回路を一周して，電池にもどってくる．']
+    ],
+    explainQ: 'では，豆電球で「使われている」ものは何だろう？',
+    explainOpts: [
+      { t: '電流（電荷）そのもの', mis: 'current_consumed', why: '電荷は消えたり生まれたりしない．A₁ と A₂ の値が同じことからも，電流が減っていないことがわかる．' },
+      { t: '電荷が運んでいる電気エネルギー', ok: true, why: '正しい．電池が電荷にエネルギーを与え，豆電球でそのエネルギーが光や熱に変わる．使われるのはエネルギーで，電荷は回路を回り続ける．' },
+      { t: '電子の数（電子が豆電球に吸いこまれる）', mis: 'electron_lost', why: '電子は豆電球に吸いこまれない．電子は導線の中を動き続け，電池にもどる．' }
+    ],
+    twistIntro: [
+      ['nova', '次は導線の抵抗だ．同じ材料・同じ太さの導線で，長さだけを2倍にする．'],
+      ['sora', '長い方が，電気が勢いをつけて流れやすくなるんじゃない？']
+    ],
+    twistQ: '同じ材料・同じ太さの導線で，長さを2倍にすると，抵抗は？',
+    twistOpts: [
+      { t: '半分になる', mis: 'long_less_resistance' },
+      { t: '2倍になる', ok: true },
+      { t: '変わらない', mis: 'length_no_effect' }
+    ],
+    afterDemo2: [
+      ['sora', '長い導線の方が，電流が半分になった！ 抵抗が2倍ってことだね．'],
+      ['nova', '抵抗は長さ L に比例し，断面積 S に反比例する．R = ρL/S だ．ρ は抵抗率といい，材料で決まる．']
+    ],
+    outro: [
+      ['nova', '配電室の訓練は修了だ．'],
+      ['sora', '電流は減らないで，エネルギーが使われるんだね！']
+    ]
+  },
+  gen: {
+    intro: [
+      ['nova', 'ここは発電・送電室だ．船の発電機は，磁石とコイルで電気を作っている．'],
+      ['nova', 'コイルには検流計をつないである．針が振れれば，電流が流れたということだ．'],
+      ['sora', '磁石をコイルの中に入れておけば，ずっと電流が流れるんじゃない？ 入れっぱなしにしよう！'],
+      ['nova', '磁石を入れて，しばらく止めて，また引き出す．どうなるか予想しよう．']
+    ],
+    predictQ: '磁石をコイルの中に入れて止めたままにすると，検流計の針は？',
+    predictOpts: [
+      { t: '振れたままになる（電流が流れ続ける）', mis: 'static_induction' },
+      { t: '0 にもどる（磁石が動いている間だけ流れる）', ok: true },
+      { t: 'ずっと振れない（磁石では電流は生まれない）', mis: 'no_induction' }
+    ],
+    afterDemo1: [
+      ['sora', '入れるときと出すときだけ針が振れて，止めている間は 0 だった！ しかも，出すときは逆に振れた．'],
+      ['nova', 'これが電磁誘導だ．コイルを貫く磁界（磁束）が変化しているときだけ，電流が流れる．']
+    ],
+    explainQ: 'コイルに電流が流れたのは，なぜだろう？',
+    explainOpts: [
+      { t: 'コイルの中に磁石があるから', mis: 'static_induction', why: '磁石が止まっている間は電流が流れなかった．磁石があるだけでは電流は流れない．' },
+      { t: 'コイルを貫く磁界（磁束）が変化したから', ok: true, why: '正しい．磁束が変化すると，コイルに誘導起電力が生じる．変化が速いほど，大きな電流が流れる．' },
+      { t: '磁石から電子がコイルへ飛び移ったから', mis: 'magnet_electrons', why: '磁石とコイルは触れていない．電子が飛び移るのではなく，コイルの中の電子が動かされる．' }
+    ],
+    twistIntro: [
+      ['nova', '作った電気は，送電線で遠くへ送る．同じ電力を送るとき，送電の電圧を10倍にすると，送電線での損失はどうなるか．'],
+      ['sora', '電圧を高くしたら，電気がいっぱい流れて，損失も増えるでしょ！']
+    ],
+    twistQ: '同じ電力を送るとき，送電の電圧を10倍にすると，送電線で熱になる損失は？',
+    twistOpts: [
+      { t: '10倍に増える', mis: 'high_voltage_more_loss' },
+      { t: '1/10 になる', mis: 'loss_linear' },
+      { t: '1/100 になる', ok: true }
+    ],
+    afterDemo2: [
+      ['sora', '電圧を高くした方が，送電線がほとんど熱くならない！'],
+      ['nova', '電力 P = VI が同じなら，電圧を10倍にすると電流は 1/10 になる．送電線の損失は I²r なので 1/100 だ．だから送電には高い電圧を使い，家の近くで変圧器で下げる．']
+    ],
+    outro: [
+      ['nova', '発電・送電室の訓練は修了だ．'],
+      ['sora', '磁石は動かさないとダメなんだね．入れっぱなしはやめとく！']
+    ]
+  },
+  efield: {
+    intro: [
+      ['nova', 'ここは電界制御室だ．電荷どうしにはたらく力（静電気力）を調べる．'],
+      ['nova', '正の電荷を2つ置いた．矢印は，それぞれが受ける力だ．'],
+      ['sora', '距離を2倍にしたら，力は半分でしょ？'],
+      ['nova', 'どうなるか予想しよう．']
+    ],
+    predictQ: '2つの点電荷の距離を2倍にすると，静電気力の大きさは何倍？',
+    predictOpts: [
+      { t: '1/2 倍', mis: 'inverse_linear' },
+      { t: '1/4 倍', ok: true },
+      { t: '変わらない', mis: 'distance_no_effect' }
+    ],
+    afterDemo1: [
+      ['sora', '矢印が 1/4 の長さになった！ 半分じゃないんだ．'],
+      ['nova', 'クーロンの法則 F = k q₁q₂/r² だ．力は距離の2乗に反比例する．']
+    ],
+    explainQ: '力が距離の2乗に反比例するのは，なぜだと考えられる？',
+    explainOpts: [
+      { t: '力は距離に反比例し，それが2回はたらくから', mis: 'inverse_linear', why: '同じ力が2回はたらくわけではない．1/r² になる理由は，電気力線の広がり方にある．' },
+      { t: '電荷から出る電気力線が球面に広がり，その面積が r² に比例するので，力線の密度が 1/r² になるから', ok: true, why: '正しい．電気力線の本数は電荷で決まり，球面の面積 4πr² に広がる．電界の強さ（力線の密度）は 1/r² になる．' },
+      { t: '離すと，電荷の量そのものが減るから', mis: 'charge_decrease', why: '電荷は離しても減らない．減るのは，力線の密度（電界の強さ）だ．' }
+    ],
+    twistIntro: [
+      ['nova', '次は，平行な2枚の極板の間だ．左が＋，右が－で，間には一様な電界ができている．正の電荷を，左の極板の近く，真ん中，右の極板の近くに置いてみる．'],
+      ['sora', '＋の極板の近くが，いちばん強く押されるはず！']
+    ],
+    twistQ: '一様な電界の中で，正の電荷が受ける力の大きさは，置く場所でどうなる？',
+    twistOpts: [
+      { t: '極板に近いほど大きい', mis: 'uniform_field_varies' },
+      { t: 'どこでも同じ', ok: true },
+      { t: '真ん中で最大になる', mis: 'uniform_field_varies' }
+    ],
+    afterDemo2: [
+      ['sora', 'どこに置いても，矢印の長さが同じだ．'],
+      ['nova', '平行板の間の電界は一様で，強さは E = V/d だ．点線は等電位線で，電気力線と垂直になる．電位は＋の極板から－の極板へ一定の割合で下がる．']
+    ],
+    outro: [
+      ['nova', '電界制御室の訓練は修了だ．'],
+      ['sora', '距離の2乗って，万有引力と同じ形だね！']
+    ]
+  },
+  cap: {
+    intro: [
+      ['nova', 'ここは蓄電室だ．コンデンサーは，2枚の極板に電荷をためる装置だ．電池につないだまま，極板の間隔を変えてみる．'],
+      ['sora', '極板を離したら，電気が入るスペースが増えるから，電気容量は大きくなる！'],
+      ['nova', 'どうなるか予想しよう．']
+    ],
+    predictQ: '電池につないだまま，極板の間隔を2倍にすると，電気容量は？',
+    predictOpts: [
+      { t: '2倍になる', mis: 'gap_more_capacity' },
+      { t: '1/2 倍になる', ok: true },
+      { t: '変わらない', mis: 'gap_no_effect' }
+    ],
+    afterDemo1: [
+      ['sora', '極板の電荷が半分に減って，電池へもどっていった！'],
+      ['nova', '電気容量は C = ε₀S/d で，間隔 d に反比例する．電圧 V は電池で決まっているので，たまる電荷 Q = CV も半分になる．']
+    ],
+    explainQ: '間隔を広げると電気容量が小さくなるのは，なぜだろう？',
+    explainOpts: [
+      { t: '間隔が広いほど，電荷が入る空間が増えるから', mis: 'gap_more_capacity', why: '電荷は極板の間の空間ではなく，極板の表面にたまる．空間が広くなっても，ためられる電荷は増えない．' },
+      { t: '同じ電圧でも，極板の間の電界 E = V/d が弱くなり，極板にためられる電荷が減るから', ok: true, why: '正しい．極板の電荷が作る電界と，電圧 V = Ed の関係から，d が大きいほど同じ V でためられる電荷は少なくなる．' },
+      { t: '極板の面積が小さくなるから', mis: 'gap_no_effect', why: '極板の面積は変えていない．変えたのは間隔だけだ．' }
+    ],
+    twistIntro: [
+      ['nova', '次は，同じコンデンサーを2つ並列につなぐ．合成容量はどうなるか．'],
+      ['sora', '並列は，抵抗と同じで半分になるよね！']
+    ],
+    twistQ: '電気容量 C のコンデンサーを2つ並列につなぐと，合成容量は？',
+    twistOpts: [
+      { t: 'C/2 になる', mis: 'cap_like_resistor' },
+      { t: '2C になる', ok: true },
+      { t: 'C のまま', mis: 'cap_like_resistor' }
+    ],
+    afterDemo2: [
+      ['sora', '同じ電圧で，ためられる電荷が2倍になった！'],
+      ['nova', '並列では，どちらにも同じ電圧がかかり，電荷が足し合わされる．合成容量は C₁ + C₂ だ．抵抗の合成とは逆の形になる．回路の問題では，電荷の保存と電圧の関係（キルヒホッフの法則）で考えよう．']
+    ],
+    outro: [
+      ['nova', '蓄電室の訓練は修了だ．'],
+      ['sora', 'コンデンサーと抵抗は，合成の式が逆なんだね．覚えた！ ……たぶん．']
+    ]
+  },
+  mag: {
+    intro: [
+      ['nova', 'ここは磁場制御室だ．まっすぐな導線が，画面の手前に向かって立っている．電流は紙面の裏から表へ（⊙）流す．'],
+      ['nova', 'まわりに方位磁針を並べた．いまは電流が流れていないので，すべて北（上）を向いている．'],
+      ['sora', '電流が流れると導線が磁石みたいになって，方位磁針はみんな導線の方を向くんじゃない？'],
+      ['nova', '電流を流したら，方位磁針の N 極はどの向きを指すか予想しよう．']
+    ],
+    predictQ: '紙面の裏から表へ（⊙）流れる電流のまわりで，方位磁針の N 極はどの向きを指す？',
+    predictOpts: [
+      { t: '導線の方を向く', mis: 'wire_attracts_compass' },
+      { t: '導線を中心とする円にそって，反時計回りの向き', ok: true },
+      { t: '導線から遠ざかる向き', mis: 'field_radial' }
+    ],
+    afterDemo1: [
+      ['sora', '方位磁針が，導線のまわりをぐるっと囲むように並んだ！'],
+      ['nova', '直線電流のまわりには，同心円の磁界ができる．右ねじを電流の向きに進めるとき，ねじを回す向きが磁界の向きだ（右ねじの法則）．']
+    ],
+    explainQ: '直線電流のまわりの磁界の向きは，どうやって決まる？',
+    explainOpts: [
+      { t: '電流と同じ向き', mis: 'field_parallel_current', why: '磁界は電流と平行ではなく，電流を中心とする円にそっている．' },
+      { t: '電流の向きに右ねじを進めるとき，ねじを回す向き', ok: true, why: '正しい（右ねじの法則）．磁界の強さは H = I/(2πr)，磁束密度は B = μ₀H = μ₀I/(2πr) で，導線から離れるほど弱くなる．' },
+      { t: '導線から放射状に外向き', mis: 'field_radial', why: '放射状になるのは点電荷のまわりの電界だ．電流のまわりの磁界は円になる．' }
+    ],
+    twistIntro: [
+      ['nova', '次は，電流が磁界から受ける力だ．紙面の表から裏へ向かう磁界（⊗）の中に，水平な導線を置き，右向きに電流を流す．'],
+      ['sora', '磁界の向きに押されるんじゃない？ つまり奥の方に！']
+    ],
+    twistQ: '紙面の表から裏へ向かう磁界（⊗）の中で，右向きに電流を流すと，導線が受ける力の向きは？',
+    twistOpts: [
+      { t: '紙面の裏向き（磁界の向き）', mis: 'force_along_field' },
+      { t: '右向き（電流の向き）', mis: 'force_along_current' },
+      { t: '上向き（電流と磁界の両方に垂直）', ok: true }
+    ],
+    afterDemo2: [
+      ['sora', '導線が上に動いた！ 磁界の向きでも，電流の向きでもない．'],
+      ['nova', 'フレミングの左手の法則では，中指を電流，人差し指を磁界の向きに合わせると，親指が力の向きだ．'],
+      ['nova', '右ねじで考えると，電流 I の向きから磁界 B の向きへ右ねじを回したとき，ねじの進む向きが力の向きだ．どちらでも，力の大きさは F = IBL になる．']
+    ],
+    outro: [
+      ['nova', '磁場制御室の訓練は修了だ．'],
+      ['sora', '左手と右ねじ，どっちでも同じ向きになるんだね．']
+    ]
+  },
+  induct: {
+    intro: [
+      ['nova', 'ここは発電機室だ．コイルに棒磁石の N 極を近づけて，流れる電流の向きを調べる．'],
+      ['sora', 'N 極を近づけたら，コイルは磁石を引き寄せる向きに電流を流すんじゃない？ 仲良くなりたいもんね．'],
+      ['nova', 'コイルの磁石側の端が，何極になるように電流が流れるか予想しよう．']
+    ],
+    predictQ: 'N 極を近づけるとき，コイルの磁石側の端は何極になるように電流が流れる？',
+    predictOpts: [
+      { t: 'S 極（磁石を引き寄せる）', mis: 'lenz_attract' },
+      { t: 'N 極（磁石が近づくのをじゃまする）', ok: true },
+      { t: '極はできない', mis: 'no_induction' }
+    ],
+    afterDemo1: [
+      ['sora', 'コイルの左はしが N 極になった．磁石を押し返してる！'],
+      ['nova', '誘導電流は，コイルを貫く磁束の変化をさまたげる向きに流れる．これをレンツの法則という．']
+    ],
+    explainQ: '誘導電流が「変化をさまたげる向き」に流れるのは，なぜだと考えられる？',
+    explainOpts: [
+      { t: 'もし引き寄せる向きなら，磁石はひとりでに加速し続け，エネルギーが増え続けてしまうから（エネルギー保存に反する）', ok: true, why: '正しい．磁石を近づけるには，押し返す力にさからって仕事をする必要がある．その仕事が電気エネルギーになる．' },
+      { t: '電流は，磁石と同じ極を作りたがる性質があるから', mis: 'lenz_attract', why: '近づけるときは同じ極になるが，遠ざけるときは引き止める向き（逆の極）になる．「同じ極を作りたがる」のではない．' },
+      { t: 'たまたまそうなっているだけ', mis: 'no_induction', why: '偶然ではない．エネルギー保存の法則から決まる向きだ．' }
+    ],
+    twistIntro: [
+      ['nova', '次は，磁界（⊗）の中で，2本のレールの上の導体棒を動かす．動かす速さを2倍にすると，誘導起電力はどうなるか．'],
+      ['sora', '速さを2倍にしたら，運動エネルギーみたいに4倍じゃない？']
+    ],
+    twistQ: '導体棒を動かす速さを2倍にすると，誘導起電力の大きさは？',
+    twistOpts: [
+      { t: '2倍になる', ok: true },
+      { t: '4倍になる', mis: 'ind_square' },
+      { t: '変わらない', mis: 'ind_speed_no_effect' }
+    ],
+    afterDemo2: [
+      ['sora', '電圧計の値がちょうど2倍になった！'],
+      ['nova', '導体棒の誘導起電力は V = vBL で，速さに比例する．1秒間に棒が横切る磁束が2倍になるからだ．']
+    ],
+    outro: [
+      ['nova', '発電機室の訓練は修了だ．'],
+      ['sora', '磁石を近づけると押し返されるの，ちょっとさびしいけど納得！']
+    ]
+  }
+});
+
+/* ===================== 原子（放射線防護区画）の台本と選択問題 =====================
+   定数：h = 6.6×10⁻³⁴ J·s，e = 1.6×10⁻¹⁹ C（1 eV = 1.6×10⁻¹⁹ J），電子の質量 9.1×10⁻³¹ kg，陽子の質量 1.67×10⁻²⁷ kg，c = 3.0×10⁸ m/s */
+Object.assign(STAGE_DATA, {
+  rad: {
+    intro: [
+      ['nova', 'ここは放射線防護区画の放射線管理室だ．放射線にはα線，β線，γ線などがある．'],
+      ['nova', '3種類の放射線を，紙，アルミニウム板，鉛板に向けて出してみる．'],
+      ['sora', '放射線ってすごく強いんでしょ？ 紙なんか，どれも突きぬけちゃうよ．'],
+      ['nova', '紙1枚で止まる放射線はあるか．予想しよう．']
+    ],
+    predictQ: '紙1枚で止まる放射線はどれ？',
+    predictOpts: [
+      { t: 'どれも紙では止まらない', mis: 'radiation_all_penetrate' },
+      { t: 'α線', ok: true },
+      { t: 'γ線', mis: 'gamma_weak' }
+    ],
+    afterDemo1: [
+      ['sora', 'α線は紙で止まった！ β線はアルミニウム板，γ線は鉛板でも少し通りぬけた．'],
+      ['nova', '透過力は γ線 ＞ β線 ＞ α線 だ．逆に，物質の原子から電子をはじき出す電離作用は α線がいちばん強い．']
+    ],
+    explainQ: 'α線が紙1枚で止まるのは，なぜだろう？',
+    explainOpts: [
+      { t: 'α線はヘリウムの原子核で，電荷と質量が大きく，物質と強く作用してすぐにエネルギーを失うから', ok: true, why: '正しい．α線は物質の原子をたくさん電離させながら進むので，すぐにエネルギーを使い果たす．' },
+      { t: 'α線はいちばん弱い光だから', mis: 'radiation_all_penetrate', why: 'α線は光（電磁波）ではなく，ヘリウムの原子核の流れだ．光の仲間はγ線．' },
+      { t: '紙が放射線をはね返すから', mis: 'radiation_all_penetrate', why: 'はね返すのではなく，紙の中で物質と作用してエネルギーを失い，止まる．' }
+    ],
+    twistIntro: [
+      ['nova', '次は半減期だ．放射性の原子核は，ある時間がたつと半分が崩壊する．この時間を半減期という．半減期が 2 日の原子核を 64 個用意した．'],
+      ['sora', '2 日で半分なら，4 日で全部なくなるよね！']
+    ],
+    twistQ: '半減期 2 日の放射性原子核．4 日後に残っている原子核は，はじめの何倍？',
+    twistOpts: [
+      { t: '0（すべて崩壊する）', mis: 'halflife_linear' },
+      { t: '1/4', ok: true },
+      { t: '1/2', mis: 'halflife_const_amount' }
+    ],
+    afterDemo2: [
+      ['sora', '4 日後に 16 個残ってる．64 個の 1/4 だ！'],
+      ['nova', '半減期ごとに，そのとき残っている原子核の半分が崩壊する．t 後に残る割合は (1/2)^(t/T) だ．どの原子核がいつ崩壊するかは，前もって決まっていない．']
+    ],
+    outro: [
+      ['nova', '放射線管理室の訓練は修了だ．放射線は，種類と性質を知って正しく扱おう．'],
+      ['sora', '半分ずつ減るから，0 にはならないんだね．']
+    ]
+  },
+  photo: {
+    intro: [
+      ['nova', 'ここは放射線防護区画の光センサー室だ．金属板に光を当てると，電子が飛び出すことがある．これを光電効果という．'],
+      ['nova', '明るい赤色の光と，弱い紫外線を，それぞれ金属板に当ててみる．'],
+      ['sora', '明るい光の方がエネルギーが大きいから，赤い光で電子がどんどん飛び出すよ！'],
+      ['nova', '電子が飛び出すのはどちらか，予想しよう．']
+    ],
+    predictQ: '明るい赤色の光と弱い紫外線を，それぞれ金属板に当てる．電子が飛び出すのは？',
+    predictOpts: [
+      { t: '明るい赤色の光だけ', mis: 'bright_light_ejects' },
+      { t: '弱い紫外線だけ', ok: true },
+      { t: 'どちらでも飛び出す', mis: 'any_light_ejects' }
+    ],
+    afterDemo1: [
+      ['sora', '赤い光はどんなに明るくてもだめで，弱い紫外線で電子が飛び出した！'],
+      ['nova', '光は，エネルギー hf をもつ粒（光子）の集まりだ．光子1個のエネルギーが，電子を取り出すのに必要なエネルギー（仕事関数 W）より大きいときだけ電子が飛び出す．']
+    ],
+    explainQ: '紫外線でだけ電子が飛び出したのは，なぜだろう？',
+    explainOpts: [
+      { t: '光子1個のエネルギー hf は振動数で決まり，紫外線の光子は仕事関数より大きなエネルギーをもつから', ok: true, why: '正しい．赤い光は振動数が小さく，光子1個のエネルギーが仕事関数より小さい．光子をいくら増やしても（明るくしても），1個ずつでは電子を取り出せない．' },
+      { t: '紫外線は熱いので，金属がとけて電子が出るから', mis: 'uv_heat', why: '紫外線は弱くても，当てた瞬間に電子が飛び出す．熱でとけるのではない．' },
+      { t: '光は波なので，たまたま紫外線の波が金属に合ったから', mis: 'light_wave_only', why: '光を波としてだけ考えると，明るい光ほどエネルギーが大きいはずになり，結果を説明できない．光の粒子性が必要だ．' }
+    ],
+    twistIntro: [
+      ['nova', '次は，紫外線の明るさ（強さ）を2倍にする．飛び出す電子の運動エネルギーの最大値はどうなるか．'],
+      ['sora', '明るくしたら，電子ももっと勢いよく飛び出すでしょ！']
+    ],
+    twistQ: '同じ紫外線を2倍の強さにすると，飛び出す電子の運動エネルギーの最大値は？',
+    twistOpts: [
+      { t: '大きくなる', mis: 'intensity_energy' },
+      { t: '変わらない（飛び出す電子の数が増える）', ok: true },
+      { t: '小さくなる', mis: 'intensity_energy' }
+    ],
+    afterDemo2: [
+      ['sora', '電子の数は増えたけど，いちばん速い電子の速さは同じだった．'],
+      ['nova', '光を強くすると光子の数が増え，飛び出す電子の数が増える．運動エネルギーの最大値は K = hf − W で，振動数で決まる．']
+    ],
+    outro: [
+      ['nova', '光センサー室の訓練は修了だ．'],
+      ['sora', '光って，粒なんだね．でも干渉もするし……光って何者なの？']
+    ]
+  },
+  matter: {
+    intro: [
+      ['nova', 'ここは電子顕微鏡室だ．電子を1個ずつ，2つのスリットに向けて発射し続ける．スクリーンに当たった場所に点が残る．'],
+      ['sora', '電子は粒なんだから，スリットのすぐ後ろに2本の帯ができるだけでしょ．'],
+      ['nova', 'たくさん発射したら，点の分布はどうなるか予想しよう．']
+    ],
+    predictQ: '電子を1個ずつ2つのスリットに向けて発射し続けると，スクリーンの点の分布は？',
+    predictOpts: [
+      { t: 'スリットの後ろに2本の帯ができるだけ', mis: 'electron_particle_only' },
+      { t: '明るい所と暗い所がくり返すしま模様になる', ok: true },
+      { t: 'スクリーン全体に一様に散らばる', mis: 'random_uniform' }
+    ],
+    afterDemo1: [
+      ['sora', '1個ずつ打ったのに，点が集まったら，しま模様になった！'],
+      ['nova', 'これは干渉じまだ．電子も波の性質をもつ．この波を物質波（ド・ブロイ波）といい，波長は λ = h/(mv) だ．']
+    ],
+    explainQ: '電子を1個ずつ打っても，しま模様ができたのはなぜだろう？',
+    explainOpts: [
+      { t: '電子どうしがぶつかって，向きが変わったから', mis: 'electron_collide', why: '電子は1個ずつ打っているので，電子どうしはぶつからない．' },
+      { t: '電子も波の性質（物質波）をもち，2つのスリットを通る波が干渉するから', ok: true, why: '正しい．1個の電子がどこに当たるかは確率で決まり，その確率の分布が干渉じまになる．' },
+      { t: 'スリットのふちで電子がはね返ったから', mis: 'electron_particle_only', why: 'はね返りだけでは，明るい所と暗い所がくり返す模様は説明できない．' }
+    ],
+    twistIntro: [
+      ['nova', '次は，電子を加速する電圧を上げて，電子を速くする．しま模様の間隔はどうなるか．'],
+      ['sora', '速いほうが勢いがあるから，波も長く広がるんじゃない？']
+    ],
+    twistQ: '電子を速くすると，干渉じまの間隔は？',
+    twistOpts: [
+      { t: '広くなる', mis: 'faster_longer_wave' },
+      { t: '狭くなる', ok: true },
+      { t: '変わらない', mis: 'electron_particle_only' }
+    ],
+    afterDemo2: [
+      ['sora', 'しまの間隔が狭くなった．'],
+      ['nova', '速いほど運動量 mv が大きく，波長 λ = h/(mv) が短くなる．しまの間隔は波長に比例するので狭くなる．電子顕微鏡が細かいものを見分けられるのは，波長がとても短いからだ．']
+    ],
+    outro: [
+      ['nova', '電子顕微鏡室の訓練は修了だ．'],
+      ['sora', '電子は粒で波……もう，わけがわからないけど，わかった気がする！']
+    ]
+  },
+  spectrum: {
+    intro: [
+      ['nova', 'ここはスペクトル室だ．上は白熱電球の光，下は水素を入れた放電管の光だ．それぞれプリズムで色に分けてみる．'],
+      ['sora', 'どっちも，虹みたいな色の帯になるでしょ．'],
+      ['nova', '水素の光はどう見えるか予想しよう．']
+    ],
+    predictQ: '水素を入れた放電管の光をプリズムで分けると，どう見える？',
+    predictOpts: [
+      { t: '虹のように連続した色の帯', mis: 'spectrum_continuous' },
+      { t: 'とびとびの何本かの色の線', ok: true },
+      { t: '1色だけ', mis: 'spectrum_continuous' }
+    ],
+    afterDemo1: [
+      ['sora', '水素の光は，赤，青緑，青，紫の線がとびとびに並んだ！'],
+      ['nova', 'これを線スペクトルという．白熱電球のような連続スペクトルとはちがい，原子の種類ごとに決まった線が出る．']
+    ],
+    explainQ: '水素の光が，とびとびの線になるのはなぜだろう？',
+    explainOpts: [
+      { t: 'プリズムが，ほかの色を吸収してしまうから', mis: 'prism_absorbs', why: '同じプリズムで，白熱電球の光は連続した帯になった．プリズムのせいではない．' },
+      { t: '原子のエネルギーはとびとびの値（エネルギー準位）しかとれず，準位の差に等しいエネルギーの光子だけが出るから', ok: true, why: '正しい．電子が高い準位から低い準位へ移るとき，その差 hf = E − E′ のエネルギーをもつ光子が出る．' },
+      { t: '水素がもともと赤い気体だから', mis: 'spectrum_continuous', why: '水素は無色の気体だ．色は，原子が出す光子のエネルギーで決まる．' }
+    ],
+    twistIntro: [
+      ['nova', '次はエネルギー準位図だ．水素原子のエネルギーは E_n = −13.6/n² eV だ．n = 3 から n = 2 へ移るときと，n = 2 から n = 1 へ移るときをくらべる．'],
+      ['sora', 'n が大きい方から落ちるほうが，すごいエネルギーが出そう！ 3 → 2 の方が波長が短い！']
+    ],
+    twistQ: 'n = 3 → n = 2 と，n = 2 → n = 1 の遷移．出る光の波長が短いのは？',
+    twistOpts: [
+      { t: 'n = 3 → n = 2', mis: 'level_order' },
+      { t: 'n = 2 → n = 1', ok: true },
+      { t: '同じ', mis: 'level_order' }
+    ],
+    afterDemo2: [
+      ['sora', '2 → 1 のほうが，エネルギーの差がずっと大きい！ 出たのは目に見えない紫外線だ．'],
+      ['nova', '準位の間隔は，n が小さいほど広い．差が大きいほど光子のエネルギー hf が大きく，波長 λ = c/f は短い．']
+    ],
+    outro: [
+      ['nova', 'スペクトル室の訓練は修了だ．'],
+      ['sora', '光の色で，原子の中のエネルギーがわかるんだね．']
+    ]
+  },
+  nucleus: {
+    intro: [
+      ['nova', 'ここは原子核制御室だ．原子核は，陽子と中性子でできている．'],
+      ['nova', 'β⁻崩壊する原子核を観察する．β⁻崩壊では，原子核から電子が飛び出す．'],
+      ['sora', '電子が出ていくんだから，原子核は軽くなって，質量数が1減るよね．'],
+      ['nova', 'β⁻崩壊で，原子番号と質量数がどう変わるか予想しよう．']
+    ],
+    predictQ: 'β⁻崩壊で，原子核の原子番号（陽子の数）と質量数はどう変わる？',
+    predictOpts: [
+      { t: '質量数が1減り，原子番号は変わらない', mis: 'beta_mass' },
+      { t: '原子番号が1増え，質量数は変わらない', ok: true },
+      { t: '原子番号が1減り，質量数は変わらない', mis: 'beta_sign' }
+    ],
+    afterDemo1: [
+      ['sora', '中性子が1個，陽子に変わった！ だから原子番号が1増えて，陽子と中性子の数の合計は同じなんだ．'],
+      ['nova', 'β⁻崩壊では，原子核の中の中性子が，陽子と電子（と反ニュートリノ）に変わる．飛び出す電子は，もとから原子核の中にあったわけではない．']
+    ],
+    explainQ: 'β⁻崩壊で飛び出す電子は，どこから来たのだろう？',
+    explainOpts: [
+      { t: '原子核の中に入っていた電子が飛び出した', mis: 'electron_in_nucleus', why: '原子核は陽子と中性子でできていて，電子は入っていない．' },
+      { t: '中性子が陽子に変わるときに生まれた', ok: true, why: '正しい．中性子 → 陽子 ＋ 電子 ＋ 反ニュートリノ．電荷は保存され（0 = ＋1 −1），質量数も変わらない．' },
+      { t: '原子のまわりを回っていた電子がはじき出された', mis: 'electron_in_nucleus', why: 'それは電離だ．β⁻崩壊は原子核の中で起こる変化だ．' }
+    ],
+    twistIntro: [
+      ['nova', '次は，ヘリウムの原子核（陽子2個と中性子2個）の質量を，ばらばらの陽子2個と中性子2個の質量の和とくらべる．'],
+      ['sora', '部品を集めただけなんだから，ぴったり同じでしょ．']
+    ],
+    twistQ: 'ヘリウムの原子核の質量は，陽子2個と中性子2個の質量の和とくらべてどうなっている？',
+    twistOpts: [
+      { t: '小さい', ok: true },
+      { t: 'ぴったり等しい', mis: 'mass_additive' },
+      { t: '大きい', mis: 'mass_additive' }
+    ],
+    afterDemo2: [
+      ['sora', 'ヘリウムの原子核のほうが軽い！ 部品の合計より軽いなんて！'],
+      ['nova', 'この差を質量欠損という．原子核ができるとき，質量欠損 Δm に相当するエネルギー E = Δmc² が外に出る．これが結合エネルギーだ．']
+    ],
+    outro: [
+      ['nova', '原子核制御室の訓練は修了だ．'],
+      ['sora', '質量がエネルギーに変わるなんて……E = mc² って，そういうことなんだね．']
     ]
   }
 });
@@ -5589,6 +6699,710 @@ async function stageYoung() {
 <script>
 'use strict';
 
+/* ===================== 電磁気（電源区画）の進行と計算ミッション =====================
+   予想 → 実験 → 説明 → 条件を変える，の流れは stages_heat.js の heatIntroFlow を共通で使う． */
+
+/* ===================== 配電室（ohm） ===================== */
+async function stageOhm() {
+  const tok = newFlow(), D = STAGE_DATA.ohm;
+  stageDOM(tag('基礎', '(2)(ｳ)㋐'), '配電室');
+  const sc = emScene(); mount(sc);
+  sc.set('loop', { V: 3.0, R: 6.0 });
+  const Rr = rec('ohm');
+  try {
+    await heatIntroFlow(tok, D, Rr, () => sc.play('loop', { V: 3.0, R: 6.0 }, 3.5), () => sc.set('wire', { V: 3.0, R: 10 }), () => sc.play('wire', { V: 3.0, R: 10 }, 3.5), ['予想を記録した．スイッチを入れるぞ．', '予想を記録した．2本の導線に同じ電圧を加えるぞ．']);
+    await talk([['nova', 'ここからは計算ミッションだ．オームの法則 V = RI を使う．']]); guard(tok);
+    await mission(tok, 'ohm', {
+      id: 'oh1', unit: 'Ω',
+      setup: () => sc.set('ohm', { V: 12, RU: null, It: 3.0 }),
+      brief: [['nova', '配電盤のヒーターに，12 V の電圧で 3.0 A の電流を流したい．抵抗を何 Ω にすればよいか．'], ['sora', '12 × 3.0 で 36 Ω だね！'], ['nova', 'オームの法則を，抵抗について正しく変形できているか確かめよう．']],
+      q: 'ヒーターの抵抗を何 Ω にすればよい？（電圧 12 V，電流 3.0 A）',
+      check: v => {
+        const ok = Math.abs(v - 4.0) <= 0.1;
+        return { ok, msg: ok ? 'ミッション成功！ 電流計がぴったり 3.0 A を指した．' : v > 0 ? `電流は ${(12 / v).toFixed(2)} A になった．目標は 3.0 A だ．` : 'その抵抗では回路を作れない．', run: v > 0 ? () => sc.play('ohm', { V: 12, RU: v, It: 3.0 }, 2.4) : null };
+      },
+      diag: [
+        { v: 36, calc: 'inverse', sora: true, msg: '36 は V × I だ．V = RI を R について解くと R = V ÷ I になる．' },
+        { v: 0.25, calc: 'inverse', msg: '0.25 は I ÷ V だ．R = V ÷ I だよ．' }
+      ],
+      hints: ['オームの法則 V = RI．', 'R = V ÷ I = 12 ÷ 3.0．'],
+      solution: 'V = RI より R = V ÷ I = 12 ÷ 3.0 = 4.0 Ω．'
+    });
+    await mission(tok, 'ohm', {
+      id: 'oh2', unit: 'm',
+      setup: () => sc.set('rho', { LU: null, Rt: 10 }),
+      brief: [['nova', '次は，ニクロム線を切り出して 10 Ω の抵抗を作る．抵抗率は 1.1×10⁻⁶ Ω·m，断面積は 2.2×10⁻⁷ m² だ．'], ['nova', '長さを何 m にすればよいか．R = ρL/S を使おう．']],
+      q: 'ニクロム線の長さを何 m にすればよい？（R = 10 Ω，ρ = 1.1×10⁻⁶ Ω·m，S = 2.2×10⁻⁷ m²）',
+      check: v => {
+        const ok = Math.abs(v - 2.0) <= 0.05, R_ = v > 0 ? 1.1e-6 * v / 2.2e-7 : 0;
+        return { ok, msg: ok ? 'ミッション成功！ 抵抗計がぴったり 10 Ω を指した．' : v > 0 ? `その長さだと抵抗は ${R_.toFixed(1)} Ω だ．目標は 10 Ω だ．` : '長さは正の値で入力しよう．', run: v > 0 ? () => sc.play('rho', { LU: v, Rt: 10 }, 2.4) : null };
+      },
+      diag: [
+        { v: 0.5, calc: 'inverse', msg: '式の変形を見直そう．R = ρL/S を L について解くと L = RS/ρ だ．' },
+        { v: 50, calc: 'inverse', msg: '式の変形を見直そう．L = RS/ρ = 10 × 2.2×10⁻⁷ ÷ 1.1×10⁻⁶ だ．' }
+      ],
+      hints: ['R = ρL/S を L について解くと L = RS/ρ．', 'L = 10 × 2.2×10⁻⁷ ÷ (1.1×10⁻⁶)．'],
+      solution: 'L = RS ÷ ρ = 10 × 2.2×10⁻⁷ ÷ (1.1×10⁻⁶) = 2.0 m．'
+    });
+    await mission(tok, 'ohm', {
+      id: 'oh3', unit: 'J', note: '3.0×10⁴ のような値は 30000 と入力しよう．',
+      setup: () => sc.set('heat', { V: 100, I: 5.0, T: 60, QU: null }),
+      brief: [['nova', '最後はジュール熱だ．100 V で 5.0 A の電流が流れるヒーターを，60 秒間使う．'], ['nova', '発生する熱量を予想しよう．黄色の線が予想，緑の棒が実際の熱量だ．']],
+      q: '60 秒間に発生するジュール熱は何 J？（100 V，5.0 A）',
+      check: v => {
+        const ok = Math.abs(v - 30000) <= 300;
+        return { ok, msg: ok ? 'ミッション成功！ 熱量の予想がぴったり合った．' : '予想した熱量（黄色の線）と，実際の熱量が合わなかった．', run: () => sc.play('heat', { V: 100, I: 5.0, T: 60, QU: v }, 3.0) };
+      },
+      diag: [
+        { v: 500, calc: 'power_time', msg: '500 は電力 P = VI（1秒あたりのエネルギー）だ．60 秒分の熱量は Pt になる．' },
+        { v: 300, calc: 'other', msg: '300 は電流 × 時間（流れた電気量）だ．熱量は W = VIt で求める．' }
+      ],
+      hints: ['電力 P = VI．', 'ジュール熱 W = Pt = VIt．'],
+      solution: 'W = VIt = 100 × 5.0 × 60 = 3.0×10⁴ J．入力する値は 30000．'
+    });
+    Rr.cleared = true; Rr.at = today(); save();
+    await talk(D.outro); guard(tok);
+    clearPanel('配電室 修了', [`予想（電流）：${Rr.predict ? '○' : '×'}　予想（抵抗）：${Rr.twist ? '○' : '×'}　理由の説明：${Rr.explain ? '○' : '×'}`, mText('ohm')]);
+  } catch (err) { if (err !== ABORT) console.error(err); }
+}
+
+/* ===================== 発電・送電室（gen） ===================== */
+async function stageGen() {
+  const tok = newFlow(), D = STAGE_DATA.gen;
+  stageDOM(tag('基礎', '(2)(ｳ)㋑'), '発電・送電室');
+  const sc = emScene(); mount(sc);
+  sc.set('induct', {});
+  const Rr = rec('gen');
+  try {
+    await heatIntroFlow(tok, D, Rr, () => sc.play('induct', {}, 4.5), () => sc.set('grid', {}), () => sc.play('grid', {}, 3.5), ['予想を記録した．磁石を動かすぞ．', '予想を記録した．2本の送電線で送るぞ．']);
+    await talk([['nova', 'ここからは計算ミッションだ．']]); guard(tok);
+    await mission(tok, 'gen', {
+      id: 'gn1', unit: 's',
+      setup: () => sc.set('scope', { f: 50, TU: null }),
+      brief: [['nova', '船の発電機は，周波数 50 Hz の交流を作っている．周期は何秒か．'], ['nova', 'オシロスコープの黄色の線で，入力した周期の位置を示す．波の山の間隔と合えば成功だ．']],
+      q: '周波数 50 Hz の交流の周期は何 s？',
+      check: v => {
+        const ok = Math.abs(v - 0.02) <= 0.0005;
+        return { ok, msg: ok ? 'ミッション成功！ 黄色の線が，1回の振動ごとにぴったりそろった．' : '黄色の線の間隔と，波の1回分の長さが合わない．', run: v > 0 ? () => sc.play('scope', { f: 50, TU: v }, 2.0) : null };
+      },
+      diag: [
+        { v: 20, calc: 'unit_ms', msg: '20 は ms（ミリ秒）の値だ．s で答えよう．1 ms = 0.001 s．' },
+        { v: 50, calc: 'other', msg: '50 は周波数そのものだ．周期は T = 1/f．' }
+      ],
+      hints: ['周期 T と周波数 f の関係は T = 1/f．'],
+      solution: 'T = 1/f = 1 ÷ 50 = 0.020 s．'
+    });
+    await mission(tok, 'gen', {
+      id: 'gn2', unit: '回',
+      setup: () => sc.set('trans', { N1: 1000, V1: 100, N2U: null, Vt: 6.0 }),
+      brief: [['nova', 'ロボの充電器には 6.0 V が必要だ．100 V の電源から，変圧器で電圧を下げる．'], ['nova', '一次コイルは 1000 回巻きだ．二次コイルを何回巻きにすればよいか．']],
+      q: '二次コイルの巻数を何回にすればよい？（一次 1000 回・100 V，必要な電圧 6.0 V）',
+      check: v => {
+        const ok = Math.abs(v - 60) <= 0.5, v2 = 100 * v / 1000;
+        return { ok, msg: ok ? 'ミッション成功！ 充電器のランプが緑についた．' : v > 0 ? `二次側の電圧は ${v2.toFixed(1)} V になった．必要なのは 6.0 V だ．` : '巻数は正の値で入力しよう．', run: v > 0 ? () => sc.play('trans', { N1: 1000, V1: 100, N2U: v, Vt: 6.0 }, 2.0) : null };
+      },
+      diag: [
+        { v: 16667, calc: 'inverse', msg: '比が逆になっていないかな．電圧を下げるには，二次コイルの巻数を少なくする．V₁ : V₂ = N₁ : N₂ だ．' },
+        { v: 6, calc: 'other', msg: '6 は必要な電圧の値だ．巻数は N₂ = N₁ × V₂ ÷ V₁ で求める．' }
+      ],
+      hints: ['変圧器では，電圧の比が巻数の比に等しい：V₁ : V₂ = N₁ : N₂．', 'N₂ = 1000 × 6.0 ÷ 100．'],
+      solution: 'N₂ = N₁ × V₂ ÷ V₁ = 1000 × 6.0 ÷ 100 = 60 回．'
+    });
+    await mission(tok, 'gen', {
+      id: 'gn3', unit: 'W',
+      setup: () => sc.set('gridloss', { LU: null }),
+      brief: [['nova', '最後は送電の損失だ．1.0×10⁴ W の電力を，1000 V の電圧で送る．送電線の抵抗は 2.0 Ω だ．'], ['nova', '送電線で熱になって失われる電力を求めよう．']],
+      q: '送電線での損失は何 W？（電力 1.0×10⁴ W，電圧 1000 V，送電線の抵抗 2.0 Ω）',
+      check: v => {
+        const ok = Math.abs(v - 200) <= 2;
+        return { ok, msg: ok ? 'ミッション成功！ 損失の予想がぴったり合った．' : '予想した損失（黄色の線）と，実際の損失が合わなかった．', run: () => sc.play('gridloss', { LU: v }, 2.2) };
+      },
+      diag: [
+        { v: 20, calc: 'other', msg: '20 は送電線での電圧の下がり（Ir）だ．損失の電力は I²r で求める．' },
+        { v: 500000, calc: 'v2r', msg: '1000 V は送電線にかかる電圧ではない．まず電流 I = P ÷ V を求め，損失は I²r だ．' }
+      ],
+      hints: ['まず送電線を流れる電流 I = P ÷ V を求めよう．', '損失は I²r．'],
+      solution: 'I = P ÷ V = 1.0×10⁴ ÷ 1000 = 10 A．損失 = I²r = 10² × 2.0 = 200 W．'
+    });
+    Rr.cleared = true; Rr.at = today(); save();
+    await talk(D.outro); guard(tok);
+    clearPanel('発電・送電室 修了', [`予想（電磁誘導）：${Rr.predict ? '○' : '×'}　予想（送電）：${Rr.twist ? '○' : '×'}　理由の説明：${Rr.explain ? '○' : '×'}`, mText('gen')]);
+  } catch (err) { if (err !== ABORT) console.error(err); }
+}
+
+/* ===================== 電界制御室（efield） ===================== */
+async function stageEfield() {
+  const tok = newFlow(), D = STAGE_DATA.efield;
+  stageDOM(tag('物理', '(3)(ｱ)㋐㋑'), '電界制御室');
+  const sc = emScene(); mount(sc);
+  sc.set('coulomb', {});
+  const Rr = rec('efield');
+  try {
+    await heatIntroFlow(tok, D, Rr, () => sc.play('coulomb', {}, 3.0), () => sc.set('plates', {}), () => sc.play('plates', {}, 3.8), ['予想を記録した．下の2つの電荷を，距離 r から 2r まで離すぞ．', '予想を記録した．正の電荷を3か所に置くぞ．']);
+    await talk([['nova', 'ここからは計算ミッションだ．k = 9.0×10⁹ N·m²/C²，電気素量 e = 1.6×10⁻¹⁹ C を使う．']]); guard(tok);
+    await mission(tok, 'efield', {
+      id: 'ef1', unit: 'N',
+      setup: () => sc.set('gauge', { FU: null }),
+      brief: [['nova', '2.0×10⁻⁶ C の点電荷2つを，0.30 m はなして置く．はたらく静電気力の大きさを，力センサーで確かめる．'], ['sora', '9.0×10⁹ × 2.0×10⁻⁶ × 2.0×10⁻⁶ ÷ 0.30 で，0.12 N！'], ['nova', 'クーロンの法則の形を，もう一度確かめよう．']],
+      q: '静電気力の大きさは何 N？（q₁ = q₂ = 2.0×10⁻⁶ C，r = 0.30 m）',
+      check: v => {
+        const ok = Math.abs(v - 0.40) <= 0.01;
+        return { ok, msg: ok ? 'ミッション成功！ 力センサーの値と予想がぴったり合った．' : '予想した力（黄色の線）と，センサーの値が合わなかった．', run: () => sc.play('gauge', { FU: v }, 2.0) };
+      },
+      diag: [
+        { v: 0.12, calc: 'square', sora: true, msg: '距離を2乗していないかな．F = kq₁q₂/r² で，r² = 0.30² = 0.090 だ．' },
+        { v: 4.0, calc: 'exp', msg: '10 の累乗の計算を見直そう．' }
+      ],
+      hints: ['クーロンの法則 F = kq₁q₂/r²．', 'F = 9.0×10⁹ × (2.0×10⁻⁶)² ÷ 0.30²．'],
+      solution: 'F = kq₁q₂/r² = 9.0×10⁹ × 2.0×10⁻⁶ × 2.0×10⁻⁶ ÷ 0.30² = 0.036 ÷ 0.090 = 0.40 N．'
+    });
+    await mission(tok, 'efield', {
+      id: 'ef2', unit: 'V/m',
+      setup: () => sc.set('efm', { V: 100, EU: null }),
+      brief: [['nova', '平行板の間隔は 2.0 cm，電圧は 100 V だ．極板の間の電界の強さを，電界センサーで確かめる．']],
+      q: '極板の間の電界の強さは何 V/m？（V = 100 V，d = 2.0 cm）',
+      check: v => {
+        const ok = Math.abs(v - 5000) <= 50;
+        return { ok, msg: ok ? 'ミッション成功！ 電界センサーの値と予想が合った．' : '予想した電界（黄色の線）と，センサーの値が合わなかった．', run: () => sc.play('efm', { V: 100, EU: v }, 2.0) };
+      },
+      diag: [
+        { v: 50, calc: 'unit_cm', msg: '2.0 cm を m に直そう．2.0 cm = 0.020 m だ．' },
+        { v: 2, calc: 'inverse', msg: '式を見直そう．一様な電界では E = V/d だ．' },
+        { v: 0.0002, calc: 'inverse', msg: '式を見直そう．一様な電界では E = V/d だ．' }
+      ],
+      hints: ['一様な電界の強さ E = V/d．', 'd = 2.0 cm = 0.020 m．'],
+      solution: 'E = V ÷ d = 100 ÷ 0.020 = 5.0×10³ V/m．入力する値は 5000．'
+    });
+    await mission(tok, 'efield', {
+      id: 'ef3', unit: '×10⁻¹⁷ J',
+      setup: () => sc.set('accel', { V: 100, KU: null }),
+      brief: [['nova', '最後は電子の加速だ．静止していた電子を，100 V の電位差で加速する．'], ['nova', '電子が得る運動エネルギーは，電界がした仕事 W = qV に等しい．']],
+      q: '電子が得る運動エネルギーは何 ×10⁻¹⁷ J？（電荷の大きさ 1.6×10⁻¹⁹ C，電位差 100 V）',
+      check: v => {
+        const ok = Math.abs(v - 1.6) <= 0.03;
+        return { ok, msg: ok ? 'ミッション成功！ 電子のエネルギーが予想どおりになった．' : '予想したエネルギー（黄色の線）と合わなかった．', run: () => sc.play('accel', { V: 100, KU: v }, 2.2) };
+      },
+      diag: [
+        { v: 16, calc: 'exp', msg: '10 の累乗を見直そう．1.6×10⁻¹⁹ × 100 = 1.6×10⁻¹⁷ だ．' },
+        { v: 0.16, calc: 'exp', msg: '10 の累乗を見直そう．1.6×10⁻¹⁹ × 100 = 1.6×10⁻¹⁷ だ．' }
+      ],
+      hints: ['電界がする仕事 W = qV．'],
+      solution: 'W = qV = 1.6×10⁻¹⁹ × 100 = 1.6×10⁻¹⁷ J．入力する値は 1.6．'
+    });
+    Rr.cleared = true; Rr.at = today(); save();
+    await talk(D.outro); guard(tok);
+    clearPanel('電界制御室 修了', [`予想（クーロン力）：${Rr.predict ? '○' : '×'}　予想（一様な電界）：${Rr.twist ? '○' : '×'}　理由の説明：${Rr.explain ? '○' : '×'}`, mText('efield')]);
+  } catch (err) { if (err !== ABORT) console.error(err); }
+}
+
+/* ===================== 蓄電室（cap） ===================== */
+async function stageCap() {
+  const tok = newFlow(), D = STAGE_DATA.cap;
+  stageDOM(tag('物理', '(3)(ｱ)㋒㋓'), '蓄電室');
+  const sc = emScene(); mount(sc);
+  sc.set('cap', {});
+  const Rr = rec('cap');
+  try {
+    await heatIntroFlow(tok, D, Rr, () => sc.play('cap', {}, 3.0), () => sc.set('capcomb', { V: 12 }), () => sc.play('capcomb', { V: 12 }, 3.0), ['予想を記録した．極板の間隔を広げるぞ．', '予想を記録した．2つ目のコンデンサーをつなぐぞ．']);
+    await talk([['nova', 'ここからは計算ミッションだ．ε₀ = 8.85×10⁻¹² F/m を使う．1 μF = 10⁻⁶ F，1 pF = 10⁻¹² F だ．']]); guard(tok);
+    await mission(tok, 'cap', {
+      id: 'cp1', unit: 'μC',
+      setup: () => sc.set('capq', { QU: null }),
+      brief: [['nova', '非常用電源のコンデンサーは 2.0 μF だ．12 V で充電すると，何 μC の電気量がたまるか．']],
+      q: 'たまる電気量は何 μC？（C = 2.0 μF，V = 12 V）',
+      check: v => {
+        const ok = Math.abs(v - 24) <= 0.3;
+        return { ok, msg: ok ? 'ミッション成功！ 電気量の予想がぴったり合った．' : '予想した電気量（黄色の線）と合わなかった．', run: () => sc.play('capq', { QU: v }, 2.0) };
+      },
+      diag: [
+        { v: 6, calc: 'inverse', msg: '12 ÷ 2.0 になっていないかな．Q = CV だ．' },
+        { v: 0.17, calc: 'inverse', msg: '2.0 ÷ 12 になっていないかな．Q = CV だ．' }
+      ],
+      hints: ['Q = CV．μF のまま計算すると μC になる．'],
+      solution: 'Q = CV = 2.0 × 12 = 24 μC．'
+    });
+    await mission(tok, 'cap', {
+      id: 'cp2', unit: 'pF',
+      setup: () => sc.set('capS', { CU: null }),
+      brief: [['nova', '次は，平行板コンデンサーの設計だ．極板の面積は 0.10 m²，間隔は 1.0 mm，間は空気（真空と同じとする）だ．'], ['nova', '電気容量は何 pF か．']],
+      q: '電気容量は何 pF？（S = 0.10 m²，d = 1.0 mm，ε₀ = 8.85×10⁻¹² F/m）',
+      check: v => {
+        const ok = Math.abs(v - 885) <= 9;
+        return { ok, msg: ok ? 'ミッション成功！ 設計どおりの電気容量になった．' : '予想した電気容量（黄色の線）と合わなかった．', run: () => sc.play('capS', { CU: v }, 2.0) };
+      },
+      diag: [
+        { v: 0.885, calc: 'unit_mm', msg: '1.0 mm を m に直そう．1.0 mm = 1.0×10⁻³ m だ．' },
+        { v: 0.0885, calc: 'inverse', msg: '式を見直そう．C = ε₀S/d だ．' }
+      ],
+      hints: ['C = ε₀S/d．d = 1.0×10⁻³ m．', 'C = 8.85×10⁻¹² × 0.10 ÷ (1.0×10⁻³) F を pF に直す．'],
+      solution: 'C = ε₀S/d = 8.85×10⁻¹² × 0.10 ÷ (1.0×10⁻³) = 8.85×10⁻¹⁰ F = 885 pF．'
+    });
+    await mission(tok, 'cap', {
+      id: 'cp3', unit: 'J',
+      setup: () => sc.set('capU', { UU: null }),
+      brief: [['nova', '最後は，コンデンサーにたまったエネルギーでモーターを回す．2.0 μF のコンデンサーを 100 V で充電した．'], ['nova', 'たまっている静電エネルギーは何 J か．']],
+      q: '静電エネルギーは何 J？（C = 2.0 μF，V = 100 V）',
+      check: v => {
+        const ok = Math.abs(v - 0.010) <= 0.0003;
+        return { ok, msg: ok ? 'ミッション成功！ おもりが予想どおりの高さまで上がった．' : '予想したエネルギー（黄色の線）と合わなかった．', run: () => sc.play('capU', { UU: v }, 2.6) };
+      },
+      diag: [
+        { v: 0.02, calc: 'half', msg: '½ を忘れていないかな．静電エネルギーは U = ½CV² だ．' },
+        { v: 0.0001, calc: 'square', msg: 'V を2乗しよう．U = ½CV² だ．' }
+      ],
+      hints: ['静電エネルギー U = ½CV²．', 'C = 2.0×10⁻⁶ F で計算しよう．'],
+      solution: 'U = ½CV² = ½ × 2.0×10⁻⁶ × 100² = 0.010 J．'
+    });
+    Rr.cleared = true; Rr.at = today(); save();
+    await talk(D.outro); guard(tok);
+    clearPanel('蓄電室 修了', [`予想（極板の間隔）：${Rr.predict ? '○' : '×'}　予想（合成容量）：${Rr.twist ? '○' : '×'}　理由の説明：${Rr.explain ? '○' : '×'}`, mText('cap')]);
+  } catch (err) { if (err !== ABORT) console.error(err); }
+}
+
+/* ===================== 磁場制御室（mag） ===================== */
+async function stageMag() {
+  const tok = newFlow(), D = STAGE_DATA.mag;
+  stageDOM(tag('物理', '(3)(ｲ)㋐㋑'), '磁場制御室');
+  const sc = emScene(); mount(sc);
+  sc.set('field', {});
+  const Rr = rec('mag');
+  try {
+    await heatIntroFlow(tok, D, Rr, () => sc.play('field', {}, 3.0), () => sc.set('force', {}), () => sc.play('force', {}, 3.0), ['予想を記録した．電流を流すぞ．', '予想を記録した．電流を流すぞ．']);
+    await talk([['nova', 'ここからは計算ミッションだ．μ₀ = 4π×10⁻⁷ N/A² を使う．直線電流の磁界の強さは H = I/(2πr)，磁束密度は B = μ₀H だ．']]); guard(tok);
+    await mission(tok, 'mag', {
+      id: 'mg1', unit: '×10⁻⁵ T',
+      setup: () => sc.set('ampere', { BU: null }),
+      brief: [['nova', '5.0 A の電流が流れる長い直線の導線から 0.10 m はなれた点の磁束密度を，センサーで確かめる．']],
+      q: '磁束密度は何 ×10⁻⁵ T？（I = 5.0 A，r = 0.10 m，μ₀ = 4π×10⁻⁷ N/A²）',
+      check: v => {
+        const ok = Math.abs(v - 1.0) <= 0.03;
+        return { ok, msg: ok ? 'ミッション成功！ センサーの値と予想が合った．' : '予想した磁束密度（黄色の線）と合わなかった．', run: () => sc.play('ampere', { BU: v }, 2.0) };
+      },
+      diag: [
+        { v: 6.28, calc: 'two_pi', msg: '2π でわるのを忘れていないかな．B = μ₀I/(2πr) だ．' },
+        { v: 7.96, calc: 'mu0', msg: '7.96 は磁界の強さ H [A/m] の値だ．磁束密度は B = μ₀H で求める．' }
+      ],
+      hints: ['H = I/(2πr)，B = μ₀H = μ₀I/(2πr)．', 'B = 4π×10⁻⁷ × 5.0 ÷ (2π × 0.10)．π は約分できる．'],
+      solution: 'B = μ₀I/(2πr) = 4π×10⁻⁷ × 5.0 ÷ (2π × 0.10) = 1.0×10⁻⁵ T．入力する値は 1.0．'
+    });
+    await mission(tok, 'mag', {
+      id: 'mg2', unit: 'N',
+      setup: () => sc.set('forceU', { FU: null }),
+      brief: [['nova', '次は，磁界の中の導線が受ける力をばねばかりで測る．電流 2.0 A，磁束密度 0.50 T，磁界の中にある導線の長さは 0.20 m だ．']],
+      q: '導線が受ける力は何 N？（I = 2.0 A，B = 0.50 T，L = 0.20 m）',
+      check: v => {
+        const ok = Math.abs(v - 0.20) <= 0.005;
+        return { ok, msg: ok ? 'ミッション成功！ ばねばかりの値と予想が合った．' : '予想した力（黄色の線）と合わなかった．', run: () => sc.play('forceU', { FU: v }, 2.0) };
+      },
+      diag: [
+        { v: 5.0, calc: 'inverse', msg: '式を見直そう．F = IBL だ．' },
+        { v: 0.05, calc: 'inverse', msg: '式を見直そう．F = IBL だ．' }
+      ],
+      hints: ['電流が磁界から受ける力 F = IBL．'],
+      solution: 'F = IBL = 2.0 × 0.50 × 0.20 = 0.20 N．'
+    });
+    await mission(tok, 'mag', {
+      id: 'mg3', unit: 'm',
+      setup: () => sc.set('cyclo', { rU: null }),
+      brief: [['nova', '最後は，磁界の中を運動する陽子だ．速さ 1.0×10⁶ m/s の陽子が，磁束密度 0.10 T の磁界に垂直に入る．'], ['nova', '陽子はローレンツ力を受けて円運動する．半円をえがいて戻ってくる位置に，検出器を置こう．']],
+      q: '陽子の円運動の半径は何 m？（m = 1.67×10⁻²⁷ kg，q = 1.6×10⁻¹⁹ C，v = 1.0×10⁶ m/s，B = 0.10 T）',
+      check: v => {
+        const ok = Math.abs(v - 0.104) <= 0.005;
+        return { ok, msg: ok ? 'ミッション成功！ 陽子が検出器に命中した．' : '陽子は検出器に当たらなかった．', run: v > 0 ? () => sc.play('cyclo', { rU: v }, 2.6) : null };
+      },
+      diag: [
+        { v: 9.6, calc: 'inverse', msg: '式を見直そう．ローレンツ力 qvB が向心力 mv²/r になるので，r = mv/(qB) だ．' }
+      ],
+      hints: ['ローレンツ力 qvB が向心力になる：qvB = mv²/r．', 'r = mv/(qB) = 1.67×10⁻²⁷ × 1.0×10⁶ ÷ (1.6×10⁻¹⁹ × 0.10)．'],
+      solution: 'qvB = mv²/r より r = mv/(qB) = 1.67×10⁻²⁷ × 1.0×10⁶ ÷ (1.6×10⁻¹⁹ × 0.10) ≒ 0.10 m．'
+    });
+    Rr.cleared = true; Rr.at = today(); save();
+    await talk(D.outro); guard(tok);
+    clearPanel('磁場制御室 修了', [`予想（磁界の向き）：${Rr.predict ? '○' : '×'}　予想（力の向き）：${Rr.twist ? '○' : '×'}　理由の説明：${Rr.explain ? '○' : '×'}`, mText('mag')]);
+  } catch (err) { if (err !== ABORT) console.error(err); }
+}
+
+/* ===================== 発電機室（induct） ===================== */
+async function stageInduct() {
+  const tok = newFlow(), D = STAGE_DATA.induct;
+  stageDOM(tag('物理', '(3)(ｲ)㋒㋓'), '発電機室');
+  const sc = emScene(); mount(sc);
+  sc.set('lenz', {});
+  const R2 = { V0: 0.30, half: 1.8 };
+  const Rr = rec('induct');
+  try {
+    await heatIntroFlow(tok, D, Rr, () => sc.play('lenz', {}, 3.0), () => sc.set('rail', R2), () => sc.play('rail', R2, 3.6), ['予想を記録した．N 極を近づけるぞ．', '予想を記録した．はじめは速さ v，途中から 2v で動かすぞ．']);
+    await talk([['nova', 'ここからは計算ミッションだ．']]); guard(tok);
+    await mission(tok, 'induct', {
+      id: 'gr1', unit: 'V',
+      setup: () => sc.set('railm', { VU: null }),
+      brief: [['nova', '発電レールの上で，長さ 0.30 m の導体棒を 4.0 m/s で動かす．磁束密度は 0.50 T だ．'], ['nova', '生じる誘導起電力を予想しよう．']],
+      q: '誘導起電力は何 V？（v = 4.0 m/s，B = 0.50 T，L = 0.30 m）',
+      check: v => {
+        const ok = Math.abs(v - 0.60) <= 0.01;
+        return { ok, msg: ok ? 'ミッション成功！ 電圧計の値と予想が合った．' : '予想した起電力（黄色の線）と合わなかった．', run: () => sc.play('railm', { VU: v }, 2.0) };
+      },
+      diag: [
+        { v: 6.67, calc: 'inverse', msg: '式を見直そう．V = vBL だ．' },
+        { v: 0.0375, calc: 'inverse', msg: '式を見直そう．V = vBL だ．' }
+      ],
+      hints: ['導体棒の誘導起電力 V = vBL．'],
+      solution: 'V = vBL = 4.0 × 0.50 × 0.30 = 0.60 V．'
+    });
+    await mission(tok, 'induct', {
+      id: 'gr2', unit: 'V',
+      setup: () => sc.set('faraday', { VU: null }),
+      brief: [['nova', '200 回巻きのコイルを貫く磁束が，0.10 s の間に 3.0×10⁻³ Wb だけ一定の割合で変化する．'], ['sora', '3.0×10⁻³ ÷ 0.10 で 0.030 V だね！'], ['nova', 'コイルの巻数を思い出そう．']],
+      q: 'コイルに生じる誘導起電力は何 V？（N = 200 回，ΔΦ = 3.0×10⁻³ Wb，Δt = 0.10 s）',
+      check: v => {
+        const ok = Math.abs(v - 6.0) <= 0.1;
+        return { ok, msg: ok ? 'ミッション成功！ 電球が明るくついた．' : '予想した起電力（黄色の線）と合わなかった．', run: () => sc.play('faraday', { VU: v }, 2.0) };
+      },
+      diag: [
+        { v: 0.03, calc: 'forgot_N', sora: true, msg: '0.030 V は1回巻きの場合だ．N 回巻きのコイルでは N 倍になる．' },
+        { v: 0.06, calc: 'inverse', msg: '式を見直そう．V = N × ΔΦ/Δt だ．' }
+      ],
+      hints: ['ファラデーの電磁誘導の法則 V = N ΔΦ/Δt．'],
+      solution: 'V = N × ΔΦ ÷ Δt = 200 × 3.0×10⁻³ ÷ 0.10 = 6.0 V．'
+    });
+    await mission(tok, 'induct', {
+      id: 'gr3', unit: 'm',
+      setup: () => sc.set('emwave', { lamU: null }),
+      brief: [['nova', '最後は電磁波だ．船の通信アンテナから，周波数 100 MHz の電磁波を出す．'], ['nova', '電磁波は光と同じ速さ 3.0×10⁸ m/s で進む．波長を求めて，アンテナの長さを決めよう．']],
+      q: '周波数 100 MHz の電磁波の波長は何 m？（c = 3.0×10⁸ m/s）',
+      check: v => {
+        const ok = Math.abs(v - 3.0) <= 0.05;
+        return { ok, msg: ok ? 'ミッション成功！ 黄色の印が，波1つ分の長さとぴったり合った．' : '黄色の印と，波1つ分の長さが合わなかった．', run: v > 0 ? () => sc.play('emwave', { lamU: v }, 2.4) : null };
+      },
+      diag: [
+        { v: 3000000, calc: 'unit_mhz', msg: '100 MHz を Hz に直そう．100 MHz = 1.0×10⁸ Hz だ．' },
+        { v: 0.333, calc: 'inverse', msg: '式を見直そう．c = fλ より λ = c/f だ．' }
+      ],
+      hints: ['波の基本式 c = fλ．', '100 MHz = 1.0×10⁸ Hz．'],
+      solution: 'λ = c ÷ f = 3.0×10⁸ ÷ (1.0×10⁸) = 3.0 m．'
+    });
+    Rr.cleared = true; Rr.at = today(); save();
+    await talk(D.outro); guard(tok);
+    clearPanel('発電機室 修了', [`予想（レンツの法則）：${Rr.predict ? '○' : '×'}　予想（誘導起電力）：${Rr.twist ? '○' : '×'}　理由の説明：${Rr.explain ? '○' : '×'}`, mText('induct')]);
+  } catch (err) { if (err !== ABORT) console.error(err); }
+}
+
+</script>
+<script>
+'use strict';
+
+/* ===================== 原子（放射線防護区画）の進行と計算ミッション ===================== */
+
+/* ===================== 放射線管理室（rad，物理基礎） ===================== */
+async function stageRad() {
+  const tok = newFlow(), D = STAGE_DATA.rad;
+  stageDOM(tag('基礎', '(2)(ｴ)㋐'), '放射線管理室');
+  const sc = atomScene(); mount(sc);
+  sc.set('shield', {});
+  const Rr = rec('rad');
+  try {
+    await heatIntroFlow(tok, D, Rr, () => sc.play('shield', {}, 3.0), () => sc.set('decay', {}), () => sc.play('decay', {}, 3.0), ['予想を記録した．放射線を出すぞ．', '予想を記録した．4 日分を早送りで見るぞ．']);
+    await talk([['nova', 'ここからは計算ミッションだ．']]); guard(tok);
+    await mission(tok, 'rad', {
+      id: 'rd1', unit: '%',
+      setup: () => sc.set('decayM', { PU: null }),
+      brief: [['nova', '医療で使うヨウ素131の半減期は 8.0 日だ．24 日後に残っている割合を予想しよう．'], ['sora', '8 日で半分なら，24 日で 3 回分……3 × 50 % で，150 % 減って……あれ？']],
+      q: '24 日後に残っているヨウ素131は，はじめの何 %？（半減期 8.0 日）',
+      check: v => {
+        const ok = Math.abs(v - 12.5) <= 0.3;
+        return { ok, msg: ok ? 'ミッション成功！ グラフの値とぴったり合った．' : '予想した割合（黄色の線）と，グラフの値が合わなかった．', run: () => sc.play('decayM', { PU: v }, 2.0) };
+      },
+      diag: [
+        { v: 25, calc: 'other', msg: '25 % は半減期2回分（16 日後）だ．24 日は3回分になる．' },
+        { v: 0, calc: 'other', msg: '0 にはならない．半減期ごとに，残っている量の半分になる．' }
+      ],
+      hints: ['24 日は，半減期の何回分かな．', '(1/2)³ を % で表そう．'],
+      solution: '24 ÷ 8.0 = 3 回分．(1/2)³ = 1/8 = 12.5 %．'
+    });
+    await mission(tok, 'rad', {
+      id: 'rd2', unit: '年',
+      setup: () => sc.set('bq', { YU: null }),
+      brief: [['nova', 'セシウム137の半減期は 30 年だ．はじめ 8000 Bq（1秒間に 8000 個が崩壊する）だった物質が，1000 Bq になるのは何年後か．']],
+      q: '8000 Bq が 1000 Bq になるのは何年後？（半減期 30 年）',
+      check: v => {
+        const ok = Math.abs(v - 90) <= 0.5;
+        return { ok, msg: ok ? 'ミッション成功！ 黄色の線が，ちょうど 1000 Bq の時刻に重なった．' : '黄色の線の時刻では，1000 Bq になっていない．', run: () => sc.play('bq', { YU: v }, 2.0) };
+      },
+      diag: [
+        { v: 240, calc: 'other', msg: '8000 ÷ 1000 = 8 を，そのまま 8 回分にしていないかな．8 = 2³ なので，半減期3回分だ．' },
+        { v: 30, calc: 'other', msg: '30 年後は 4000 Bq だ．1000 Bq になるまでには，半分を3回くり返す．' }
+      ],
+      hints: ['8000 → 4000 → 2000 → 1000 と，半分を何回くり返すかな．'],
+      solution: '1000 ÷ 8000 = 1/8 = (1/2)³ なので，半減期3回分．3 × 30 = 90 年．'
+    });
+    await mission(tok, 'rad', {
+      id: 'rd3', unit: '×10⁸ W',
+      setup: () => sc.set('fission', { PU: null }),
+      brief: [['nova', '最後は原子力だ．ウラン235の核分裂1回で，約 3.2×10⁻¹¹ J のエネルギーが出る．'], ['nova', '原子炉で1秒間に 1.0×10¹⁹ 回の核分裂が起こるとき，出力（1秒あたりのエネルギー）を求めよう．']],
+      q: '原子炉の出力は何 ×10⁸ W？（1回 3.2×10⁻¹¹ J，1秒間に 1.0×10¹⁹ 回）',
+      check: v => {
+        const ok = Math.abs(v - 3.2) <= 0.05;
+        return { ok, msg: ok ? 'ミッション成功！ 出力計の値と予想が合った．' : '予想した出力（黄色の線）と合わなかった．', run: () => sc.play('fission', { PU: v }, 2.0) };
+      },
+      diag: [
+        { v: 32, calc: 'exp', msg: '10 の累乗の計算を見直そう．' },
+        { v: 0.32, calc: 'exp', msg: '10 の累乗の計算を見直そう．' }
+      ],
+      hints: ['出力 = 1回のエネルギー × 1秒間の回数．'],
+      solution: '3.2×10⁻¹¹ × 1.0×10¹⁹ = 3.2×10⁸ J/s = 3.2×10⁸ W．入力する値は 3.2．'
+    });
+    Rr.cleared = true; Rr.at = today(); save();
+    await talk(D.outro); guard(tok);
+    clearPanel('放射線管理室 修了', [`予想（透過力）：${Rr.predict ? '○' : '×'}　予想（半減期）：${Rr.twist ? '○' : '×'}　理由の説明：${Rr.explain ? '○' : '×'}`, mText('rad')]);
+  } catch (err) { if (err !== ABORT) console.error(err); }
+}
+
+/* ===================== 光センサー室（photo） ===================== */
+async function stagePhoto() {
+  const tok = newFlow(), D = STAGE_DATA.photo;
+  stageDOM(tag('物理', '(4)(ｱ)㋑'), '光センサー室');
+  const sc = atomScene(); mount(sc);
+  sc.set('photo', {});
+  const Rr = rec('photo');
+  try {
+    await heatIntroFlow(tok, D, Rr, () => sc.play('photo', {}, 3.0), () => sc.set('photo2', {}), () => sc.play('photo2', {}, 3.0), ['予想を記録した．光を当てるぞ．', '予想を記録した．紫外線を2倍の強さにするぞ．']);
+    await talk([['nova', 'ここからは計算ミッションだ．h = 6.6×10⁻³⁴ J·s，c = 3.0×10⁸ m/s，1 eV = 1.6×10⁻¹⁹ J を使う．']]); guard(tok);
+    await mission(tok, 'photo', {
+      id: 'ph1', unit: '×10⁻¹⁹ J',
+      setup: () => sc.set('photon', { EU: null }),
+      brief: [['nova', 'センサーに当てる光の波長は 500 nm だ．光子1個のエネルギーを求めよう．']],
+      q: '波長 500 nm の光子1個のエネルギーは何 ×10⁻¹⁹ J？',
+      check: v => {
+        const ok = Math.abs(v - 4.0) <= 0.05;
+        return { ok, msg: ok ? 'ミッション成功！ 光子のエネルギーの予想が合った．' : '予想したエネルギー（黄色の線）と合わなかった．', run: () => sc.play('photon', { EU: v }, 2.0) };
+      },
+      diag: [
+        { v: 39.6, calc: 'exp', msg: 'nm を m に直そう．500 nm = 5.0×10⁻⁷ m だ．' },
+        { v: 0.396, calc: 'exp', msg: 'nm を m に直そう．500 nm = 5.0×10⁻⁷ m だ．' }
+      ],
+      hints: ['E = hf = hc/λ．', 'λ = 500 nm = 5.0×10⁻⁷ m．'],
+      solution: 'E = hc/λ = 6.6×10⁻³⁴ × 3.0×10⁸ ÷ (5.0×10⁻⁷) ≒ 4.0×10⁻¹⁹ J．入力する値は 4.0．'
+    });
+    await mission(tok, 'photo', {
+      id: 'ph2', unit: 'eV',
+      setup: () => sc.set('kmax', { KU: null }),
+      brief: [['nova', '次は，光子のエネルギーが 3.5 eV の紫外線を，仕事関数 2.3 eV の金属に当てる．'], ['sora', '3.5 と 2.3 を足して，5.8 eV の電子が飛び出す！'], ['nova', '仕事関数は，電子を取り出すのに「使われる」エネルギーだ．']],
+      q: '飛び出す電子の運動エネルギーの最大値は何 eV？（光子 3.5 eV，仕事関数 2.3 eV）',
+      check: v => {
+        const ok = Math.abs(v - 1.2) <= 0.02;
+        return { ok, msg: ok ? 'ミッション成功！ 電子のエネルギーの予想が合った．' : '予想したエネルギー（黄色の線）と合わなかった．', run: () => sc.play('kmax', { KU: v }, 2.0) };
+      },
+      diag: [{ v: 5.8, calc: 'work_add', sora: true, msg: '仕事関数は足すのではなく引く．K = hf − W だ．' }],
+      hints: ['K = hf − W．'],
+      solution: 'K = hf − W = 3.5 − 2.3 = 1.2 eV．'
+    });
+    await mission(tok, 'photo', {
+      id: 'ph3', unit: '×10¹⁴ Hz',
+      setup: () => sc.set('thresh', { FU: null }),
+      brief: [['nova', '最後は限界振動数だ．仕事関数 2.3 eV の金属で，電子が飛び出し始める光の振動数を求めよう．']],
+      q: '限界振動数は何 ×10¹⁴ Hz？（仕事関数 2.3 eV，h = 6.6×10⁻³⁴ J·s，1 eV = 1.6×10⁻¹⁹ J）',
+      check: v => {
+        const ok = Math.abs(v - 5.6) <= 0.06;
+        return { ok, msg: ok ? 'ミッション成功！ 黄色の線のところで電子が飛び出し始めた．' : '電子が飛び出し始める振動数と，黄色の線が合わなかった．', run: () => sc.play('thresh', { FU: v }, 2.6) };
+      },
+      diag: [
+        { v: 56, calc: 'exp', msg: '10 の累乗の計算を見直そう．' },
+        { v: 0.56, calc: 'exp', msg: '10 の累乗の計算を見直そう．' }
+      ],
+      hints: ['限界振動数では，光子のエネルギーが仕事関数に等しい：hf₀ = W．', 'W = 2.3 × 1.6×10⁻¹⁹ J に直してから，f₀ = W/h．'],
+      solution: 'f₀ = W/h = 2.3 × 1.6×10⁻¹⁹ ÷ (6.6×10⁻³⁴) ≒ 5.6×10¹⁴ Hz．入力する値は 5.6．'
+    });
+    Rr.cleared = true; Rr.at = today(); save();
+    await talk(D.outro); guard(tok);
+    clearPanel('光センサー室 修了', [`予想（光電効果）：${Rr.predict ? '○' : '×'}　予想（光の強さ）：${Rr.twist ? '○' : '×'}　理由の説明：${Rr.explain ? '○' : '×'}`, mText('photo')]);
+  } catch (err) { if (err !== ABORT) console.error(err); }
+}
+
+/* ===================== 電子顕微鏡室（matter） ===================== */
+async function stageMatter() {
+  const tok = newFlow(), D = STAGE_DATA.matter;
+  stageDOM(tag('物理', '(4)(ｱ)㋐㋑'), '電子顕微鏡室');
+  const sc = atomScene(); mount(sc);
+  sc.set('slit', { fast: false });
+  const Rr = rec('matter');
+  try {
+    await heatIntroFlow(tok, D, Rr, () => sc.play('slit', { fast: false }, 3.2), () => sc.set('slit', { fast: true }), () => sc.play('slit', { fast: true }, 3.2), ['予想を記録した．電子を1個ずつ発射するぞ．', '予想を記録した．速くした電子を発射するぞ．']);
+    await talk([['nova', 'ここからは計算ミッションだ．電子の質量 9.1×10⁻³¹ kg，h = 6.6×10⁻³⁴ J·s を使う．']]); guard(tok);
+    await mission(tok, 'matter', {
+      id: 'mt1', unit: '×10⁶ m/s',
+      setup: () => sc.set('egun', { VU: null }),
+      brief: [['nova', '電子銃で，静止した電子を 100 V で加速する．電子が得る運動エネルギーは 1.6×10⁻¹⁷ J だ．'], ['nova', '電子の速さを求めよう．']],
+      q: '加速された電子の速さは何 ×10⁶ m/s？（運動エネルギー 1.6×10⁻¹⁷ J，質量 9.1×10⁻³¹ kg）',
+      check: v => {
+        const ok = Math.abs(v - 5.9) <= 0.1;
+        return { ok, msg: ok ? 'ミッション成功！ 速さの予想が合った．' : '予想した速さ（黄色の線）と合わなかった．', run: () => sc.play('egun', { VU: v }, 2.0) };
+      },
+      diag: [{ v: 4.2, calc: 'half', msg: '½ を忘れていないかな．½mv² = K より v = √(2K/m) だ．' }],
+      hints: ['½mv² = K を v について解く．', 'v = √(2 × 1.6×10⁻¹⁷ ÷ 9.1×10⁻³¹)．'],
+      solution: 'v = √(2K/m) = √(2 × 1.6×10⁻¹⁷ ÷ 9.1×10⁻³¹) ≒ 5.9×10⁶ m/s．入力する値は 5.9．'
+    });
+    await mission(tok, 'matter', {
+      id: 'mt2', unit: '×10⁻¹⁰ m',
+      setup: () => sc.set('dbw', { LU: null }),
+      brief: [['nova', '次は物質波の波長だ．速さ 7.3×10⁶ m/s の電子のド・ブロイ波長を求めよう．']],
+      q: '電子の物質波の波長は何 ×10⁻¹⁰ m？（m = 9.1×10⁻³¹ kg，v = 7.3×10⁶ m/s）',
+      check: v => {
+        const ok = Math.abs(v - 0.99) <= 0.02;
+        return { ok, msg: ok ? 'ミッション成功！ 黄色の印が，波1つ分の長さとぴったり合った．' : '黄色の印と，波1つ分の長さが合わなかった．', run: v > 0 ? () => sc.play('dbw', { LU: v }, 2.0) : null };
+      },
+      diag: [
+        { v: 9.9, calc: 'exp', msg: '10 の累乗の計算を見直そう．' },
+        { v: 0.099, calc: 'exp', msg: '10 の累乗の計算を見直そう．' }
+      ],
+      hints: ['物質波の波長 λ = h/(mv)．'],
+      solution: 'λ = h/(mv) = 6.6×10⁻³⁴ ÷ (9.1×10⁻³¹ × 7.3×10⁶) ≒ 0.99×10⁻¹⁰ m．入力する値は 0.99．'
+    });
+    await mission(tok, 'matter', {
+      id: 'mt3', unit: '分の1',
+      setup: () => sc.set('ratio', { RU: null }),
+      brief: [['nova', '最後に，同じ速さの陽子の物質波とくらべる．陽子の質量は 1.67×10⁻²⁷ kg だ．'], ['nova', '陽子の波長は，電子の波長の何分の1か．']],
+      q: '同じ速さのとき，陽子の物質波の波長は電子の何分の1？（電子 9.1×10⁻³¹ kg，陽子 1.67×10⁻²⁷ kg）',
+      check: v => {
+        const ok = Math.abs(v - 1835) <= 20;
+        return { ok, msg: ok ? 'ミッション成功！ 比の予想が合った．' : '予想した比（黄色の線）と合わなかった．', run: () => sc.play('ratio', { RU: v }, 2.0) };
+      },
+      diag: [{ v: 0.000545, calc: 'inverse', msg: '比が逆になっていないかな．陽子のほうが重いので，波長は短い（何分の1）．' }],
+      hints: ['速さが同じなら，λ = h/(mv) は質量に反比例する．', '1.67×10⁻²⁷ ÷ 9.1×10⁻³¹．'],
+      solution: 'λ は m に反比例するので，1.67×10⁻²⁷ ÷ (9.1×10⁻³¹) ≒ 1835．'
+    });
+    Rr.cleared = true; Rr.at = today(); save();
+    await talk(D.outro); guard(tok);
+    clearPanel('電子顕微鏡室 修了', [`予想（電子の干渉）：${Rr.predict ? '○' : '×'}　予想（速さとしま）：${Rr.twist ? '○' : '×'}　理由の説明：${Rr.explain ? '○' : '×'}`, mText('matter')]);
+  } catch (err) { if (err !== ABORT) console.error(err); }
+}
+
+/* ===================== スペクトル室（spectrum） ===================== */
+async function stageSpectrum() {
+  const tok = newFlow(), D = STAGE_DATA.spectrum;
+  stageDOM(tag('物理', '(4)(ｲ)㋐'), 'スペクトル室');
+  const sc = atomScene(); mount(sc);
+  sc.set('spec', {});
+  const Rr = rec('spectrum');
+  try {
+    await heatIntroFlow(tok, D, Rr, () => sc.play('spec', {}, 2.5), () => sc.set('levels', {}), () => sc.play('levels', {}, 3.4), ['予想を記録した．放電管に電圧をかけるぞ．', '予想を記録した．電子を n = 3 と n = 2 から落とすぞ．']);
+    await talk([['nova', 'ここからは計算ミッションだ．水素原子の準位 E_n = −13.6/n² eV，h = 6.6×10⁻³⁴ J·s，c = 3.0×10⁸ m/s，1 eV = 1.6×10⁻¹⁹ J を使う．']]); guard(tok);
+    await mission(tok, 'spectrum', {
+      id: 'sp1', unit: 'eV',
+      setup: () => sc.set('lv', { from: 3, to: 2, EU: null }),
+      brief: [['nova', '電子が n = 3 から n = 2 へ移るときに出る光子のエネルギーを求めよう．'], ['sora', 'E₃ = −1.51，E₂ = −3.40 だから……足して 4.91 eV！']],
+      q: 'n = 3 → n = 2 で出る光子のエネルギーは何 eV？',
+      check: v => {
+        const ok = Math.abs(v - 1.89) <= 0.02;
+        return { ok, msg: ok ? 'ミッション成功！ 光子のエネルギーの予想が合った．' : '予想したエネルギー（黄色の線）と合わなかった．', run: () => sc.play('lv', { from: 3, to: 2, EU: v }, 2.0) };
+      },
+      diag: [{ v: 4.91, calc: 'sign', sora: true, msg: '準位はどちらも負の値だ．光子のエネルギーは差 E₃ − E₂ だ．' }],
+      hints: ['E₃ = −13.6/9，E₂ = −13.6/4．', '光子のエネルギー = E₃ − E₂．'],
+      solution: 'E₃ − E₂ = −1.51 − (−3.40) ≒ 1.89 eV．'
+    });
+    await mission(tok, 'spectrum', {
+      id: 'sp2', unit: 'nm',
+      setup: () => sc.set('specline', { LU: null }),
+      brief: [['nova', 'その光子（1.89 eV）の波長を求めよう．スペクトルの目盛りに，黄色の線で示す．']],
+      q: '1.89 eV の光子の波長は何 nm？',
+      check: v => {
+        const ok = Math.abs(v - 655) <= 7;
+        return { ok, msg: ok ? 'ミッション成功！ 黄色の線が，赤い線スペクトルに重なった．' : '黄色の線と，実際の線スペクトルの位置が合わなかった．', run: v > 0 ? () => sc.play('specline', { LU: v }, 2.0) : null };
+      },
+      diag: [{ v: 6.55, calc: 'exp', msg: '6.55×10⁻⁷ m を nm に直そう．1 nm = 10⁻⁹ m だ．' }],
+      hints: ['E を J に直す：1.89 × 1.6×10⁻¹⁹ J．', 'λ = hc/E を求め，nm に直す．'],
+      solution: 'λ = hc/E = 6.6×10⁻³⁴ × 3.0×10⁸ ÷ (1.89 × 1.6×10⁻¹⁹) ≒ 6.55×10⁻⁷ m．入力する値は 655．'
+    });
+    await mission(tok, 'spectrum', {
+      id: 'sp3', unit: 'eV',
+      setup: () => sc.set('lv', { from: 4, to: 2, EU: null }),
+      brief: [['nova', '最後は，n = 4 から n = 2 へ移るときの光子のエネルギーだ．この光は青緑色の線になる．']],
+      q: 'n = 4 → n = 2 で出る光子のエネルギーは何 eV？',
+      check: v => {
+        const ok = Math.abs(v - 2.55) <= 0.02;
+        return { ok, msg: ok ? 'ミッション成功！ 光子のエネルギーの予想が合った．' : '予想したエネルギー（黄色の線）と合わなかった．', run: () => sc.play('lv', { from: 4, to: 2, EU: v }, 2.0) };
+      },
+      diag: [
+        { v: 4.25, calc: 'sign', msg: '準位はどちらも負の値だ．差 E₄ − E₂ を求めよう．' },
+        { v: 0.85, calc: 'other', msg: '0.85 は n = 4 の準位の大きさだけだ．差 E₄ − E₂ を求めよう．' }
+      ],
+      hints: ['E₄ = −13.6/16，E₂ = −13.6/4．'],
+      solution: 'E₄ − E₂ = −0.85 − (−3.40) = 2.55 eV．'
+    });
+    Rr.cleared = true; Rr.at = today(); save();
+    await talk(D.outro); guard(tok);
+    clearPanel('スペクトル室 修了', [`予想（スペクトル）：${Rr.predict ? '○' : '×'}　予想（準位）：${Rr.twist ? '○' : '×'}　理由の説明：${Rr.explain ? '○' : '×'}`, mText('spectrum')]);
+  } catch (err) { if (err !== ABORT) console.error(err); }
+}
+
+/* ===================== 原子核制御室（nucleus） ===================== */
+async function stageNucleus() {
+  const tok = newFlow(), D = STAGE_DATA.nucleus;
+  stageDOM(tag('物理', '(4)(ｲ)㋑㋒'), '原子核制御室');
+  const sc = atomScene(); mount(sc);
+  sc.set('beta', {});
+  const Rr = rec('nucleus');
+  const cl = v => Math.max(0, Math.min(20, Math.round(v)));
+  try {
+    await heatIntroFlow(tok, D, Rr, () => sc.play('beta', {}, 2.5), () => sc.set('massdef', {}), () => sc.play('massdef', {}, 2.5), ['予想を記録した．β⁻崩壊を観察するぞ．', '予想を記録した．はかりにのせるぞ．']);
+    await talk([['nova', 'ここからは計算ミッションだ．ウラン238（原子番号 92）は，α崩壊とβ⁻崩壊をくり返して，鉛206（原子番号 82）になる．']]); guard(tok);
+    await mission(tok, 'nucleus', {
+      id: 'nu1', unit: '回',
+      setup: () => sc.set('chain', { na: null, nb: null }),
+      brief: [['nova', 'まず，α崩壊の回数を求めよう．β⁻崩壊では質量数は変わらないので，質量数の変化はすべてα崩壊による．']],
+      q: 'ウラン238 → 鉛206 の間に，α崩壊は何回起こる？',
+      check: v => {
+        const ok = Math.abs(v - 8) < 0.01;
+        return { ok, msg: ok ? 'ミッション成功！ 質量数がちょうど 206 になった．' : `α崩壊 ${cl(v)} 回では，質量数が 206 にならない．`, run: () => sc.play('chain', { na: cl(v), nb: 0 }, 2.4) };
+      },
+      diag: [
+        { v: 32, calc: 'other', msg: '32 は質量数の差だ．α崩壊1回で質量数は 4 減る．' },
+        { v: 10, calc: 'other', msg: '10 は原子番号の差だ．回数は質量数の変化から求めよう．' }
+      ],
+      hints: ['α崩壊1回で，質量数は 4 減る．', '(238 − 206) ÷ 4．'],
+      solution: '(238 − 206) ÷ 4 = 8 回．'
+    });
+    await mission(tok, 'nucleus', {
+      id: 'nu2', unit: '回',
+      setup: () => sc.set('chain', { na: 8, nb: null }),
+      brief: [['nova', '次は，β⁻崩壊の回数だ．α崩壊8回で原子番号は 16 減る．β⁻崩壊1回で原子番号は 1 増える．'], ['sora', '原子番号は 92 から 82 だから，10 回！']],
+      q: 'ウラン238 → 鉛206 の間に，β⁻崩壊は何回起こる？（α崩壊は 8 回）',
+      check: v => {
+        const ok = Math.abs(v - 6) < 0.01;
+        return { ok, msg: ok ? 'ミッション成功！ 原子番号 82 の鉛206 にたどりついた．' : `β⁻崩壊 ${cl(v)} 回では，原子番号が 82 にならない．`, run: () => sc.play('chain', { na: 8, nb: cl(v) }, 2.4) };
+      },
+      diag: [
+        { v: 10, calc: 'other', sora: true, msg: 'α崩壊でも原子番号は変わる．8 回で 16 減るので，92 − 16 = 76 から 82 まで増やす必要がある．' },
+        { v: 16, calc: 'other', msg: '16 はα崩壊で減った原子番号だ．76 から 82 にするには？' }
+      ],
+      hints: ['α崩壊8回のあとの原子番号は 92 − 2 × 8 = 76．', '76 から 82 にするには，β⁻崩壊が何回必要かな．'],
+      solution: '92 − 2 × 8 = 76．82 − 76 = 6 回．'
+    });
+    await mission(tok, 'nucleus', {
+      id: 'nu3', unit: '×10⁻¹² J',
+      setup: () => sc.set('mc2', { EU: null }),
+      brief: [['nova', '最後は質量とエネルギーだ．ある原子核の質量欠損が 5.0×10⁻²⁹ kg のとき，結合エネルギーを求めよう．']],
+      q: '結合エネルギーは何 ×10⁻¹² J？（質量欠損 5.0×10⁻²⁹ kg，c = 3.0×10⁸ m/s）',
+      check: v => {
+        const ok = Math.abs(v - 4.5) <= 0.05;
+        return { ok, msg: ok ? 'ミッション成功！ エネルギーの予想が合った．' : '予想したエネルギー（黄色の線）と合わなかった．', run: () => sc.play('mc2', { EU: v }, 2.0) };
+      },
+      diag: [
+        { v: 45, calc: 'exp', msg: '10 の累乗の計算を見直そう．(3.0×10⁸)² = 9.0×10¹⁶．' },
+        { v: 0.45, calc: 'exp', msg: '10 の累乗の計算を見直そう．(3.0×10⁸)² = 9.0×10¹⁶．' }
+      ],
+      hints: ['E = Δm c²．'],
+      solution: 'E = Δm c² = 5.0×10⁻²⁹ × (3.0×10⁸)² = 4.5×10⁻¹² J．入力する値は 4.5．'
+    });
+    Rr.cleared = true; Rr.at = today(); save();
+    await talk(D.outro); guard(tok);
+    clearPanel('原子核制御室 修了', [`予想（β⁻崩壊）：${Rr.predict ? '○' : '×'}　予想（質量欠損）：${Rr.twist ? '○' : '×'}　理由の説明：${Rr.explain ? '○' : '×'}`, mText('nucleus')]);
+  } catch (err) { if (err !== ABORT) console.error(err); }
+}
+
+</script>
+<script>
+'use strict';
+
 /* ===================== 遊び要素（階級・装備・補給カプセル・アバター・称号・物理バグ図鑑・毎日の点検） =====================
    方針（HANDOFF.md 1節）：
    - 強さとごほうびは「学んだ行動」から生まれる（予想・説明・計算ミッション・間違いを直す）．
@@ -5855,6 +7669,9 @@ const TITLES = [
   { id: 'mech', name: '力学の修了者', desc: '力学の修了試験に合格する', test: s => s.field('力学') },
   { id: 'heat', name: '熱の修了者', desc: '熱の修了試験に合格する', test: s => s.field('熱') },
   { id: 'wave', name: '波の修了者', desc: '波の修了試験に合格する', test: s => s.field('波') },
+  { id: 'em', name: '電磁気の修了者', desc: '電磁気の修了試験に合格する', test: s => s.field('電磁気') },
+  { id: 'atom', name: '原子の修了者', desc: '原子（放射線）の修了試験に合格する', test: s => s.field('原子') },
+  { id: 'lumina', name: 'ルミナへの航海士', desc: 'エンディングを見る', test: s => s.ending },
   { id: 'nomiss', name: '無傷の合格', desc: 'ライフを1つも減らさずに修了試験に合格する', test: s => s.nomiss },
   { id: 'bug10', name: 'バグハンター', desc: '物理バグを10匹つかまえる', test: s => s.bugs >= 10 },
   { id: 'bug40', name: 'バグ博士', desc: '物理バグを40匹つかまえる', test: s => s.bugs >= 40 },
@@ -5879,7 +7696,7 @@ function metaStats() {
   s.nomiss = !!(S.boss && S.boss.nomiss) || Object.keys(BOSS_META).some(id => S.stages[id] && S.stages[id].nomiss);
   s.sora = Object.keys(S.sora || {}).length; s.bugs = Object.keys(S.bugs || {}).length;
   s.items = ITEMS.filter(i => !i.base && (S.inv[i.id] || 0) > 0).length; s.kai = Object.keys(S.kai || {}).length;
-  s.daily = (S.daily && S.daily.days) || 0; s.rank = rankIdx();
+  s.daily = (S.daily && S.daily.days) || 0; s.rank = rankIdx(); s.ending = !!(S.story && S.story.seen && S.story.seen.ending);
   return s;
 }
 function earnedTitles() { const s = metaStats(); return TITLES.filter(t => t.test(s)).map(t => t.id); }
@@ -6258,15 +8075,19 @@ async function runDaily() {
    ムービーは canvas のドット絵（SHOTS）と会話（talk）でできている．どれもスキップできる． */
 
 // 区画：A 地上訓練センター（物理基礎の力学），B 推進・航法区画（物理の力学），C 生命維持区画（熱），D 通信区画（波）
-const SECTION_NAME = { A: '地上訓練センター', B: '推進・航法区画', C: '生命維持区画', D: '通信区画' };
+const SECTION_NAME = { A: '地上訓練センター', B: '推進・航法区画', C: '生命維持区画', D: '通信区画', E: '電源区画', F: '放射線防護区画' };
 const BOSS_STORY = {
   '力学': { name: 'グラビバグ', kind: 'mech', host: '訓練用ドローン' },
   '熱': { name: 'ヒートバグ', kind: 'heat', host: '空調の制御ドローン' },
-  '波': { name: 'ノイズバグ', kind: 'wave', host: '通信ドローン' }
+  '波': { name: 'ノイズバグ', kind: 'wave', host: '通信ドローン' },
+  '電磁気': { name: 'スパークバグ', kind: 'spark', host: '配電ドローン' },
+  '原子': { name: 'クオンタムバグ', kind: 'quantum', host: '防護シールドのドローン' }
 };
 function sectionOf(f) {
   if (f.field === '熱') return 'C';
   if (f.field === '波') return 'D';
+  if (f.field === '電磁気') return 'E';
+  if (f.field === '原子') return 'F';
   return f.courses.includes('butsuri') ? 'B' : 'A';
 }
 const variantOf = f => (f && f.courses.includes('butsuri')) || activeCourse() === 'butsuri' ? 'bu' : 'ki';
@@ -6278,8 +8099,8 @@ function movieDef(id, v = 'ki') {
     prologue: { title: 'プロローグ', shots: [
       { shot: 'port', ro: '<b>宇宙港</b><span>アストラ号</span><span>出航まで あと30日</span>', lines: [
         ['nova', 'ようこそ，アストラ号へ．わたしは教官ロボのノヴァだ．きみは今日から，この船のエンジニア見習いになる．']] },
-      { shot: 'cross', ro: '<b>アストラ号の区画</b><span>推進・航法</span><span>生命維持</span><span>通信</span>', lines: [
-        ['nova', 'アストラ号は30日後，遠い星系ルミナへ調査に出る．推進も，生命維持も，通信も，すべて物理の法則で動いている．'],
+      { shot: 'cross', ro: '<b>アストラ号の区画</b><span>推進・航法</span><span>生命維持</span><span>通信</span><span>電源</span><span>放射線防護</span>', lines: [
+        ['nova', 'アストラ号は30日後，遠い星系ルミナへ調査に出る．推進も，生命維持も，通信も，電源も，放射線防護も，すべて物理の法則で動いている．'],
         ['sora', '同期のソラだよ！ よろしくね．物理はカンでなんとかなるって！']] },
       { shot: 'alarm', ro: '<b>警報</b><span>船のシステムに異常</span>', lines: [
         ['nova', '……警報だ．船のシステムに何かが入り込んだ．'],
@@ -6324,11 +8145,41 @@ function movieDef(id, v = 'ki') {
       { shot: 'clean', ro: '<b>通信の波形</b><span>ノイズバグ</span>', lines: [
         ['nova', '波の速さは，大きさでは変わらない．波と音の性質を正しく使って，通信を取り戻そう．親玉は「ノイズバグ」だ．'],
         ...(bu ? [['nova', '近づいてくる探査機の速さも，音から測ることになる．光の通信回線も点検しよう．']] : [])] }
+    ] },
+    E: { title: '電源区画', shots: [
+      { shot: 'blackout', ro: '<b>電源区画</b><span>停電．非常灯だけがついている</span>', lines: [
+        ['nova', '電源区画で停電だ．配電盤がバグに取りつかれた．'],
+        ['sora', '電池の電気がなくなったんでしょ？ 電流が豆電球で使われちゃって，帰ってこないんだよ．']] },
+      { shot: 'loop', ro: '<b>回路</b><span>黄色：電流の向き</span><span>青：電子の動き</span>', lines: [
+        ['nova', '電流は回路を一周しても減らない．使われるのはエネルギーだ．電気と磁気の正しい見方で電源を取り戻そう．親玉は「スパークバグ」だ．'],
+        ...(bu ? [['nova', '電界，コンデンサー，電流と磁界，電磁誘導．発電機の点検まで，すべてこの区画の仕事だ．']] : [])] }
+    ] },
+    F: { title: '放射線防護区画', shots: [
+      { shot: 'shieldfail', ro: '<b>放射線防護区画</b><span>宇宙線を防ぐシールドに異常</span>', lines: [
+        ['nova', bu ? '放射線防護区画で警報だ．宇宙線を防ぐシールドと，それを見はる光センサーが，バグに取りつかれた．' : '放射線防護区画で警報だ．宇宙線や放射線を防ぐシールドが，バグに取りつかれた．'],
+        ['sora', bu ? 'センサーが反応しないなら，もっと明るいライトを当てればいいんだよ！' : '放射線ってすごく強いんでしょ？ 紙も金属も，ぜんぶ突きぬけちゃうよ！']] },
+      { shot: bu ? 'photonshot' : 'raytypes', ro: bu ? '<b>光センサー</b><span>光子と電子</span>' : '<b>放射線の種類</b><span>α線・β線・γ線</span>', lines: [
+        ['nova', bu ? '明るさではなく，光の振動数が問題だ．光と電子，原子と原子核の正しい見方でシールドを直そう．親玉は「クオンタムバグ」だ．' : '放射線の種類によって，止めるのに必要なものがちがう．放射線の性質を正しく知って，シールドを直そう．親玉は「クオンタムバグ」だ．']] }
+    ] },
+    ending: { title: 'エンディング', shots: [
+      { shot: 'bridge', ro: '<b>アストラ号 ブリッジ</b><span>出航の日</span>', lines: [
+        ['nova', 'すべての区画が復旧した．船の中に，もう物理バグはいない．'],
+        ...(bu ? [] : [['nova', '推進・航法区画は，物理の訓練を受けた技師たちが直してくれた．きみの担当した区画は，どれも完ぺきだ．']]),
+        ['sora', 'わたし，ずっとまちがえてばっかりだったけど……いっしょに直してくれて，ありがとう．']] },
+      { shot: 'launch', ro: '<b>宇宙港</b><span>出航まで あと0日</span>', lines: [
+        ['nova', 'アストラ号，出航準備完了．エンジン点火！']] },
+      { shot: 'voyage', ro: '<b>星系ルミナへ</b>', lines: [
+        ['sora', 'ところで，宇宙では重い船ほど速く進むんだよね？'],
+        ['nova', '……．'],
+        ['nova', 'きみは立派なエンジニアだ．物理の見方は，宇宙のどこへ行っても使える．']] },
+      { shot: 'lumina', ro: '<b>星系ルミナ</b><span>航海はつづく</span>', lines: [
+        ['nova', '目的地は星系ルミナ．新しい物理が，きみを待っている．'],
+        ['sora', 'しゅっぱーつ！']] }
     ] }
   };
   return M[id];
 }
-const MOVIE_LIST = [['prologue', 'プロローグ'], ['A', '地上訓練センター'], ['B', '推進・航法区画'], ['C', '生命維持区画'], ['D', '通信区画']];
+const MOVIE_LIST = [['prologue', 'プロローグ'], ['A', '地上訓練センター'], ['B', '推進・航法区画'], ['C', '生命維持区画'], ['D', '通信区画'], ['E', '電源区画'], ['F', '放射線防護区画'], ['ending', 'エンディング']];
 
 /* ===================== 航海日誌（訓練を修了すると1ページずつ読める） ===================== */
 const LOG = {
@@ -6361,7 +8212,24 @@ const LOG = {
   fiber: '屈折率の大きいコアから小さいクラッドへ進む光は，入射角が臨界角をこえると全反射した．光ファイバーは，これをくり返して光を遠くまで運ぶ．',
   young: '2つのスリットを通った光は，スクリーンに明るいしまと暗いしまを作った．しまの間隔は，波長が長いほど，スリットの間隔が狭いほど広い．',
   boss_wave_bu: '通信区画（物理）復旧．探査機との通信と，光の回線が安定した．',
-  boss_wave_all: '統合物理 波修了試験 合格．波と音と光が，同じ「波」の見方でつながった．'
+  boss_wave_all: '統合物理 波修了試験 合格．波と音と光が，同じ「波」の見方でつながった．',
+  ohm: '豆電球の前と後ろで，電流計は同じ値を指した．豆電球で使われるのは電流ではなく，電荷が運ぶエネルギーだった．',
+  gen: '磁石をコイルに出し入れしたときだけ電流が流れた．同じ電力なら，高い電圧で送るほど電流が小さくなり，送電線の損失は大きく減る．',
+  boss_em: '電源区画 復旧．スパークバグを追い出し，船に明かりがもどった．',
+  efield: '静電気力は距離の2乗に反比例した．平行板の間では電界が一様で，どこに置いても正の電荷は同じ力を受けた．',
+  cap: '極板の間隔を広げると，電気容量は小さくなった．並列につなぐと合成容量は足し算になり，抵抗の合成とは逆の形だった．',
+  mag: '電流のまわりには円をえがく磁界ができた．磁界の中の電流は，電流と磁界の両方に垂直な向きに力を受けた．',
+  induct: 'N 極を近づけると，コイルは N 極になって押し返してきた．誘導電流は，いつも磁束の変化をさまたげる向きに流れる．',
+  boss_em_bu: '電源区画（物理）復旧．発電機と配電盤が安定し，船のすみずみまで電気が届いた．',
+  boss_em_all: '統合物理 電磁気修了試験 合格．電気と磁気が，電磁誘導と電磁波でつながった．',
+  rad: 'α線は紙で，β線はアルミニウム板で止まり，γ線は鉛板でも少し通りぬけた．半減期ごとに残りは半分になり，0 にはならない．',
+  boss_atom: '放射線防護区画 復旧．クオンタムバグを追い出し，シールドがもとにもどった．',
+  photo: '明るい赤い光では電子は飛び出さず，弱い紫外線で飛び出した．光は，振動数で決まるエネルギー hf をもつ光子の集まりだ．',
+  matter: '電子を1個ずつ打っても，点が集まると干渉じまになった．電子も波の性質をもち，その波長は h/(mv) だ．',
+  spectrum: '水素の光は，とびとびの線スペクトルになった．原子のエネルギーはとびとびの準位しかとれず，その差が光子になる．',
+  nucleus: 'β⁻崩壊では中性子が陽子に変わり，原子番号が1増えた．原子核は部品の合計より軽く，その差が結合エネルギーになる．',
+  boss_atom_bu: '放射線防護区画（物理）復旧．光センサーとシールドが安定し，宇宙線から船を守れるようになった．',
+  boss_atom_all: '統合物理 原子修了試験 合格．光と電子と原子核が，量子の見方でつながった．'
 };
 const stageDone = id => id === 'boss' ? !!(S.boss && S.boss.cleared) : !!(S.stages[id] && S.stages[id].cleared);
 const logCount = () => Object.keys(LOG).filter(stageDone).length;
@@ -6381,7 +8249,7 @@ function hullOutline(ctx, x0, y0, x1, y1) {
   R(ctx, '#9aa3d6', x0, y0, x1 - x0, 2); R(ctx, '#9aa3d6', x0, y1 - 2, x1 - x0, 2); R(ctx, '#9aa3d6', x0, y0, 2, y1 - y0); R(ctx, '#9aa3d6', x1 - 2, y0, 2, y1 - y0);
   for (let i = 0; i < 10; i++) R(ctx, '#9aa3d6', x1 + i, y0 + 4 + i * 0.4 * (y1 - y0) / 10, 1, (y1 - y0) - 8 - i * 0.8 * (y1 - y0) / 10);
 }
-const ROOMS = [[30, 110, '#ff9f43'], [115, 205, '#8fe3c0'], [210, 290, '#66d4ff']];
+const ROOMS = [[24, 72, '#ff9f43'], [76, 124, '#8fe3c0'], [128, 176, '#66d4ff'], [180, 228, '#ffd166'], [232, 290, '#cfa8ff']];
 const SHOTS = {
   port(ctx, t, now) {
     sky(ctx, now, 0, H); skyline(ctx, 140, now * 2);
@@ -6395,13 +8263,15 @@ const SHOTS = {
   cross(ctx, t, now) {
     sky(ctx, now, 0, H);
     hullOutline(ctx, 20, 40, 296, 132);
-    const ph = Math.min(3, Math.floor(t / 0.8));
+    const ph = Math.min(5, Math.floor(t / 0.6));
     ROOMS.forEach(([a, b, c], i) => {
       R(ctx, i < ph ? c + '44' : '#14112e', a, 46, b - a, 80); R(ctx, i < ph ? c : '#3a3f5c', a, 46, b - a, 2);
       const cx = (a + b) / 2;
       if (i === 0) { R(ctx, '#9aa3d6', cx - 10, 80, 20, 14); for (let k = 0; k < 5; k++) R(ctx, i < ph ? (k % 2 ? '#ffd166' : '#ff4d5e') : '#3a3f5c', cx - 8 + k * 4, 96 + Math.sin(now * 12 + k) * 2, 3, 6); }
       if (i === 1) { R(ctx, '#eef0ff', cx - 2, 62, 4, 40); R(ctx, i < ph ? '#ff4d5e' : '#3a3f5c', cx - 1, 80, 2, 22); disc(ctx, i < ph ? '#ff4d5e' : '#3a3f5c', cx, 104, 4); }
       if (i === 2) { R(ctx, '#9aa3d6', cx - 1, 70, 2, 34); for (let r = 6; r <= 18; r += 6) for (let a2 = -6; a2 <= 6; a2++) R(ctx, i < ph ? '#66d4ff' : '#3a3f5c', cx + 4 + r * Math.cos(a2 * 0.12), 72 + r * Math.sin(a2 * 0.12), 1, 1); }
+      if (i === 4) { const c4 = i < ph ? '#cfa8ff' : '#3a3f5c'; disc(ctx, c4, cx, 86, 3); for (let a2 = 0; a2 < 24; a2++) { const th = a2 / 24 * Math.PI * 2; R(ctx, c4, cx + Math.cos(th) * 14, 86 + Math.sin(th) * 6, 1, 1); R(ctx, c4, cx + Math.cos(th) * 6, 86 + Math.sin(th) * 14, 1, 1); } }
+      if (i === 3) { const c3 = i < ph ? '#ffd166' : '#3a3f5c'; line(ctx, c3, cx + 4, 64, cx - 4, 84); line(ctx, c3, cx - 4, 84, cx + 4, 84); line(ctx, c3, cx + 4, 84, cx - 4, 104); }
     });
   },
   alarm(ctx, t, now) {
@@ -6423,7 +8293,7 @@ const SHOTS = {
     hullOutline(ctx, 20, 40, 296, 132);
     ROOMS.forEach(([a, b], i) => {
       R(ctx, '#14112e', a, 46, b - a, 80);
-      for (let k = 0; k < 3; k++) { const on = t > 0.4 + (i * 3 + k) * 0.25; disc(ctx, '#0a0820', a + 18 + k * 24, 86, 7); disc(ctx, on ? (Math.floor(now * 4 + k) % 2 ? '#ff4d5e' : '#a8283a') : '#3a3f5c', a + 18 + k * 24, 86, 5); }
+      for (let k = 0; k < 3; k++) { const on = t > 0.4 + (i * 3 + k) * 0.2; disc(ctx, '#0a0820', a + 10 + k * 14, 86, 6); disc(ctx, on ? (Math.floor(now * 4 + k) % 2 ? '#ff4d5e' : '#a8283a') : '#3a3f5c', a + 10 + k * 14, 86, 5); }
     });
   },
   tower(ctx, t, now) {
@@ -6497,13 +8367,79 @@ const SHOTS = {
     R(ctx, n < 0.05 ? '#8fe3c0' : '#ff9f43', 262, 30, 6, 6);
     ctx.globalAlpha = 0.5 * n; drawBossBody(ctx, 'wave', 128, 44, t); ctx.globalAlpha = 1;
   },
+  blackout(ctx, t, now) {
+    R(ctx, '#0a0820', 0, 0, W, H);
+    for (let k = 0; k < 3; k++) { const x = 40 + k * 120, a = 0.25 + 0.2 * Math.sin(now * 3 + k); ctx.globalAlpha = a; disc(ctx, '#ff4d5e', x, 20, 26); ctx.globalAlpha = 1; R(ctx, '#ff4d5e', x - 4, 14, 8, 4); }
+    R(ctx, '#211b52', 90, 50, 140, 90); R(ctx, '#3b3566', 94, 54, 132, 82);
+    for (let i = 0; i < 6; i++) R(ctx, '#17143a', 102 + i * 20, 64, 12, 20);
+    if (Math.floor(now * 7) % 3 === 0) { line(ctx, '#ffffff', 150, 100, 158, 110); line(ctx, '#66d4ff', 158, 110, 150, 120); }
+    drawBugSprite(ctx, 168 + Math.sin(now * 3) * 20, 112, 2, now);
+    spr(ctx, SPR.sora, 30, 140, 1); spr(ctx, SPR.nova, 270, 140, 1);
+  },
+  loop(ctx, t, now) {
+    R(ctx, '#17143a', 0, 0, W, H);
+    R(ctx, '#9aa3d6', 60, 40, 200, 2); R(ctx, '#9aa3d6', 60, 140, 200, 2); R(ctx, '#9aa3d6', 60, 40, 2, 100); R(ctx, '#9aa3d6', 258, 40, 2, 102);
+    R(ctx, '#0a0820', 51, 78, 18, 24); R(ctx, '#eef0ff', 53, 86, 14, 2); R(ctx, '#eef0ff', 56, 92, 8, 2);
+    const k = Math.min(1, t / 2); ctx.globalAlpha = 0.3 * k; disc(ctx, '#ffd166', 259, 90, 26); ctx.globalAlpha = 1; disc(ctx, '#0a0820', 259, 90, 10); disc(ctx, k > 0.5 ? '#ffe7a3' : '#5f6799', 259, 90, 8);
+    const per = 600;
+    for (let s = 0; s < per; s += 40) { const u = (s + t * 50) % per; const [x, y] = u < 200 ? [60 + u, 40] : u < 300 ? [260, 40 + u - 200] : u < 500 ? [260 - (u - 300), 140] : [60, 140 - (u - 500)]; R(ctx, '#ffd166', x - 1, y - 1, 3, 3); }
+    for (let s = 0; s < per; s += 14) { const u = ((s - t * 40) % per + per) % per; const [x, y] = u < 200 ? [60 + u, 40] : u < 300 ? [260, 40 + u - 200] : u < 500 ? [260 - (u - 300), 140] : [60, 140 - (u - 500)]; R(ctx, '#66d4ff', x - 1, y + 3, 2, 2); }
+  },
+  shieldfail(ctx, t, now) {
+    R(ctx, '#0a0820', 0, 0, W, H); STARS.forEach(s2 => R(ctx, '#3a3f5c', s2.x, s2.y, 1, 1));
+    for (let y = 20; y < 160; y += 10) { const broken = (y / 10) % 4 === 1 || (y / 10) % 5 === 3; R(ctx, broken ? '#3b3566' : '#cfa8ff', 160, y, 8, 8); if (broken && Math.floor(now * 6 + y) % 2) R(ctx, '#ff4d5e', 158, y + 3, 12, 2); }
+    for (let k = 0; k < 10; k++) { const x = ((now * 90 + k * 37) % 320), y = 25 + (k * 29) % 130, pass = (k % 3 === 0); if (x < 160 || pass) R(ctx, '#ffd166', x, y, 3, 2); }
+    drawBugSprite(ctx, 176, 70 + Math.sin(now * 2) * 30, 2, now);
+    spr(ctx, SPR.sora, 270, 140, 1); spr(ctx, SPR.nova, 290, 140, 1);
+  },
+  photonshot(ctx, t, now) {
+    R(ctx, '#17143a', 0, 0, W, H);
+    R(ctx, '#9aa3d6', 180, 40, 8, 100);
+    for (let i = 0; i < 8; i++) R(ctx, i % 2 ? '#e0485a' : '#b48cff', 30 + ((now * 120 + i * 18) % 148), 60 + (i * 11) % 60, 3, 3);
+    for (let i = 0; i < 4; i++) { const ph = (now * 1.1 + i / 4) % 1; R(ctx, '#66d4ff', 190 + ph * 110, 60 + (i * 17) % 60, 3, 3); }
+  },
+  raytypes(ctx, t, now) {
+    R(ctx, '#17143a', 0, 0, W, H);
+    [[50, '#ff4d5e', 122], [95, '#66d4ff', 182], [140, '#cfa8ff', 999]].forEach(([y, c, stop], k) => { for (let i = 0; i < 8; i++) { const x = 20 + ((now * 110 + i * 37) % 290); if (x < stop && !(k === 2 && x > 242 && i % 3)) R(ctx, c, x, y - 1, 3, 3); } });
+    R(ctx, '#eef0ff', 122, 30, 3, 130); R(ctx, '#9aa3d6', 182, 30, 6, 130); R(ctx, '#3a3f5c', 240, 30, 14, 130);
+  },
+  bridge(ctx, t, now) {
+    R(ctx, '#1e1a42', 0, 0, W, H);
+    R(ctx, '#0a0820', 30, 14, 260, 80); STARS.forEach(s2 => R(ctx, s2.p % 3 ? '#5f6799' : '#eef0ff', 30 + s2.x % 260, 14 + s2.y % 80, 1, 1));
+    R(ctx, '#5f6799', 30, 14, 260, 3); R(ctx, '#5f6799', 30, 92, 260, 3);
+    R(ctx, '#352e6e', 0, 130, W, 50); R(ctx, '#4c4690', 20, 120, 280, 12);
+    for (let i = 0; i < 10; i++) R(ctx, Math.floor(now * 3 + i) % 3 ? '#8fe3c0' : '#66d4ff', 34 + i * 26, 124, 6, 3);
+    drawAvatar(ctx, 136, 62, 3, S.look, now); spr(ctx, SPR.sora, 60, 96, 2); spr(ctx, SPR.nova, 230, 96, 2);
+  },
+  launch(ctx, t, now) {
+    sky(ctx, now, 0, H); skyline(ctx, 140, 0);
+    R(ctx, '#272347', 0, 140, W, 40); R(ctx, '#3b3566', 0, 140, W, 2);
+    const k = Math.max(0, t - 1.2), y = 80 - k * k * 30, cnt = Math.max(0, 3 - Math.floor(t / 0.4));
+    if (cnt > 0) ptext(ctx, String(cnt), 150, 20, '#ffd166', 4, true);
+    if (t > 0.6) for (let i = 0; i < 16; i++) R(ctx, i % 2 ? '#ffd166' : '#ff4d5e', 150 + Math.random() * 50, y + 34 + Math.random() * (14 + k * 30), 4, 4);
+    if (typeof drawShip === 'function') drawShip(ctx, S.look.ship, 110, y, 4, now); else spr(ctx, SPR.ship, 110, y, 4);
+    if (t > 0.6) R(ctx, '#ff9f43', 230, y + 16, 8 + (Math.floor(now * 12) % 2) * 6, 8);
+  },
+  voyage(ctx, t, now) {
+    R(ctx, '#0a0820', 0, 0, W, H);
+    for (let i = 0; i < 60; i++) { const yy = (i * 37) % H, x = ((now * (80 + (i % 5) * 60) + i * 53) % (W + 40)) - 40; R(ctx, i % 4 ? '#5f6799' : '#eef0ff', x, yy, 6 + (i % 5) * 4, 1); }
+    const vy = Math.round(80 + Math.sin(now * 2) * 3);
+    if (typeof drawShip === 'function') drawShip(ctx, S.look.ship, 112, vy, 3, now); else spr(ctx, SPR.ship, 112, vy, 3);
+    R(ctx, '#ff9f43', 202, vy + 12, 8 + (Math.floor(now * 12) % 2) * 5, 6);
+  },
+  lumina(ctx, t, now) {
+    R(ctx, '#0a0820', 0, 0, W, H); STARS.forEach(s2 => R(ctx, s2.p % 3 ? '#3a3f5c' : '#9aa3d6', s2.x, s2.y + 15, 1, 1));
+    const sx = 100; ctx.globalAlpha = 0.25; disc(ctx, '#ffd166', sx, 80, 40); ctx.globalAlpha = 1; disc(ctx, '#ffd166', sx, 80, 18); disc(ctx, '#fff6c8', sx, 80, 8);
+    [[40, 0.6, '#66d4ff'], [70, 0.35, '#8fe3c0'], [100, 0.2, '#ff9f43']].forEach(([r, w, c]) => { for (let a2 = 0; a2 < 60; a2++) { const th = a2 / 60 * Math.PI * 2; R(ctx, '#2a2459', sx + Math.cos(th) * r, 80 + Math.sin(th) * r * 0.45, 1, 1); } const th = now * w; disc(ctx, c, sx + Math.cos(th) * r, 80 + Math.sin(th) * r * 0.45, 4); });
+    const u = Math.min(1, t / 3); if (typeof drawShip === 'function') drawShip(ctx, S.look.ship, 290 - u * 90, 140 - u * 40, 1, now);
+  },
   restore(ctx, t, now, o) {
     sky(ctx, now, 0, H);
     hullOutline(ctx, 20, 40, 296, 132);
     const i0 = o && o.room != null ? o.room : 0;
     ROOMS.forEach(([a, b, c], i) => {
       R(ctx, i === i0 ? c + '33' : '#14112e', a, 46, b - a, 80);
-      for (let k = 0; k < 3; k++) { const on = i !== i0 || t > 0.4 + k * 0.4; disc(ctx, '#0a0820', a + 18 + k * 24, 86, 7); disc(ctx, i === i0 ? (on ? '#8fe3c0' : '#ff4d5e') : '#3a3f5c', a + 18 + k * 24, 86, 5); }
+      for (let k = 0; k < 3; k++) { const on = i !== i0 || t > 0.4 + k * 0.4; disc(ctx, '#0a0820', a + 10 + k * 14, 86, 6); disc(ctx, i === i0 ? (on ? '#8fe3c0' : '#ff4d5e') : '#3a3f5c', a + 10 + k * 14, 86, 5); }
     });
   }
 };
@@ -6512,7 +8448,7 @@ function bossBG(ctx, now, col) {
   ctx.globalAlpha = 0.12 + 0.06 * Math.sin(now * 4); R(ctx, col, 0, 0, W, H); ctx.globalAlpha = 1;
 }
 // 修了試験のボス（バグの親玉）の絵．scenes_core.js の bossScene から呼ぶ
-const BOSS_TINT = { mech: null, heat: '#ff7a3c', wave: '#9a6cff' }, BOSS_CACHE = {};
+const BOSS_TINT = { mech: null, heat: '#ff7a3c', wave: '#9a6cff', spark: '#ffd166', quantum: '#8fe3c0' }, BOSS_CACHE = {};
 function bossCanvas(kind) {
   if (BOSS_CACHE[kind]) return BOSS_CACHE[kind];
   const c = document.createElement('canvas'); c.width = 64; c.height = 64; const x = c.getContext('2d');
@@ -6522,12 +8458,14 @@ function bossCanvas(kind) {
 }
 function drawBossBody(ctx, kind, dx, dy, t) {
   dx = Math.round(dx); dy = Math.round(dy);
-  const ac = kind === 'heat' ? '#ffd166' : kind === 'wave' ? '#cfa8ff' : '#8fe3c0', sw = Math.sin(t * 4) * 2;
+  if (kind === 'quantum') { const j = Math.floor(t * 3) % 5 === 0; if (j) { ctx.globalAlpha = 0.35; ctx.drawImage(bossCanvas(kind), dx + 24, dy - 6); ctx.drawImage(bossCanvas(kind), dx - 24, dy + 6); ctx.globalAlpha = 1; } }
+  const ac = kind === 'heat' ? '#ffd166' : kind === 'wave' ? '#cfa8ff' : kind === 'spark' ? '#66d4ff' : kind === 'quantum' ? '#cfa8ff' : '#8fe3c0', sw = Math.sin(t * 4) * 2;
   line(ctx, ac, dx + 24, dy + 8, dx + 16 + sw, dy - 8); line(ctx, ac, dx + 40, dy + 8, dx + 48 - sw, dy - 8);
   disc(ctx, ac, dx + 16 + sw, dy - 9, 2); disc(ctx, ac, dx + 48 - sw, dy - 9, 2);
   ctx.drawImage(bossCanvas(kind), dx, dy);
   if (kind === 'heat') for (let i = 0; i < 7; i++) { const h = 5 + Math.abs(Math.sin(t * 9 + i * 1.3)) * 8; R(ctx, i % 2 ? '#ffd166' : '#ff4d5e', dx + 6 + i * 8, dy + 62 - h, 4, h); }
   if (kind === 'wave') for (let k = 0; k < 3; k++) { const y = dy + ((Math.floor(t * 40) * 7 + k * 23) % 60); R(ctx, '#cfa8ff99', dx - 6, y, 76, 2); }
+  if (kind === 'spark' && Math.floor(t * 8) % 2) for (let k = 0; k < 3; k++) { const a = t * 5 + k * 2.1, x0 = dx + 32 + Math.cos(a) * 36, y0 = dy + 32 + Math.sin(a) * 30; line(ctx, '#ffffff', x0, y0, x0 + 4, y0 + 5); line(ctx, '#66d4ff', x0 + 4, y0 + 5, x0, y0 + 9); }
 }
 
 /* ===================== ムービーを流す ===================== */
@@ -6561,8 +8499,8 @@ function storyGate(f) {
 // 修了試験の前後のセリフ（app.js の runBoss から使う）
 function bossStory(meta, id) {
   const B = BOSS_STORY[meta.field] || BOSS_STORY['力学'];
-  const area = meta.field === '熱' ? '生命維持区画' : meta.field === '波' ? '通信区画' : id === 'boss' ? '地上訓練センター' : '推進・航法区画';
-  const room = meta.field === '熱' ? 1 : meta.field === '波' ? 2 : 0;
+  const area = meta.field === '熱' ? '生命維持区画' : meta.field === '波' ? '通信区画' : meta.field === '電磁気' ? '電源区画' : meta.field === '原子' ? '放射線防護区画' : id === 'boss' ? '地上訓練センター' : '推進・航法区画';
+  const room = meta.field === '熱' ? 1 : meta.field === '波' ? 2 : meta.field === '電磁気' ? 3 : meta.field === '原子' ? 4 : 0;
   return {
     B, area, room,
     intro: [['nova', `バグの親玉「${B.name}」が${B.host}に取りついた．`], ['nova', '正しく答えると親玉にダメージを与えられる．まちがえると反撃される．']],
@@ -6593,6 +8531,18 @@ function bindStoryButtons(root = document) {
   root.querySelectorAll('[data-story]').forEach(b => b.onclick = () => { SFX.tap(); audioInit(); playMovie(b.dataset.story, { variant: b.dataset.var || 'ki' }); });
 }
 
+/* ===================== エンディング（ページごとの修了試験をすべて合格すると1回流れる） ===================== */
+const ENDING_SETS = {
+  kiso: ['boss', 'boss_heat', 'boss_wave', 'boss_em', 'boss_atom'],
+  butsuri: ['boss_bu', 'boss_heat_bu', 'boss_wave_bu', 'boss_em_bu', 'boss_atom_bu'],
+  all: ['boss_all', 'boss_heat_all', 'boss_wave_all', 'boss_em_all', 'boss_atom_all']
+};
+function endingReady(c) {
+  const done = set => set.every(stageDone);
+  if (c === 'all') return done(ENDING_SETS.kiso) || done(ENDING_SETS.butsuri) || done(ENDING_SETS.all);
+  return !!ENDING_SETS[c] && done(ENDING_SETS[c]);
+}
+
 </script>
 <script>
 'use strict';
@@ -6608,7 +8558,13 @@ const BOSS_META = {
   boss_heat_all: { field: '熱', title: '統合物理 熱修了試験', tag: ['統合', '熱'], done: '統合物理の熱の混合試験に合格した！' },
   boss_wave: { field: '波', title: '通信区画 修了試験', tag: ['基礎', '(2)(ｱ) まとめ'], done: '通信区画（物理基礎の波）の試験に合格した！' },
   boss_wave_bu: { field: '波', title: '通信区画 修了試験（物理）', tag: ['物理', '(2) まとめ'], done: '通信区画（物理の波と光）の試験に合格した！' },
-  boss_wave_all: { field: '波', title: '統合物理 波修了試験', tag: ['統合', '波'], done: '統合物理の波の混合試験に合格した！' }
+  boss_wave_all: { field: '波', title: '統合物理 波修了試験', tag: ['統合', '波'], done: '統合物理の波の混合試験に合格した！' },
+  boss_em: { field: '電磁気', title: '電源区画 修了試験', tag: ['基礎', '(2)(ｳ) まとめ'], done: '電源区画（物理基礎の電気）の試験に合格した！' },
+  boss_em_bu: { field: '電磁気', title: '電源区画 修了試験（物理）', tag: ['物理', '(3) まとめ'], done: '電源区画（物理の電気と磁気）の試験に合格した！' },
+  boss_em_all: { field: '電磁気', title: '統合物理 電磁気修了試験', tag: ['統合', '電磁気'], done: '統合物理の電磁気の混合試験に合格した！' },
+  boss_atom: { field: '原子', title: '放射線防護区画 修了試験', tag: ['基礎', '(2)(ｴ) 放射線のまとめ'], done: '放射線防護区画（物理基礎の放射線）の試験に合格した！' },
+  boss_atom_bu: { field: '原子', title: '放射線防護区画 修了試験（物理）', tag: ['物理', '(4) まとめ'], done: '放射線防護区画（物理の原子）の試験に合格した！' },
+  boss_atom_all: { field: '原子', title: '統合物理 原子修了試験', tag: ['統合', '原子'], done: '統合物理の原子の混合試験に合格した！' }
 };
 function bossPool(course, field = '力学') {
   const inField = q => (q.field || '力学') === field;
@@ -6712,6 +8668,17 @@ function iconCanvas(kind) {
   if (kind === 'doppler') { for (let k = 0; k < 4; k++) for (let a = 0; a < 24; a++) { const th = a / 24 * Math.PI * 2, r = 2 + k * 3; R(x, '#66d4ff', 8 + k * 1.5 + Math.cos(th) * r, 12 + Math.sin(th) * r, 1, 1); } disc(x, '#ffd166', 14, 12, 2); }
   if (kind === 'fiber') { R(x, '#1d2a6e', 0, 8, 24, 8); R(x, '#66d4ff', 0, 8, 24, 1); R(x, '#66d4ff', 0, 15, 24, 1); line(x, '#ff4d5e', 0, 12, 5, 9); line(x, '#ff4d5e', 5, 9, 12, 15); line(x, '#ff4d5e', 12, 15, 19, 9); line(x, '#ff4d5e', 19, 9, 23, 12); }
   if (kind === 'young') { R(x, '#9aa3d6', 6, 3, 2, 18); R(x, '#0e0b24', 6, 9, 2, 2); R(x, '#0e0b24', 6, 13, 2, 2); for (let y = 3; y < 21; y++) { const I = Math.pow(Math.cos((y - 12) * 0.7), 2); x.globalAlpha = I; R(x, '#ff4d5e', 18, y, 4, 1); x.globalAlpha = 1; } }
+  if (kind === 'ohm') { R(x, '#9aa3d6', 3, 5, 18, 1); R(x, '#9aa3d6', 3, 19, 18, 1); R(x, '#9aa3d6', 3, 5, 1, 15); R(x, '#9aa3d6', 20, 5, 1, 15); disc(x, '#ffe7a3', 20, 12, 3); R(x, '#ffd166', 8, 4, 2, 3); R(x, '#66d4ff', 12, 18, 2, 2); }
+  if (kind === 'gen') { for (let i = 0; i < 5; i++) R(x, '#c98a5b', 12 + i * 2, 6, 1, 12); R(x, '#4a7cf0', 2, 10, 5, 4); R(x, '#ff4d5e', 7, 10, 5, 4); line(x, '#ffd166', 20, 4, 16, 12); line(x, '#ffd166', 16, 12, 21, 12); line(x, '#ffd166', 21, 12, 17, 20); }
+  if (kind === 'efield') { disc(x, '#ff4d5e', 7, 12, 3); disc(x, '#4a7cf0', 17, 12, 3); for (let a = 0; a < 3; a++) line(x, '#9aa3d6', 10, 9 + a * 3, 14, 9 + a * 3); }
+  if (kind === 'cap') { R(x, '#ff4d5e', 9, 5, 2, 14); R(x, '#4a7cf0', 14, 5, 2, 14); R(x, '#9aa3d6', 2, 12, 7, 1); R(x, '#9aa3d6', 16, 12, 6, 1); }
+  if (kind === 'mag') { disc(x, '#c98a5b', 12, 12, 2); for (const r of [5, 9]) for (let a = 0; a < 20; a++) { const th = a / 20 * Math.PI * 2; R(x, '#8fe3c0', 12 + Math.cos(th) * r, 12 + Math.sin(th) * r, 1, 1); } }
+  if (kind === 'induct') { for (let i = 0; i < 4; i++) R(x, '#c98a5b', 13 + i * 2, 5, 1, 14); R(x, '#4a7cf0', 1, 10, 5, 4); R(x, '#ff4d5e', 6, 10, 5, 4); R(x, '#ffd166', 15, 2, 4, 1); }
+  if (kind === 'rad') { disc(x, '#ffd166', 12, 12, 9); disc(x, '#0e0b24', 12, 12, 2); for (let k = 0; k < 3; k++) { const a = k * 2.09 - 1.57; for (let r = 3; r < 9; r++) for (let w = -0.45; w <= 0.45; w += 0.1) R(x, '#0e0b24', 12 + Math.cos(a + w) * r, 12 + Math.sin(a + w) * r, 1, 1); } }
+  if (kind === 'photo') { R(x, '#9aa3d6', 12, 4, 3, 16); R(x, '#b48cff', 3, 8, 2, 2); R(x, '#b48cff', 7, 12, 2, 2); R(x, '#66d4ff', 18, 8, 2, 2); R(x, '#66d4ff', 20, 14, 2, 2); }
+  if (kind === 'matter') { R(x, '#9aa3d6', 8, 3, 2, 18); R(x, '#0e0b24', 8, 9, 2, 2); R(x, '#0e0b24', 8, 13, 2, 2); for (let y = 3; y < 21; y += 3) R(x, '#66d4ff', 18 + ((y * 7) % 3), y, 1, 1); }
+  if (kind === 'spectrum') { R(x, '#0a0820', 2, 8, 20, 8); [[4, '#7b5cff'], [6, '#4a7cf0'], [10, '#3cc6e0'], [18, '#e0485a']].forEach(([px, c]) => R(x, c, px, 8, 1, 8)); }
+  if (kind === 'nucleus') { [[10, 10, '#ff4d5e'], [14, 10, '#9aa3d6'], [10, 14, '#9aa3d6'], [14, 14, '#ff4d5e'], [12, 8, '#9aa3d6'], [12, 16, '#ff4d5e']].forEach(([px, py, c]) => disc(x, c, px, py, 2)); R(x, '#66d4ff', 19, 5, 2, 2); }
   if (kind === 'drone') spr(x, SPR.drone, 4, 4, 1);
   if (kind === 'ship') spr(x, SPR.ship, -4, 8, 1);
   return c;
@@ -6751,43 +8718,45 @@ function showHub() {
   if (typeof playMovie === 'function' && S.intro && !(S.story && S.story.seen && S.story.seen.prologue) && !(typeof LESSON_MODE !== 'undefined' && LESSON_MODE)) {
     playMovie('prologue', { variant: c === 'butsuri' ? 'bu' : 'ki', after: () => showHub() }); return;
   }
+  // ページの修了試験をすべて合格したら，エンディングを1回流す
+  if (typeof endingReady === 'function' && endingReady(c) && !(S.story && S.story.seen && S.story.seen.ending) && !(typeof LESSON_MODE !== 'undefined' && LESSON_MODE)) {
+    playMovie('ending', { variant: c === 'butsuri' ? 'bu' : 'ki', after: () => showHub() }); return;
+  }
   newFlow();
   updateCourseBtn();
   const info = COURSE_MAP[c];
   const open = openList();
   const done = id => !!(S.stages[id] && S.stages[id].cleared) || (id === 'boss' && S.boss.cleared);
   const bannerCfg = {
-    kiso: { title: '地上訓練センター', desc: '物理基礎のステージを表示している．地上訓練（力学）と，乗船後の生命維持区画（熱）・通信区画（波）に挑戦しよう．' },
-    butsuri: { title: '宇宙船アストラ号', desc: '物理のステージを表示している．推進・航法区画（力学），生命維持区画（気体と熱），通信区画（波と光）に挑戦できる．物理基礎の訓練は下で復習できる．' },
+    kiso: { title: '地上訓練センター', desc: '物理基礎のステージを表示している．地上訓練（力学）と，乗船後の生命維持区画（熱）・通信区画（波）・電源区画（電気）・放射線防護区画（放射線）に挑戦しよう．' },
+    butsuri: { title: '宇宙船アストラ号', desc: '物理のステージを表示している．推進・航法区画（力学），生命維持区画（気体と熱），通信区画（波と光），電源区画（電気と磁気），放射線防護区画（原子）に挑戦できる．物理基礎の訓練は下で復習できる．' },
     all: { title: 'アストラ号 統合物理', desc: '物理基礎と物理の両方を，分野ごとにまとめて表示している．' }
   }[c];
   // 物理基礎・物理のページでは，ステージのある分野ごとに見出しを付けて並べる
   const SEC = {
     '力学': { kiso: ['地上訓練センター（力学）', ''], butsuri: ['推進・航法区画（力学）', '物理の力学の訓練と修了試験．最初から乗船して挑戦できる．'] },
     '熱': { kiso: ['生命維持区画（熱）', '乗船して取り組む区画．授業の進み具合に合わせて，いつでも挑戦できる．'], butsuri: ['生命維持区画（気体と熱）', '気体分子の運動と熱力学の訓練と修了試験．'] },
-    '波': { kiso: ['通信区画（波）', '船の通信を支える波と音の区画．いつでも挑戦できる．'], butsuri: ['通信区画（波と光）', '波の干渉，ドップラー効果，光の訓練と修了試験．'] }
+    '波': { kiso: ['通信区画（波）', '船の通信を支える波と音の区画．いつでも挑戦できる．'], butsuri: ['通信区画（波と光）', '波の干渉，ドップラー効果，光の訓練と修了試験．'] },
+    '電磁気': { kiso: ['電源区画（電気）', '船の電源と配電を支える電気の区画．いつでも挑戦できる．'], butsuri: ['電源区画（電気と磁気）', '電界と電位，コンデンサー，電流と磁界，電磁誘導の訓練と修了試験．'] },
+    '原子': { kiso: ['放射線防護区画（放射線）', '放射線の性質と原子力の区画．いつでも挑戦できる．'], butsuri: ['放射線防護区画（原子）', '光電効果，物質波，原子のスペクトル，原子核の訓練と修了試験．'] }
   };
   const secHTML = cc => FIELDS.filter(f => FAC.some(x => x.field === f && x.courses.includes(cc))).map(f => {
     const [h, sub] = (SEC[f] && SEC[f][cc]) || [f, ''];
-    const sk = f === '熱' ? 'C' : f === '波' ? 'D' : cc === 'butsuri' ? 'B' : 'A';
+    const sk = f === '熱' ? 'C' : f === '波' ? 'D' : f === '電磁気' ? 'E' : f === '原子' ? 'F' : cc === 'butsuri' ? 'B' : 'A';
     return `<div class="sechd"><h3${cc === 'butsuri' ? ' class="bu"' : ''}>${h}</h3><button class="sm" data-story="${sk}" data-var="${cc === 'butsuri' ? 'bu' : 'ki'}">▶ 物語</button></div>${sub ? `<p class="sub">${sub}</p>` : ''}<div class="grid" id="sec-${cc}-${f}"></div>`;
   }).join('');
   const bodyHTML = c === 'all'
     ? FIELDS.map(f => `<div class="fsec" data-field="${f}"><div class="fhead"><h3>${f}</h3><span id="fc-${f}"></span></div><div class="grid" id="fg-${f}"></div></div>`).join('')
     : c === 'butsuri'
       ? `${secHTML('butsuri')}
-         <h3 class="bu">その他の区画（準備中）</h3>
-         <p class="sub">各区画は今後追加する予定．</p>
-         <div class="grid" id="ship"></div>
+         ${SHIP.some(s => s.courses.includes('butsuri')) ? '<h3 class="bu">その他の区画（準備中）</h3><p class="sub">各区画は今後追加する予定．</p><div class="grid" id="ship"></div>' : ''}
          <section class="review-sec" id="revSec">
            <h3>復習：物理基礎の訓練</h3>
            <p class="sub">物理基礎を学び終えている前提なので，すべての訓練を復習用として開いている．</p>
            <div class="grid" id="fac"></div>
          </section>`
       : `${secHTML('kiso')}
-         <h3>宇宙船アストラ号（今後の区画）</h3>
-         <p class="sub">各区画は今後追加する予定．</p>
-         <div class="grid" id="ship"></div>`;
+         ${SHIP.some(s => s.courses.includes('kiso')) ? '<h3>宇宙船アストラ号（今後の区画）</h3><p class="sub">各区画は今後追加する予定．</p><div class="grid" id="ship"></div>' : ''}`;
   app.innerHTML = `<section class="hub">
     <div class="banner cvw"><canvas id="cv" class="pixel" width="${W}" height="120"></canvas>
       <div class="btxt">
@@ -6815,11 +8784,11 @@ function showHub() {
     const fac = $('#fac');
     FAC.filter(f => f.courses.includes('kiso')).forEach(f => fac.appendChild(buildFacCard(f, { open, done, tagCourse: 'kiso', review: true })));
     const ship = $('#ship');
-    SHIP.filter(s => s.courses.includes('butsuri')).forEach(s => ship.appendChild(buildShipCard(s, 'butsuri')));
+    if (ship) SHIP.filter(s => s.courses.includes('butsuri')).forEach(s => ship.appendChild(buildShipCard(s, 'butsuri')));
   } else {
     FIELDS.forEach(field => { const g = $(`#sec-kiso-${field}`); if (g) FAC.filter(f => f.field === field && f.courses.includes('kiso')).forEach(f => g.appendChild(buildFacCard(f, { open, done, tagCourse: 'kiso' }))); });
     const ship = $('#ship');
-    SHIP.filter(s => s.courses.includes('kiso')).forEach(s => ship.appendChild(buildShipCard(s, 'kiso')));
+    if (ship) SHIP.filter(s => s.courses.includes('kiso')).forEach(s => ship.appendChild(buildShipCard(s, 'kiso')));
   }
   if (typeof metaHubBar === 'function') { try { metaHubBar($('#pbar')); } catch (e) { console.error(e); } }
   if (typeof bindStoryButtons === 'function') bindStoryButtons(app);
