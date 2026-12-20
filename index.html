@@ -353,7 +353,7 @@ textarea{font:14px/1.4 ui-monospace,monospace;width:100%;min-height:90px;color:v
 .p10steps{display:flex;flex-direction:column;gap:9px;margin:8px 0}.p10step{padding:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--p1);border:2px solid var(--ln)}.p10step>div:first-child{flex:1;min-width:160px}.p10step h4{font-weight:400;font-size:19px;margin:4px 0}.p10banner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 12px;margin-bottom:12px;color:var(--ac)}.p10stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}.p10stats>div{padding:10px;background:#0e0b24;border:2px solid var(--ln);display:flex;flex-direction:column}.p10stats b{font-size:24px;color:var(--ac);font-weight:400}.p10stats span{font-size:14px;color:var(--mut)}.teacher details>summary{cursor:pointer;color:var(--cy);padding:8px 0}.teacher details .panel{margin-top:10px}.teacher textarea{min-height:64px}.p10step .row{flex-wrap:wrap}.p10step button{flex:none} #p10Banner button{flex:none} @media(max-width:600px){.p10step>div:first-child{min-width:0;flex-basis:100%}.p10step>button{width:100%}}
 </style>
 <style>
-#novaBtn{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:39;background:#173a33;border-color:var(--ac);box-shadow:0 4px 0 var(--sh);font-size:17px}#novaRoot [hidden]{display:none!important}#novaPanel{position:fixed;z-index:49;right:max(12px,env(safe-area-inset-right));bottom:max(78px,calc(env(safe-area-inset-bottom) + 62px));width:min(440px,calc(100vw - 24px));max-height:min(690px,calc(100dvh - 96px));overflow:auto;background:var(--p1);border:3px solid var(--ac);box-shadow:0 0 0 3px var(--sh),0 8px 26px #0009;padding:12px;display:flex;flex-direction:column;gap:9px;font-family:system-ui,sans-serif;font-size:15px;user-select:text;touch-action:auto}#novaPanel .nova-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}#novaPanel .nova-head b{color:var(--ac);font-size:19px}#novaMode{display:block;color:var(--mut);font-size:12px;line-height:1.5}#novaLog{min-height:100px;max-height:245px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px;background:#100d28;border:2px solid var(--ln);overscroll-behavior:contain}.nova-msg{padding:8px 10px;border:1px solid var(--ln);background:#28224f;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}.nova-msg small{color:var(--ac);font-size:12px;display:block;margin-bottom:3px}.nova-user{background:#143247;margin-left:18px}.nova-user small{color:var(--cy)}.nova-quick{display:flex;flex-wrap:wrap;gap:5px}.nova-quick button,#novaList button{font-size:13px;padding:4px 8px;min-height:36px}#novaForm{display:flex;flex-direction:column;gap:5px}#novaInput{font:15px/1.5 system-ui,sans-serif;min-height:52px;max-height:120px;resize:vertical}#novaSend{min-height:42px;padding:6px}#novaList{max-height:130px;overflow:auto;display:grid;gap:4px}#novaSettings{font-size:13px;color:var(--mut)}.nova-gen{border:2px solid #ffb347;background:#3a2a14}.nova-gen small{color:#ffd08a!important}.nova-local{border-left:4px solid var(--ac)}.nova-sys{background:#2a1d2a;border-color:#8a5a7a}.nova-sys small{color:#ffb3c7!important}#novaConfigMsg{color:var(--ink);font-size:14px!important;line-height:1.6}.nova-flash{animation:novaFlash 1.2s ease-out}@keyframes novaFlash{0%{background:#5a4a1a}100%{background:transparent}}#novaSettings summary{cursor:pointer}#novaSettings label{display:block;margin-top:6px}#novaSettings input{display:block;width:100%;font:14px system-ui,sans-serif;background:#100d28;color:var(--ink);border:2px solid var(--ln);padding:8px;user-select:text}.nova-foot{font-size:12px!important}@media(max-width:600px){#novaPanel{right:8px;width:calc(100vw - 16px);bottom:70px;max-height:calc(100dvh - 85px)}#novaLog{max-height:190px}#novaBtn{font-size:14px;min-height:40px;padding:5px 10px;bottom:12px;right:12px}}
+#novaBtn{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:39;background:#173a33;border-color:var(--ac);box-shadow:0 4px 0 var(--sh);font-size:17px}#novaRoot [hidden]{display:none!important}#novaPanel{position:fixed;z-index:49;right:max(12px,env(safe-area-inset-right));bottom:max(78px,calc(env(safe-area-inset-bottom) + 62px));width:min(540px,calc(100vw - 24px));height:min(760px,calc(100dvh - 96px));max-height:calc(100dvh - 96px);overflow:auto;background:var(--p1);border:3px solid var(--ac);box-shadow:0 0 0 3px var(--sh),0 8px 26px #0009;padding:12px;display:flex;flex-direction:column;gap:9px;font-family:system-ui,sans-serif;font-size:15px;user-select:text;touch-action:auto}#novaPanel .nova-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}#novaPanel .nova-head>div{min-width:0;flex:1 1 auto}#novaPanel .nova-head .nova-hb{display:flex;gap:6px;flex:none}#novaPanel .nova-head button{flex:none;white-space:nowrap;word-break:keep-all;min-width:4.5em}#novaPanel.nova-big{width:min(980px,calc(100vw - 24px));height:calc(100dvh - 96px)}#novaPanel .nova-head b{color:var(--ac);font-size:19px}#novaMode{display:block;color:var(--mut);font-size:12px;line-height:1.5}#novaLog{flex:1 1 auto;min-height:160px;max-height:none;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px;background:#100d28;border:2px solid var(--ln);overscroll-behavior:contain}.nova-msg{padding:8px 10px;border:1px solid var(--ln);background:#28224f;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}.nova-msg small{color:var(--ac);font-size:12px;display:block;margin-bottom:3px}.nova-user{background:#143247;margin-left:18px}.nova-user small{color:var(--cy)}.nova-quick{display:flex;flex-wrap:wrap;gap:5px}.nova-quick button,#novaList button{font-size:13px;padding:4px 8px;min-height:36px}#novaForm{display:flex;flex-direction:column;gap:5px}#novaInput{font:15px/1.5 system-ui,sans-serif;min-height:52px;max-height:120px;resize:vertical}#novaSend{min-height:42px;padding:6px}#novaList{max-height:130px;overflow:auto;display:grid;gap:4px}#novaSettings{font-size:13px;color:var(--mut)}.nova-gen{border:2px solid #ffb347;background:#3a2a14}.nova-gen small{color:#ffd08a!important}.nova-local{border-left:4px solid var(--ac)}.nova-sys{background:#2a1d2a;border-color:#8a5a7a}.nova-sys small{color:#ffb3c7!important}.sora-claim{background:#2a2450;border-left:4px solid #ff9f43;padding:6px 10px;line-height:1.6}.sora-box{display:flex;flex-direction:column;gap:10px}.sora-log{display:flex;flex-direction:column;gap:8px;max-height:min(52vh,520px);overflow:auto;padding:8px;background:#100d28;border:2px solid var(--ln)}.sora-msg{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--ln);line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}.sora-msg p{margin:2px 0 0}.sora-msg small{font-size:12px;color:var(--mut)}.sora-sora{background:#2b2350}.sora-sora small{color:#ffbe7a}.sora-gen{border:2px solid #ffb347}.sora-you{background:#143247;margin-left:40px}.sora-you small{color:var(--cy)}.sora-face{width:40px;height:40px;flex:none;image-rendering:pixelated;background:#1b1640;border:1px solid var(--ln)}#soraInput{font:16px/1.6 system-ui,sans-serif;width:100%;min-height:96px;resize:vertical;background:#100d28;color:var(--ink);border:2px solid var(--ln);padding:8px}.sora-wrap{display:flex;flex-direction:column;gap:8px;line-height:1.7}.sora-points{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px}.sora-points li{display:flex;gap:8px;padding:4px 8px;background:#0e0b24;border:1px solid var(--ln)}.sora-points li.ok{border-color:var(--ac)}.sora-points li span{width:1.2em;flex:none}.sora-self{display:flex;flex-direction:column;gap:4px}.sora-self label{display:flex;gap:8px;align-items:center}#soraNote{font:15px/1.5 system-ui,sans-serif;width:100%;background:#100d28;color:var(--ink);border:2px solid var(--ln);padding:6px}.sora-teacher summary{cursor:pointer;font-size:18px;color:var(--ac)}.test-rules{line-height:1.8;margin:0;padding-left:1.2em}.test-level{font-size:24px;margin:4px 0}.test-item{border-top:1px solid var(--ln);padding:10px 0;line-height:1.7}.test-item.ok .study-kicker{color:var(--ac)}.test-item.ng .study-kicker{color:#ff9a7a}.test-item p{margin:2px 0}.test-rec{margin-top:16px;padding:14px}.test-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}.test-cell{background:#100d28;border:1px solid var(--ln);padding:8px;display:flex;flex-direction:column;gap:2px;font-size:14px}.test-cell.none{opacity:.6}.test-cell small{color:var(--mut)}#stuTS{position:fixed;left:8px;bottom:8px;z-index:80}.stu-foot{margin-top:6px}.stu-foot>p{margin:4px 0}.stu-privacy summary{cursor:pointer;font-size:13px}.stu-privacy ul{margin:4px 0;padding-left:1.2em;line-height:1.6}.stu-ops{display:flex;flex-wrap:wrap;gap:4px}.stu-link{width:100%;font-size:12px}.lab-note{margin-top:14px;display:flex;flex-direction:column;gap:8px}.lab-note summary{cursor:pointer;font-size:18px;color:var(--ac)}.lab-note[open]{gap:8px}.lab-note input,.lab-note textarea{font:15px/1.6 system-ui,sans-serif;width:100%;background:#100d28;color:var(--ink);border:2px solid var(--ln);padding:6px}@media(max-width:600px){.sora-box{padding-bottom:64px}.sora-you{margin-left:16px}}#novaConfigMsg{color:var(--ink);font-size:14px!important;line-height:1.6}.nova-flash{animation:novaFlash 1.2s ease-out}@keyframes novaFlash{0%{background:#5a4a1a}100%{background:transparent}}#novaSettings summary{cursor:pointer}#novaSettings label{display:block;margin-top:6px}#novaSettings input{display:block;width:100%;font:14px system-ui,sans-serif;background:#100d28;color:var(--ink);border:2px solid var(--ln);padding:8px;user-select:text}.nova-foot{font-size:12px!important}@media(max-width:600px){#novaPanel,#novaPanel.nova-big{right:8px;width:calc(100vw - 16px);bottom:70px;height:calc(100dvh - 85px);max-height:calc(100dvh - 85px)}#novaLog{min-height:130px}#novaBig{display:none}#novaBtn{font-size:14px;min-height:40px;padding:5px 10px;bottom:12px;right:12px}}
 
 </style>
 </head>
@@ -9527,7 +9527,7 @@ function showTeacher() {
   app.innerHTML = `<section class="teacher">
     <h2>先生用の集計ページ</h2>
     <div class="panel tnote">
-      <p><b>データはこの端末のブラウザの中だけで処理します．</b>どこにも送信せず，保存もしません（このページを閉じると消えます）．</p>
+      <p><b>提出コードはこの端末のブラウザの中だけで処理します．</b>どこにも送信せず，保存もしません（このページを閉じると消えます）．いちばん下の「生徒用の生成AI」の枠だけは，クラスの設定のために Worker と通信します（生徒の記録は送りません）．</p>
       <p class="note">このページのアドレスは，ゲームのアドレスの最後に「?teacher=1」を付けたもの．生徒には知らせなくてよい（ゲームに戻るときは「?teacher=1」を外して開く）．</p>
       <p class="note">生徒は「訓練記録」→「引き継ぎコードを表示」→「コピーする」でコードをコピーし，Google フォームなどで提出します．引き継ぎコードには，生徒が訓練記録の画面で入力した名前と，訓練の記録が入っています．</p>
     </div>
@@ -10795,7 +10795,7 @@ function p8eval(a,v){const [t,x,y]=a;if(t==='n')return +x;if(t==='v')return x===
 function p8algebra(a,pos){const [t,x,y]=a;if(t==='n')return p8rf(p8const(p8decimal(x)));if(t==='v')return p8rf(p8var(x));const r=p8algebra(x,pos);if(t==='neg')return p8rf(p8pm(p8const([-1n,1n]),r.n),r.d);if(t==='sqrt'){if(!r.n.size)return r;return p8rf(p8sqrtPoly(r.n,pos),p8sqrtPoly(r.d,pos))}if(['sin','cos','tan'].includes(t)){if(t==='sin'&&x[0]==='*'&&((x[1][0]==='n'&&+x[1][1]===2&&x[2][0]==='v'&&x[2][1]==='theta')||(x[2][0]==='n'&&+x[2][1]===2&&x[1][0]==='v'&&x[1][1]==='theta'))&&pos.has('theta'))return p8rm(p8rf(p8const([2n,1n])),p8rm(p8rf(p8var('@sin')),p8rf(p8var('@cos'))));if(x[0]!=='v'||x[1]!=='theta'||!pos.has('theta'))throw Error('三角関数は鋭角 θ の sin，cos，tan に対応しています．');const s=p8rf(p8var('@sin')),c=p8rf(p8var('@cos'));return t==='sin'?s:t==='cos'?c:p8rd(s,c)}const b=p8algebra(y,pos);if(t==='+'||t==='-'||t==='=')return p8ra(r,b,t!=='+');if(t==='*')return p8rm(r,b);if(t==='/'){if(p8sign(b,pos)===null||p8sign(b,pos)===0)throw Error('分母が0にならないことを確認できません．');return p8rd(r,b)}if(t==='^'){const e=p8eval(y,{});if(Number.isInteger(e*2)&&!Number.isInteger(e)&&Math.abs(e)<=8){const root=p8rf(p8sqrtPoly(r.n,pos),p8sqrtPoly(r.d,pos));if(e===0&&!p8sign(r,pos))throw Error('0の0乗が生じないか確認してください．');let q=p8rf(p8const(p8one));for(let j=0;j<Math.abs(e*2);j++)q=p8rm(q,root);return e<0?p8rd(p8rf(p8const(p8one)),q):q}if(!Number.isInteger(e)||Math.abs(e)>8)throw Error('指数は−8〜8の整数・半整数に対応しています．');if(e===0&&!p8sign(r,pos))throw Error('0の0乗が生じないか確認してください．');let q=p8rf(p8const(p8one));for(let j=0;j<Math.abs(e);j++)q=p8rm(q,r);if(e<0){if(!p8sign(r,pos))throw Error('分母が0にならないことを確認できません．');q=p8rd(p8rf(p8const(p8one)),q)}return q}throw Error('未対応の式です．')}
 function p8exact(a,b,pos,eq=false){const ar=p8algebra(a,pos),br=p8algebra(b,pos);if(eq){const l=ar.n,r=br.n;if(!l.size||!r.size||l.size!==r.size)return false;let ratio=null;for(const [k,c] of l){if(!r.has(k))return false;const q=p8div(c,r.get(k));if(ratio&&(ratio[0]!==q[0]||ratio[1]!==q[1]))return false;ratio=q}return true}return !p8pa(p8pm(ar.n,br.d),p8pm(br.n,ar.d),true).size}
 function p8grade(str,q){let a,b;try{a=p8parse(str,q.vars,q.eq);b=p8parse(q.ans,q.vars,q.eq);if(q.eq&&a[0]!=='=')throw Error('等号を含む式を入力してください．')}catch(e){return {state:'input',msg:e.message}}const pos=new Set([...q.vars.filter(v=>!(q.signed||[]).includes(v)),'pi']);if(JSON.stringify(a)===JSON.stringify(b))return {state:'right',ast:a};if(!q.eq&&a[0]==='sqrt'&&b[0]==='sqrt'){try{if(p8exact(a[1],b[1],pos,false))return {state:'right',ast:a}}catch{}}let exact=false,err='';try{exact=p8exact(a,b,pos,q.eq)}catch(e){err=e.message}if(exact)return {state:'right',ast:a};if(q.eq){try{if(!p8algebra(a,pos).n.size)return {state:'wrong',ast:a}}catch{}}if(!q.eq||q.solve||q.orbit){for(let j=0;j<12;j++){const v=Object.fromEntries(q.vars.map((n,i)=>[n,n==='theta'?.2+.1*(j%10):((q.signed||[]).includes(n)&&j%2?-1:1)*(1.1+((j*7+i*11+j*i*3)%19)/3)]));if(q.vars.includes('F')&&(q.vars.includes('ms')||q.solve==='N')&&q.vars.includes('m')&&q.vars.includes('g'))v.F=v.m*v.g*(.1+.06*j);if(q.eq&&q.orbit){v.v=Math.sqrt(v.G*v.M/v.r);}else if(q.eq){v[q.solve]=0;const c=p8eval(b,v);v[q.solve]=1;const k=p8eval(b,v)-c;if(!Number.isFinite(k)||Math.abs(k)<1e-10)continue;v[q.solve]=-c/k;}const x=p8eval(a,v),y=p8eval(b,v);if(Number.isFinite(y)&&(!Number.isFinite(x)||Math.abs(x-y)>1e-8*Math.max(1,Math.abs(y))))return {state:'wrong',ast:a};}}return {state:'uncertain',msg:err||'数学的な等価性を厳密に確認できませんでした．式を整理して入力してください．',ast:a}}
-const p8disp=n=>({mu:'μ',theta:'θ',pi:'π',omega:'ω',alpha:'α',v0:'v₀',v1:'v₁',v2:'v₂',m1:'m₁',m2:'m₂',u1:'u₁',u2:'u₂',ms:'μₛ',mk:'μₖ',F1:'F₁',F2:'F₂',d1:'d₁',d2:'d₂',R1:'R₁',R2:'R₂',vy:'vᵧ',t1:'t₁',t2:'t₂'}[n]||n);
+const p8disp=n=>({mu:'μ',theta:'θ',pi:'π',omega:'ω',alpha:'α',v0:'v₀',v1:'v₁',v2:'v₂',m1:'m₁',m2:'m₂',u1:'u₁',u2:'u₂',ms:'μₛ',mk:'μₖ',F1:'F₁',F2:'F₂',d1:'d₁',d2:'d₂',R1:'R₁',R2:'R₂',vy:'vᵧ',t1:'t₁',t2:'t₂',lambda:'λ',nu:'ν',nu1:'ν₁',nu2:'ν₂',rho:'ρ',eps:'ε',k0:'k₀',vs:'vₛ',f0:'f₀',f1:'f₁',f2:'f₂',c0:'c₀',DT:'ΔT',DU:'ΔU',DV:'ΔV',Dx:'Δx',Dphi:'ΔΦ',Dt:'Δt',Dm:'Δm',Q1:'Q₁',Q2:'Q₂',T1:'T₁',T2:'T₂',V0:'V₀',V1:'V₁',V2:'V₂',p0:'p₀',p1:'p₁',p2:'p₂',L1:'L₁',L2:'L₂',N0:'N₀',N1:'N₁',N2:'N₂',I1:'I₁',I2:'I₂',C1:'C₁',C2:'C₂',E0:'E₀',E1:'E₁',E2:'E₂',mp:'mₚ',mn:'mₙ',m3:'m₃',n1:'n₁',n2:'n₂'}[n]||n);
 function p8math(a,par=0){const [t,x,y]=a;const m=(s)=>`<mo>${s}</mo>`;if(t==='n')return `<mn>${esc(x)}</mn>`;if(t==='v')return `<mi>${esc(p8disp(x))}</mi>`;if(t==='sqrt')return `<msqrt>${p8math(x)}</msqrt>`;if(['sin','cos','tan'].includes(t))return `<mrow><mi mathvariant="normal">${t}</mi>${m('(')}${p8math(x)}${m(')')}</mrow>`;if(t==='/')return `<mfrac><mrow>${p8math(x)}</mrow><mrow>${p8math(y)}</mrow></mfrac>`;if(t==='^')return `<msup><mrow>${p8math(x,4)}</mrow><mrow>${p8math(y)}</mrow></msup>`;const prec=t==='='?0:t==='+'||t==='-'?1:t==='*'?2:3;const s=t==='neg'?m('−')+p8math(x,3):p8math(x,prec)+m(t==='*'?'·':t==='-'?'−':t)+p8math(y,prec+(t==='-'?1:0));return `<mrow>${prec<par?m('(')+s+m(')'):s}</mrow>`}
 function p8format(s,q){try{return `<math display="block">${p8math(p8parse(s,q.vars,q.eq))}</math>`}catch{return esc(s)}}
 
@@ -11030,7 +11030,7 @@ studyHead=function(title,sub='',back='portal'){const b=p10BaseHead(title,sub,bac
 studySaveSession=function(s){if(P10_PLAN&&P10_STEP>=0&&p10Matches(s,P10_PLAN,P10_STEP)){s.plan=P10_PLAN;s.planStep=P10_STEP+1;}p10BaseSave(s);p10Banner();};
 showPortal=function(){P10_PLAN=null;P10_STEP=-1;return p10BasePortal();};
 showRecord=function(){const p=P10_PLAN;const back=!!p;p10BaseRecord();if(back&&$('#bk')){$('#bk').textContent='課題一覧へ戻る';$('#bk').onclick=()=>p10ShowPlan(p);}};
-function p10ShowPlan(p){P10_PLAN=p;P10_STEP=-1;TASK='';VIEW='study';STUDY_UNIT=null;const b=studyHead(p.title,'先生から配布された課題．必要な教材を順番に取り組み，学習記録から提出してください．');const st=p.steps.map((_,i)=>p10State(S,p,i));const n=st.filter(s=>s.done).length;b.innerHTML=`<div class="panel study-box"><h3>課題の進捗　${n} / ${p.steps.length}</h3><progress value="${n}" max="${p.steps.length}"></progress><p class="note">課題ID：${esc(p.id)}．実験の完了は実施記録であり，理解度の評価ではありません．途中で中断した演習は最初の問題から再開します．記録はこの端末に保存されます．</p></div><div class="p10steps">${p.steps.map(([id,a],i)=>`<div class="panel p10step"><div><span class="study-kicker">STEP ${i+1}</span><h4>${esc(p10Unit(id))}</h4><p>${esc(p10Activity(id,a))}</p><p class="note">${st[i].done?'完了':st[i].started?'途中（最大 '+st[i].best+'/'+st[i].n+'）':'未着手'}${a==='lab'?'・実験':`・${st[i].n}問`}</p></div><button class="${st[i].done?'':'go'}" data-p10start="${i}">${st[i].done?'再学習':st[i].started?'最初から再挑戦':'開始'}</button></div>`).join('')}</div><div class="panel study-box"><h3>記録を提出する</h3><p>${n===p.steps.length?'すべての活動が完了しました．':'途中の記録も提出できます．'}</p><button id="p10SubmitRecord" class="go">学習記録・提出コード</button></div>`;b.querySelectorAll('[data-p10start]').forEach(el=>el.onclick=()=>{P10_STEP=+el.dataset.p10start;TASK=p10Tag(p,P10_STEP);const [id,a]=p.steps[P10_STEP];openStudyActivity(id,a);});$('#p10SubmitRecord').onclick=showRecord;}
+function p10ShowPlan(p){P10_PLAN=p;P10_STEP=-1;TASK='';VIEW='study';STUDY_UNIT=null;const b=studyHead(p.title,'先生から配布された課題．必要な教材を順番に取り組み，学習記録から提出してください．');const st=p.steps.map((_,i)=>p10State(S,p,i));const n=st.filter(s=>s.done).length;b.innerHTML=`<div class="panel study-box"><h3>課題の進捗　${n} / ${p.steps.length}</h3><progress value="${n}" max="${p.steps.length}"></progress><p class="note">課題ID：${esc(p.id)}．実験の完了は実施記録であり，理解度の評価ではありません．途中で中断した演習は最初の問題から再開します．記録はこの端末に保存されます．</p></div><div class="p10steps">${p.steps.map(([id,a],i)=>`<div class="panel p10step"><div><span class="study-kicker">STEP ${i+1}</span><h4>${esc(p10Unit(id))}</h4><p>${esc(p10Activity(id,a))}</p><p class="note">${st[i].done?'完了':st[i].started?'途中（最大 '+st[i].best+'/'+st[i].n+'）':'未着手'}${a==='lab'?'・実験':a==='explain'?`・${st[i].n}題`:`・${st[i].n}問`}</p></div><button class="${st[i].done?'':'go'}" data-p10start="${i}">${st[i].done?'再学習':st[i].started?'最初から再挑戦':'開始'}</button></div>`).join('')}</div><div class="panel study-box"><h3>記録を提出する</h3><p>${n===p.steps.length?'すべての活動が完了しました．':'途中の記録も提出できます．'}</p><button id="p10SubmitRecord" class="go">学習記録・提出コード</button></div>`;b.querySelectorAll('[data-p10start]').forEach(el=>el.onclick=()=>{P10_STEP=+el.dataset.p10start;TASK=p10Tag(p,P10_STEP);const [id,a]=p.steps[P10_STEP];openStudyActivity(id,a);});$('#p10SubmitRecord').onclick=showRecord;}
 studyRoute=function(){const q=new URLSearchParams(location.search);if(q.has('plan')){const p=p10ReadPlan(q.get('plan'));if(p){p10ShowPlan(p);return true;}const b=studyHead('課題を開けません','URLが無効か，このバージョンでは利用できない教材が含まれています．');b.innerHTML='<p>先生から配布されたURLをもう一度確認してください．</p>';return true;}return p10BaseRoute();};
 function p10Copy(el,msg){navigator.clipboard?.writeText(el.value).then(()=>msg.textContent='コピーしました．').catch(()=>{el.select();msg.textContent='選択したURLを手動でコピーしてください．'});if(!navigator.clipboard){el.select();msg.textContent='選択したURLを手動でコピーしてください．';}}
 function p10Builder(b){const box=document.createElement('div');box.className='panel study-box';box.innerHTML=`<h3>複数教材を組み合わせた課題</h3><p>概念・実験・文字式・総合問題を組み合わせ，一つのURLで配布できます（最大${P10_MAX}活動）．</p><div class="study-filters"><label>分野<select id="p10Field">${FIELDS.map(f=>`<option>${esc(f)}</option>`).join('')}</select></label><label>単元<select id="p10Unit"></select></label><label>活動<select id="p10Act"></select></label></div><button id="p10Add">この教材を追加</button><div id="p10Draft" class="p10steps"></div><label class="study-label">課題名<input id="p10Title" maxlength="70" placeholder="例：運動方程式の復習"></label><label class="study-label">課題ID（必須，40文字以内）<input id="p10Id" maxlength="40" placeholder="例：1A-2027-04-01"></label><p class="note">配布後に教材・課題名・IDを変えると別の課題になります．集計に同じURLを使用してください．名前や名簿をURLに含めないでください．</p><label class="study-label">配布用URL<textarea id="p10Url" readonly></textarea></label><div class="row"><button class="go" id="p10Copy" disabled>URLをコピー</button><a id="p10Preview" class="study-link" target="_blank" rel="noopener" hidden>生徒画面を確認</a></div><p class="note" id="p10Msg" aria-live="polite"></p>`;b.prepend(box);const $b=id=>box.querySelector('#'+id);let steps=[];function updateActs(){const a=p10Options($b('p10Unit').value);$b('p10Act').innerHTML=a.map(([k,l])=>`<option value="${esc(k)}">${esc(l)}</option>`).join('');}function updateUnits(){const f=$b('p10Field').value;$b('p10Unit').innerHTML=STUDY_FAC.filter(x=>x.field===f).map(x=>`<option value="${x.id}">${esc(sn(x))}</option>`).join('')+EXAM.filter(x=>x.field===f).flatMap(x=>x.lv).map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('');updateActs();}function gen(){const p=p10Validate({v:1,id:$b('p10Id').value,title:$b('p10Title').value,steps});const url=p?studyURL({plan:JSON.stringify(p)}):'';$b('p10Url').value=url;$b('p10Copy').disabled=!p;$b('p10Preview').hidden=!p;if(p)$b('p10Preview').href=url;$b('p10Msg').textContent=p?'配布用URLを作成しました．':'課題名・課題ID・教材を設定してください．';}function draw(){ $b('p10Draft').innerHTML=steps.map(([id,a],i)=>`<div class="p10step"><div><b>${i+1}. ${esc(p10Unit(id))}</b><p>${esc(p10Activity(id,a))}</p></div><div class="row"><button class="sm" data-up="${i}" ${i===0?'disabled':''} aria-label="上へ">↑</button><button class="sm" data-down="${i}" ${i===steps.length-1?'disabled':''} aria-label="下へ">↓</button><button class="sm" data-rm="${i}">削除</button></div></div>`).join('')||'<p class="note">教材がまだありません．</p>';$b('p10Add').disabled=steps.length>=P10_MAX;for(const [attr,delta] of [['up',-1],['down',1]])box.querySelectorAll('[data-'+attr+']').forEach(e=>e.onclick=()=>{const i=+e.dataset[attr],j=i+delta;[steps[i],steps[j]]=[steps[j],steps[i]];draw()});box.querySelectorAll('[data-rm]').forEach(e=>e.onclick=()=>{steps.splice(+e.dataset.rm,1);draw()});gen();}$b('p10Field').onchange=updateUnits;$b('p10Unit').onchange=updateActs;$b('p10Title').oninput=gen;$b('p10Id').oninput=gen;$b('p10Add').onclick=()=>{if(steps.length<P10_MAX&&p10Options($b('p10Unit').value).some(a=>a[0]===$b('p10Act').value)){steps.push([$b('p10Unit').value,$b('p10Act').value]);draw()}};$b('p10Copy').onclick=()=>p10Copy($b('p10Url'),$b('p10Msg'));updateUnits();draw();}
@@ -11092,7 +11092,7 @@ function novaDraw(){const log=$('#novaLog');if(!log)return;log.replaceChildren()
 function novaSync(){const allowed=novaAllowed(),c=novaContext();$('#novaBtn').hidden=!allowed;if(!allowed){if(novaOpen)novaClose();return;}if(c.key!==novaContextKey){novaContextKey=c.key;$('#novaList').hidden=true;novaThread=[];novaEpoch++;novaAbort?.abort();novaAbort=null;$('#novaSend').disabled=false;if(novaOpen)novaDraw();}if(novaOpen){$('#novaWhere').textContent=c.title+(c.question?' ／ 現在の問題を参照中':c.lab?' ／ 実験条件を参照中':'');const lab=!!c.lab;$('#novaQuickHint').hidden=!c.question;$('#novaQuickLab').hidden=!lab;}}
 function novaClose(){novaOpen=false;$('#novaPanel').hidden=true;$('#novaBtn').setAttribute('aria-expanded','false');novaEpoch++;novaAbort?.abort();novaAbort=null;$('#novaSend').disabled=false;}
 function novaShow(){if(!novaAllowed())return;novaOpen=true;$('#novaPanel').hidden=false;$('#novaBtn').setAttribute('aria-expanded','true');novaSync();novaDraw();$('#novaInput').focus({preventScroll:true});}
-function novaStatus(){ $('#novaMode').textContent=novaDev?`開発者AI接続：有効（このタブのみ，送信 ${novaUsed}/20回）．登録済み解説で答えられない質問だけ生成AIへ送ります`:'無料・端末内の登録済み解説（生成AI未接続）';}
+function novaStatus(){ $('#novaMode').textContent=novaDev?`開発者AI接続：有効（このタブのみ・${novaUsed}/20回）`:'登録済みの解説で回答（生成AI未接続）';}
 async function novaAsk(question,forceAI=false){if(!novaOpen||!novaAllowed()||$('#novaSend').disabled)return;const c=novaContext(),text=String(question).trim().slice(0,500);if(!text)return;$('#novaInput').value='';novaAdd('user',text);const local=forceAI?null:novaLocal(text,c);if(local){novaMark();novaAdd('assistant',local.text,local.kind);return;}if(!novaDev||novaUsed>=20){novaAdd('assistant','この質問に対応する登録済み解説は見つかりませんでした．'+(novaDev?'このタブのAI試験利用上限に達しました．':'現在は生成AIに接続していません．')+' 質問の物理用語を具体的にするか，教材のヒント・解説を確認してください．','未対応・生成AI未使用');return;}
  if(!confirm('質問，現在の教材名・問題文・入力途中の式や実験の値を外部AIへ送信します．氏名・学校名などの個人情報が含まれていないことを確認してください．送信しますか？')){novaAdd('assistant','外部送信を取り消しました．','送信なし');return;}
  const token=++novaEpoch,controller=new AbortController();novaAbort=controller;$('#novaSend').disabled=true;novaUsed++;novaStatus();const timer=setTimeout(()=>controller.abort(),60000);try{const res=await novaFetch(novaDev.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+novaDev.token},body:JSON.stringify({question:text,context:{title:c.title,question:c.question,context:c.context,draft:c.draft,lab:c.lab,answered:c.answered,answer:c.answer},history:novaThread.slice(-7,-1).filter(x=>x.label!=='未対応・生成AI未使用').map(x=>({role:x.role,content:x.text.slice(0,500)}))}),signal:controller.signal,credentials:'omit',redirect:'error'});const resp=res.r,data=res.data;if(!resp.ok)throw Error(novaError(resp.status,data.code,data));if(typeof data.answer!=='string'||!data.answer.trim())throw Error('回答の本文が空でした．');if(token===novaEpoch){novaMark();novaAdd('assistant',data.answer.slice(0,4500),novaAILabel(data,''));}}catch(e){let m=e.name==='AbortError'?'応答が時間内に届きませんでした．':e.message;if(e instanceof TypeError&&e.name!=='AbortError')m=await novaNetFail(novaDev?.url||'');if(token===novaEpoch)novaAdd('assistant','生成AIに接続できませんでした．'+m+' 教材内の解説は引き続き利用できます．','外部AIエラー（生成AIは回答していません）');}finally{clearTimeout(timer);if(token===novaEpoch){novaAbort=null;$('#novaSend').disabled=false;}}}
@@ -11106,7 +11106,1334 @@ function novaAILabel(d,kind){const m=String(d.model||'').replace(/^@cf\/[^/]+\//
 function novaSay(t){const m=$('#novaConfigMsg');m.textContent=t;m.classList.remove('nova-flash');void m.offsetWidth;m.classList.add('nova-flash');m.scrollIntoView({block:'nearest',behavior:'smooth'});}
 async function novaTest(){const button=$('#novaTest');if(!novaDev){novaSay('先に Worker URL とトークンを入れて「このタブで有効化」を押してください（再読み込みすると解除されます）．');return;}if(novaUsed>=20){novaSay('このタブでの試験利用の上限（20回）に達しました．ページを再読み込みすると数え直します．');return;}if($('#novaSend').disabled){novaSay('前の送信の応答を待っています．');return;}const dev=novaDev,msg=$('#novaConfigMsg');if(!confirm('固定の物理の質問を生成AIに送信します（無料枠を1回分使用）．教材や生徒の回答は送信しません．続けますか？')){novaSay('送信しませんでした．確認の画面で「キャンセル」が選ばれたか，ブラウザが確認の画面を出さないように設定されています（その場合はタブを閉じて開き直してください）．');return;}button.disabled=true;button.textContent='接続中…';$('#novaSend').disabled=true;novaUsed++;novaStatus();novaSay('生成AIに接続中…（数秒〜最大60秒かかります）');const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),60000);try{const {r,data:d}=await novaFetch(dev.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+dev.token},body:JSON.stringify({action:'test'}),credentials:'omit',redirect:'error',signal:ctrl.signal});if(!r.ok)throw Error(novaError(r.status,d.code,d));if(typeof d.answer!=='string'||!d.answer.trim()||d.mode!=='test')throw Error('Worker の応答の形がちがいます．新しい worker.js をデプロイしたか確認してください．');if(novaDev===dev){novaAdd('user','接続テスト：摩擦のない水平面で，合力が0の物体はどう運動しますか？');novaAdd('assistant',d.answer,novaAILabel(d,'接続テスト'));novaSay('接続成功：生成AI（'+d.model+'）が回答しました'+(typeof d.ms==='number'?'（'+(d.ms/1000).toFixed(1)+'秒）':'')+'．回答は上の会話欄（オレンジの枠）にあります．Worker '+(d.version||'（第1版）')+'．');}}catch(e){let m=e.name==='AbortError'?'タイムアウト（60秒）':e.message;if(e instanceof TypeError&&e.name!=='AbortError'){novaSay('通信できなかったので原因を調べています…');m=await novaNetFail(dev.url);}if(novaDev===dev)novaSay('接続失敗：'+m);}finally{clearTimeout(timer);button.disabled=false;button.textContent='AI接続テスト';$('#novaSend').disabled=false;}}
 function novaConfig(){if($('#novaTest').disabled||$('#novaSend').disabled)return;const url=$('#novaUrl').value.trim(),token=$('#novaToken').value.trim();try{const u=new URL(url);if(u.protocol!=='https:'||!u.hostname.endsWith('.workers.dev')||u.username||u.password||u.search||u.hash||token.length<24)throw Error();novaDev={url:u.href,token};$('#novaToken').value='';novaStatus();novaSay('有効にしました（トークン欄は安全のため空にしています）．「AI接続テスト」で実際の応答を確認してください．再読み込みで解除されます．');}catch{novaSay('HTTPS の workers.dev URL と24文字以上の開発者用トークンを入力してください．');}}
-function novaInit(){const root=document.createElement('div');root.id='novaRoot';root.innerHTML=`<button id="novaBtn" aria-expanded="false" aria-controls="novaPanel" hidden>ノヴァに質問</button><section id="novaPanel" role="region" aria-label="ノヴァの質問室" hidden><header class="nova-head"><div><b>ノヴァの質問室</b><small id="novaMode"></small></div><button class="sm" id="novaClose" aria-label="質問室を閉じる">閉じる</button></header><p id="novaWhere" class="note"></p><div id="novaLog" role="log" aria-live="polite"></div><div class="nova-quick"><button class="sm" id="novaQuickHint">この問題のヒント</button><button class="sm" id="novaQuickLab">今の実験条件</button><button class="sm" id="novaFAQ">よくある質問</button><button class="sm" id="novaClear">会話を消去</button></div><div id="novaList" hidden></div><form id="novaForm"><label for="novaInput" class="note">質問（個人情報は入力しない）</label><textarea id="novaInput" maxlength="500" placeholder="なぜ加速度が生じるの？" rows="2"></textarea><button class="go" id="novaSend" type="submit">質問する</button></form><p class="note nova-foot">対話はこの画面内のみ．回答前に解説やヒントを表示した場合は支援利用として記録します．</p><details id="novaSettings"><summary>開発者用・外部AI接続</summary><p class="note">自分専用の試験用Workerを設定する場合のみ使用．生徒への公開用ではありません．</p><p class="note" id="novaOrigin"></p><label>Worker URL<input id="novaUrl" type="url" placeholder="https://…workers.dev"></label><label>開発者用トークン<input id="novaToken" type="password" autocomplete="off"></label><div class="nova-quick"><button class="sm" id="novaEnable">このタブで有効化</button><button class="sm" id="novaDisable">接続を解除</button><button class="sm" id="novaHealth">接続確認（AIを使わない）</button><button class="sm" id="novaTest">AI接続テスト</button><button class="sm" id="novaForce">入力した質問をAIに送る</button></div><p class="note" id="novaConfigMsg"></p></details></section>`;document.body.append(root);$('#novaBtn').onclick=novaShow;$('#novaClose').onclick=novaClose;$('#novaForm').onsubmit=e=>{e.preventDefault();novaAsk($('#novaInput').value)};$('#novaQuickHint').onclick=()=>novaAsk('この問題のヒント');$('#novaQuickLab').onclick=()=>novaAsk('今の実験条件');$('#novaClear').onclick=()=>{novaEpoch++;novaAbort?.abort();novaAbort=null;$('#novaSend').disabled=false;novaThread=[];novaDraw();};$('#novaFAQ').onclick=()=>{const d=$('#novaList');d.hidden=!d.hidden;if(!d.hidden){d.replaceChildren();const c=novaContext(),fs=NOVA_FAQ.slice().sort((a,b)=>Number(b[0]===c.unit)-Number(a[0]===c.unit));for(const f of fs){const b=document.createElement('button');b.className='sm';b.textContent=f[1];b.onclick=()=>{d.hidden=true;novaAdd('user',f[1]);novaMark();novaAdd('assistant',f[3],'登録済み解説');};d.append(b);}}};$('#novaEnable').onclick=novaConfig;$('#novaOrigin').textContent='このページのアクセス元：'+location.origin+(location.origin===NOVA_ORIGIN?'（Worker で許可されているアクセス元です）':'（注意：Worker が許可しているのは '+NOVA_ORIGIN+' だけです．公開サイトから開いて試してください）');$('#novaHealth').onclick=async()=>{const u=novaDev?.url||$('#novaUrl').value.trim(),m=$('#novaConfigMsg');if(!u){m.textContent='Worker URL を入力してください．';return;}novaSay('確認中…（AIは使いません）');novaSay(await novaDiagnose(u));};$('#novaTest').onclick=novaTest;$('#novaForce').onclick=()=>{if(!novaDev){$('#novaConfigMsg').textContent='先に外部AI接続を有効化してください．';return;}novaAsk($('#novaInput').value,true);};$('#novaDisable').onclick=()=>{novaEpoch++;novaAbort?.abort();novaAbort=null;$('#novaSend').disabled=false;novaDev=null;$('#novaToken').value='';novaStatus();$('#novaConfigMsg').textContent='解除しました．';};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&novaOpen)novaClose()});novaStatus();new MutationObserver(()=>{if(app.querySelector('.study-head')!==novaInit.head||app.querySelector('.quiz-box')!==novaInit.box){novaInit.head=app.querySelector('.study-head');novaInit.box=app.querySelector('.quiz-box');novaSync();}}).observe(app,{childList:true,subtree:true});novaSync();}
+function novaInit(){const root=document.createElement('div');root.id='novaRoot';root.innerHTML=`<button id="novaBtn" aria-expanded="false" aria-controls="novaPanel" hidden>ノヴァに質問</button><section id="novaPanel" role="region" aria-label="ノヴァの質問室" hidden><header class="nova-head"><div><b>ノヴァの質問室</b><small id="novaMode"></small></div><div class="nova-hb"><button class="sm" id="novaBig" aria-pressed="false">拡大</button><button class="sm" id="novaClose" aria-label="質問室を閉じる">閉じる</button></div></header><p id="novaWhere" class="note"></p><div id="novaLog" role="log" aria-live="polite"></div><div class="nova-quick"><button class="sm" id="novaQuickHint">この問題のヒント</button><button class="sm" id="novaQuickLab">今の実験条件</button><button class="sm" id="novaFAQ">よくある質問</button><button class="sm" id="novaClear">会話を消去</button></div><div id="novaList" hidden></div><form id="novaForm"><label for="novaInput" class="note">質問（個人情報は入力しない）</label><textarea id="novaInput" maxlength="500" placeholder="なぜ加速度が生じるの？" rows="2"></textarea><button class="go" id="novaSend" type="submit">質問する</button></form><p class="note nova-foot">対話はこの画面内のみ．回答前に解説やヒントを表示した場合は支援利用として記録します．</p><details id="novaSettings"><summary>開発者用・外部AI接続</summary><p class="note">自分専用の試験用Workerを設定する場合のみ使用．生徒への公開用ではありません．</p><p class="note" id="novaOrigin"></p><label>Worker URL<input id="novaUrl" type="url" placeholder="https://…workers.dev"></label><label>開発者用トークン<input id="novaToken" type="password" autocomplete="off"></label><div class="nova-quick"><button class="sm" id="novaEnable">このタブで有効化</button><button class="sm" id="novaDisable">接続を解除</button><button class="sm" id="novaHealth">接続確認（AIを使わない）</button><button class="sm" id="novaTest">AI接続テスト</button><button class="sm" id="novaForce">入力した質問をAIに送る</button></div><p class="note" id="novaConfigMsg"></p></details></section>`;document.body.append(root);$('#novaBtn').onclick=novaShow;$('#novaClose').onclick=novaClose;$('#novaBig').onclick=()=>{const p=$('#novaPanel'),on=!p.classList.contains('nova-big');p.classList.toggle('nova-big',on);$('#novaBig').textContent=on?'元の大きさ':'拡大';$('#novaBig').setAttribute('aria-pressed',String(on));};$('#novaForm').onsubmit=e=>{e.preventDefault();novaAsk($('#novaInput').value)};$('#novaQuickHint').onclick=()=>novaAsk('この問題のヒント');$('#novaQuickLab').onclick=()=>novaAsk('今の実験条件');$('#novaClear').onclick=()=>{novaEpoch++;novaAbort?.abort();novaAbort=null;$('#novaSend').disabled=false;novaThread=[];novaDraw();};$('#novaFAQ').onclick=()=>{const d=$('#novaList');d.hidden=!d.hidden;if(!d.hidden){d.replaceChildren();const c=novaContext(),fs=NOVA_FAQ.slice().sort((a,b)=>Number(b[0]===c.unit)-Number(a[0]===c.unit));for(const f of fs){const b=document.createElement('button');b.className='sm';b.textContent=f[1];b.onclick=()=>{d.hidden=true;novaAdd('user',f[1]);novaMark();novaAdd('assistant',f[3],'登録済み解説');};d.append(b);}}};$('#novaEnable').onclick=novaConfig;$('#novaOrigin').textContent='このページのアクセス元：'+location.origin+(location.origin===NOVA_ORIGIN?'（Worker で許可されているアクセス元です）':'（注意：Worker が許可しているのは '+NOVA_ORIGIN+' だけです．公開サイトから開いて試してください）');$('#novaHealth').onclick=async()=>{const u=novaDev?.url||$('#novaUrl').value.trim(),m=$('#novaConfigMsg');if(!u){m.textContent='Worker URL を入力してください．';return;}novaSay('確認中…（AIは使いません）');novaSay(await novaDiagnose(u));};$('#novaTest').onclick=novaTest;$('#novaForce').onclick=()=>{if(!novaDev){$('#novaConfigMsg').textContent='先に外部AI接続を有効化してください．';return;}novaAsk($('#novaInput').value,true);};$('#novaDisable').onclick=()=>{novaEpoch++;novaAbort?.abort();novaAbort=null;$('#novaSend').disabled=false;novaDev=null;$('#novaToken').value='';novaStatus();$('#novaConfigMsg').textContent='解除しました．';};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&novaOpen)novaClose()});novaStatus();new MutationObserver(()=>{if(app.querySelector('.study-head')!==novaInit.head||app.querySelector('.quiz-box')!==novaInit.box){novaInit.head=app.querySelector('.study-head');novaInit.box=app.querySelector('.quiz-box');novaSync();}}).observe(app,{childList:true,subtree:true});novaSync();}
+
+/* ===================== ソラに説明する（説明活動） =====================
+   誤った考えをもつソラに，生徒が理由を説明する．ソラは「批判的な聞き手」として，説明の足りないところに質問を返す．
+   - 生成AIなし（台本）：説明の文章から要点のキーワードを目安として探し，足りない要点について用意した質問を返す．
+   - 開発者AI接続（Worker 第3版）：生成AIがソラ役になる．失敗したときは台本に戻る．
+   - 要点の自動チェックは目安で，正誤の判定や評価ではない．
+   - 記録は S.explain.log に保存する（通常学習の採点データとは分ける）．提出コードに含まれる． */
+const SORA_EX = [
+ {id:'sx_drop_heavy',unit:'drop',mis:'heavy_faster',
+  scene:'空気抵抗が無視できるとき，同じ高さから，質量 1 kg の鉄球と 2 kg の鉄球を同時に静かに放す．',
+  claim:'2 kg のほうが重力が大きいんだから，先に地面に着くに決まってるよね？',
+  points:[
+   {id:'g_big',label:'重い球ほど重力は大きい（重力は質量に比例する）',re:/(重力|mg).{0,25}(大き|2倍|比例)|(大き|2倍).{0,10}重力|質量に比例/},
+   {id:'inertia',label:'質量が大きいほど加速しにくい（運動方程式 ma = F）',re:/加速しにく|動きにく|動かしにく|慣性|運動方程式|ma=|=ma|a=f\/m|f=ma/},
+   {id:'same_a',label:'加速度はどちらも g で同じなので，同時に着く',re:/(加速度|g).{0,20}(同じ|等し|変わらない|一定|共通)|同時|a=g/}],
+  asks:{g_big:'でも，2 kg のほうが重力は大きいんでしょ？ そこはまちがってないよね？ それなのに，なんで先に着かないの？',
+   inertia:'重力が大きいなら，その分速く落ちそうなんだけど……．重いと，ほかに何かちがうことがあるの？',
+   same_a:'うーん，それで結局，2つの球の速さの増え方はどうなるの？'},
+  challenge:'じゃあ，空気の中で鳥の羽根と鉄球を落とすと，鉄球が先に着くのはなんで？',
+  model:'重い球ほど重力は大きいが，質量が大きいほど同じ力では加速しにくい．運動方程式 ma = mg から a = g となり，加速度は質量によらない．だから空気抵抗が無視できれば，2つの球は同時に着く．（空気中で羽根が遅いのは，重力に比べて空気抵抗の影響が大きいため．）'},
+ {id:'sx_drop_top',unit:'drop',mis:'force_at_top',
+  scene:'ボールを真上に投げ上げた．手をはなれた後の空気抵抗は無視できる．',
+  claim:'上に進んでいる間は，投げたときの上向きの力がボールに残ってるんだよね．最高点でその力を使い切って，落ちてくるんでしょ？',
+  points:[
+   {id:'only_g',label:'手をはなれた後にはたらく力は，下向きの重力だけ',re:/重力だけ|重力のみ|重力しか|力は重力|(はたら|働)いているのは重力/},
+   {id:'inertia_up',label:'上に進み続けるのは上向きの速度をもっているから（慣性）で，力が残っているのではない',re:/慣性|速度.{0,10}(もって|持って|ある)|力.{0,10}(残って(いない|ない)|残らない|たまらない|ではなく)/},
+   {id:'decel',label:'重力で上向きの速さが一定の割合で減り，最高点で 0 になってから落ちる',re:/(速さ|速度).{0,15}(減|小さく|0|ゼロ)|減速|加速度.{0,10}(下向き|-g)/}],
+  asks:{only_g:'じゃあ，ボールが上に進んでるときって，どんな力がはたらいてるの？ 上向きの力はないの？',
+   inertia_up:'上向きの力がないなら，なんでボールはすぐ落ちないで，上に進み続けるの？',
+   decel:'上に進みながら，ボールの速さはどう変わっていくの？ 最高点ではどうなってる？'},
+  challenge:'じゃあ，最高点で一瞬止まったときって，力ははたらいてないの？',
+  model:'手をはなれた後，ボールにはたらく力は下向きの重力だけで，「投げた力」は残っていない．ボールが上に進み続けるのは，上向きの速度をもっているから（慣性）である．重力によって上向きの速さは一定の割合（加速度の大きさ g）で減り，最高点で 0 になってから，下向きに速くなっていく．最高点でも重力ははたらいている．'},
+ {id:'sx_track_inertia',unit:'track',mis:'motion_needs_force',
+  scene:'摩擦や空気抵抗のない宇宙空間で，まっすぐ進んでいる宇宙船のエンジンを止めた．',
+  claim:'エンジンを止めたら力がなくなるから，宇宙船はだんだん遅くなって止まっちゃうよね？',
+  points:[
+   {id:'inertia',label:'合力が 0 なら，物体は速度を保ち，等速直線運動を続ける（慣性の法則）',re:/慣性|等速直線|(速さ|速度).{0,15}(変わらない|保|一定|そのまま)|止まらない|進み続け/},
+   {id:'force_accel',label:'力が決めるのは速さそのものではなく，速度の変化（加速度）',re:/加速度|速度の変化|速さの変化|変化させ|ma=|運動方程式|f=ma/},
+   {id:'friction',label:'地上で物が止まるのは，摩擦や空気抵抗が逆向きにはたらくから',re:/摩擦|空気抵抗|抵抗/}],
+  asks:{inertia:'でも，力がなくなったら，動く理由がなくなるんじゃないの？ 宇宙船はどうなるの？',
+   force_accel:'じゃあ，エンジンの力って何のためにあるの？ 力がはたらくと何が変わるの？',
+   friction:'でも，地面の上で台車を押すのをやめると，ちゃんと止まるよ？ それはなんで？'},
+  challenge:'じゃあ，止まっている宇宙船を動かし始めるときと，同じ速さで進み続けるとき，エンジンの力が必要なのはどっち？',
+  model:'力がはたらかない（合力が 0 の）物体は，速度を変えずに進み続ける（慣性の法則）．力が決めるのは速さそのものではなく速度の変化（加速度）なので，エンジンを止めた宇宙船は同じ速さでまっすぐ進み続ける．地上で物が止まるのは，摩擦や空気抵抗が運動と逆向きにはたらくからである．'},
+ {id:'sx_balance_pair',unit:'balance',mis:'action_reaction_balance',
+  scene:'水平な机の上に本が静止している．',
+  claim:'本にはたらく重力と，机が本を押す力って，作用・反作用の関係だよね？ 同じ大きさで逆向きだし．',
+  points:[
+   {id:'two_bodies',label:'作用・反作用は，2つの物体が互いに及ぼし合う力で，別々の物体にはたらく',re:/(別|ちが|異な).{0,10}物体|互いに|お互い|相手|2つの物体|二つの物体/},
+   {id:'one_body',label:'重力と垂直抗力はどちらも本にはたらく力で，「つり合い」の関係',re:/つり合|釣り合|同じ物体|1つの物体|一つの物体|どちらも本/},
+   {id:'pair_ok',label:'重力の反作用は本が地球を引く力，垂直抗力の反作用は本が机を押す力',re:/地球を引|地球に.{0,10}力|本が机を押|机を押す力/}],
+  asks:{two_bodies:'同じ大きさで逆向きなら，作用・反作用じゃないの？ ほかに何か条件があるの？',
+   one_body:'じゃあ，重力と机が押す力は，どういう関係なの？ それぞれ，どの物体にはたらいてる？',
+   pair_ok:'じゃあ，本にはたらく重力の「反作用」は，どこにあるの？'},
+  challenge:'じゃあ，本を手で上から押さえたら，机が本を押す力と重力の大きさはどうなるの？',
+  model:'作用・反作用は，2つの物体が互いに及ぼし合う力で，必ず別々の物体にはたらく．重力と垂直抗力はどちらも本にはたらく力なので，作用・反作用ではなく「つり合い」の関係である．重力（地球が本を引く力）の反作用は本が地球を引く力，垂直抗力（机が本を押す力）の反作用は本が机を押す力である．（本を手で押さえると垂直抗力は重力より大きくなるので，2つが作用・反作用でないことがわかる．）'},
+ {id:'sx_energy_friction',unit:'energy',mis:'friction_no_loss',
+  scene:'摩擦のある水平な床の上を，箱がすべっていき，やがて止まった．',
+  claim:'力学的エネルギーはいつでも保存するんでしょ？ だったら，箱の運動エネルギーはどこかに残ってるはずだよね．',
+  points:[
+   {id:'neg_work',label:'摩擦力は運動と逆向きにはたらき，箱に負の仕事をする',re:/負の仕事|仕事.{0,10}(する|した|される)|摩擦力.{0,15}(逆向き|反対)|摩擦.{0,10}仕事/},
+   {id:'mech_down',label:'そのぶん力学的エネルギーは減り，摩擦があると力学的エネルギーは保存しない',re:/(力学的エネルギー|運動エネルギー).{0,15}(減|保存しない|保存されない|なくな)|保存しない|保存されない/},
+   {id:'heat',label:'減った分は熱（内部エネルギー）などに変わり，エネルギー全体は保存している',re:/熱|内部エネルギー|温度|音/}],
+  asks:{neg_work:'でも，箱を止めたのって何なの？ その力は，箱に何をしたの？',
+   mech_down:'じゃあ，箱の力学的エネルギーは保存してるの？ してないの？',
+   heat:'力学的エネルギーが減ったなら，エネルギーは消えちゃったってこと？'},
+  challenge:'じゃあ，摩擦のない斜面をすべり下りる場合は，力学的エネルギーはどうなるの？',
+  model:'摩擦力は運動と逆向きにはたらき，箱に負の仕事をする．そのため箱の運動エネルギー（力学的エネルギー）は減り，摩擦があると力学的エネルギーは保存しない．減った分は箱や床の内部エネルギー（熱）などに変わっていて，エネルギー全体としては保存している．'},
+ {id:'sx_proj_time',unit:'proj',mis:'proj_drop_slower',
+  scene:'同じ高さから，球 A を水平に投げ出すと同時に，球 B を静かに落とす．空気抵抗は無視できる．',
+  claim:'A は横にも進んでいるから，そのぶん遠回りして，B より着地が遅れるよね？',
+  points:[
+   {id:'indep',label:'水平方向と鉛直方向の運動は分けて考えられ，互いに影響しない',re:/(水平|横).{0,20}(鉛直|縦)|分けて|独立|別々|影響しない|関係ない/},
+   {id:'same_vert',label:'鉛直方向はどちらも初速度 0，加速度 g の同じ運動（自由落下と同じ）',re:/(鉛直|縦|下向き).{0,25}(同じ|等し|自由落下)|初速度.{0,8}(0|ゼロ)|加速度.{0,10}(g|同じ)/},
+   {id:'same_time',label:'落下時間は高さで決まるので，A と B は同時に着く',re:/同時|同じ時間|時間.{0,10}(同じ|等し)|高さで決ま/}],
+  asks:{indep:'A は横に進んでるのに，下に落ちる動きは何も変わらないの？',
+   same_vert:'じゃあ，下向きの動きだけを見ると，A と B はどうちがうの？ それとも同じ？',
+   same_time:'結局，どっちが先に着くの？'},
+  challenge:'じゃあ，A をもっと速く水平に投げたら，着地までの時間は変わる？',
+  model:'水平方向と鉛直方向の運動は分けて考えられ，互いに影響しない．鉛直方向だけを見ると，A も B も初速度 0，加速度 g の同じ運動をしている．落下にかかる時間は高さだけで決まるので，A と B は同時に着地する．A は水平方向に等速で進むぶん，遠くに着地するだけである．'},
+ {id:'sx_mom_stick',unit:'mom',mis:'momentum_lost_collision',
+  scene:'なめらかな水平面上で，動いている台車が，止まっている台車にぶつかってくっつき，一緒に動いた．',
+  claim:'くっつくとスピードが落ちるんだから，運動量の合計も減っちゃうよね？',
+  points:[
+   {id:'conserved',label:'外から水平方向の力（力積）を受けなければ，運動量の合計は保存する',re:/運動量.{0,15}(保存|変わらない|同じ|一定)|外力.{0,10}(ない|0|はたらかない)|力積/},
+   {id:'mass_up',label:'くっつくと質量の合計が大きくなるので，速さが小さくなっても mv の和は同じ',re:/質量.{0,15}(増|大き|2倍|合計|和)|mv/},
+   {id:'ke_loss',label:'減るのは運動エネルギーで，熱や音・変形などに変わる',re:/運動エネルギー.{0,15}(減|失)|熱|音|変形/}],
+  asks:{conserved:'でも，衝突のときって，台車どうしが力を及ぼし合うでしょ？ それでも運動量は変わらないの？',
+   mass_up:'速さが小さくなってるのに，運動量が同じってどういうこと？',
+   ke_loss:'じゃあ，くっついたときに何も失われてないの？ 何か減ってるものはないの？'},
+  challenge:'じゃあ，台車がばねではね返って，くっつかなかった場合はどうなるの？',
+  model:'衝突のとき台車どうしは力を及ぼし合うが，それは作用・反作用で，互いに受ける力積は大きさが同じで逆向きなので打ち消し合う．外から水平方向の力を受けなければ，運動量の合計は保存する．くっつくと質量の合計が大きくなるので，速さが小さくなっても運動量の和は変わらない．減ったのは運動エネルギーで，熱や音，変形などに変わっている．'},
+ {id:'sx_circ_out',unit:'circ',mis:'centrifugal_real',
+  scene:'なめらかな水平な台の上で，糸につけたおもりを等速円運動させている．台の外で静止している人が見ている．',
+  claim:'おもりは外向きの遠心力で引っ張られてるから，糸がピンと張るんだよね？',
+  points:[
+   {id:'inward',label:'静止している人から見ると，おもりにはたらく合力（糸の張力）は円の中心向き（向心力）',re:/中心(向き|に向か|方向)|向心力|内向き|内側/},
+   {id:'accel',label:'速さが一定でも速度の向きが変わるので加速度があり，それを生むのが中心向きの力',re:/向き.{0,10}(変わ|変化)|加速度|速度の向き/},
+   {id:'no_outward',label:'静止している人から見ると外向きの力ははたらかない．遠心力は一緒に回る人から見た見かけの力',re:/遠心力.{0,20}(見かけ|ない|はたらかない|回って|一緒)|慣性力|見かけ/}],
+  asks:{inward:'じゃあ，糸はおもりをどっち向きに引っ張ってるの？',
+   accel:'でも，速さは変わってないんだから，力はいらないんじゃないの？',
+   no_outward:'じゃあ，遠心力ってうそなの？ 回ってるとき，外に引っ張られる感じがするよ？'},
+  challenge:'じゃあ，糸が急に切れたら，おもりはどっちへ飛んでいくの？',
+  model:'静止している人から見ると，おもりにはたらく重力と垂直抗力はつり合い，残る糸の張力が円の中心を向く（向心力）．等速円運動では速さは一定でも速度の向きが変わり続けるので，中心向きの加速度があり，それを生むのがこの力である．外向きの遠心力は，おもりと一緒に回る人から見たときに考える見かけの力（慣性力）で，静止している人から見るとはたらいていない．糸が切れると，おもりはその瞬間の速度の向き（円の接線方向）に進む．'},
+ {id:'sx_shm_mass',unit:'shm',mis:'shm_period_mass_pendulum',
+  scene:'糸の長さが同じ2つの単振り子に，軽いおもりと重いおもりをつけて，小さいふれはばで振らせる．',
+  claim:'重いおもりのほうが，どっしりゆっくり揺れそうだから，周期が長くなるよね？',
+  points:[
+   {id:'formula',label:'小さいふれはばの単振り子の周期 T = 2π√(L/g) は，糸の長さと g で決まる',re:/2π|√|ルート|長さ.{0,15}(だけ|で決ま|による)|l\/g/},
+   {id:'mass_cancel',label:'重いと重力（復元力）も大きいが，動かしにくさ（質量）も同じ割合で大きく，打ち消し合う',re:/(重力|復元力|力).{0,20}(大き|比例)|打ち消|同じ割合|質量.{0,15}(関係ない|よらない|消え)/},
+   {id:'same_T',label:'だから周期は同じ',re:/周期.{0,15}(同じ|変わらない|等し)|同じ周期/}],
+  asks:{formula:'じゃあ，振り子の周期って何で決まるの？',
+   mass_cancel:'でも，重いほうが下に引っ張る力が大きいでしょ？ それは関係ないの？',
+   same_T:'結局，2つの振り子の周期はどうなるの？'},
+  challenge:'じゃあ，月の上で同じ振り子を振ったら，周期はどうなるの？',
+  model:'小さいふれはばの単振り子の周期は T = 2π√(L/g) で，糸の長さ L と重力加速度の大きさ g で決まる．重いおもりほど重力（復元力）は大きいが，質量が大きく動かしにくさも同じ割合で大きいので，質量の影響は打ち消し合う．だから長さが同じなら周期は同じである．（月面では g が小さいので周期は長くなる．）'},
+ {id:'sx_grav_iss',unit:'grav',mis:'orbit_no_gravity',
+  scene:'国際宇宙ステーション（高さ約 400 km）の中で，宇宙飛行士がふわふわ浮いている．',
+  claim:'宇宙ステーションは宇宙にあるから，重力がはたらいてないんだよね．だから浮いてるんでしょ？',
+  points:[
+   {id:'gravity_exists',label:'高さ約 400 km でも，重力は地上の約 9 割はたらいている',re:/重力.{0,10}(はたらいている|はたらいてる|はたらく|働いている|働く|ある)|9割|90%|ほとんど変わらない/},
+   {id:'free_fall',label:'ステーションも中の人も一緒に落下（自由落下）しているので浮いて見える',re:/落ち|落下|自由落下|一緒に/},
+   {id:'orbit',label:'横向きの速さが大きいので，落ちても地球の表面が遠ざかり，回り続ける（重力が向心力）',re:/横|速さ.{0,10}(大き|速)|回り続け|向心力|円運動|周回|地球のまわり/}],
+  asks:{gravity_exists:'でも，宇宙なんだから重力はないんじゃないの？ どのくらいはたらいてるの？',
+   free_fall:'重力がはたらいてるなら，なんで浮いて見えるの？',
+   orbit:'落ちてるなら，なんで地面にぶつからないの？'},
+  challenge:'じゃあ，ステーションの横向きの速さが急になくなったら，どうなるの？',
+  model:'高さ約 400 km でも重力は地上の約 9 割はたらいている．宇宙ステーションも中の人も，重力によって同じように落下（自由落下）しているので，人は床を押さず浮いて見える．ステーションは横向きに大きな速さ（約 7.7 km/s）で進んでいるため，落ち続けても地球の表面が遠ざかり，地球のまわりを回り続ける．このとき重力が向心力になっている．'},
+ {id:'sx_temp_metal',unit:'temp',mis:'metal_colder',
+  scene:'同じ部屋に長い時間置いてある，鉄の棒と木の棒をさわった．',
+  claim:'鉄のほうが冷たく感じるんだから，鉄のほうが温度が低いんだよね？',
+  points:[
+   {id:'same_T',label:'同じ部屋に長く置かれていれば，どちらも室温と同じ温度（熱平衡）',re:/(同じ|等しい).{0,10}温度|温度.{0,10}(同じ|等し|変わらない)|室温|熱平衡/},
+   {id:'conduct',label:'鉄は熱を伝えやすいので，手から熱がすばやく移る',re:/熱.{0,15}(伝えやす|伝わりやす|伝導|移りやす|奪)|熱伝導/},
+   {id:'feel',label:'手が感じているのは物の温度ではなく，熱の移り方（手の冷え方）',re:/(感じ|感覚).{0,20}(速さ|奪われ|移る|逃げ)|手の温度.{0,10}(下が|低)|温度ではなく|そのものではなく|移り方/}],
+  asks:{same_T:'でも，さわったら明らかに鉄のほうが冷たいよ？ 本当に温度は同じなの？',
+   conduct:'温度が同じなら，なんで鉄だけ冷たく感じるの？ 鉄と木で何がちがうの？',
+   feel:'じゃあ，手は何を感じて「冷たい」って思ってるの？'},
+  challenge:'じゃあ，真夏の日なたに置いた鉄と木をさわると，どっちが熱く感じる？',
+  model:'同じ部屋に長く置かれた鉄と木は，どちらも室温と同じ温度になっている（熱平衡）．鉄は木より熱を伝えやすいので，体温より低い鉄にふれると手から熱がすばやく移り，手の表面の温度が早く下がる．手が感じているのは物の温度そのものではなく熱の移り方なので，鉄のほうが冷たく感じる．（日なたで体温より高い温度になっているときは，逆に鉄のほうが熱く感じる．）'},
+ {id:'sx_tank_size',unit:'tank',mis:'molecule_expand',
+  scene:'口を閉じた風船を温めると，風船がふくらんだ．',
+  claim:'温めると，空気の分子ひとつひとつが大きくなるから，ふくらむんだよね？',
+  points:[
+   {id:'size_same',label:'温めても分子そのものの大きさは変わらない',re:/分子.{0,10}(大きさ|大きく).{0,10}(変わらない|ならない|同じ)|大きさは変わらない/},
+   {id:'faster',label:'温度が上がると，分子の熱運動が激しく（速く）なる',re:/(速く|激しく|活発).{0,10}(動|運動)|熱運動|運動エネルギー.{0,10}(大き|増)/},
+   {id:'pressure',label:'分子が風船の内側に強く・多く衝突し，気体の圧力が大きくなってふくらむ',re:/(壁|膜|ゴム|内側).{0,15}(衝突|ぶつか|当た)|圧力/}],
+  asks:{size_same:'分子が大きくならないなら，なんでふくらむの？ 分子の大きさは本当に変わらないの？',
+   faster:'温めると，分子には何が起きてるの？',
+   pressure:'分子が速く動くと，なんで風船がふくらむの？'},
+  challenge:'じゃあ，ふくらませた風船を冷凍庫に入れるとどうなるの？ それはなんで？',
+  model:'温めても分子そのものの大きさは変わらない．温度が上がると分子の熱運動が激しくなり，分子が風船の内側により強く，より頻繁に衝突するので，気体の圧力が大きくなる．内側から押す力が大きくなるので，風船がふくらむ．'},
+ {id:'sx_wform_medium',unit:'wform',mis:'medium_travels',
+  scene:'長いばねの端を左右に1回振って，波を送った．ばねの途中にリボンを結んである．',
+  claim:'波が向こうに進んでいくんだから，リボンも波と一緒に向こうへ運ばれていくよね？',
+  points:[
+   {id:'oscillate',label:'媒質（ばねの各部分やリボン）は，もとの位置を中心にその場で振動するだけ',re:/その場|振動する(だけ|のみ)|行ったり来たり|元の位置|もとの位置|上下に|左右に/},
+   {id:'not_carried',label:'媒質は波と一緒に進まない',re:/(リボン|媒質).{0,15}(進まない|運ばれない|移動しない)|一緒に進まない|進んでいくわけではない|運ばれるわけではない/},
+   {id:'transfer',label:'伝わっていくのは振動の状態（波の形）とエネルギー',re:/(振動|ゆれ|揺れ).{0,10}(伝わ|が伝)|エネルギー|形が伝/}],
+  asks:{oscillate:'じゃあ，リボンは波が来たとき，どう動くの？',
+   not_carried:'リボンは結局，向こうに運ばれないの？',
+   transfer:'リボンが進まないなら，向こうに進んでいるのは何なの？'},
+  challenge:'じゃあ，スタジアムで観客がウェーブをするとき，観客は席を移動してるの？',
+  model:'波が伝わるとき，媒質（ばねの各部分やリボン）は，もとの位置を中心にその場で振動するだけで，波と一緒に進んでいくわけではない．向こうへ伝わっていくのは，振動の状態（波の形）とエネルギーである．'},
+ {id:'sx_sound_speed',unit:'sound',mis:'high_faster',
+  scene:'同じ空気中で，高い音と低い音を同時に鳴らした．',
+  claim:'高い音のほうが鋭いから，先に遠くまで届くよね？',
+  points:[
+   {id:'same_v',label:'同じ空気（同じ温度）なら，音の速さは振動数によらず同じ',re:/(音速|音の速さ|速さ).{0,15}(同じ|変わらない|等し|よらない)|340/},
+   {id:'medium',label:'音の速さを決めるのは，伝わる物質（媒質）とその温度',re:/媒質|温度|物質/},
+   {id:'v_flambda',label:'v = fλ より，振動数の大きい（高い）音は波長が短いだけ',re:/波長|v=fλ|fλ/}],
+  asks:{same_v:'じゃあ，高い音と低い音の速さはどうちがうの？',
+   medium:'音の速さって，何で決まるの？',
+   v_flambda:'でも，高い音は振動数が大きいんだよ？ 振動数が大きいと，何がちがうの？'},
+  challenge:'じゃあ，遠くで鳴っている音楽で，高い音と低い音がずれて聞こえないのはなんで？',
+  model:'同じ空気（同じ温度）の中では，音の速さは振動数によらずほぼ同じ（約 340 m/s）で，音の速さを決めるのは伝わる物質（媒質）とその温度である．v = fλ より，高い音（振動数の大きい音）は波長が短いだけで，速く伝わるわけではない．だから高い音と低い音は同時に届く．'},
+ {id:'sx_doppler_src',unit:'doppler',mis:'doppler_source_changes',
+  scene:'サイレンを鳴らした救急車が近づいてきて，目の前を通り過ぎていった．',
+  claim:'近づくときに高く聞こえるのは，救急車のサイレンの振動数そのものが高くなってるからだよね？',
+  points:[
+   {id:'source_same',label:'サイレン（音源）が出す音の振動数は変わっていない',re:/(サイレン|音源).{0,15}(振動数|音).{0,10}(変わらない|同じ|一定)|振動数そのもの.{0,10}(変わらない|同じ)|中の人/},
+   {id:'wavelength',label:'音源が動くと，前方では波長が短く（波面がつまり），後方では長くなる',re:/波長.{0,10}(短|縮|長)|波面.{0,10}(つま|詰|密)|間隔.{0,10}(せま|狭|短)/},
+   {id:'observed',label:'音速は変わらないので，観測者が受け取る振動数が変わって聞こえる',re:/(音速|音の速さ).{0,10}(変わらない|同じ|一定)|受け取る|聞こえる振動数|観測者/}],
+  asks:{source_same:'じゃあ，救急車の中にいる人には，サイレンはどう聞こえてるの？',
+   wavelength:'振動数が変わってないなら，何が変わってるの？ 音の波はどうなってるの？',
+   observed:'波長が短くなると，なんで高く聞こえるの？'},
+  challenge:'じゃあ，救急車が止まっていて，自分のほうが救急車に向かって走ったらどうなるの？',
+  model:'救急車のサイレンが出す音の振動数は変わっていない（救急車の中の人には同じ高さに聞こえる）．音源が動くと，進む向きの前方では波面の間隔がつまって波長が短くなり，後方では長くなる．空気中の音速は変わらないので，前方の観測者が 1 秒間に受け取る波の数（振動数）が大きくなり，高く聞こえる．通り過ぎた後は波長が長くなり，低く聞こえる．'},
+ {id:'sx_ohm_current',unit:'ohm',mis:'current_consumed',
+  scene:'電池に豆電球を1つつないで，豆電球が光っている．',
+  claim:'豆電球で電流が使われるから，豆電球を通った後の電流は，通る前より少なくなってるよね？',
+  points:[
+   {id:'same_I',label:'1本道の回路では，豆電球の前と後で電流の大きさは同じ',re:/(前|後|あと).{0,20}(同じ|変わらない|等し)|電流.{0,10}(同じ|変わらない|減らない|一定)/},
+   {id:'energy',label:'豆電球で使われているのは電流ではなく電気のエネルギー（光や熱に変わる）',re:/エネルギー/},
+   {id:'charge',label:'電荷（電子）は回路の途中で消えたりたまったりしない',re:/電子.{0,15}(消え|なくなら|減ら|たまら)|電荷.{0,10}(保存|消え)/}],
+  asks:{same_I:'じゃあ，豆電球の前と後で，電流の大きさはどうなってるの？',
+   energy:'電流が減らないなら，豆電球が光るのに使われてるのは何なの？',
+   charge:'電子が豆電球で使われて，なくなったりしないの？'},
+  challenge:'じゃあ，豆電球を2つ直列につないだら，1つ目と2つ目で電流はどうなるの？',
+  model:'1本道（直列）の回路では，豆電球の前と後で電流の大きさは同じで，電流が使われて減ることはない．電子（電荷）は回路の途中で消えたりたまったりしないからである．豆電球で使われているのは電気のエネルギーで，それが光や熱に変わっている．'},
+ {id:'sx_induct_static',unit:'induct',mis:'static_induction',
+  scene:'コイルに検流計をつなぎ，棒磁石をコイルの中に入れたまま止めた．',
+  claim:'磁石がコイルの中にあるんだから，電流はずっと流れ続けるよね？',
+  points:[
+   {id:'change',label:'電磁誘導は，コイルを貫く磁束（磁界）が変化しているときに起こる',re:/変化|変わる(とき|間)|磁束|動か(して|す)(いる)?とき/},
+   {id:'stop_zero',label:'磁石を止めると磁束が変化しないので，電流は流れない',re:/(止め|静止).{0,20}(流れない|0|ゼロ|流れなくな)|流れない/},
+   {id:'faster_more',label:'速く動かすほど（磁束の変化が速いほど）大きな電流が流れる',re:/速く.{0,15}(大き|強|多)|変化.{0,8}(速|割合)/}],
+  asks:{change:'じゃあ，電流が流れるのはどんなときなの？',
+   stop_zero:'磁石が中にあっても，止めたら電流はどうなるの？',
+   faster_more:'磁石をゆっくり入れるのと，速く入れるのでは，何かちがうの？'},
+  challenge:'じゃあ，磁石を止めたまま，コイルのほうを動かしたら電流は流れる？',
+  model:'電磁誘導で電流が流れるのは，コイルを貫く磁束（磁界）が変化しているときである．磁石をコイルの中に止めておくと磁束は変化しないので，電流は流れない．磁石を速く動かすほど磁束の変化が速くなり，大きな誘導起電力（電流）が生じる．（磁石とコイルのどちらを動かしても，磁束が変化すれば電流は流れる．）'},
+ {id:'sx_rad_half',unit:'rad',mis:'halflife_linear',
+  scene:'ある放射性物質の半減期は 5 年である．',
+  claim:'5 年で半分になるなら，10 年で残りの半分もなくなって，全部なくなるよね？',
+  points:[
+   {id:'half_each',label:'半減期ごとに，そのとき残っている量の半分になる',re:/そのとき.{0,10}半分|(残って(いる|る)|残り).{0,6}の?半分(になる|ずつ)|その半分になる|半分の半分/},
+   {id:'quarter',label:'10 年後には 1/4 が残る',re:/1\/4|4分の1|四分の一|25%/},
+   {id:'slower',label:'同じ量ずつ減るのではないので，10 年で全部なくなることはない（減り方はだんだんゆるやか）',re:/(全部|すべて).{0,10}(なくならない|ではない)|ゆるやか|同じ量ずつ.{0,8}(ではない|減らない)|1\/8/}],
+  asks:{half_each:'5 年たったあと，次の 5 年では，何が半分になるの？',
+   quarter:'じゃあ，10 年後には，はじめのどれだけが残ってるの？',
+   slower:'15 年後はどうなるの？ 毎回同じ量ずつ減るんじゃないの？'},
+  challenge:'じゃあ，30 年後には，はじめのどれくらいが残ってる？',
+  model:'半減期は，そのとき残っている放射性の原子核の数が半分になるまでの時間である．5 年後には 1/2 が残り，次の 5 年でその半分になるので，10 年後には 1/4 が残る．同じ量ずつ減るのではなく，半減期ごとに残りの半分ずつ減るので，減り方はだんだんゆるやかになり，10 年で全部なくなることはない．'},
+ {id:'sx_photo_bright',unit:'photo',mis:'bright_light_ejects',
+  scene:'ある金属の板に赤い光を当てても，電子が飛び出さない．',
+  claim:'光が弱いからだよね．もっと明るい赤い光を当てれば，電子が飛び出すはずだよね？',
+  points:[
+   {id:'photon',label:'光は光子（エネルギー hν のつぶ）として電子にエネルギーを渡す',re:/光子|hν|hv|つぶ|粒子/},
+   {id:'threshold',label:'光子1個のエネルギー hν が仕事関数より小さいと，電子は飛び出さない',re:/仕事関数|限界振動数|しきい|足りな/},
+   {id:'bright_count',label:'明るくすると光子の数が増えるだけで1個のエネルギーは変わらない．振動数の大きい光が必要',re:/(数|個数).{0,10}(増|多)|振動数.{0,15}(大き|高)|紫|青|波長.{0,10}短/}],
+  asks:{photon:'光って，電子にどうやってエネルギーを渡してるの？',
+   threshold:'じゃあ，赤い光だと何が足りないの？',
+   bright_count:'明るくすると，光の何が変わるの？ それじゃだめなの？'},
+  challenge:'じゃあ，電子が飛び出している青い光を明るくしたら，何が変わるの？',
+  model:'光は，エネルギー hν をもつ光子のつぶとして電子にエネルギーを渡す．光子1個のエネルギー hν が金属の仕事関数より小さいと，電子は飛び出さない．光を明るくしても増えるのは光子の数で，1個の光子のエネルギーは変わらないので，赤い光ではいくら明るくしても電子は飛び出さない．振動数の大きい（波長の短い）光を当てる必要がある．（電子が飛び出す光を明るくすると，飛び出す電子の数が増える．）'},
+ {id:'sx_motion_vt',unit:'motion',mis:'vt_slope_distance',
+  scene:'2台の台車 A，B の v-t グラフ（0〜4 s）．A は 0 m/s から 8 m/s まで一定の割合で速くなる直線．B はずっと 6 m/s の水平な直線．',
+  claim:'A のグラフのほうが急だから，A のほうが遠くまで進んでるよね？',
+  points:[
+   {id:'slope_a',label:'v-t グラフの傾きは加速度（速度が変化する割合）を表す',re:/傾き.{0,15}加速度|加速度.{0,15}傾き/},
+   {id:'area_x',label:'進んだ距離は，グラフと時間軸で囲まれた部分の面積で表す',re:/面積|囲ま|台形|三角形|長方形/},
+   {id:'compare',label:'A は 16 m，B は 24 m 進むので，B のほうが遠くまで進む',re:/16|24|bのほうが(遠く|長|多)|bが(遠く|長)/}],
+  asks:{slope_a:'じゃあ，グラフが急なことは，何を表してるの？',
+   area_x:'v-t グラフから，進んだ距離ってどうやって読むの？',
+   compare:'結局，A と B はそれぞれ何 m 進んだの？'},
+  challenge:'じゃあ，4 s のときに速く動いているのはどっち？',
+  model:'v-t グラフの傾きは加速度（速度が変化する割合）を表し，進んだ距離はグラフと時間軸で囲まれた部分の面積で表す．0〜4 s で A が進んだ距離は三角形の面積 ½ × 4 × 8 = 16 m，B は長方形の面積 4 × 6 = 24 m なので，B のほうが遠くまで進む．A は加速度が大きいだけである．（4 s の時点の速さは A が 8 m/s で，B の 6 m/s より速い．）'},
+ {id:'sx_rigid_door',unit:'rigid',mis:'moment_no_arm',
+  scene:'ドアの取っ手（ちょうつがいから遠い所）と，ちょうつがいのすぐ近くを，同じ大きさの力でドアの面に垂直に押す．',
+  claim:'同じ力で押してるんだから，どこを押してもドアの回りやすさは同じだよね？',
+  points:[
+   {id:'moment',label:'回転させるはたらきは，力のモーメント（力の大きさ × うでの長さ）で決まる',re:/モーメント|うでの長さ|腕の長さ|距離.{0,10}(かけ|×|積)|力×/},
+   {id:'arm',label:'ちょうつがい（回転軸）から遠い所を押すほど，うでが長くモーメントが大きい',re:/(遠い|はなれ|離れ).{0,15}(大き|回りやす|回しやす)|うで.{0,10}長|腕.{0,10}長/},
+   {id:'compare',label:'同じ力でも，取っ手を押すほうがドアは回りやすい',re:/取っ手.{0,30}(回りやす|開けやす|大き|楽)|回りやすさ.{0,10}(ちが|違|変わる)/}],
+  asks:{moment:'力の大きさが同じなら，ほかに何が回りやすさに関係するの？',
+   arm:'ちょうつがいから近いか遠いかで，何がちがうの？',
+   compare:'じゃあ，結局どっちを押したほうが回りやすいの？'},
+  challenge:'じゃあ，ちょうつがいの近くを押して，取っ手を押したときと同じように回すには，どうすればいい？',
+  model:'物体を回転させるはたらきは，力の大きさだけでなく，回転軸から力の作用線までの距離（うでの長さ）にもよる．この大きさは力のモーメント（力の大きさ × うでの長さ）で表される．同じ力でも，ちょうつがいから遠い取っ手を押すとうでが長く，モーメントが大きいので，ドアは回りやすい．ちょうつがいの近くを押して同じように回すには，大きな力が必要になる．'},
+ {id:'sx_engine_eff',unit:'engine',mis:'heat_all_work',
+  scene:'自動車のエンジン（熱機関）は，燃料を燃やして得た熱を使って，くり返し仕事をする．',
+  claim:'技術が進めば，燃料の熱を 100 % すべて仕事に変えられるエンジンも，いつか作れるよね？',
+  points:[
+   {id:'discard',label:'熱機関は，高温側から受け取った熱の一部を，必ず低温側に捨てる',re:/捨て|放出|低温.{0,10}(熱|に)|排熱|逃げ/},
+   {id:'eff_lt1',label:'だから熱効率は必ず 1（100 %）より小さい',re:/(熱効率|効率).{0,15}(1より小|小さい|未満)|100%.{0,8}(未満|より小|ならない|にはならない|無理)/},
+   {id:'law',label:'これは熱力学第二法則による（技術ではこえられない）',re:/第二法則|第2法則|不可逆|一方向/}],
+  asks:{discard:'エンジンが受け取った熱は，全部どこへ行くの？',
+   eff_lt1:'じゃあ，熱効率はどれくらいになるの？ 100 % にはならないの？',
+   law:'それって，技術がもっと進めば何とかなるんじゃないの？'},
+  challenge:'じゃあ，逆に仕事をすべて熱に変えることはできるの？',
+  model:'熱機関は，高温の熱源から受け取った熱の一部を仕事に変え，残りを低温の側に必ず捨てる．そのため熱効率（仕事 ÷ 受け取った熱）は必ず 1（100 %）より小さい．これは熱力学第二法則によるもので，技術が進んでも，くり返し動き続ける熱機関で受け取った熱をすべて仕事に変えることはできない．（逆に，摩擦のように仕事をすべて熱に変えることはできる．）'},
+ {id:'sx_cycle_adiabatic',unit:'cycle',mis:'adiabatic_no_temp',
+  scene:'自転車の空気入れの出口をふさぎ，ピストンを急に押し込むと，筒が温かくなる．',
+  claim:'外から熱を加えてないんだから，中の空気の温度は変わらないはずだよね？',
+  points:[
+   {id:'work_in',label:'ピストンを押し込むとき，外から気体に仕事をしている（気体がした仕事 W は負）',re:/仕事.{0,10}(する|して|された|される|加え)|押し込.{0,15}仕事|w.{0,4}(負|<0|マイナス)/},
+   {id:'first_law',label:'熱力学第一法則 Q = ΔU + W で，Q = 0 でも W が負なら ΔU は正',re:/第一法則|第1法則|δu|内部エネルギー.{0,10}(増|大き)|q=δu\+w|q=0/},
+   {id:'temp_up',label:'内部エネルギーが増えるので，温度が上がる',re:/温度.{0,10}(上が|高く|上昇)/}],
+  asks:{work_in:'熱を加えてないなら，空気には何も起きてないんじゃないの？ ピストンを押すと何をしてるの？',
+   first_law:'熱が入ってこないのに，空気のエネルギーは変わるの？ どの式で考えればいい？',
+   temp_up:'空気の内部エネルギーが増えると，何が変わるの？'},
+  challenge:'じゃあ，逆にピストンを急に引いて空気を膨張させたら，温度はどうなるの？',
+  model:'ピストンを急に押し込むと，熱が出入りする時間がないので Q = 0 とみなせる（断熱変化）．このとき外から気体に仕事をしているので，気体がした仕事 W は負になる．熱力学第一法則 Q = ΔU + W（W は気体がした仕事）より ΔU = −W > 0 となり，気体の内部エネルギーが増えて温度が上がる．（断熱膨張では気体が外に仕事をするので，温度が下がる．）'},
+ {id:'sx_ripple_always',unit:'ripple',mis:'always_constructive',
+  scene:'水面の2つの波源 S₁，S₂ が，同じ振動数・同じ位相で振動して波を出している．',
+  claim:'波が2つ重なるんだから，水面のどこでも波は大きくなるよね？',
+  points:[
+   {id:'superpose',label:'重なった点の変位は，それぞれの波の変位の和になる（重ね合わせの原理）',re:/重ね合わせ|和|足し合わ|たし合わ/},
+   {id:'destructive',label:'山と谷が重なる点では打ち消し合って弱め合う',re:/山と谷|谷と山|打ち消|弱め合/},
+   {id:'path_diff',label:'強め合うか弱め合うかは経路差で決まる（波長の整数倍で強め合い，半波長ずれると弱め合う）',re:/経路差|距離の差|波長の.{0,10}(整数|半)|半波長/}],
+  asks:{superpose:'2つの波が同じ点に来たら，その点はどう動くの？',
+   destructive:'山と谷がぶつかったら，どうなるの？',
+   path_diff:'強め合う所と弱め合う所は，どうやって決まるの？'},
+  challenge:'じゃあ，S₁ と S₂ からの距離が等しい点ではどうなるの？',
+  model:'波が重なった点の変位は，それぞれの波の変位の和になる（重ね合わせの原理）．山と山（谷と谷）が重なる点では強め合うが，山と谷が重なる点では打ち消し合って弱め合う．同じ位相の2つの波源では，2つの波源からの距離の差（経路差）が波長の整数倍の点で強め合い，それより半波長ずれた点（波長の整数倍に半波長を加えた点）で弱め合う．だから，どこでも大きくなるわけではない．'},
+ {id:'sx_fiber_speed',unit:'fiber',mis:'light_faster_dense',
+  scene:'光が空気から水へ斜めに入ると，境界で進む向きが変わる（屈折）．',
+  claim:'水のほうが中身がつまっているから，光は水の中のほうが速く進むよね？',
+  points:[
+   {id:'slower',label:'光は空気中より水中のほうが遅い（屈折率 n の物質中では真空中の 1/n 倍）',re:/(水中|水の中|ガラス).{0,15}(遅|おそ)|遅くなる|c\/n|屈折率/},
+   {id:'bend',label:'速さが変わるので向きが変わり，遅くなる側では法線に近づくように曲がる',re:/法線.{0,10}(近づ|に近)|速さ.{0,15}(変わ|ちが).{0,10}曲|曲が.{0,15}(速さ|速度)/},
+   {id:'evidence',label:'空気から水へ入るとき入射角 > 屈折角となることが，水中で遅いことと合っている',re:/入射角.{0,10}(大き|>)|屈折角.{0,10}(小さ|<)|sin/}],
+  asks:{slower:'じゃあ，光は水の中では速くなるの？ 遅くなるの？',
+   bend:'速さが変わると，なんで光の向きが変わるの？ どっちに曲がるの？',
+   evidence:'それって，屈折の角度からも確かめられるの？'},
+  challenge:'じゃあ，水中から空気へ光が出ていくときは，どっちに曲がるの？',
+  model:'光の速さは，空気中より水やガラスの中のほうが遅い（屈折率 n の物質中では真空中の 1/n 倍）．速さが変わるので，斜めに入射した光は境界で進む向きが変わる．空気から水へ入るとき，光は遅くなる側で法線に近づくように曲がり，入射角より屈折角のほうが小さくなる．この屈折のしかたは，水中で光が遅くなっていることと合っている．（水中から空気へ出るときは，法線から遠ざかるように曲がる．）'},
+ {id:'sx_young_blue',unit:'young',mis:'blue_wider',
+  scene:'ヤングの実験で，同じ二重スリットに，赤い光（波長が長い）と青い光（波長が短い）を当てて，スクリーンの明線の間隔を比べる．',
+  claim:'青い光のほうがエネルギーが大きいから，明線の間隔も広がるよね？',
+  points:[
+   {id:'formula',label:'隣り合う明線の間隔は Δx = Lλ/d（L：スクリーンまでの距離，d：スリット間隔）',re:/lλ\/d|λl\/d|δx|λ\/d/},
+   {id:'prop_lambda',label:'明線の間隔は波長 λ に比例し，光子のエネルギーで決まるのではない',re:/波長.{0,15}(比例|長いほど|大きいほど|で決ま)|比例/},
+   {id:'blue_narrow',label:'青い光は波長が短いので，間隔はせまくなる',re:/青.{0,20}(せま|狭|小さ|短)/}],
+  asks:{formula:'明線の間隔って，何で決まるの？ 式で表せる？',
+   prop_lambda:'エネルギーが大きいことは関係ないの？ 何に比例するの？',
+   blue_narrow:'じゃあ，青い光の明線の間隔はどうなるの？'},
+  challenge:'じゃあ，スリットの間隔 d をせまくしたら，明線の間隔はどうなるの？',
+  model:'ヤングの実験で隣り合う明線の間隔は Δx = Lλ/d（L はスリットからスクリーンまでの距離，d はスリットの間隔）で，波長 λ に比例する．明線の間隔を決めるのは光子のエネルギーではなく波長である．青い光は赤い光より波長が短いので，明線の間隔はせまくなる．（d をせまくすると，間隔は広くなる．）'},
+ {id:'sx_gen_loss',unit:'gen',mis:'high_voltage_more_loss',
+  scene:'発電所から同じ電力を送るとき，送電線の電圧をとても高くして送っている．',
+  claim:'電圧を高くしたら，送電線に強い電気が流れて，送電線で失われる電力も大きくなるよね？',
+  points:[
+   {id:'I_small',label:'同じ電力 P = VI を送るとき，電圧を高くすると電流は小さくなる',re:/電流.{0,10}(小さ|減|少な)|p=vi|p=iv/},
+   {id:'loss_I2',label:'送電線で失われる電力は rI² で，電流の2乗に比例する',re:/ri2|ri\^2|i2r|2乗|二乗/},
+   {id:'less_loss',label:'だから電圧を高くすると損失は小さくなる（電圧2倍で損失は 1/4 倍）',re:/(損失|失われ).{0,15}(小さ|減|少な)|1\/4/}],
+  asks:{I_small:'同じ電力を送るとき，電圧を高くすると電流はどうなるの？',
+   loss_I2:'送電線で失われる電力って，何で決まるの？',
+   less_loss:'じゃあ，電圧を高くすると，損失は結局どうなるの？'},
+  challenge:'じゃあ，送電の電圧を 10 倍にしたら，送電線の損失は何倍になる？',
+  model:'同じ電力 P = VI を送るとき，電圧を高くすると送電線に流れる電流 I は小さくなる．送電線の抵抗を r とすると，送電線で失われる電力は rI² で，電流の2乗に比例する．だから電圧を高くすると損失は小さくなる（電圧を2倍にすると電流は 1/2 倍，損失は 1/4 倍）．'},
+ {id:'sx_efield_coulomb',unit:'efield',mis:'inverse_linear',
+  scene:'2つの点電荷の間の距離を，2倍に広げた．電気量は変えない．',
+  claim:'距離が2倍になったら，静電気力は半分になるよね？',
+  points:[
+   {id:'coulomb',label:'クーロンの法則 F = k q₁q₂ / r²',re:/クーロン|r2|r\^2|2乗|二乗/},
+   {id:'inverse_sq',label:'静電気力は距離の2乗に反比例する',re:/(2乗|二乗).{0,10}反比例|反比例.{0,10}(2乗|二乗)/},
+   {id:'quarter',label:'距離が2倍なら，力は 1/4 倍になる',re:/1\/4|4分の1|四分の一/}],
+  asks:{coulomb:'静電気力の大きさって，どんな式で表されるの？',
+   inverse_sq:'距離が大きくなると，力はどんなふうに小さくなるの？',
+   quarter:'じゃあ，距離が2倍なら，力は何倍になるの？'},
+  challenge:'じゃあ，距離を 1/3 にしたら，力は何倍になる？',
+  model:'2つの点電荷の間にはたらく静電気力は，クーロンの法則 F = k q₁q₂ / r² で表され，距離 r の2乗に反比例する．だから距離を2倍にすると，力は 1/2 倍ではなく 1/4 倍になる．（距離を 1/3 にすると 9 倍になる．）'},
+ {id:'sx_cap_gap',unit:'cap',mis:'gap_more_capacity',
+  scene:'電池につないだままの平行板コンデンサーの，極板の間隔を広げた（極板の面積は同じ）．',
+  claim:'間隔を広げると，間に電気をためる場所が広くなるから，電気容量は大きくなるよね？',
+  points:[
+   {id:'formula',label:'電気容量は C = εS/d',re:/εs\/d|c=ε|s\/d/},
+   {id:'inverse_d',label:'電気容量は極板の間隔 d に反比例するので，広げると小さくなる',re:/(間隔|d).{0,15}(反比例|大きいほど小さ)|小さくなる/},
+   {id:'reason',label:'電気は極板にたまる．間隔が広いと電界が弱く，同じ電圧でたまる電気量が少ない',re:/(電気量|電荷).{0,15}(少な|小さ|減)|電界.{0,10}(弱|小さ)|e=v\/d|極板にたま/}],
+  asks:{formula:'電気容量って，何で決まるの？',
+   inverse_d:'じゃあ，間隔を広げたら電気容量はどうなるの？',
+   reason:'電気って，極板の間の空間にたまるんじゃないの？'},
+  challenge:'じゃあ，極板の面積を2倍にしたら，電気容量はどうなるの？',
+  model:'平行板コンデンサーの電気容量は C = εS/d で，極板の面積 S に比例し，間隔 d に反比例する．電気は極板の間の空間ではなく，極板にたまる．電池につないだまま間隔を広げると，極板間の電界が弱くなり（E = V/d），極板にたまる電気量が少なくなるので，電気容量は小さくなる．（面積を2倍にすると，電気容量は2倍になる．）'},
+ {id:'sx_mag_force',unit:'mag',mis:'force_along_field',
+  scene:'U字形磁石の N 極と S 極の間に導線を置き，電流を流すと，導線が動いた．',
+  claim:'導線は磁界の向き（N 極から S 極の向き）に押されたんだよね？',
+  points:[
+   {id:'perp',label:'電流が磁界から受ける力は，電流の向きにも磁界の向きにも垂直',re:/垂直|直角/},
+   {id:'rule',label:'力の向きはフレミングの左手の法則で決まる',re:/フレミング|左手/},
+   {id:'F_IBL',label:'力の大きさは F = IBL（電流・磁束密度・導線の長さに比例）',re:/ibl|電流.{0,10}(比例|大きいほど)/}],
+  asks:{perp:'じゃあ，導線はどっちの向きに力を受けるの？ 磁界と同じ向きじゃないの？',
+   rule:'その向きって，どうやって決めるの？',
+   F_IBL:'力の大きさは，何で決まるの？'},
+  challenge:'じゃあ，電流の向きを逆にしたら，導線はどっちに動く？',
+  model:'磁界の中で電流が受ける力は，磁界の向きではなく，電流の向きと磁界の向きの両方に垂直な向きにはたらく．向きはフレミングの左手の法則で決まり，電流と磁界が垂直なとき，大きさは F = IBL（電流 I，磁束密度 B，導線の長さ L）で表される．電流の向きを逆にすると，力の向きも逆になる．'},
+ {id:'sx_matter_wave',unit:'matter',mis:'electron_particle_only',
+  scene:'電子線を結晶や二重スリットに当てると，スクリーンにしま模様（干渉縞）ができる．',
+  claim:'電子はつぶ（粒子）なんだから，波みたいに干渉するわけないよね？',
+  points:[
+   {id:'wave',label:'電子は波の性質ももつ（物質波，ド・ブロイ波）',re:/物質波|ド・?ブロイ|波の性質|波動性/},
+   {id:'lambda',label:'その波長は λ = h/(mv) で表される',re:/h\/mv|h\/\(mv\)|h\/p|λ=h/},
+   {id:'evidence',label:'しま模様（干渉縞）ができること自体が，電子が波としてふるまう証拠',re:/しま模様|干渉縞|干渉している|干渉した|干渉が起こ|証拠/}],
+  asks:{wave:'つぶなのに，波みたいなことが起きるの？ 電子ってどういうものなの？',
+   lambda:'電子が波なら，その波長はどうやって決まるの？',
+   evidence:'しま模様ができたことは，何を表してるの？'},
+  challenge:'じゃあ，電子を1個ずつ飛ばしたら，しま模様はできるの？',
+  model:'電子は粒子としての性質だけでなく，波としての性質ももつ（物質波，ド・ブロイ波）．その波長は λ = h/(mv) で表される．電子線でしま模様（干渉縞）ができることは，電子が波としてふるまい，干渉することの証拠である．（電子を1個ずつ飛ばしても，たくさん集めるとしま模様が現れる．）'},
+ {id:'sx_spectrum_line',unit:'spectrum',mis:'spectrum_continuous',
+  scene:'水素を入れた放電管を光らせて，その光を分光器で見る．',
+  claim:'光っているんだから，太陽の光みたいに，虹色が全部つながって見えるよね？',
+  points:[
+   {id:'line',label:'水素の光は，とびとびの決まった波長の明るい線（線スペクトル）になる',re:/線スペクトル|とびとび|決まった(波長|色)|輝線|明線/},
+   {id:'levels',label:'原子のエネルギーは，とびとびの値（エネルギー準位）しかとれない',re:/エネルギー準位|準位/},
+   {id:'photon',label:'準位の差のエネルギー hν をもつ光子だけが出る',re:/差|hν|hv|光子/}],
+  asks:{line:'じゃあ，水素の光はどんなふうに見えるの？',
+   levels:'なんで決まった色だけになるの？ 原子の中で何が決まってるの？',
+   photon:'電子が準位を移るとき，どんな光が出るの？'},
+  challenge:'じゃあ，ほかの元素のガスを光らせたら，同じ線が見えるの？',
+  model:'水素原子のエネルギーは，とびとびの決まった値（エネルギー準位）しかとれない．電子が高い準位から低い準位に移るとき，その差のエネルギー hν をもつ光子が出るので，決まった波長の光だけが出る．そのため水素の光を分光すると，虹色が連続した帯ではなく，とびとびの明るい線（線スペクトル）が見える．線の位置は元素ごとにちがう．'},
+ {id:'sx_nucleus_defect',unit:'nucleus',mis:'mass_additive',
+  scene:'ヘリウム4 の原子核は，陽子2個と中性子2個でできている．',
+  claim:'原子核の質量は，陽子2個と中性子2個の質量をそのまま足したものだよね？',
+  points:[
+   {id:'defect',label:'原子核の質量は，ばらばらの陽子と中性子の質量の和より小さい（質量欠損）',re:/質量欠損|小さい|軽い|足りない/},
+   {id:'binding',label:'その差は結合エネルギーにあたり，E = Δmc² の関係がある',re:/結合エネルギー|mc2|mc\^2|e=mc|e=δmc/},
+   {id:'release',label:'核子がまとまって原子核になるとき，そのエネルギーが放出される',re:/放出|出て|外に出|逃げ/}],
+  asks:{defect:'じゃあ，実際の原子核の質量は，足し算より大きいの？ 小さいの？',
+   binding:'質量がちがうなら，その差はどこへ行ったの？',
+   release:'原子核ができるとき，エネルギーはどうなるの？'},
+  challenge:'じゃあ，ヘリウム原子核を，ばらばらの陽子と中性子に分けるにはどうしたらいいの？',
+  model:'原子核の質量は，ばらばらの陽子と中性子の質量の和より少し小さい（質量欠損）．核子がまとまって原子核になるとき，質量欠損 Δm に相当するエネルギー Δmc² が放出されている．これを結合エネルギーといい，原子核をばらばらにするには，同じだけのエネルギーを外から与える必要がある．'}
+];
+const SORA_SELF = ['ソラの考えのどこがちがうかを示した','理由を，物理の法則や式を使って示した','具体的な例や反例を使った','ソラの質問にきちんと答えた'];
+const SORA_MAX_ROUNDS = 3;
+const soraNorm = t => String(t||'').normalize('NFKC').toLowerCase().replace(/[\s　]+/g,'').replace(/[，､]/g,',').replace(/[．｡]/g,'.');
+const soraCovered = (task,texts) => { const t=soraNorm(texts.join('\n')); return task.points.filter(p=>p.re.test(t)).map(p=>p.id); };
+function soraFix(){ if(!S.explain||!Array.isArray(S.explain.log)) S.explain={log:[]}; }
+let SORA_FEAT = { url:'', sora:false };
+
+/* 単元の教材一覧に「ソラに説明する」を加える */
+const _soraActivities = activities;
+activities = function(f){ const a=_soraActivities(f); const n=SORA_EX.filter(t=>t.unit===f.id).length; if(n){ const i=a.findIndex(x=>x.id==='guided'); a.splice(i<0?a.length:i,0,{id:'explain',k:'EXPLAIN',title:'ソラに説明する',desc:`${n}題．まちがった考えをもつソラに理由を説明して，納得してもらう．`}); } return a; };
+const _soraOpenAct = openStudyActivity;
+openStudyActivity = function(id,act){ if(act==='explain'&&sf(id)&&SORA_EX.some(t=>t.unit===id)){ VIEW='study'; STUDY_UNIT=id; return soraMenu(id); } return _soraOpenAct(id,act); };
+
+function soraFace(cls='sora-face'){ const c=document.createElement('canvas'); c.width=16; c.height=16; c.className='pixel '+cls; try{ const x=c.getContext('2d'); x.imageSmoothingEnabled=false; spr(x,SPR.sora,0,0,1); }catch(e){} return c; }
+function soraMenu(unit){
+  const f=sf(unit), tasks=SORA_EX.filter(t=>t.unit===unit); soraFix();
+  const b=studyHead(`${sn(f)}｜ソラに説明する`,'ソラはまちがった考えをもっています．理由をつけて説明し，ソラに納得してもらいましょう．','unit');
+  b.innerHTML=`<div class="grid">${tasks.map(t=>{const past=S.explain.log.filter(l=>l.id===t.id);const last=past[past.length-1];return `<div class="card sora-card"><span class="study-kicker">EXPLAIN</span><h4>${esc(MIS[t.mis]||'ソラの考え')}</h4><p class="note">${esc(t.scene)}</p><p class="sora-claim">ソラ「${esc(t.claim)}」</p><p class="note">${last?`前回：${last.convinced?'ソラが納得した':'ソラはまだ納得していない'}（${esc(String(last.at||'').slice(0,10))}）．これまで ${past.length} 回`:'まだ説明していません'}</p><button class="go" data-sx="${t.id}">説明する</button></div>`;}).join('')}</div><p class="note study-foot">説明の文章はこの端末に記録され，提出コードにも含まれます．名前などの個人情報は書かないでください．</p>`;
+  b.querySelectorAll('[data-sx]').forEach(x=>x.onclick=()=>soraRun(SORA_EX.find(t=>t.id===x.dataset.sx)));
+}
+async function soraAIReady(){
+  if(typeof novaDev==='undefined'||!novaDev) return false;
+  if(SORA_FEAT.url===novaDev.url) return SORA_FEAT.sora;
+  try{ const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),10000); const {r,data}=await novaFetch(novaHealthURL(novaDev.url),{method:'GET',credentials:'omit',redirect:'error',signal:ctrl.signal}); clearTimeout(tm); SORA_FEAT={url:novaDev.url,sora:!!(r.ok&&Array.isArray(data.features)&&data.features.includes('sora'))}; }catch(e){ SORA_FEAT={url:novaDev.url,sora:false}; }
+  return SORA_FEAT.sora;
+}
+/* 台本のソラ：足りない要点を1つ選んで質問する．要点がそろったら応用の質問を1回だけして，答えたら納得する */
+function soraScript(task,st){
+  const cov=soraCovered(task,st.texts), miss=task.points.filter(p=>!cov.includes(p.id)), last=st.texts[st.texts.length-1]||'';
+  if(!miss.length){
+    if(!st.challenged&&st.round<SORA_MAX_ROUNDS){ st.challenged=true; return {text:'なるほど……！ そういうことか．もう1つだけ聞かせて．'+task.challenge,covered:cov,done:false}; }
+    return {text:'そっか，わかった！ まちがえてたのは，そこだったんだね．教えてくれてありがとう！',covered:cov,done:true,convinced:true};
+  }
+  if(st.round>=SORA_MAX_ROUNDS) return {text:'うーん，少しわかってきたけど，まだモヤモヤするところがあるなあ．ノヴァのまとめも読んでみるね．',covered:cov,done:true,convinced:false};
+  let p=miss.find(m=>!st.asked.includes(m.id))||miss[0]; st.asked.push(p.id);
+  return {text:task.asks[p.id]||'うーん，まだよくわからないなあ．どうしてそうなるの？',covered:cov,done:false};
+}
+async function soraAIReply(task,st){
+  const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),60000);
+  try{
+    const {r,data}=await novaFetch(novaDev.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+novaDev.token},body:JSON.stringify({action:'sora',round:st.round,maxRounds:SORA_MAX_ROUNDS,task:{id:task.id,scene:task.scene,claim:task.claim,mis:MIS[task.mis]||'',points:task.points.map(p=>({id:p.id,label:p.label})),challenge:task.challenge,model:task.model},turns:st.turns.slice(-8).map(x=>({role:x.role,text:String(x.text).slice(0,500)}))}),credentials:'omit',redirect:'error',signal:ctrl.signal});
+    if(!r.ok) throw Error(novaError(r.status,data.code,data));
+    if(typeof data.reply!=='string'||!data.reply.trim()) throw Error('ソラの返事が空でした．');
+    const ids=new Set(task.points.map(p=>p.id));
+    return {text:data.reply.slice(0,800),aiCovered:(Array.isArray(data.covered)?data.covered:[]).filter(x=>ids.has(x)),convinced:data.convinced===true,model:data.model,ms:data.ms};
+  } finally { clearTimeout(tm); }
+}
+function soraRun(task){
+  if(!task) return; soraFix();
+  const f=sf(task.unit);
+  const b=studyHead(`ソラに説明する｜${sn(f)}`,'ソラの考えのどこがちがうのか，理由をつけて説明しよう．ソラはわからないところを質問してくるよ．','unit');
+  const st={round:0,texts:[],turns:[],asked:[],challenged:false,ai:false,aiAsked:false,aiCovered:[],done:false,convinced:false,started:new Date().toISOString()};
+  b.innerHTML=`<div class="panel study-box sora-box"><p class="study-kicker">状況</p><p class="q">${esc(task.scene)}</p>
+    <div class="sora-log" id="soraLog" role="log" aria-live="polite"></div>
+    <form id="soraForm"><label class="study-label" for="soraInput" id="soraLabel">あなたの説明（1回目．説明は${SORA_MAX_ROUNDS}回まで．個人情報は書かない）</label>
+      <textarea id="soraInput" maxlength="400" rows="4" placeholder="例：ソラの考えだと〜になるけど，実際は〜．なぜなら〜だから．"></textarea>
+      <div class="row"><button class="go" type="submit" id="soraSend">ソラに説明する</button><span class="note" id="soraMode"></span></div></form>
+    <div id="soraEnd"></div></div>`;
+  const log=$('#soraLog');
+  const add=(role,text,label='')=>{ st.turns.push({role,text}); const d=document.createElement('div'); d.className='sora-msg '+(role==='student'?'sora-you':'sora-sora'+(label.includes('生成AI')?' sora-gen':'')); const h=document.createElement('small'); h.textContent=role==='student'?'あなた':'ソラ'+(label?'（'+label+'）':''); if(role!=='student') d.append(soraFace()); const p=document.createElement('p'); p.textContent=text; const w=document.createElement('div'); w.append(h,p); d.append(w); log.append(d); log.scrollTop=log.scrollHeight; d.scrollIntoView({block:'nearest'}); };
+  add('sora',task.claim,'');
+  const modeLabel=async()=>{ const ai=await soraAIReady(); $('#soraMode').textContent= ai?soraAIText():(typeof novaDev!=='undefined'&&novaDev?'ソラの返事：台本（Worker が第3版ではないため生成AIは使いません）':'ソラの返事：台本（生成AIは使っていません）'); return ai; };
+  modeLabel();
+  $('#soraForm').onsubmit=async e=>{
+    e.preventDefault(); if(st.done) return;
+    const text=$('#soraInput').value.trim().slice(0,400); if(soraNorm(text).length<10){ $('#soraMode').textContent='もう少しくわしく書いてみよう（「なぜなら〜」と理由も入れてみよう）．'; $('#soraInput').focus(); return; }
+    const btn=$('#soraSend'); btn.disabled=true;
+    st.round++; st.texts.push(text); add('student',text); $('#soraInput').value='';
+    let reply=null, label='台本';
+    if(await modeLabel() && novaUsed<20){
+      let ok=st.aiAsked||(typeof stuActive==='function'&&stuActive())||confirm('あなたの説明の文章と題材を外部の生成AI（開発者試験）へ送信します．名前などの個人情報が含まれていないことを確認してください．送信しますか？');
+      if(ok){ st.aiAsked=true; novaUsed++; novaStatus(); btn.textContent='ソラが考え中…';
+        try{ const r=await soraAIReply(task,st); st.ai=true; st.aiCovered=[...new Set([...st.aiCovered,...r.aiCovered])];
+          const cov=soraCovered(task,st.texts);
+          const end=r.convinced||st.round>=SORA_MAX_ROUNDS;
+          reply={text:r.text,covered:cov,done:end,convinced:r.convinced}; label='生成AI'+(typeof r.ms==='number'?'・'+(r.ms/1000).toFixed(1)+'秒':'');
+          if(!r.convinced&&st.round>=SORA_MAX_ROUNDS) reply.text+='\n（3回説明したので，ここでノヴァのまとめを見てみよう．）';
+        }catch(err){ add('sora',err.code==='concern'?err.message:'（生成AIを使えなかったので，台本のソラが答えます：'+(err.name==='AbortError'?'時間切れ':err.message)+'）','お知らせ'); }
+        btn.textContent='ソラに説明する'; }
+    }
+    if(!reply){ reply=soraScript(task,st); label='台本'; }
+    add('sora',reply.text,label);
+    st.turns[st.turns.length-1].ai=label.startsWith('生成AI');
+    $('#soraLabel').textContent=`あなたの説明（${Math.min(st.round+1,SORA_MAX_ROUNDS)}回目．説明は${SORA_MAX_ROUNDS}回まで．個人情報は書かない）`;
+    btn.disabled=false;
+    if(reply.done){ st.done=true; st.convinced=!!reply.convinced; soraFinish(task,st); }
+  };
+}
+function soraFinish(task,st){
+  $('#soraForm').hidden=true;
+  const kw=soraCovered(task,st.texts), cov=new Set([...kw,...st.aiCovered]);
+  $('#soraEnd').innerHTML=`<div class="panel sora-wrap">
+    <h3>${st.convinced?'ソラが納得した！':'ソラはまだ少し迷っている'}</h3>
+    <p class="study-kicker">ノヴァのまとめ（説明の一例）</p><p>${esc(task.model)}</p>
+    <p class="study-kicker">説明に入っていた要点（自動の目安．正誤の判定ではありません）</p>
+    <ul class="sora-points">${task.points.map(p=>`<li class="${cov.has(p.id)?'ok':''}"><span>${cov.has(p.id)?'✓':'△'}</span>${esc(p.label)}</li>`).join('')}</ul>
+    <p class="study-kicker">ふり返り（自分で選ぶ）</p>
+    <div class="sora-self">${SORA_SELF.map((t,i)=>`<label><input type="checkbox" data-self="${i}"> ${esc(t)}</label>`).join('')}</div>
+    <label class="study-label" for="soraNote">気づいたこと（任意）</label><textarea id="soraNote" maxlength="200" rows="2"></textarea>
+    <div class="row"><button class="go" id="soraSave">記録して終わる</button><button id="soraAgain">もう一度説明する</button></div>
+    <p class="note" id="soraSaved"></p></div>`;
+  const rec=()=>({id:task.id,unit:task.unit,mis:task.mis,at:new Date().toISOString(),started:st.started,rounds:st.round,convinced:st.convinced,ai:st.ai,covered:[...cov],kw,self:[...document.querySelectorAll('[data-self]')].filter(x=>x.checked).map(x=>+x.dataset.self),note:($('#soraNote')?.value||'').trim().slice(0,200),texts:st.texts.map(t=>t.slice(0,400)),task:TASK||''});
+  let saved=false;
+  const save1=()=>{ soraFix(); const r=rec(); if(saved) S.explain.log[S.explain.log.length-1]=r; else S.explain.log.push(r); S.explain.log=S.explain.log.slice(-60); saved=true; save(); };
+  save1(); if(typeof p10Banner==='function') p10Banner();
+  $('#soraSave').onclick=()=>{ save1(); $('#soraSaved').textContent='記録しました．学習記録の提出コードに含まれます．'; setTimeout(()=>soraMenu(task.unit),700); };
+  $('#soraAgain').onclick=()=>{ save1(); soraRun(task); };
+  $('#soraEnd').scrollIntoView({block:'start',behavior:'smooth'});
+}
+
+/* 先生の課題URL（複数教材を組み合わせた課題）で「ソラに説明する」を選べるようにする．
+   完了：その単元の題をすべて，課題の中で1回ずつ最後まで説明したとき（ソラが納得したかどうかは問わない） */
+const _soraP10Options = p10Options;
+p10Options = function(id){ const a=_soraP10Options(id); if(sf(id)&&SORA_EX.some(t=>t.unit===id)&&!a.some(x=>x[0]==='explain')) a.push(['explain','ソラに説明する']); return a; };
+const _soraP10Expected = p10Expected;
+p10Expected = function(p,i){ const [id,a]=p.steps[i]; return a==='explain'?SORA_EX.filter(t=>t.unit===id).length:_soraP10Expected(p,i); };
+const _soraP10State = p10State;
+p10State = function(d,p,i){
+  const [unit,a]=p.steps[i]; if(a!=='explain') return _soraP10State(d,p,i);
+  const tag=p10Tag(p,i), ts=SORA_EX.filter(t=>t.unit===unit);
+  const log=(d&&d.explain&&Array.isArray(d.explain.log)?d.explain.log:[]).filter(l=>l&&l.task===tag&&l.unit===unit);
+  const doneIds=new Set(log.map(l=>l.id)), best=ts.filter(t=>doneIds.has(t.id)).length;
+  return {ss:[],first:null,best,n:ts.length,done:ts.length>0&&best>=ts.length,started:log.length>0,explain:log};
+};
+
+/* 先生用の集計ページに「ソラへの説明活動」を加える */
+const _soraRenderTeacher = renderTeacher;
+renderTeacher = function(c='all'){ _soraRenderTeacher(c); try{ soraTeacher(); }catch(e){ console.error(e); } try{ if(typeof labNoteTeacher==='function') labNoteTeacher(); }catch(e){ console.error(e); } try{ if(typeof testTeacher==='function') testTeacher(); }catch(e){ console.error(e); } };
+function soraTeacher(){
+  const out=$('#tout'); if(!out||!T_DATA.length) return;
+  const rows=T_DATA.flatMap(x=>((x.d&&x.d.explain&&Array.isArray(x.d.explain.log))?x.d.explain.log:[]).filter(l=>l&&typeof l.id==='string').map(l=>({name:x.name,l,t:SORA_EX.find(t=>t.id===l.id)})));
+  const box=document.createElement('details'); box.className='panel sora-teacher'; box.open=true;
+  const by=new Map(); rows.forEach(r=>{const k=r.l.id;const v=by.get(k)||{t:r.t,n:0,conv:0,people:new Set(),cov:{}};v.n++;v.conv+=r.l.convinced?1:0;v.people.add(r.name);(r.l.covered||[]).forEach(id=>v.cov[id]=(v.cov[id]||0)+1);by.set(k,v);});
+  box.innerHTML=`<summary>ソラへの説明活動（${rows.length}件）</summary>
+    <p class="note">要点は自動の目安（キーワード・生成AI）で，正誤の判定ではありません．説明の文章を読んで評価してください．</p>
+    ${rows.length?`<div class="tscroll"><table class="ttab"><thead><tr><th>題</th><th>回数（人数）</th><th>ソラが納得</th><th>要点ごとの出現（目安）</th></tr></thead><tbody>${[...by.values()].map(v=>`<tr><td>${esc(v.t?MIS[v.t.mis]||v.t.id:'（不明な題）')}</td><td>${v.n}（${v.people.size}人）</td><td>${v.conv}</td><td>${v.t?v.t.points.map(p=>`${esc(p.label.slice(0,18))}… ${v.cov[p.id]||0}`).join('<br>'):''}</td></tr>`).join('')}</tbody></table></div>
+    <div class="tscroll"><table class="ttab"><thead><tr><th>生徒</th><th>題</th><th>日時</th><th>回数</th><th>納得</th><th>方式</th><th>最後の説明</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.t?MIS[r.t.mis]||r.l.id:r.l.id)}</td><td>${esc(String(r.l.at||'').slice(0,16).replace('T',' '))}</td><td>${+r.l.rounds||0}</td><td>${r.l.convinced?'○':'－'}</td><td>${r.l.ai?'生成AI':'台本'}</td><td>${esc(String((r.l.texts||[]).slice(-1)[0]||'').slice(0,200))}</td></tr>`).join('')}</tbody></table></div>
+    <button class="sm" id="soraCsv">説明の文章をCSVで保存</button>`:'<p>提出されたコードに，説明活動の記録はありません．</p>'}`;
+  out.append(box);
+  const cb=$('#soraCsv'); if(cb) cb.onclick=()=>{ const cell=v=>{const s=String(v??'');return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;}; const head=['生徒','題','誤概念','日時','回数','納得','方式','要点（目安）','自己評価','気づき','説明1','説明2','説明3']; const lines=[head,...rows.map(r=>[r.name,r.l.id,r.t?MIS[r.t.mis]||'':'',r.l.at,r.l.rounds,r.l.convinced?'納得':'',r.l.ai?'生成AI':'台本',(r.l.covered||[]).join(' '),(r.l.self||[]).map(i=>SORA_SELF[i]).filter(Boolean).join(' / '),r.l.note||'',...[0,1,2].map(i=>(r.l.texts||[])[i]||'')])]; const blob=new Blob(['\uFEFF'+lines.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='astra-sora-explain.csv'; document.body.append(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500); };
+}
+
+
+/* ===================== 実験の考察（主張・根拠・理由） =====================
+   自由実験室の下に「考察を書く」欄を付ける．記録は S.labNotes.log（提出コードに含まれる）．
+   開発者AI接続があれば，ノヴァに問い返しを頼める．なければ見直しの観点を表示する． */
+const LAB_NOTE_CHECK=['問い（何を調べたか）に答える主張になっている','根拠に，条件と測定した値（数値やグラフの特徴）が入っている','理由に，物理の法則や式を使っている','条件を1つだけ変えて比べている'];
+function labNoteFix(){ if(!S.labNotes||!Array.isArray(S.labNotes.log)) S.labNotes={log:[]}; }
+function labNoteNow(){
+  const c=typeof novaContext==='function'?novaContext():null; let t=(c&&c.lab||'').trim();
+  if(!t){ const body=$('#studyBody'); if(body){ const r=[...body.querySelectorAll('input[type=range],select')].map(e=>{const l=(e.getAttribute('aria-label')||e.closest('label')?.innerText||e.id||'').split('\n')[0].trim();const v=e.tagName==='SELECT'?e.selectedOptions[0]?.textContent:e.value;return l?`${l}：${v}`:'';}).filter(Boolean); const st=$('#labStatus')?.textContent||''; t=[r.join(' ／ '),st].filter(Boolean).join('\n'); } }
+  return t.replace(/\n(?=[-−+\d.])/g,' ');
+}
+function labNoteAttach(){
+  const body=$('#studyBody'); if(!body||$('#labNote')) return;
+  const unit=STUDY_UNIT||''; labNoteFix();
+  const past=S.labNotes.log.filter(l=>l.unit===unit);
+  const box=document.createElement('details'); box.className='panel lab-note'; box.id='labNote';
+  box.innerHTML=`<summary>考察を書く（主張・根拠・理由）</summary>
+   <p class="note">実験でわかったことを，3つに分けて書いてみよう．名前などの個人情報は書かない．</p>
+   <label class="study-label">問い（何を調べた？）<input id="lnQ" maxlength="120" placeholder="例：質量を2倍にすると，加速度はどうなるか"></label>
+   <label class="study-label">主張（わかったこと）<textarea id="lnC" maxlength="300" rows="2" placeholder="例：質量を2倍にすると，加速度は半分になった．"></textarea></label>
+   <label class="study-label">根拠（どの条件で，どんな値になった？）<textarea id="lnE" maxlength="600" rows="3" placeholder="例：力 2.0 N のとき，1.0 kg で 2.0 m/s²，2.0 kg で 1.0 m/s²．"></textarea></label>
+   <div class="row"><button class="sm" id="lnPaste" type="button">今の実験条件と値を根拠に貼る</button></div>
+   <label class="study-label">理由（物理の法則や式で説明）<textarea id="lnR" maxlength="400" rows="3" placeholder="例：運動方程式 ma = F より，F が同じなら a は m に反比例するから．"></textarea></label>
+   <p class="study-kicker">見直し（自分で選ぶ）</p><div class="sora-self">${LAB_NOTE_CHECK.map((t,i)=>`<label><input type="checkbox" data-ln="${i}"> ${esc(t)}</label>`).join('')}</div>
+   <div class="row"><button class="go" id="lnSave" type="button">考察を記録する</button><button id="lnNova" type="button">ノヴァに見てもらう</button></div>
+   <p class="note" id="lnMsg" aria-live="polite"></p>
+   ${past.length?`<p class="note">この実験の考察の記録：${past.length} 件（最新 ${esc(String(past[past.length-1].at).slice(0,16).replace('T',' '))}）</p>`:''}`;
+  body.append(box);
+  const val=id=>(($('#'+id)||{}).value||'').trim(), msg=t=>{ $('#lnMsg').textContent=t; };
+  $('#lnPaste').onclick=()=>{ const t=labNoteNow(); if(!t){ msg('条件と値を読み取れませんでした．実験を一度実行してから押してください．'); return; } const e=$('#lnE'); const room=600-(e.value?e.value.length+1:0); if(room<=0){ msg('根拠の欄がいっぱいです．'); return; } e.value=(e.value?e.value+'\n':'')+t.slice(0,room); msg('今の条件と値を貼りました．比べるのに必要なところだけ残して書き直そう．'); };
+  $('#lnSave').onclick=()=>{ if(!val('lnC')||!val('lnE')||!val('lnR')){ msg('主張・根拠・理由の3つを書いてから記録しよう．'); return; } labNoteFix(); S.labNotes.log.push({unit,at:new Date().toISOString(),q:val('lnQ').slice(0,120),claim:val('lnC').slice(0,300),evidence:val('lnE').slice(0,600),reason:val('lnR').slice(0,400),self:[...box.querySelectorAll('[data-ln]')].filter(x=>x.checked).map(x=>+x.dataset.ln),task:TASK||''}); S.labNotes.log=S.labNotes.log.slice(-60); save(); msg('記録しました．学習記録の提出コードに含まれます．'); };
+  $('#lnNova').onclick=()=>{
+    if(!val('lnC')){ msg('先に主張を書いてください．'); return; }
+    if(!(novaDev||(typeof stuActive==='function'&&stuActive()))){ msg('見直しの観点：'+LAB_NOTE_CHECK.join('／')+'．（生成AIは使っていません）'); return; }
+    const head='実験の考察です．主張・根拠・理由のつながりについて，考え直すとよい点を質問の形で1〜2個ください．正誤は断定しないでください．';
+    const txt=`${head}\n問い：${val('lnQ')}\n主張：${val('lnC')}\n理由：${val('lnR')}\n根拠：${val('lnE')}`.slice(0,500);
+    novaShow(); novaAsk(txt,true); };
+}
+const _lnStudyLab=showStudyLab; showStudyLab=function(...a){ const r=_lnStudyLab(...a); try{ labNoteAttach(); }catch(e){ console.error(e); } return r; };
+const _lnForceLab=showForceLab; showForceLab=function(...a){ const r=_lnForceLab(...a); try{ labNoteAttach(); }catch(e){ console.error(e); } return r; };
+const _lnAdvLab=showAdvancedLab; showAdvancedLab=function(...a){ const r=_lnAdvLab(...a); try{ labNoteAttach(); }catch(e){ console.error(e); } return r; };
+function labNoteTeacher(){
+  const out=$('#tout'); if(!out||!T_DATA.length) return;
+  const rows=T_DATA.flatMap(x=>((x.d&&x.d.labNotes&&Array.isArray(x.d.labNotes.log))?x.d.labNotes.log:[]).filter(l=>l&&typeof l.unit==='string').map(l=>({name:x.name,l})));
+  const box=document.createElement('details'); box.className='panel sora-teacher';
+  box.innerHTML=`<summary>実験の考察（${rows.length}件）</summary>${rows.length?`<div class="tscroll"><table class="ttab"><thead><tr><th>生徒</th><th>実験</th><th>日時</th><th>問い</th><th>主張</th><th>根拠</th><th>理由</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(STUDY_NAMES[r.l.unit]||r.l.unit)}</td><td>${esc(String(r.l.at||'').slice(0,16).replace('T',' '))}</td><td>${esc(String(r.l.q||'').slice(0,80))}</td><td>${esc(String(r.l.claim||'').slice(0,120))}</td><td>${esc(String(r.l.evidence||'').slice(0,120))}</td><td>${esc(String(r.l.reason||'').slice(0,120))}</td></tr>`).join('')}</tbody></table></div><button class="sm" id="lnCsv">考察をCSVで保存</button>`:'<p>提出されたコードに，考察の記録はありません．</p>'}`;
+  out.append(box);
+  const cb=$('#lnCsv'); if(cb) cb.onclick=()=>{ const cell=v=>{const s=String(v??'');return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;}; const lines=[['生徒','実験','日時','問い','主張','根拠','理由','見直し'],...rows.map(r=>[r.name,STUDY_NAMES[r.l.unit]||r.l.unit,r.l.at,r.l.q,r.l.claim,r.l.evidence,r.l.reason,(r.l.self||[]).map(i=>LAB_NOTE_CHECK[i]).filter(Boolean).join(' / ')])]; const blob=new Blob(['\uFEFF'+lines.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='astra-lab-notes.csv'; document.body.append(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500); };
+}
+
+/* ===================== 自由実験室（熱・波）：気体とピストン／水面波の干渉 =====================
+   既存の上級実験室と同じ見た目（実験台・条件・グラフ・測定・比較・CSV）．記録は既存の実験室と同じ形式（activity:'lab'）．
+   物理モデル
+   - 気体：単原子分子の理想気体．準静的変化．U = (3/2)nRT，Q = ΔU + W（W は気体がした仕事），R = 8.31 J/(mol·K)．
+     体積は L，圧力は kPa（kPa·L = J）．
+   - 波：同じ振幅・同じ振動数の2つの点波源から出る正弦波の重ね合わせ（理想化）．y = A sin 2π(t/T − r/λ) + 位相． */
+const XL_R = 8.31, XL_G = 5/3;
+const XL_PROC = ['等温変化','定積変化','定圧変化','断熱変化'];
+function xlGasModel(p){
+  const n=p.n, T0=p.T0, V0=p.V0, proc=p.proc|0, D=4;
+  const p0=n*XL_R*T0/V0; // kPa（V は L）
+  const V1=proc===1?V0:p.V1, T1=proc===0?T0:proc===1?p.T1:proc===2?T0*V1/V0:T0*Math.pow(V0/V1,XL_G-1);
+  const at=t=>{
+    const u=Math.max(0,Math.min(1,t/D));
+    let V,T;
+    if(proc===1){V=V0;T=T0+(p.T1-T0)*u;}
+    else{V=V0+(V1-V0)*u; T=proc===0?T0:proc===2?T0*V/V0:T0*Math.pow(V0/V,XL_G-1);}
+    const pr=n*XL_R*T/V;
+    const W=proc===0?n*XL_R*T0*Math.log(V/V0):proc===1?0:proc===2?p0*(V-V0):(p0*V0-pr*V)/(XL_G-1);
+    const dU=1.5*n*XL_R*(T-T0), Q=dU+W;
+    return {t:Math.min(t,D),u,V,T,p:pr,W,dU,Q};
+  };
+  return {D,p0,V1,T1,at,proc};
+}
+function xlWaveAmp(r,decay){ return decay?Math.min(1.6,Math.sqrt(10/Math.max(r,1))):1; }
+function xlWaveModel(p){
+  const lam=p.lam, d=p.d, phase=(p.phase|0)?Math.PI:0, decay=(p.decay|0)===1, f=1;
+  const S1={x:-d/2,y:0}, S2={x:d/2,y:0};
+  const at=(t,P)=>{
+    const r1=Math.hypot(P.x-S1.x,P.y-S1.y), r2=Math.hypot(P.x-S2.x,P.y-S2.y);
+    const a1=xlWaveAmp(r1,decay), a2=xlWaveAmp(r2,decay);
+    const y1=a1*Math.sin(2*Math.PI*(f*t-r1/lam)), y2=a2*Math.sin(2*Math.PI*(f*t-r2/lam)+phase);
+    const dphi=2*Math.PI*(r2-r1)/lam - phase;
+    const amp=Math.sqrt(a1*a1+a2*a2+2*a1*a2*Math.cos(dphi));
+    return {t,r1,r2,diff:Math.abs(r1-r2),ratio:Math.abs(r1-r2)/lam,y1,y2,y:y1+y2,amp,dphi};
+  };
+  return {lam,d,phase,decay,f,S1,S2,at,D:Infinity};
+}
+const XL_LABS={
+ gas:{title:'気体とピストンの実験室',sub:'変化の種類を選び，圧力・体積・温度と熱・仕事の関係を調べよう．',
+  specs:[['proc','変化の種類',0,3,1,0],['T0','はじめの温度 (K)',200,500,10,300],['V0','はじめの体積 (L)',1,4,.1,3],['V1','変化後の体積 (L)',1,4,.1,1.5],['T1','変化後の温度 (K)（定積変化）',150,600,10,450],['n','物質量 (mol)',.05,.2,.01,.1,true]],
+  presets:[['等温圧縮（ボイルの法則）',{proc:0,T0:300,V0:3,V1:1.5,T1:450,n:.1}],['定圧膨張（シャルルの法則）',{proc:2,T0:300,V0:1.5,V1:3,T1:450,n:.1}],['定積で加熱',{proc:1,T0:300,V0:2,V1:2,T1:450,n:.1}],['断熱圧縮',{proc:3,T0:300,V0:3,V1:1.5,T1:450,n:.1}],['断熱膨張',{proc:3,T0:300,V0:1.5,V1:3,T1:450,n:.1}]],
+  graphs:[['p-V グラフ（圧力と体積）',[['p','圧力 p']],'V','体積 V (L)','圧力 p (kPa)'],['温度 T (K)',[['T','温度 T']],'t','時間 t (s)','温度 T (K)'],['熱・内部エネルギー・仕事 (J)',[['Q','吸収した熱 Q'],['dU','内部エネルギーの変化 ΔU'],['W','気体がした仕事 W']],'t','時間 t (s)','エネルギー (J)'],['圧力 p (kPa)',[['p','圧力 p']],'t','時間 t (s)','圧力 p (kPa)']],
+  hints:['等温圧縮で体積を半分にすると，圧力は何倍になる？ p-V グラフはどんな形？','同じ体積まで圧縮するとき，等温変化と断熱変化で温度と圧力はどうちがう？ そのちがいは Q = ΔU + W でどう説明できる？','定積変化と定圧変化で同じだけ温度を上げるとき，必要な熱 Q はどちらが大きい？ 理由は？'],
+  note:'単原子分子の理想気体（U = (3/2)nRT，気体定数 R = 8.31 J/(mol·K)）．変化はゆっくり起こる（準静的）とする．熱力学第一法則は Q = ΔU + W（Q：気体が吸収した熱，ΔU：内部エネルギーの変化，W：気体がした仕事）．圧力の単位 kPa と体積の単位 L の積は J になる．分子の動きは温度に応じた速さの模式図で，分子の数や大きさは実際とは異なる．',
+  checks:[['mol','分子の動き',true],['bars','エネルギーの棒グラフ',true]],
+  values:(s)=>[['圧力 p',s.p,'kPa'],['体積 V',s.V,'L'],['温度 T',s.T,'K'],['吸収した熱 Q',s.Q,'J'],['内部エネルギーの変化 ΔU',s.dU,'J'],['気体がした仕事 W',s.W,'J']]},
+ wave:{title:'水面波の干渉の実験室',sub:'2つの波源の間隔や波長を変え，強め合う所と弱め合う所を調べよう．画面をタップすると観測点 P を動かせる．',
+  specs:[['lam','波長 λ (cm)',2,8,.5,4],['d','波源の間隔 d (cm)',4,20,1,12],['phase','波源の位相',0,1,1,0],['decay','距離による振幅の減衰',0,1,1,0,true]],
+  presets:[['基本（同位相）',{lam:4,d:12,phase:0,decay:0}],['波長を長く',{lam:8,d:12,phase:0,decay:0}],['間隔を広く',{lam:4,d:20,phase:0,decay:0}],['逆位相の波源',{lam:4,d:12,phase:1,decay:0}],['減衰あり',{lam:4,d:12,phase:0,decay:1}]],
+  graphs:[['観測点 P の変位（重ね合わせ）',[['y1','S₁ からの波'],['y2','S₂ からの波'],['y','合成波']],'t','時間 t (s)','変位（波源の振幅 = 1）'],['P を通る横線上の合成波の振幅',[['amp','合成波の振幅']],'x','位置 x (cm)','振幅（波源の振幅 = 1）']],
+  hints:['P を動かして，合成波の振幅が最大・最小になる所を探そう．そのときの経路差は波長の何倍？','波長を長くすると，弱め合う線の数や間隔はどう変わる？','波源を逆位相にすると，強め合う所と弱め合う所はどう入れかわる？'],
+  note:'同じ振幅・同じ振動数の2つの点波源から出る正弦波の重ね合わせとして計算した理想化モデル．表示のため振動数は 1.0 Hz にしている．距離による減衰は「なし」が初期設定（「あり」では振幅を 1/√r に比例させる）．弱め合いの線（暗い点）は，2つの波が逆位相で重なる位置で，振幅が等しければ完全に打ち消し合う．位置の単位は cm で，S₁S₂ の中点を原点とする．',
+  checks:[['lines','強め合い・弱め合いの線',true],['paths','P までの経路',true]],
+  values:(s)=>[['S₁P = r₁',s.r1,'cm'],['S₂P = r₂',s.r2,'cm'],['経路差 |r₁ − r₂|',s.diff,'cm'],['経路差 ÷ λ',s.ratio,''],['合成波の振幅',s.amp,'（×A）'],['変位 y',s.y,'']]}
+};
+const XL_UNITS={tank:'gas',cycle:'gas',ripple:'wave'};
+const XL_DEF={tank:{proc:0},cycle:{proc:3,V0:3,V1:1.5}};
+for(const [u,k] of Object.entries(XL_UNITS)) if(!LABS[u]) LABS[u]={desc:k==='gas'?'変化の種類を選び，圧力・体積・温度と熱・仕事の関係を p-V グラフで調べる．':'2つの波源からの波の重ね合わせ．経路差と強め合い・弱め合いを調べる．',xl:k};
+
+function xlNice(lo,hi){ if(!(hi>lo)){hi=lo+1;} const span=hi-lo, step=Math.pow(10,Math.floor(Math.log10(span/4))); const m=[1,2,5,10].find(k=>span/(k*step)<=6)*step; return {lo:Math.floor(lo/m)*m,hi:Math.ceil(hi/m)*m,step:m}; }
+function xlPlot(cv,series,opt){
+  const c=cv.getContext('2d'),Wd=cv.width,Ht=cv.height,L=62,Rt=14,T=16,B=40;
+  c.clearRect(0,0,Wd,Ht); c.fillStyle='#10152d'; c.fillRect(0,0,Wd,Ht);
+  const xs=series.flatMap(s=>s.x).filter(Number.isFinite), ys=series.flatMap(s=>s.y).filter(Number.isFinite);
+  const xr=xlNice(opt.xmin??Math.min(...xs,0),opt.xmax??Math.max(...xs,1)), yr=xlNice(opt.ymin??Math.min(...ys,0),opt.ymax??Math.max(...ys,1));
+  const X=v=>L+(v-xr.lo)/(xr.hi-xr.lo)*(Wd-L-Rt), Y=v=>Ht-B-(v-yr.lo)/(yr.hi-yr.lo)*(Ht-T-B);
+  c.font='13px system-ui,sans-serif'; c.fillStyle='#b8b3e0'; c.strokeStyle='#2c3360'; c.lineWidth=1;
+  for(let v=yr.lo;v<=yr.hi+1e-9;v+=yr.step){ const y=Y(v); c.beginPath(); c.moveTo(L,y); c.lineTo(Wd-Rt,y); c.stroke(); c.textAlign='right'; c.textBaseline='middle'; c.fillText(+v.toPrecision(4)+'',L-6,y); }
+  for(let v=xr.lo;v<=xr.hi+1e-9;v+=xr.step){ const x=X(v); c.beginPath(); c.moveTo(x,T); c.lineTo(x,Ht-B); c.stroke(); c.textAlign='center'; c.textBaseline='top'; c.fillText(+v.toPrecision(4)+'',x,Ht-B+4); }
+  if(yr.lo<0&&yr.hi>0){ c.strokeStyle='#6a70a8'; c.beginPath(); c.moveTo(L,Y(0)); c.lineTo(Wd-Rt,Y(0)); c.stroke(); }
+  c.fillStyle='#d9d5ff'; c.textAlign='center'; c.textBaseline='bottom'; c.fillText(opt.xlabel||'',L+(Wd-L-Rt)/2,Ht-2);
+  c.save(); c.translate(14,T+(Ht-T-B)/2); c.rotate(-Math.PI/2); c.textBaseline='middle'; c.fillText(opt.ylabel||'',0,0); c.restore();
+  for(const s of series){ if(!s.x.length) continue; c.save(); c.strokeStyle=s.color; c.lineWidth=s.dash?2:3; if(s.dash) c.setLineDash([7,5]); c.beginPath(); s.x.forEach((x,i)=>{ const px=X(x),py=Y(s.y[i]); if(!Number.isFinite(py)) return; i?c.lineTo(px,py):c.moveTo(px,py); }); c.stroke(); c.restore(); }
+  if(opt.cursor){ const {x,y}=opt.cursor; if(Number.isFinite(x)&&Number.isFinite(y)){ c.fillStyle='#ffd166'; c.strokeStyle='#0a0820'; c.lineWidth=2; c.beginPath(); c.arc(X(x),Y(y),6,0,Math.PI*2); c.fill(); c.stroke(); } }
+  if(opt.vline!=null){ c.strokeStyle='#ffd166'; c.setLineDash([4,4]); c.beginPath(); c.moveTo(X(opt.vline),T); c.lineTo(X(opt.vline),Ht-B); c.stroke(); c.setLineDash([]); }
+}
+function xlText(c,label,x,y,color='#f3f1ff',size=20,align='center'){c.save();c.font=`700 ${size}px system-ui,sans-serif`;c.textAlign=align;c.textBaseline='middle';c.lineJoin='round';c.lineWidth=5;c.strokeStyle='#0a0820';c.strokeText(label,x,y);c.fillStyle=color;c.fillText(label,x,y);c.restore();}
+
+function showXLab(id,unit,fromLabs=false){
+  const L=XL_LABS[id]; VIEW='study'; STUDY_UNIT=unit;
+  const b=studyHead(L.title,L.sub,fromLabs?'labs':'unit');
+  const sel=(k,label,opts)=>`<label class="fm-slider"><span>${label}</span><select id="xl-${k}" aria-label="${label}">${opts.map((o,i)=>`<option value="${i}">${o}</option>`).join('')}</select></label>`;
+  const slider=([k,label,min,max,step,v])=>k==='proc'?sel(k,label,XL_PROC):k==='phase'?sel(k,label,['同位相','逆位相']):k==='decay'?sel(k,label,['なし（理想化）','あり（1/√r）']):`<label class="fm-slider"><span>${label}<output id="xlOut-${k}">${v}</output></span><input id="xl-${k}" aria-label="${label}" type="range" min="${min}" max="${max}" step="${step}" value="${v}"></label>`;
+  b.innerHTML=`<div class="fm-grid"><section class="panel fm-main"><div class="fm-heading"><h3>実験台</h3><span id="xlState" class="fm-state">停止中</span></div><div class="fm-buttons"><button class="go" id="xlPlay">▶ 再生</button><button id="xlReset">リセット</button><button id="xlStep">+0.10 s</button></div><canvas id="alCanvas" width="640" height="420" role="img" aria-label="${L.title}"></canvas><div class="fm-values" id="alValues"></div><details class="fm-detail"><summary>再生速度・表示設定</summary><div class="fm-buttons"><label>再生速度 <select id="xlSpeed"><option value=".25">0.25倍</option><option value=".5">0.5倍</option><option value="1" selected>1倍</option><option value="2">2倍</option></select></label></div><div class="fm-checks">${L.checks.map(([k,n,on])=>`<label><input type="checkbox" id="xlShow-${k}" ${on?'checked':''}> ${n}</label>`).join('')}</div></details></section>
+  <section class="panel fm-controls"><h3>実験条件</h3><details class="fm-detail"><summary>実験例を選ぶ</summary><div class="fm-presets">${L.presets.map(([name],i)=>`<button class="sm" data-xlpreset="${i}">${name}</button>`).join('')}</div></details>${L.specs.filter(s=>!s[6]).map(slider).join('')}${L.specs.some(s=>s[6])?`<details class="fm-detail"><summary>詳細条件</summary>${L.specs.filter(s=>s[6]).map(slider).join('')}</details>`:''}<p class="note" id="xlCond">条件を変更すると実験がリセットされます．</p></section></div>
+  <details class="panel fm-block fm-fold" id="xlAnalysis" open><summary>グラフ・測定・比較</summary><div class="fm-heading"><label class="fm-graph-select">グラフ <select id="xlGraph">${L.graphs.map(([name],i)=>`<option value="${i}">${name}</option>`).join('')}</select></label></div><div id="xlLegend" class="fm-legend"></div><canvas class="fm-graph" id="xlPlotCv" width="640" height="280" role="img" aria-label="グラフ"></canvas><div class="fm-measure"><label for="xlCursor">測定カーソル（現在の試行）</label><input type="range" id="xlCursor" min="0" max="0" step="1" value="0"><button class="sm" id="xlLatest">最新値へ</button><div id="xlRead" class="fm-info"></div></div><div class="fm-buttons"><button id="xlCompare">比較用に保存</button><button id="xlClear">比較を消去</button><button id="xlCSV">CSV保存</button></div><p class="note" id="xlRuns"></p></details>
+  <details class="panel fm-block fm-fold"><summary>探究のヒント・物理モデル</summary>${L.hints.map((h,i)=>`<details><summary>探究 ${i+1}</summary><p>${h}</p></details>`).join('')}<p class="note">${L.note}</p></details>`;
+  const $x=k=>document.getElementById(k), cv=$x('alCanvas'), c=cv.getContext('2d'), token=FLOW;
+  const colors=['#66d4ff','#ff9a7a','#8fe3c0','#ffd166'], arcColors=['#cfa8ff','#ffd166','#f5a6de'];
+  const fmt=(v,dg=2)=>v==null||!Number.isFinite(v)?'—':(Math.abs(v)<5e-4?0:v).toFixed(dg);
+  const session={id:Date.now().toString(36)+'-xl-'+Math.random().toString(36).slice(2,6),unit,activity:'lab',task:TASK,total:1,answers:[],at:new Date().toISOString(),complete:false,trials:0};
+  let P,M,t=0,playing=false,last=0,samples=[],archives=[],follow=true,recorded=false,probe={x:6,y:18},mols=[];
+  const read=()=>{const o={};for(const [k] of L.specs){const e=$x('xl-'+k);o[k]=+e.value;}return o;};
+  const setInputs=o=>{for(const [k,v] of Object.entries(o)){const e=$x('xl-'+k);if(e){e.value=v;const out=$x('xlOut-'+k);if(out)out.textContent=e.value;}}};
+  if(id==='gas'&&XL_DEF[unit]) setInputs(XL_DEF[unit]);
+  const syncDisable=()=>{ if(id!=='gas')return; const pr=+$x('xl-proc').value; $x('xl-V1').disabled=pr===1; $x('xl-T1').disabled=pr!==1; $x('xlCond').textContent=pr===1?'定積変化：体積は一定．「変化後の温度」まで加熱（冷却）する．条件を変更すると実験がリセットされます．':pr===3?'断熱変化：熱の出入りなし（Q = 0）．「変化後の体積」まで膨張（圧縮）する．条件を変更すると実験がリセットされます．':'「変化後の体積」まで膨張（圧縮）する．条件を変更すると実験がリセットされます．'; };
+  const snap=tt=>{ if(id==='gas') return M.at(tt); return M.at(tt,probe); };
+  function reset(){ P=read(); M=id==='gas'?xlGasModel(P):xlWaveModel(P); t=0; playing=false; samples=[snap(0)]; follow=true; $x('xlPlay').textContent='▶ 再生'; $x('xlState').textContent='停止中'; if(id==='gas'){ mols=Array.from({length:36},(_,i)=>({x:Math.random(),y:Math.random(),a:Math.random()*Math.PI*2})); } syncDisable(); draw(); plot(); }
+  function record(){ if(recorded)return; recorded=true; session.answers=[{key:unit+':lab',type:'lab',ok:null,hint:false}]; session.complete=true; session.trials++; session.at=new Date().toISOString(); studySaveSession(session); }
+  function advance(dt){
+    const tEnd=id==='gas'?M.D:Infinity; const nt=Math.min(tEnd,t+dt);
+    if(id==='gas'){ const s0=samples[samples.length-1]; const s=M.at(nt); for(const m of mols){ const sp=0.55*Math.sqrt(s.T/300)*dt; m.x+=Math.cos(m.a)*sp; m.y+=Math.sin(m.a)*sp; if(m.x<0){m.x=-m.x;m.a=Math.PI-m.a;} if(m.x>1){m.x=2-m.x;m.a=Math.PI-m.a;} if(m.y<0){m.y=-m.y;m.a=-m.a;} if(m.y>1){m.y=2-m.y;m.a=-m.a;} } }
+    t=nt; samples.push(snap(t)); if(id==='wave'&&samples.length>400) samples.shift();
+    if(t>=1.5) record();
+    if(t>=tEnd){ playing=false; $x('xlPlay').textContent='▶ 再生'; $x('xlState').textContent='変化が終わりました'; }
+  }
+  function loop(ts){ if(token!==FLOW)return; if(playing){ const dt=Math.min(.05,(ts-last)/1000)*(+$x('xlSpeed').value||1); last=ts; advance(dt); draw(); plot(); } if(playing) requestAnimationFrame(loop); }
+  $x('xlPlay').onclick=()=>{ if(id==='gas'&&t>=M.D) reset(); playing=!playing; $x('xlPlay').textContent=playing?'❚❚ 一時停止':'▶ 再生'; $x('xlState').textContent=playing?'実験中':'一時停止'; if(playing){ last=performance.now(); requestAnimationFrame(loop);} };
+  $x('xlReset').onclick=reset;
+  $x('xlStep').onclick=()=>{ playing=false; $x('xlPlay').textContent='▶ 再生'; for(let i=0;i<5;i++) advance(.02); draw(); plot(); };
+  L.specs.forEach(([k])=>{ const e=$x('xl-'+k); e.oninput=e.onchange=()=>{ const out=$x('xlOut-'+k); if(out) out.textContent=e.value; reset(); }; });
+  b.querySelectorAll('[data-xlpreset]').forEach(btn=>btn.onclick=()=>{ setInputs(L.presets[+btn.dataset.xlpreset][1]); reset(); });
+  L.checks.forEach(([k])=>{ $x('xlShow-'+k).onchange=()=>{draw();}; });
+  $x('xlGraph').onchange=plot; $x('xlCursor').oninput=()=>{follow=false;plot();}; $x('xlLatest').onclick=()=>{follow=true;plot();};
+  $x('xlCompare').onclick=()=>{ if(samples.length<2)return; archives.push({p:{...P},samples:samples.slice(),probe:{...probe}}); archives=archives.slice(-3); plot(); };
+  $x('xlClear').onclick=()=>{ archives=[]; plot(); };
+  $x('xlCSV').onclick=()=>{ const head=id==='gas'?['時間 t (s)','体積 V (L)','圧力 p (kPa)','温度 T (K)','吸収した熱 Q (J)','内部エネルギーの変化 ΔU (J)','気体がした仕事 W (J)']:['時間 t (s)','r1 (cm)','r2 (cm)','経路差 (cm)','経路差/λ','y1','y2','y（合成）','合成波の振幅']; const rows=samples.map(s=>id==='gas'?[s.t,s.V,s.p,s.T,s.Q,s.dU,s.W].map(v=>+v.toFixed(4)):[s.t,s.r1,s.r2,s.diff,s.ratio,s.y1,s.y2,s.y,s.amp].map(v=>+v.toFixed(4))); const cond=Object.entries(P).map(([k,v])=>k+'='+v).join(' '); studyCsv([['条件',cond],head,...rows],`astra-${id}-lab.csv`); };
+  if(id==='wave'){ const pick=e=>{ const r=cv.getBoundingClientRect(); const px=(e.clientX-r.left)*cv.width/r.width, py=(e.clientY-r.top)*cv.height/r.height; const g=xlWaveGeom(); probe={x:+((px-g.cx)/g.sc).toFixed(1),y:+((py-g.cy)/g.sc).toFixed(1)}; if(probe.y<1)probe.y=1; samples=[M.at(t,probe)]; draw(); plot(); }; cv.addEventListener('pointerdown',pick); cv.style.cursor='crosshair'; }
+  function xlWaveGeom(){ return {cx:320,cy:52,sc:15}; }
+  function values(s){ $x('alValues').innerHTML=L.values(s).map(([n,v,u])=>`<div><span>${n}</span><b>${fmt(v,n.includes('÷')?2:n.includes('振幅')?2:1)} ${u}</b></div>`).join('')+(id==='wave'?`<div><span>判定</span><b>${s.ratio%1<.1||s.ratio%1>.9?(M.phase?'弱め合い（経路差 = 整数×λ，逆位相）':'強め合い（経路差 = 整数×λ）'):Math.abs(s.ratio%1-.5)<.1?(M.phase?'強め合い（経路差 = 半整数×λ，逆位相）':'弱め合い（経路差 = (整数+½)×λ）'):'その中間'}</b></div>`:''); }
+  function draw(){
+    const s=samples[samples.length-1]; c.clearRect(0,0,640,420); c.fillStyle='#0f1330'; c.fillRect(0,0,640,420);
+    if(id==='gas') drawGas(s); else drawWave(s);
+    values(s);
+  }
+  function drawGas(s){
+    const x0=40,y0=110,h=200,Lmax=4.2,px=x0+s.V/Lmax*380, pr=M.proc;
+    // ヒーター・断熱
+    if(pr===3){ c.fillStyle='#3b3566'; for(let i=0;i<40;i++){ c.fillRect(x0-14+i*10,y0-14,6,6); c.fillRect(x0-14+i*10,y0+h+8,6,6);} xlText(c,'断熱材（熱の出入りなし）',230,y0+h+40,'#cfa8ff',16); }
+    else { const s0=samples.length>1?samples[samples.length-2]:s; const dq=s.Q-s0.Q; const col=dq>1e-6?'#ff7a45':dq<-1e-6?'#66d4ff':'#5f6799'; c.fillStyle=col; for(let i=0;i<8;i++){ const fx=x0+20+i*44; c.beginPath(); c.moveTo(fx,y0+h+38); c.lineTo(fx+12,y0+h+12+(dq?Math.sin(performance.now()/120+i)*4:8)); c.lineTo(fx+24,y0+h+38); c.closePath(); c.fill(); } xlText(c,dq>1e-6?'熱を加えている':dq<-1e-6?'熱を放出している':'熱の出入りなし',230,y0+h+58,col,16); }
+    // シリンダー
+    c.fillStyle='#16203f'; c.fillRect(x0,y0,px-x0,h); c.strokeStyle='#9aa3d6'; c.lineWidth=6; c.beginPath(); c.moveTo(x0+430,y0); c.lineTo(x0,y0); c.lineTo(x0,y0+h); c.lineTo(x0+430,y0+h); c.stroke();
+    if($x('xlShow-mol').checked){ const tw=Math.min(1.6,Math.max(.4,s.T/300)); for(const m of mols){ const mx=x0+6+m.x*(px-x0-12), my=y0+6+m.y*(h-12); c.fillStyle=tw>1.15?'#ffb070':tw<.85?'#8fd0ff':'#e6e6ff'; c.beginPath(); c.arc(mx,my,4,0,Math.PI*2); c.fill(); } }
+    // ピストン
+    c.fillStyle='#c7cbe6'; c.fillRect(px,y0+3,16,h-6); c.fillStyle='#9aa3d6'; c.fillRect(px+16,y0+h/2-7,70,14);
+    if(pr===1){ xlText(c,'固定',px+30,y0-30,'#ffd166',16); }
+    // 目盛り
+    c.strokeStyle='#5f6799'; c.lineWidth=1; c.font='12px system-ui'; c.fillStyle='#b8b3e0'; c.textAlign='center';
+    for(let v=0;v<=4;v++){ const xx=x0+v/Lmax*380; c.beginPath(); c.moveTo(xx,y0-10); c.lineTo(xx,y0-2); c.stroke(); c.fillText(v+' L',xx,y0-18); }
+    // 右側：温度計とエネルギー
+    const tx=560; c.fillStyle='#16203f'; c.fillRect(tx-8,60,16,200); const th=Math.max(0,Math.min(1,(s.T-100)/600)); c.fillStyle=s.T>=s.T*0+M.at(0).T+1?'#ff7a45':s.T<M.at(0).T-1?'#66d4ff':'#ffd166'; c.fillRect(tx-6,258-th*196,12,th*196); c.beginPath(); c.arc(tx,272,13,0,Math.PI*2); c.fill();
+    xlText(c,fmt(s.T,0)+' K',tx,40,'#ffd166',18); xlText(c,'p = '+fmt(s.p,1)+' kPa',230,70,'#8fe3c0',20);
+    if($x('xlShow-bars').checked){ const bx=470,by=320,sc=Math.max(50,...samples.map(x=>Math.max(Math.abs(x.Q),Math.abs(x.dU),Math.abs(x.W))))||1; [['Q',s.Q,'#ff9a7a'],['ΔU',s.dU,'#66d4ff'],['W',s.W,'#8fe3c0']].forEach(([n,v,col],i)=>{ const yy=by+i*30; c.fillStyle='#2c3360'; c.fillRect(bx,yy,150,20); c.fillStyle=col; const w=v/sc*70; c.fillRect(bx+75+Math.min(0,w),yy+2,Math.abs(w),16); c.fillStyle='#fff'; c.fillRect(bx+75,yy,1,20); xlText(c,n,bx-16,yy+10,col,15); xlText(c,fmt(v,0)+' J',bx+75+(v>=0?-36:36),yy+10,'#f3f1ff',13); }); xlText(c,'Q = ΔU + W',bx+75,by-14,'#d9d5ff',14); }
+  }
+  function drawWave(s){
+    const g=xlWaveGeom(), nx=160, ny=92, cell=4, img=c.createImageData(nx,ny), tt=s.t;
+    const doLines=$x('xlShow-lines').checked;
+    for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){
+      const X=(i*cell+cell/2-g.cx)/g.sc, Y=(j*cell+cell/2-g.cy)/g.sc; const r1=Math.hypot(X-M.S1.x,Y-M.S1.y), r2=Math.hypot(X-M.S2.x,Y-M.S2.y);
+      const a1=xlWaveAmp(r1,M.decay), a2=xlWaveAmp(r2,M.decay);
+      const y=a1*Math.sin(2*Math.PI*(M.f*tt-r1/M.lam))+a2*Math.sin(2*Math.PI*(M.f*tt-r2/M.lam)+M.phase);
+      let v=Math.max(-1,Math.min(1,y/2.2)); const k=(j*nx+i)*4;
+      let R=40+70*(v+1), G=70+80*(v+1), B=120+65*(v+1);
+      if(doLines){ const cphi=Math.cos((2*Math.PI*(r2-r1)/M.lam-M.phase)/2); if(Math.abs(cphi)<.1){R=R*.3;G=G*.3;B=B*.4;} else if(Math.abs(cphi)>.996){R=Math.min(255,R+35);G=Math.min(255,G+30);} }
+      img.data[k]=R; img.data[k+1]=G; img.data[k+2]=B; img.data[k+3]=255;
+    }
+    const off=xlWaveGeom.off||(xlWaveGeom.off=document.createElement('canvas')); off.width=nx; off.height=ny; off.getContext('2d').putImageData(img,0,0);
+    c.imageSmoothingEnabled=true; c.drawImage(off,0,0,nx*cell,ny*cell); c.imageSmoothingEnabled=false;
+    const sp=(p)=>({x:g.cx+p.x*g.sc,y:g.cy+p.y*g.sc});
+    [M.S1,M.S2].forEach((S,i)=>{ const q=sp(S); c.fillStyle='#ffd166'; c.beginPath(); c.arc(q.x,q.y,7,0,Math.PI*2); c.fill(); c.strokeStyle='#0a0820'; c.lineWidth=2; c.stroke(); xlText(c,i?'S₂':'S₁',q.x,q.y-18,'#ffd166',16); });
+    const pq=sp(probe);
+    if($x('xlShow-paths').checked){ c.save(); c.setLineDash([6,5]); c.lineWidth=2; [[M.S1,'#66d4ff'],[M.S2,'#ff9a7a']].forEach(([S,col])=>{ const q=sp(S); c.strokeStyle=col; c.beginPath(); c.moveTo(q.x,q.y); c.lineTo(pq.x,pq.y); c.stroke(); }); c.restore(); }
+    c.fillStyle='#ffffff'; c.beginPath(); c.arc(pq.x,pq.y,8,0,Math.PI*2); c.fill(); c.strokeStyle='#0a0820'; c.lineWidth=3; c.stroke(); xlText(c,'P',pq.x+16,pq.y-14,'#ffffff',18);
+    c.strokeStyle='#9aa3d6'; c.lineWidth=2; c.beginPath(); c.moveTo(40,400); c.lineTo(40+10*g.sc,400); c.stroke(); xlText(c,'10 cm',40+5*g.sc,386,'#d9d5ff',13);
+    xlText(c,'λ = '+M.lam+' cm　d = '+M.d+' cm　'+(M.phase?'逆位相':'同位相'),470,400,'#d9d5ff',14);
+  }
+  function plot(){
+    const gi=+$x('xlGraph').value, G=L.graphs[gi], [name,keys,xk,xlabel,ylabel]=G, plotCv=$x('xlPlotCv');
+    let series=[], legend=[];
+    if(id==='wave'&&xk==='x'){ // P を通る横線上の振幅
+      const xsGrid=[...Array(161).keys()].map(i=>-20+i*.25);
+      const mk=(Mo,pr)=>xsGrid.map(x=>Mo.at(0,{x,y:pr.y}).amp);
+      series.push({x:xsGrid,y:mk(M,probe),color:colors[0]}); legend.push([colors[0],'現在（y = '+probe.y+' cm）']);
+      archives.forEach((a,i)=>{ const Mo=xlWaveModel(a.p); series.push({x:xsGrid,y:mk(Mo,a.probe),color:arcColors[i%3],dash:true}); legend.push([arcColors[i%3],'比較'+(i+1)+'（λ='+a.p.lam+'，d='+a.p.d+'）']); });
+      xlPlot(plotCv,series,{xlabel,ylabel,ymin:0,ymax:2.2,vline:probe.x});
+    } else {
+      keys.forEach(([k,lab],i)=>{ series.push({x:samples.map(s=>s[xk]),y:samples.map(s=>s[k]),color:colors[i%4]}); legend.push([colors[i%4],lab]); });
+      archives.forEach((a,ai)=>keys.forEach(([k,lab],i)=>{ series.push({x:a.samples.map(s=>s[xk]),y:a.samples.map(s=>s[k]),color:arcColors[ai%3],dash:true}); if(i===0) legend.push([arcColors[ai%3],'比較'+(ai+1)+(id==='gas'?'（'+XL_PROC[a.p.proc]+'）':'')]); }));
+      const cur=$x('xlCursor'); cur.max=String(Math.max(0,samples.length-1)); if(follow) cur.value=cur.max; const sx=samples[+cur.value]||samples[samples.length-1];
+      const opt={xlabel,ylabel,cursor:{x:sx[xk],y:sx[keys[0][0]]}};
+      if(id==='gas'&&xk==='V'){ opt.xmin=0; opt.xmax=4.2; opt.ymin=0; }
+      if(id==='gas'&&xk==='t'){ opt.xmin=0; opt.xmax=M.D; }
+      if(id==='wave'){ opt.ymin=-2.2; opt.ymax=2.2; const tmax=samples[samples.length-1].t; opt.xmin=Math.max(0,tmax-4); opt.xmax=Math.max(4,tmax); series=series.map(s=>{const k=s.x.map((x,i)=>x>=opt.xmin?i:-1).filter(i=>i>=0);return {...s,x:k.map(i=>s.x[i]),y:k.map(i=>s.y[i])};}); }
+      if(id==='gas'&&xk==='t'&&keys.length>1){ const all=[...samples,...archives.flatMap(a=>a.samples)].flatMap(s=>keys.map(([k])=>s[k])); opt.ymin=Math.min(0,...all); opt.ymax=Math.max(10,...all); }
+      xlPlot(plotCv,series,opt);
+      $x('xlRead').textContent=id==='gas'?`t = ${fmt(sx.t)} s：V = ${fmt(sx.V)} L，p = ${fmt(sx.p,1)} kPa，T = ${fmt(sx.T,0)} K，Q = ${fmt(sx.Q,1)} J，ΔU = ${fmt(sx.dU,1)} J，W = ${fmt(sx.W,1)} J`:`t = ${fmt(sx.t)} s：y₁ = ${fmt(sx.y1)}，y₂ = ${fmt(sx.y2)}，合成 y = ${fmt(sx.y)}（y = y₁ + y₂）`;
+    }
+    $x('xlLegend').innerHTML=legend.map(([col,lab])=>`<span><i style="display:inline-block;width:18px;height:4px;background:${col};vertical-align:middle;margin-right:4px"></i>${esc(lab)}</span>`).join('');
+    $x('xlRuns').textContent=archives.length?`比較：${archives.length} 件（最大3件）`:'「比較用に保存」で，条件のちがう試行を重ねて比べられます．';
+  }
+  reset();
+}
+/* 自由実験室の入口：熱・波の実験室へ振り分け，一覧を分野ごとにする */
+const _xlStudyLab=showStudyLab;
+showStudyLab=function(id,fromLabs=false){ if(XL_UNITS[id]){ showXLab(XL_UNITS[id],id,fromLabs); try{ labNoteAttach(); }catch(e){ console.error(e); } return; } return _xlStudyLab(id,fromLabs); };
+showLabCatalog=function(){
+  VIEW='study'; TASK='';
+  const b=studyHead('自由実験室','条件を変えて何度でも実験できます．正解やゲームのクリア条件はありません．グラフ比較・CSV保存ができます．');
+  const groups=FIELDS.map(fd=>[fd,STUDY_FAC.filter(f=>f.field===fd&&LABS[f.id])]).filter(([,a])=>a.length);
+  b.innerHTML=groups.map(([fd,labs])=>`<div class="panel study-box"><h3>${esc(fd)}：${labs.length}種類の実験</h3></div><div class="grid">${labs.map(f=>`<div class="card study-unit"><h4>${esc(sn(f))}</h4><p>${esc(LABS[f.id].desc)}</p><button class="go" data-lab="${f.id}">実験する</button></div>`).join('')}</div>`).join('')+'<p class="note">電磁気・原子の自由実験は今後の拡張予定です．</p>';
+  b.querySelectorAll('[data-lab]').forEach(x=>x.onclick=()=>showStudyLab(x.dataset.lab,true));
+};
+
+/* 熱・波・電磁気・原子の数値計算（固定問題）．答えは計算で確かめた値．許容誤差は有効数字2桁の丸めを含む． */
+NUMS.temp=[nQ("質量 200 g の水を 20 °C から 70 °C まで温めるのに必要な熱量は？（水の比熱 4.2 J/(g·K)）","J",42000.0,"Q = mcΔT = 200 × 4.2 × 50 = 4.2 × 10⁴ J．","Q = mcΔT（ΔT は温度の変化）",420.0),nQ("質量 100 g の鉄（比熱 0.45 J/(g·K)）に 900 J の熱を加えた．温度は何 K 上がる？","K",20.0,"ΔT = Q/(mc) = 900 ÷ (100 × 0.45) = 20 K．","ΔT = Q/(mc)",0.2),nQ("80 °C の水 100 g と 20 °C の水 200 g を混ぜた．外との熱の出入りがないとき，全体の温度は？","°C",40.0,"高温側が失った熱 = 低温側が得た熱：100 × (80 − t) = 200 × (t − 20) より t = 40 °C．","失った熱量 = 得た熱量",0.4)];
+NUMS.engine=[nQ("熱機関が高温の熱源から 1000 J の熱を受け取り，低温の熱源に 700 J の熱を捨てた．熱機関がした仕事は？","J",300,"W = 1000 − 700 = 300 J．","受け取った熱 − 捨てた熱",3.0),nQ("熱機関が高温の熱源から 1000 J の熱を受け取り，低温の熱源に 700 J の熱を捨てた．この熱機関の熱効率は何 %？","%",30,"e = W/Q = 300 ÷ 1000 = 0.30 → 30 %．","熱効率 = 仕事 ÷ 受け取った熱",0.3),nQ("熱効率 25 % の熱機関に 600 J の仕事をさせるには，高温の熱源から何 J の熱を受け取る必要がある？","J",2400,"Q = W/e = 600 ÷ 0.25 = 2400 J．","Q = W ÷ e",24.0)];
+NUMS.tank=[nQ("物質量 0.50 mol，温度 300 K の理想気体の体積が 8.3 × 10⁻³ m³ のとき，圧力は何 kPa？（R = 8.31 J/(mol·K)）","kPa",150.1807228916,"p = nRT/V = 0.50 × 8.31 × 300 ÷ (8.3 × 10⁻³) ≒ 1.5 × 10⁵ Pa = 150 kPa．","pV = nRT（Pa = N/m²）",1.5018072289),nQ("温度一定で，圧力 1.0 × 10⁵ Pa，体積 6.0 L の気体の体積を 2.0 L にした．圧力は何 × 10⁵ Pa？","×10⁵ Pa",3.0,"ボイルの法則 p₁V₁ = p₂V₂ より p₂ = 1.0 × 10⁵ × 6.0 ÷ 2.0 = 3.0 × 10⁵ Pa．","温度一定なら pV = 一定",0.03),nQ("単原子分子理想気体 2.0 mol が温度 300 K のとき，内部エネルギーは？（R = 8.31 J/(mol·K)）","J",7479.0,"U = (3/2)nRT = 1.5 × 2.0 × 8.31 × 300 ≒ 7.5 × 10³ J．","U = (3/2)nRT",74.79)];
+NUMS.cycle=[nQ("気体に 500 J の熱を加えたところ，気体は外に 200 J の仕事をした．内部エネルギーの変化 ΔU は？（熱力学第一法則 Q = ΔU + W，W は気体がした仕事）","J",300,"ΔU = Q − W = 500 − 200 = 300 J．","Q = ΔU + W",3.0),nQ("圧力 1.0 × 10⁵ Pa を保ったまま，気体の体積が 2.0 × 10⁻³ m³ 増えた．気体がした仕事は？","J",200,"W = pΔV = 1.0 × 10⁵ × 2.0 × 10⁻³ = 200 J．","定圧変化では W = pΔV",2.0),nQ("断熱変化で，気体が外から 150 J の仕事をされた．内部エネルギーの変化 ΔU は？（Q = ΔU + W，W は気体がした仕事）","J",150,"断熱なので Q = 0．気体がした仕事は W = −150 J．ΔU = Q − W = 0 − (−150) = +150 J．","断熱変化では Q = 0．「された仕事」は W の符号に注意",1.5)];
+NUMS.wform=[nQ("振動数 50 Hz，波長 0.40 m の波の速さは？","m/s",20,"v = fλ = 50 × 0.40 = 20 m/s．","v = fλ",0.2),nQ("周期 0.25 s の波の振動数は？","Hz",4,"f = 1/T = 1 ÷ 0.25 = 4.0 Hz．","f = 1/T",0.04),nQ("速さ 340 m/s，振動数 680 Hz の音の波長は？","m",0.5,"λ = v/f = 340 ÷ 680 = 0.50 m．","λ = v/f",0.005)];
+NUMS.sound=[nQ("雷が光ってから 3.0 s 後に音が聞こえた．音の速さを 340 m/s とすると，雷までの距離は？","m",1020,"x = vt = 340 × 3.0 ≒ 1.0 × 10³ m．光が届く時間は無視できる．","距離 = 速さ × 時間",21.000000001),nQ("長さ 0.60 m の弦が基本振動しているとき，弦を伝わる波の波長は？","m",1.2,"両端が節で，弦の長さは半波長：λ = 2L = 1.2 m．","基本振動では，弦の長さ = λ/2",0.012),nQ("440 Hz と 443 Hz のおんさを同時に鳴らした．1 s あたりのうなりの回数は？","回",3,"f = |443 − 440| = 3 回．","うなりの回数 = 振動数の差",0.03)];
+NUMS.ripple=[nQ("同位相の2つの波源から波長 2.0 cm の波が出ている．ある点までの経路差が 3.0 cm のとき，経路差は波長の何倍？","倍",1.5,"3.0 ÷ 2.0 = 1.5 倍（半波長の奇数倍）なので，この点では弱め合う．","経路差 ÷ 波長",0.015),nQ("同位相の2つの波源（波長 4.0 cm）からの波が強め合う点のうち，経路差が 0 でないもので最も小さい経路差は？","cm",4.0,"強め合う条件は経路差 = mλ．m = 1 のとき 4.0 cm．","強め合い：経路差が波長の整数倍",0.04),nQ("同位相の2つの波源（波長 4.0 cm）からの波が弱め合う点のうち，最も小さい経路差は？","cm",2.0,"弱め合う条件は経路差 = (m + ½)λ．m = 0 のとき 2.0 cm．","弱め合い：経路差が (整数 + ½) × 波長",0.02)];
+NUMS.doppler=[nQ("振動数 680 Hz の音源が，静止した観測者に 20 m/s で近づく．観測者が聞く振動数は？（音速 340 m/s）","Hz",722.5,"f′ = V/(V − v) × f = 340 ÷ 320 × 680 ≒ 723 Hz（722.5 Hz）．","音源が近づくと前方の波長が縮む",7.225),nQ("静止した振動数 500 Hz の音源に，観測者が 17 m/s で近づく．観測者が聞く振動数は？（音速 340 m/s）","Hz",525.0,"f′ = (V + u)/V × f = 357 ÷ 340 × 500 = 525 Hz．","観測者が近づくと，1 s に受け取る波の数が増える",5.250000001),nQ("振動数 680 Hz の音源が，静止した観測者から 20 m/s で遠ざかる．観測者が聞く振動数は？（音速 340 m/s）","Hz",642.2222222222,"f′ = V/(V + v) × f = 340 ÷ 360 × 680 ≒ 642 Hz．","遠ざかると後方の波長がのびる",6.4222222222)];
+NUMS.fiber=[nQ("屈折率 1.5 のガラスの中の光の速さは何 × 10⁸ m/s？（真空中の光速 3.0 × 10⁸ m/s）","×10⁸ m/s",2.0,"v = c/n = 3.0 × 10⁸ ÷ 1.5 = 2.0 × 10⁸ m/s．","v = c/n",0.02),nQ("空気（屈折率 1.0）から水（屈折率 1.33）に入射角 30° で光が入る．屈折角は何度？","°",22.0824131945,"sin r = sin 30° ÷ 1.33 ≒ 0.376 より r ≒ 22°．","屈折の法則 n₁ sin i = n₂ sin r",0.3),nQ("屈折率 2.0 の物質から空気（屈折率 1.0）へ光が進むときの臨界角は何度？","°",30,"sin θc = 1/2.0 = 0.50 より θc = 30°．","sin θc = n₂/n₁",0.3)];
+NUMS.young=[nQ("ヤングの実験で，スリット間隔 0.50 mm，スリットからスクリーンまで 1.0 m，波長 600 nm の光を使った．隣り合う明線の間隔は何 mm？","mm",1.2,"Δx = Lλ/d = 1.0 × 600 × 10⁻⁹ ÷ (0.50 × 10⁻³) = 1.2 × 10⁻³ m = 1.2 mm．","Δx = Lλ/d（単位を m にそろえる）",0.012),nQ("ヤングの実験で，スリット間隔 0.50 mm，スリットからスクリーンまで 1.0 m，波長 450 nm の光を使った．隣り合う明線の間隔は何 mm？","mm",0.9,"Δx = 1.0 × 450 × 10⁻⁹ ÷ (0.50 × 10⁻³) = 0.90 mm．","明線の間隔は波長に比例",0.009),nQ("ヤングの実験で，スリット間隔 0.25 mm，スリットからスクリーンまで 1.0 m，波長 600 nm の光を使った．隣り合う明線の間隔は何 mm？","mm",2.4,"Δx = 1.0 × 600 × 10⁻⁹ ÷ (0.25 × 10⁻³) = 2.4 mm．","明線の間隔はスリット間隔に反比例",0.024)];
+NUMS.ohm=[nQ("15 Ω の抵抗に 3.0 V の電圧を加えた．流れる電流は？","A",0.2,"I = V/R = 3.0 ÷ 15 = 0.20 A．","V = RI",0.002),nQ("10 Ω と 20 Ω の抵抗を直列につなぎ，6.0 V の電源につないだ．流れる電流は？","A",0.2,"合成抵抗 30 Ω．I = 6.0 ÷ 30 = 0.20 A．","直列の合成抵抗は和",0.002),nQ("10 Ω の抵抗を2つ並列につないだときの合成抵抗は？","Ω",5,"1/R = 1/10 + 1/10 より R = 5.0 Ω．","並列：1/R = 1/R₁ + 1/R₂",0.05)];
+NUMS.gen=[nQ("消費電力 100 W の電球を 2.0 時間つけた．電力量は何 kWh？","kWh",0.2,"W = Pt = 0.100 kW × 2.0 h = 0.20 kWh．","電力量 = 電力 × 時間",0.002),nQ("同じ電力を送るとき，送電電圧を2倍にすると，送電線で失われる電力は何倍になる？","倍",0.25,"電流が 1/2 倍になり，損失 rI² は 1/4 倍（0.25 倍）．","P = VI と 損失 rI²",0.0025),nQ("変圧器の一次コイルが 100 回巻き，二次コイルが 500 回巻き．一次に 100 V の交流電圧を加えると，二次の電圧は？","V",500,"V₂ = V₁ × N₂/N₁ = 100 × 500 ÷ 100 = 500 V．","V₁ : V₂ = N₁ : N₂",5.0)];
+NUMS.efield=[nQ("強さ 2.0 × 10³ N/C の一様な電界の中に置いた 3.0 × 10⁻⁶ C の電荷にはたらく力の大きさは何 mN？","mN",6.0,"F = qE = 3.0 × 10⁻⁶ × 2.0 × 10³ = 6.0 × 10⁻³ N = 6.0 mN．","F = qE",0.06),nQ("間隔 0.020 m の平行板の間の電位差が 100 V のとき，間の一様な電界の強さは何 × 10³ V/m？","×10³ V/m",5.0,"E = V/d = 100 ÷ 0.020 = 5.0 × 10³ V/m．","E = V/d",0.05),nQ("1.0 × 10⁻⁶ C の点電荷どうしを 0.30 m はなして置いた．静電気力の大きさは？（k = 9.0 × 10⁹ N·m²/C²）","N",0.1,"F = kq₁q₂/r² = 9.0 × 10⁹ × (1.0 × 10⁻⁶)² ÷ 0.30² = 0.10 N．","クーロンの法則 F = kq₁q₂/r²",0.001)];
+NUMS.cap=[nQ("電気容量 2.0 μF のコンデンサーに 50 V の電圧を加えた．たまる電気量は何 μC？","μC",100,"Q = CV = 2.0 μF × 50 V = 100 μC（1.0 × 10⁻⁴ C）．","Q = CV",1.0),nQ("2.0 μF と 3.0 μF のコンデンサーを並列につないだ．合成容量は？","μF",5,"並列では C = C₁ + C₂ = 5.0 μF．","並列の合成容量は和",0.05),nQ("2.0 μF のコンデンサー2つを直列につないだ．合成容量は？","μF",1,"1/C = 1/2.0 + 1/2.0 より C = 1.0 μF．","直列：1/C = 1/C₁ + 1/C₂",0.01)];
+NUMS.mag=[nQ("磁束密度 0.50 T の磁界に垂直に置いた長さ 0.30 m の導線に 2.0 A の電流を流した．導線が受ける力の大きさは？","N",0.3,"F = IBL = 2.0 × 0.50 × 0.30 = 0.30 N．","F = IBL",0.003),nQ("十分に長い直線導線に 3.14 A の電流が流れている．導線から 0.050 m の点の磁界の強さは何 A/m？","A/m",9.9949304262,"H = I/(2πr) = 3.14 ÷ (2 × 3.14 × 0.050) = 10 A/m．","H = I/(2πr)",0.0999493043),nQ("磁束密度 0.20 T の磁界に垂直に，電子（電気量の大きさ 1.6 × 10⁻¹⁹ C）が 1.0 × 10⁶ m/s で入った．受ける力の大きさは何 × 10⁻¹⁴ N？","×10⁻¹⁴ N",3.2,"f = qvB = 1.6 × 10⁻¹⁹ × 1.0 × 10⁶ × 0.20 = 3.2 × 10⁻¹⁴ N．","ローレンツ力 f = qvB",0.032)];
+NUMS.induct=[nQ("50 回巻きのコイルを貫く磁束が，0.20 s 間に 0.040 Wb 一様に変化した．生じる誘導起電力の大きさは？","V",10.0,"V = N ΔΦ/Δt = 50 × 0.040 ÷ 0.20 = 10 V．","V = N × (磁束の変化 ÷ 時間)",0.1),nQ("磁束密度 0.50 T の磁界に垂直に，長さ 0.40 m の導体棒を 2.0 m/s で動かした．生じる誘導起電力は？","V",0.4,"V = vBL = 2.0 × 0.50 × 0.40 = 0.40 V．","V = vBL",0.004),nQ("磁束密度 0.50 T の磁界に垂直に，長さ 0.40 m の導体棒を 2.0 m/s で動かす．棒の両端を 2.0 Ω の抵抗でつないだときに流れる電流は？（他の抵抗は無視）","A",0.2,"I = V/R = 0.40 ÷ 2.0 = 0.20 A．","I = V/R",0.002)];
+NUMS.rad=[nQ("半減期 8.0 日の放射性物質は，24 日後にはじめの何 % が残っている？","%",12.5,"24 ÷ 8.0 = 3 回分．(1/2)³ = 1/8 = 12.5 %．","残る割合 = (1/2)^(経過時間 ÷ 半減期)",0.525000001),nQ("放射能 1600 Bq の物質は，半減期の2倍の時間がたつと何 Bq になる？","Bq",400,"1600 × (1/2)² = 400 Bq．","半減期ごとに半分",4.0),nQ("ラジウム 226（原子番号 88，質量数 226）が α 崩壊すると，できる原子核の質量数は？","（質量数）",222,"α 崩壊ではヘリウム原子核（質量数 4，原子番号 2）が出るので，226 − 4 = 222．","α 崩壊：質量数 −4，原子番号 −2",0.1)];
+NUMS.photo=[nQ("波長 500 nm の光子1個のエネルギーは何 eV？（h = 6.6 × 10⁻³⁴ J·s，c = 3.0 × 10⁸ m/s，1 eV = 1.6 × 10⁻¹⁹ J）","eV",2.475,"E = hc/λ = 6.6 × 10⁻³⁴ × 3.0 × 10⁸ ÷ (5.00 × 10⁻⁷) ≒ 3.96 × 10⁻¹⁹ J ≒ 2.5 eV．","E = hc/λ，J を eV に直す",0.026250001),nQ("仕事関数 2.0 eV の金属に，エネルギー 3.0 eV の光子を当てた．飛び出す電子の運動エネルギーの最大値は？","eV",1.0,"K = hν − W = 3.0 − 2.0 = 1.0 eV．","K = hν − W",0.01),nQ("仕事関数 2.2 eV の金属の限界波長は何 nm？（h = 6.6 × 10⁻³⁴ J·s，c = 3.0 × 10⁸ m/s，1 eV = 1.6 × 10⁻¹⁹ J）","nm",562.5,"λ₀ = hc/W = 6.6 × 10⁻³⁴ × 3.0 × 10⁸ ÷ (2.2 × 1.6 × 10⁻¹⁹) ≒ 5.6 × 10⁻⁷ m = 5.6 × 10² nm．","hc/λ₀ = W",5.625)];
+NUMS.matter=[nQ("質量 9.1 × 10⁻³¹ kg の電子が 1.0 × 10⁶ m/s で運動している．ド・ブロイ波長は何 nm？（h = 6.6 × 10⁻³⁴ J·s）","nm",0.7252747253,"λ = h/(mv) = 6.6 × 10⁻³⁴ ÷ (9.1 × 10⁻³¹ × 1.0 × 10⁶) ≒ 7.3 × 10⁻¹⁰ m = 0.73 nm．","λ = h/(mv)",0.0072527473),nQ("電子の速さを2倍にすると，ド・ブロイ波長は何倍になる？","倍",0.5,"λ = h/(mv) より速さに反比例し，1/2 倍．","λ = h/(mv)",0.005),nQ("質量 0.10 kg のボールが 10 m/s で飛んでいる．ド・ブロイ波長は何 × 10⁻³⁴ m？（h = 6.6 × 10⁻³⁴ J·s）","×10⁻³⁴ m",6.6,"λ = 6.6 × 10⁻³⁴ ÷ (0.10 × 10) = 6.6 × 10⁻³⁴ m．波長が非常に短く，波の性質は観測できない．","λ = h/(mv)",0.066)];
+NUMS.spectrum=[nQ("水素原子のエネルギー準位 Eₙ = −13.6/n² eV．電子が n = 3 から n = 2 に移るとき出る光子のエネルギーは？","eV",1.8888888889,"E = 13.6 × (1/4 − 1/9) ≒ 1.89 eV．","E = E₃ − E₂",0.0188888889),nQ("水素原子の電子が n = 3 から n = 2 に移るときに出る光子のエネルギーは 1.89 eV である．この光の波長は何 nm？（h = 6.6 × 10⁻³⁴ J·s，c = 3.0 × 10⁸ m/s，1 eV = 1.6 × 10⁻¹⁹ J）","nm",654.7619047619,"λ = hc/E = 6.6 × 10⁻³⁴ × 3.0 × 10⁸ ÷ (1.89 × 1.6 × 10⁻¹⁹) ≒ 6.5 × 10⁻⁷ m（約 655 nm，赤い光）．","λ = hc/E",6.5476190476),nQ("基底状態（n = 1）の水素原子を電離するのに必要な最小のエネルギーは？","eV",13.6,"E₁ = −13.6 eV から 0 eV（電離）まで：13.6 eV．","電離：n → ∞ でエネルギー 0",0.05)];
+NUMS.nucleus=[nQ("ウラン 235（原子番号 92，質量数 235）の原子核に含まれる中性子の数は？","個",143,"235 − 92 = 143 個．","中性子の数 = 質量数 − 原子番号",0.1),nQ("質量欠損が 0.0024 u のとき，放出されるエネルギーは何 MeV？（1 u の質量は 931 MeV のエネルギーに相当）","MeV",2.2344,"0.0024 × 931 ≒ 2.2 MeV．","E = Δm c²（1 u ↔ 931 MeV）",0.036120001),nQ("質量 1.0 g の物質がすべてエネルギーに変わったとすると，何 × 10¹³ J？（c = 3.0 × 10⁸ m/s）","×10¹³ J",9.0,"E = mc² = 1.0 × 10⁻³ × (3.0 × 10⁸)² = 9.0 × 10¹³ J．","E = mc²（m は kg）",0.09)];
+
+/* 熱・波・電磁気・原子の文字式演習（P8_BANK）と総合問題（P9_CASES）．
+   Q = ΔU + W の W は気体がした仕事．文字はすべて正の量（明記したものを除く）． */
+const XB_P8={
+ temp:[
+ p8q(1,'質量 m，比熱 c の物体の温度を ΔT だけ上げるのに必要な熱量 Q は？','m c DT','m*c*DT','Q','熱量は質量・比熱・温度変化に比例します．','Q=mcΔT．'),
+ p8q(2,'熱容量 C の物体に熱量 Q を与えた．温度の上昇 ΔT は？','Q C','Q/C','DT','熱容量は温度を 1 K 上げるのに必要な熱量．','Q=CΔT より ΔT=Q/C．',{wrong:[['Q*C','熱容量で割ります．']]}),
+ p8q(3,'質量 m₁，温度 T₁ の水と，質量 m₂，温度 T₂ の水を混ぜた．外部との熱の出入りはない．混合後の温度 T は？','m1 T1 m2 T2','(m1*T1+m2*T2)/(m1+m2)','T','高温側が失った熱量と低温側が得た熱量が等しい．','m₁c(T₁−T)=m₂c(T−T₂) を T について解く．比熱は消える．',{wrong:[['(T1+T2)/2','質量が等しいときだけ成り立ちます．']]}),
+ p8q(2,'同じ物質で質量を m から km（k>0）に変え，同じ熱量を与えた．温度上昇の比 ΔT後/ΔT前 は？','k','1/k','比','ΔT=Q/(mc)．','温度上昇は質量に反比例．')],
+ engine:[
+ p8q(1,'熱機関が1サイクルで高温の熱源から熱量 Q₁ を受け取り，低温の熱源に熱量 Q₂ を放出した．した仕事 W は？','Q1 Q2','Q1-Q2','W','1サイクルで気体の内部エネルギーは元に戻ります．','W=Q₁−Q₂．'),
+ p8q(2,'同じ熱機関の熱効率 e は？','Q1 Q2','(Q1-Q2)/Q1','e','熱効率＝仕事÷受け取った熱量．','e=(Q₁−Q₂)/Q₁=1−Q₂/Q₁．',{wrong:[['Q2/Q1','放出した熱の割合ではなく，仕事になった割合です．']]}),
+ p8q(3,'熱効率 e の熱機関が1サイクルで仕事 W をする．低温の熱源に放出する熱量 Q₂ は？','e W','W/e-W','Q2','まず受け取る熱量 Q₁ を求めます．','Q₁=W/e，Q₂=Q₁−W=W(1−e)/e．'),
+ p8q(2,'熱効率は一定のまま，させる仕事を W から kW（k>0）にする．受け取る熱量の比 Q後/Q前 は？','k','k','比','Q₁=W/e．','仕事に比例．')],
+ tank:[
+ p8q(1,'物質量 n，温度 T，体積 V の理想気体の圧力 p は？ 気体定数 R．','n R T V','n*R*T/V','p','状態方程式 pV=nRT．','p=nRT/V．'),
+ p8q(2,'単原子分子理想気体 n mol，温度 T の内部エネルギー U は？ 気体定数 R．','n R T','3*n*R*T/2','U','単原子分子では分子の並進運動のエネルギーの和．','U=(3/2)nRT．',{wrong:[['n*R*T','係数 3/2 を確認しましょう．']]}),
+ p8q(3,'一定量の理想気体が，圧力 p₁，体積 V₁，温度 T₁ の状態から，圧力 p₂，体積 V₂ の状態に変わった．このときの温度 T₂ は？','p1 V1 T1 p2 V2','p2*V2*T1/(p1*V1)','T2','ボイル・シャルルの法則 pV/T＝一定．','p₁V₁/T₁=p₂V₂/T₂ より T₂=p₂V₂T₁/(p₁V₁)．'),
+ p8q(2,'一定量の理想気体を温度一定のまま，体積を V から kV（k>0）にする．圧力の比 p後/p前 は？','k','1/k','比','ボイルの法則．','pV＝一定より体積に反比例．')],
+ cycle:[
+ p8q(1,'圧力 p を一定に保ったまま，気体の体積が ΔV だけ増えた．気体がした仕事 W は？','p DV','p*DV','W','p-V グラフの面積．','W=pΔV．'),
+ p8q(2,'気体に熱量 Q を与えたところ，気体は外部に仕事 W をした．内部エネルギーの変化 ΔU は？（熱力学第一法則 Q=ΔU+W，W は気体がした仕事）','Q W','Q-W','DU','Q=ΔU+W．','ΔU=Q−W．',{wrong:[['Q+W','W は気体がした仕事です．符号を確認しましょう．']]}),
+ p8q(3,'単原子分子理想気体 n mol の圧力を一定に保って温度を ΔT 上げた．気体が吸収した熱量 Q は？ 気体定数 R．','n R DT','5*n*R*DT/2','Q','ΔU と W をそれぞれ求めます．','ΔU=(3/2)nRΔT，W=pΔV=nRΔT，Q=ΔU+W=(5/2)nRΔT．',{h2:'定圧では pΔV=nRΔT．',wrong:[['3*n*R*DT/2','それは内部エネルギーの変化です．定圧変化では気体が仕事もします．']]}),
+ p8q(2,'単原子分子理想気体を体積一定で加熱する．温度の上昇を ΔT から kΔT（k>0）にすると，吸収する熱量の比 Q後/Q前 は？','k','k','比','定積では W=0．','Q=ΔU=(3/2)nRΔT は ΔT に比例．')],
+ wform:[
+ p8q(1,'振動数 f，波長 λ の波の速さ v は？','f lambda','f*lambda','v','1 s 間に f 個の波が通過します．','v=fλ．'),
+ p8q(2,'周期 T，波長 λ の波の速さ v は？','T lambda','lambda/T','v','1周期の間に1波長進みます．','v=λ/T．',{wrong:[['lambda*T','1周期で λ 進むので λ を T で割ります．']]}),
+ p8q(3,'波長 λ の波で，進む向きに距離 Δx 離れた2点の振動の位相差 Δφ（rad）は？','Dx lambda','2*pi*Dx/lambda','Δφ','1波長で位相は 2π ずれます．','Δφ=2π·Δx/λ．'),
+ p8q(2,'同じ媒質（波の速さ一定）で振動数を f から kf（k>0）にする．波長の比 λ後/λ前 は？','k','1/k','比','v=fλ で v は一定．','波長は振動数に反比例．')],
+ sound:[
+ p8q(1,'長さ L の弦の両端を固定して基本振動させる．弦を伝わる波の波長 λ は？','L','2*L','lambda','両端が節，中央が腹．','L=λ/2 より λ=2L．',{wrong:[['L','弦の長さは半波長です．']]}),
+ p8q(2,'弦を伝わる波の速さ v，弦の長さ L（両端固定）．n 倍振動（n=1,2,3,…）の振動数 f は？','n v L','n*v/(2*L)','f','n 倍振動では L=nλ/2．','λ=2L/n，f=v/λ=nv/(2L)．'),
+ p8q(3,'一端が閉じた長さ L の気柱（開口端補正は無視）の基本振動の振動数 f は？ 音速 V．','V L','V/(4*L)','f','閉口端は節，開口端は腹．','L=λ/4，f=V/(4L)．',{wrong:[['V/(2*L)','それは両端が開いた管の場合です．']]}),
+ p8q(2,'波の速さは一定のまま，弦の長さを L から kL（k>0）にする．基本振動数の比 f後/f前 は？','k','1/k','比','f=v/(2L)．','長さに反比例．')],
+ ripple:[
+ p8q(1,'同位相で振動する2つの波源 S₁，S₂ から波長 λ の波が出る．強め合う点 P の条件 |S₁P−S₂P| を，整数 m（m=0,1,2,…）を用いて表せ．','m lambda','m*lambda','|S₁P−S₂P|','山と山が重なる条件．','経路差が波長の整数倍．'),
+ p8q(2,'同じ2つの波源で，弱め合う点 P の条件 |S₁P−S₂P| は？ 整数 m（m=0,1,2,…）．','m lambda','(m+1/2)*lambda','|S₁P−S₂P|','山と谷が重なる条件．','経路差が半波長の奇数倍：(m+½)λ．',{wrong:[['m*lambda','それは強め合う条件です．']]}),
+ p8q(3,'同位相の2つの波源を結ぶ線分上には定常波ができる．隣り合う節と節の間隔は？ 波の波長 λ．','lambda','lambda/2','間隔','線分上で Δx 動くと，経路差は 2Δx 変わります．','経路差が λ 変わる移動は λ/2．',{wrong:[['lambda','線分上では経路差の変化が移動距離の2倍です．']]}),
+ p8q(2,'波長を λ から kλ（k>0）に変える．波源を結ぶ線分上の節の間隔の比は？','k','k','比','節の間隔は λ/2．','波長に比例．')],
+ doppler:[
+ p8q(1,'振動数 f₀ の音源が速さ vₛ で，静止した観測者に近づく．音速 V．観測者が聞く振動数 f は？','V vs f0','V*f0/(V-vs)','f','音源の前方では波長が縮みます．','前方の波長 (V−vₛ)/f₀，f=V/λ′=Vf₀/(V−vₛ)．',{wrong:[['(V+vs)*f0/V','それは観測者が動く場合の形です．音源が動くと波長が変わります．']]}),
+ p8q(2,'振動数 f₀ の音源が速さ vₛ で進む．音源の前方の音波の波長 λ′ は？ 音速 V．','V vs f0','(V-vs)/f0','λ′','1 s 間に出した f₀ 個の波が V−vₛ の長さに入ります．','λ′=(V−vₛ)/f₀．'),
+ p8q(2,'静止した振動数 f₀ の音源に，観測者が速さ u で近づく．観測者が聞く振動数 f は？ 音速 V．','V u f0','(V+u)*f0/V','f','観測者に対する音の相対速度は V+u．','波長は λ=V/f₀ のまま．f=(V+u)/λ．'),
+ p8q(3,'音源が速さ vₛ で観測者に近づき，観測者も速さ u で音源に近づく．音源の振動数 f₀，音速 V．観測者が聞く振動数 f は？','V u vs f0','(V+u)*f0/(V-vs)','f','波長の変化と，受け取る速さの変化の両方を考えます．','f=(V+u)/(V−vₛ)·f₀．'),
+ p8q(2,'速さの条件は変えずに，音源の振動数を f₀ から kf₀（k>0）にする．観測者が聞く振動数の比は？','k','k','比','f は f₀ に比例．','比は k．')],
+ fiber:[
+ p8q(1,'屈折率 n の媒質中の光の速さ v は？ 真空中の光速 c．','n c','c/n','v','屈折率は光の速さの比．','v=c/n．',{wrong:[['n*c','媒質中では光は遅くなります．']]}),
+ p8q(2,'屈折率 n₁ の媒質から屈折率 n₂ の媒質へ，入射角 θ で光が進む．屈折角を r とすると sin r は？','n1 n2 theta','n1*sin(theta)/n2','sin r','屈折の法則 n₁ sinθ=n₂ sin r．','sin r=n₁ sinθ/n₂．',{wrong:[['n2*sin(theta)/n1','屈折率の位置を確認しましょう．']]}),
+ p8q(3,'屈折率 n の媒質から空気（屈折率 1）へ進む光の臨界角を θc とする．sin θc は？','n','1/n','sin θc','屈折角が 90° になる入射角．','n sinθc=1·sin90°．'),
+ p8q(2,'媒質の屈折率を n から kn（k>0）にする．その中の光の速さの比 v後/v前 は？','k','1/k','比','v=c/n．','屈折率に反比例．')],
+ young:[
+ p8q(1,'ヤングの実験．スリット間隔 d，スクリーンまでの距離 L（L≫d）．スクリーンの中央から距離 x の点 P への経路差は？','d x L','d*x/L','経路差','近似 経路差≒dx/L を使います．','経路差≒d·x/L．'),
+ p8q(2,'同じ装置で波長 λ の光を使う．隣り合う明線の間隔 Δx は？','L lambda d','L*lambda/d','Δx','明線の条件 dx/L=mλ．','x=mLλ/d より Δx=Lλ/d．',{wrong:[['d*lambda/L','明線の条件 dx/L=mλ を x について解きます．']]}),
+ p8q(3,'装置全体を屈折率 n の液体中に入れた．隣り合う明線の間隔は？ 真空中での波長 λ．','L lambda d n','L*lambda/(n*d)','Δx','液体中の波長は λ/n．','Δx=L(λ/n)/d．'),
+ p8q(2,'スリット間隔を d から kd（k>0）にする．明線の間隔の比は？','k','1/k','比','Δx=Lλ/d．','スリット間隔に反比例．')],
+ ohm:[
+ p8q(1,'抵抗率 ρ，長さ L，断面積 S の導線の抵抗 R は？','rho L S','rho*L/S','R','長いほど大きく，太いほど小さい．','R=ρL/S．'),
+ p8q(1,'抵抗 R に電圧 V を加えたときの消費電力 P は？','V R','V^2/R','P','P=VI と I=V/R．','P=V²/R．'),
+ p8q(2,'抵抗 R₁ と R₂ を並列につないだときの合成抵抗 R は？','R1 R2','R1*R2/(R1+R2)','R','1/R=1/R₁+1/R₂．','R=R₁R₂/(R₁+R₂)．',{wrong:[['R1+R2','それは直列接続の合成抵抗です．']]}),
+ p8q(3,'起電力 E，内部抵抗 r の電池に抵抗 R をつないだ．流れる電流 I は？','E r R','E/(R+r)','I','内部抵抗も回路の一部です．','E=(R+r)I．',{wrong:[['E/R','内部抵抗での電圧降下を忘れていませんか．']]}),
+ p8q(2,'同じ材質・同じ断面積の導線の長さを L から kL（k>0）にする．抵抗の比 R後/R前 は？','k','k','比','R=ρL/S．','長さに比例．')],
+ gen:[
+ p8q(1,'一次コイル N₁ 回，二次コイル N₂ 回の理想的な変圧器．一次電圧 V₁ のとき，二次電圧 V₂ は？','N1 N2 V1','N2*V1/N1','V2','電圧は巻き数に比例．','V₁:V₂=N₁:N₂．'),
+ p8q(2,'電力 P を送電電圧 V で送る．送電線全体の抵抗を r とすると，送電線で失われる電力は？','P V r','r*P^2/V^2','損失','まず送電線を流れる電流 I=P/V を求めます．','損失 rI²=rP²/V²．',{wrong:[['V^2/r','送電線の両端の電圧は送電電圧 V ではありません．']]}),
+ p8q(3,'理想的な変圧器（一次 N₁ 回，二次 N₂ 回）で，一次側の電流が I₁ のとき二次側の電流 I₂ は？ 一次側と二次側の電力は等しい．','N1 N2 I1','N1*I1/N2','I2','V₁I₁=V₂I₂．','I₂=V₁I₁/V₂=N₁I₁/N₂．'),
+ p8q(2,'送る電力は一定のまま送電電圧を V から kV（k>0）にする．送電線での損失の比は？','k','1/k^2','比','電流が 1/k 倍．','損失は電流の2乗に比例．')],
+ efield:[
+ p8q(1,'電気量 q の電荷が強さ E の電界から受ける力の大きさ F は？','q E','q*E','F','電界は 1 C あたりの力．','F=qE．'),
+ p8q(2,'電気量 Q の点電荷から距離 r の点の電界の強さ E は？ クーロンの法則の比例定数 k₀．','k0 Q r','k0*Q/r^2','E','1 C の電荷が受ける力．','E=k₀Q/r²．',{wrong:[['k0*Q/r','それは電位の式の形です．']]}),
+ p8q(2,'電気量 Q の点電荷から距離 r の点の電位 V は？ 無限遠を基準とする．比例定数 k₀．','k0 Q r','k0*Q/r','V','電位は 1 C あたりの位置エネルギー．','V=k₀Q/r．'),
+ p8q(3,'電気量 q（q>0），質量 m の粒子を，電位差 V の極板間で静止から加速した．反対の極板に達したときの速さ v は？','q V m','sqrt(2*q*V/m)','v','電界がした仕事＝運動エネルギーの増加．','qV=mv²/2．'),
+ p8q(2,'点電荷からの距離を r から kr（k>0）にする．電界の強さの比 E後/E前 は？','k','1/k^2','比','E=k₀Q/r²．','距離の2乗に反比例．')],
+ cap:[
+ p8q(1,'電気容量 C のコンデンサーに電圧 V を加えた．蓄えられる電気量 Q は？','C V','C*V','Q','電気容量の定義．','Q=CV．'),
+ p8q(2,'極板の面積 S，間隔 d，極板間の誘電率 ε の平行板コンデンサーの電気容量 C は？','eps S d','eps*S/d','C','広いほど大きく，間隔が広いほど小さい．','C=εS/d．'),
+ p8q(2,'電気容量 C₁，C₂ のコンデンサーを直列につないだ合成容量 C は？','C1 C2','C1*C2/(C1+C2)','C','1/C=1/C₁+1/C₂．','C=C₁C₂/(C₁+C₂)．',{wrong:[['C1+C2','それは並列接続の合成容量です．']]}),
+ p8q(3,'電気容量 C のコンデンサーを電圧 V で充電した．蓄えられる静電エネルギー U は？','C V','C*V^2/2','U','充電の途中で電圧は 0 から V まで増えます．','U=QV/2=CV²/2．',{wrong:[['C*V^2','係数 1/2 を確認しましょう．']]}),
+ p8q(2,'面積と誘電率は一定のまま，極板の間隔を d から kd（k>0）にする．電気容量の比は？','k','1/k','比','C=εS/d．','間隔に反比例．')],
+ mag:[
+ p8q(1,'磁束密度 B の磁界に垂直に置いた長さ L の導線に電流 I が流れる．導線が受ける力の大きさ F は？','I B L','I*B*L','F','電流が磁界から受ける力．','F=IBL．'),
+ p8q(1,'十分に長い直線電流 I から距離 r の点の磁界の強さ H は？','I r','I/(2*pi*r)','H','導線を中心とする円周 2πr を考えます．','H=I/(2πr)．'),
+ p8q(2,'電気量 q の荷電粒子が，磁束密度 B の磁界に垂直に速さ v で運動する．ローレンツ力の大きさ f は？','q v B','q*v*B','f','電流 I=qv/L に相当．','f=qvB．'),
+ p8q(3,'質量 m，電気量 q の粒子が，磁束密度 B の一様な磁界に垂直に速さ v で入り，等速円運動をする．半径 r は？','m v q B','m*v/(q*B)','r','ローレンツ力が向心力．','m v²/r=qvB．',{wrong:[['q*B/(m*v)','運動方程式 mv²/r=qvB を r について解きます．']]}),
+ p8q(2,'直線電流からの距離を r から kr（k>0）にする．磁界の強さの比は？','k','1/k','比','H=I/(2πr)．','距離に反比例．')],
+ induct:[
+ p8q(1,'N 回巻きのコイルを貫く磁束が，時間 Δt の間に ΔΦ だけ一様に変化した．誘導起電力の大きさ V は？','N Dphi Dt','N*Dphi/Dt','V','ファラデーの電磁誘導の法則．','V=N·ΔΦ/Δt．'),
+ p8q(2,'長さ L の導体棒が，磁束密度 B の磁界に垂直に速さ v で動く．誘導起電力の大きさ V は？','v B L','v*B*L','V','1 s 間に棒が横切る磁束は vLB．','V=vBL．'),
+ p8q(3,'その導体棒の両端を抵抗 R でつなぐ（他の抵抗・摩擦は無視）．棒を一定の速さ v で動かし続けるのに必要な外力の大きさ F は？','v B L R','v*B^2*L^2/R','F','電流が磁界から受ける力とつり合います．','I=vBL/R，F=IBL=vB²L²/R．'),
+ p8q(2,'棒の速さを v から kv（k>0）にする．抵抗での消費電力の比は？','k','k^2','比','電流が速さに比例．','P=RI² は速さの2乗に比例．')],
+ rad:[
+ p8q(1,'質量数 A，原子番号 Z の原子核が α 崩壊した．後の原子核の質量数は？','A Z','A-4','質量数','α 線はヘリウムの原子核．','質量数は 4 減る．'),
+ p8q(1,'原子番号 Z の原子核が β 崩壊した．後の原子核の原子番号は？','Z','Z+1','原子番号','中性子が陽子に変わり，電子が出ます．','原子番号は 1 増える（質量数は変わらない）．',{wrong:[['Z-1','β 崩壊では陽子が増えます．']]}),
+ p8q(2,'質量 m の物体が放射線のエネルギー E を吸収した．吸収線量 D は？','E m','E/m','D','単位は Gy（＝J/kg）．','D=E/m．'),
+ p8q(3,'半減期 T の放射性原子核の数が，はじめの 1/8 になるまでの時間 t は？','T','3*T','t','(1/2)³=1/8．','半減期3回分．'),
+ p8q(2,'α 崩壊を k 回（k は正の整数）くり返したときの質量数の減少量は？','k','4*k','減少量','1回で 4 減る．','4k．')],
+ photo:[
+ p8q(1,'振動数 ν の光子1個のエネルギー E は？ プランク定数 h．','h nu','h*nu','E','光量子仮説．','E=hν．'),
+ p8q(1,'波長 λ の光子1個のエネルギー E は？ プランク定数 h，光速 c．','h c lambda','h*c/lambda','E','ν=c/λ．','E=hc/λ．'),
+ p8q(2,'仕事関数 W の金属に振動数 ν の光を当てた．飛び出す光電子の運動エネルギーの最大値 K₀ は？','h nu W','h*nu-W','K₀','光子1個のエネルギーから，取り出すのに必要なエネルギーを引きます．','K₀=hν−W．'),
+ p8q(3,'仕事関数 W の金属の限界振動数 ν₀ は？ プランク定数 h．','W h','W/h','ν₀','K₀=0 となる振動数．','hν₀=W．'),
+ p8q(2,'振動数を変えずに光の強さだけを k 倍（k>1）にした．光電子の運動エネルギーの最大値の比 K後/K前 は？','k','1','比','光子1個のエネルギーは振動数で決まります．','強さを変えても K₀ は変わらない（飛び出す電子の数が増える）．',{wrong:[['k','光の強さで変わるのは光電子の数です．']]})],
+ matter:[
+ p8q(1,'質量 m，速さ v の粒子のド・ブロイ波長 λ は？ プランク定数 h．','h m v','h/(m*v)','lambda','λ=h/p．','λ=h/(mv)．'),
+ p8q(2,'質量 m，運動エネルギー K の粒子のド・ブロイ波長 λ は？','h m K','h/sqrt(2*m*K)','lambda','K=p²/(2m)．','p=√(2mK)，λ=h/√(2mK)．'),
+ p8q(3,'静止していた電子（質量 m，電気量の大きさ e）を電圧 V で加速した．ド・ブロイ波長 λ は？','h m e V','h/sqrt(2*m*e*V)','lambda','運動エネルギーは eV．','λ=h/√(2meV)．'),
+ p8q(2,'加速電圧を V から kV（k>0）にする．ド・ブロイ波長の比は？','k','1/sqrt(k)','比','λ は √V に反比例．','1/√k 倍．')],
+ spectrum:[
+ p8q(1,'原子がエネルギー準位 E₂ から E₁（E₂>E₁）に移るとき出る光子の振動数 ν は？ プランク定数 h．','E2 E1 h','(E2-E1)/h','nu','振動数条件．','hν=E₂−E₁．'),
+ p8q(2,'同じ光子の波長 λ は？ 光速 c．','E2 E1 h c','h*c/(E2-E1)','lambda','c=νλ．','λ=hc/(E₂−E₁)．'),
+ p8q(3,'水素原子のエネルギー準位を Eₙ=−E₀/n²（E₀>0）とする．n=3 から n=2 に移るときに出る光子のエネルギーは？','E0','5*E0/36','E','E₃−E₂ を計算します．','E₀(1/4−1/9)=5E₀/36．'),
+ p8q(2,'ボーアの模型で，量子数を n から kn（k は正の整数）にすると，電子の軌道半径の比は？','k','k^2','比','rₙ は n² に比例．','k² 倍．')],
+ nucleus:[
+ p8q(1,'質量数 A，原子番号 Z の原子核の中性子の数 N は？','A Z','A-Z','N','質量数＝陽子数＋中性子数．','N=A−Z．'),
+ p8q(2,'質量欠損 Δm に相当するエネルギー E は？ 光速 c．','Dm c','Dm*c^2','E','質量とエネルギーの等価性．','E=Δm c²．'),
+ p8q(3,'陽子 Z 個（1個の質量 mₚ）と中性子 N 個（1個の質量 mₙ）からなる原子核の質量が M である．結合エネルギー E は？ 光速 c．','Z mp N mn M c','(Z*mp+N*mn-M)*c^2','E','ばらばらの核子の質量の和と原子核の質量の差．','E={(Zmₚ+Nmₙ)−M}c²．',{wrong:[['M*c^2','それは原子核の静止エネルギーです．']]}),
+ p8q(2,'質量欠損を k 倍（k>0）にすると，解放されるエネルギーの比は？','k','k','比','E=Δmc²．','k 倍．')]
+};
+for(const [id,qs] of Object.entries(XB_P8)) P8_BANK[id]=qs;
+
+const XB_P9={
+ temp:[{title:'熱量計で金属の比熱を求める',context:'断熱容器に質量 M，温度 t₁ の水が入っている．温度 t₂（t₂>t₁）に熱した質量 m の金属球を入れると，十分時間がたって全体の温度が t になった．水の比熱を c₀，金属の比熱を c とする．容器の熱容量と外部との熱の出入りは無視する．',steps:[
+ p9s('金属球が失った熱量 Q₁ は？','m c t2 t','m*c*(t2-t)','Q1','温度は t₂ から t に下がった．','Q₁=mc(t₂−t)．'),
+ p9s('水が得た熱量 Q₂ は？','M c0 t t1','M*c0*(t-t1)','Q2','温度は t₁ から t に上がった．','Q₂=Mc₀(t−t₁)．'),
+ p9s('金属の比熱 c を求めよ．','M c0 t t1 m t2','M*c0*(t-t1)/(m*(t2-t))','c','失った熱量＝得た熱量．','mc(t₂−t)=Mc₀(t−t₁) より c=Mc₀(t−t₁)/{m(t₂−t)}．')]}],
+ engine:[{title:'エンジンの熱効率と仕事率',context:'ある熱機関は1サイクルごとに高温の熱源から熱量 Q₁ を受け取り，仕事 W をする．このエンジンは 1 s 間に n サイクル動く．',steps:[
+ p9s('1サイクルで低温の熱源に放出する熱量 Q₂ は？','Q1 W','Q1-W','Q2','1サイクルで内部エネルギーは元に戻ります．','Q₂=Q₁−W．'),
+ p9s('熱効率 e は？','Q1 W','W/Q1','e','仕事÷受け取った熱量．','e=W/Q₁．'),
+ p9s('エンジンの仕事率 P は？','n W','n*W','P','1 s 間にする仕事．','P=nW．')]}],
+ tank:[{title:'ピストンつき容器の気体を温める',context:'なめらかに動くピストン（断面積 S，質量は無視）をもつ容器に，理想気体 n mol を閉じこめる．外の気圧は p₀ で一定，気体定数 R．はじめの気体の温度は T₁ である．',steps:[
+ p9s('気体の圧力 p は？','p0 S n R T1','p0','p','ピストンにはたらく力のつり合い．','pS=p₀S より p=p₀．'),
+ p9s('はじめの気体の体積 V₁ は？','n R T1 p0','n*R*T1/p0','V1','状態方程式．','p₀V₁=nRT₁．'),
+ p9s('気体をゆっくり温めて温度を T₂ にした．ピストンが動いた距離 x は？','n R T1 T2 p0 S','n*R*(T2-T1)/(p0*S)','x','圧力は p₀ のまま．体積の変化は Sx．','p₀Sx=nR(T₂−T₁)．')]}],
+ cycle:[{title:'定圧変化のエネルギー収支',context:'単原子分子理想気体 n mol を，圧力を一定に保ったまま温度 T₁ から T₂ まで加熱した．気体定数 R．熱力学第一法則は Q=ΔU+W（W は気体がした仕事）で表す．',steps:[
+ p9s('気体がした仕事 W は？','n R T1 T2','n*R*(T2-T1)','W','定圧変化では W=pΔV．','W=pΔV=nR(T₂−T₁)．'),
+ p9s('内部エネルギーの変化 ΔU は？','n R T1 T2','3*n*R*(T2-T1)/2','DU','U=(3/2)nRT．','ΔU=(3/2)nR(T₂−T₁)．'),
+ p9e('熱量 Q，内部エネルギーの変化 ΔU，気体がした仕事 W の関係（熱力学第一法則）を式で表せ．','Q DU W','Q=DU+W','与えた熱は内部エネルギーの増加と外への仕事に使われます．','Q=ΔU+W．','Q'),
+ p9s('気体が吸収した熱量 Q は？','n R T1 T2','5*n*R*(T2-T1)/2','Q','ΔU と W を足します．','Q=(5/2)nR(T₂−T₁)．')]}],
+ wform:[{title:'ロープを伝わる波',context:'ロープの端を振動数 f で上下に振ると，ロープを波長 λ の正弦波が伝わった．',steps:[
+ p9s('波の速さ v は？','f lambda','f*lambda','v','v=fλ．','v=fλ．'),
+ p9s('ロープ上の1点が1回振動するのにかかる時間 T は？','f','1/f','T','周期と振動数の関係．','T=1/f．'),
+ p9s('時間 t の間に波が進む距離は？','f lambda t','f*lambda*t','距離','速さ×時間．','fλt．')]}],
+ sound:[{title:'気柱の共鳴で音速を測る',context:'水を入れたガラス管の水面を下げていき，管口で振動数 f のおんさを鳴らす．管口から水面までの長さが L₁ のとき1回目，L₂ のとき2回目の共鳴が起きた．',steps:[
+ p9s('音の波長 λ は？','L1 L2 f','2*(L2-L1)','lambda','隣り合う共鳴の長さの差は半波長．','L₂−L₁=λ/2．'),
+ p9s('音速 V は？','L1 L2 f','2*f*(L2-L1)','V','V=fλ．','V=2f(L₂−L₁)．'),
+ p9s('開口端補正 Δl は？','L1 L2','(L2-3*L1)/2','Δl','L₁+Δl=λ/4．','Δl=λ/4−L₁=(L₂−3L₁)/2．')]}],
+ ripple:[{title:'2つの波源を結ぶ線分上の干渉',context:'水面上の2点 S₁，S₂ から，同位相・同じ振幅で波長 λ の波を出す．S₁S₂ 間の距離は d である．',steps:[
+ p9s('線分 S₁S₂ 上で，S₁ から距離 x（x<d/2）の点 P における経路差 S₂P−S₁P は？','d x','d-2*x','経路差','S₁P=x，S₂P=d−x．','(d−x)−x=d−2x．'),
+ p9s('線分上の隣り合う腹と腹の間隔は？','d lambda','lambda/2','間隔','経路差が λ 変わる位置の差．','λ/2．'),
+ p9s('d=2λ のとき，線分 S₁S₂ 上（両端を除く）にできる節の数は？','','4','節の数','経路差は −2λ から 2λ の間で変わります．','経路差が ±λ/2，±3λ/2 の4か所．')]}],
+ doppler:[{title:'通り過ぎる救急車',context:'振動数 f₀ の音を出す救急車が速さ v で一直線の道路を走り，道路わきで静止している観測者の前を通過する．音速 V（V>v）．風はない．',steps:[
+ p9s('救急車が近づいてくるときに聞く振動数 f₁ は？','V v f0','V*f0/(V-v)','f1','音源が近づくと前方の波長が縮みます．','f₁=Vf₀/(V−v)．'),
+ p9s('救急車が遠ざかるときに聞く振動数 f₂ は？','V v f0','V*f0/(V+v)','f2','後方の波長は (V+v)/f₀．','f₂=Vf₀/(V+v)．'),
+ p9s('振動数の差 f₁−f₂ は？','V v f0','2*V*v*f0/(V^2-v^2)','f₁−f₂','通分します．','f₁−f₂=2Vvf₀/(V²−v²)．')]}],
+ fiber:[{title:'光ファイバー',context:'屈折率 n₁ のコアを，屈折率 n₂（n₂<n₁）のクラッドが包んでいる．真空中の光速を c とする．',steps:[
+ p9s('コアとクラッドの境界での臨界角 θc について sin θc は？','n1 n2','n2/n1','sin θc','屈折角が 90° になる入射角．','n₁ sinθc=n₂ sin90°．'),
+ p9s('コアの中の光の速さ v は？','c n1','c/n1','v','v=c/n．','v=c/n₁．'),
+ p9s('長さ L のファイバーを，軸に平行に進む光が通り抜ける時間 t は？','c n1 L','n1*L/c','t','距離÷速さ．','t=L/(c/n₁)=n₁L/c．')]}],
+ young:[{title:'ヤングの実験で波長を測る',context:'スリット間隔 d の複スリットに単色光を当て，距離 L（L≫d）のスクリーンに干渉じまをつくった．中央の明線から数えて m 番目の明線は，中央から距離 x の位置にあった．',steps:[
+ p9s('その明線への2つのスリットからの経路差は？','d x L','d*x/L','経路差','近似 dx/L を使います．','dx/L．'),
+ p9s('光の波長 λ を求めよ．','d x L m','d*x/(m*L)','lambda','明線の条件 経路差=mλ．','dx/L=mλ．'),
+ p9s('隣り合う明線の間隔 Δx を λ を用いて表せ．','L lambda d','L*lambda/d','Δx','m を1つ変えたときの x の変化．','Δx=Lλ/d．')]}],
+ ohm:[{title:'電池の内部抵抗と端子電圧',context:'起電力 E，内部抵抗 r の電池に，抵抗値 R の抵抗をつないだ．導線の抵抗は無視する．',steps:[
+ p9s('流れる電流 I は？','E r R','E/(R+r)','I','回路全体の抵抗は R+r．','I=E/(R+r)．'),
+ p9s('電池の端子電圧 V は？','E r R','E*R/(R+r)','V','V=E−rI．','V=E−rE/(R+r)=ER/(R+r)．'),
+ p9s('抵抗 R での消費電力 P は？','E r R','E^2*R/(R+r)^2','P','P=RI²．','P=E²R/(R+r)²．')]}],
+ gen:[{title:'発電所から町へ電力を送る',context:'発電所から電力 P を送電線（全体の抵抗 r）で送る．送電電圧は V である．',steps:[
+ p9s('送電線を流れる電流 I は？','P V','P/V','I','P=VI．','I=P/V．'),
+ p9s('送電線で失われる電力は？','P V r','r*P^2/V^2','損失','rI²．','rP²/V²．'),
+ p9s('変圧器で送電電圧を n 倍にした（送る電力は P のまま）．送電線で失われる電力は？','P V r n','r*P^2/(n^2*V^2)','損失','電流は 1/n 倍．','rP²/(nV)²．')]}],
+ efield:[{title:'平行板の間で加速される電子',context:'間隔 d の平行板に電圧 V を加える．質量 m，電気量 −e の電子を負極板から静かに放す．重力は無視する．',steps:[
+ p9s('極板間の電界の強さ E は？','V d','V/d','E','一様な電界．','E=V/d．'),
+ p9s('電子の加速度の大きさ a は？','e V m d','e*V/(m*d)','a','F=eE．','ma=eV/d．'),
+ p9s('正極板に達したときの電子の速さ v は？','e V m','sqrt(2*e*V/m)','v','電界がした仕事は eV．','mv²/2=eV．')]}],
+ cap:[{title:'直列につないだ2つのコンデンサー',context:'電気容量 C₁，C₂ の2つのコンデンサーを直列につなぎ，電圧 V の電池につないだ．はじめ，どちらのコンデンサーにも電荷はなかった．',steps:[
+ p9s('合成容量 C は？','C1 C2','C1*C2/(C1+C2)','C','1/C=1/C₁+1/C₂．','C=C₁C₂/(C₁+C₂)．'),
+ p9s('C₁ に蓄えられる電気量 Q は？','C1 C2 V','C1*C2*V/(C1+C2)','Q','直列では各コンデンサーの電気量は等しい．','Q=CV．'),
+ p9s('C₁ にかかる電圧 V₁ は？','C1 C2 V','C2*V/(C1+C2)','V1','V₁=Q/C₁．','V₁=C₂V/(C₁+C₂)．')]}],
+ mag:[{title:'磁界の中を回る荷電粒子',context:'質量 m，電気量 q（q>0）の粒子が，磁束密度 B の一様な磁界に垂直に速さ v で入射した．重力は無視する．',steps:[
+ p9s('粒子が受けるローレンツ力の大きさ f は？','q v B','q*v*B','f','f=qvB．','f=qvB．'),
+ p9s('粒子の円運動の半径 r は？','m v q B','m*v/(q*B)','r','ローレンツ力が向心力になります．','mv²/r=qvB．'),
+ p9s('円軌道を半周するのにかかる時間 t は？','m q B','pi*m/(q*B)','t','半周の長さ πr を速さ v で割ります．','t=πr/v=πm/(qB)．速さによらない．')]}],
+ induct:[{title:'レール上を動く導体棒',context:'間隔 L の2本の水平なレールの一端を抵抗 R でつなぎ，鉛直方向に磁束密度 B の一様な磁界をかける．レールの上の導体棒を一定の速さ v で動かす．抵抗 R 以外の電気抵抗と摩擦は無視する．',steps:[
+ p9s('導体棒に生じる誘導起電力 V は？','v B L','v*B*L','V','V=vBL．','V=vBL．'),
+ p9s('回路を流れる電流 I は？','v B L R','v*B*L/R','I','I=V/R．','I=vBL/R．'),
+ p9s('棒を一定の速さで動かす外力がする仕事率 P は？','v B L R','v^2*B^2*L^2/R','P','外力は電流が受ける力 IBL とつり合います．','P=Fv=v²B²L²/R（抵抗での消費電力と等しい）．')]}],
+ rad:[{title:'半減期と残る原子核',context:'半減期 T の放射性原子核が，はじめに N₀ 個ある．',steps:[
+ p9s('時間 2T 後に残っている原子核の数は？','N0 T','N0/4','N','半減期2回分．','N₀×(1/2)²=N₀/4．'),
+ p9s('はじめから時間 3T の間に崩壊した原子核の数は？','N0 T','7*N0/8','崩壊した数','残っている数を引きます．','N₀−N₀/8=7N₀/8．'),
+ p9s('残っている原子核の数が N₀/16 になるのは，はじめから何時間後？','N0 T','4*T','t','(1/2)⁴=1/16．','4T．')]}],
+ photo:[{title:'光電効果からプランク定数を求める',context:'仕事関数 W の金属に振動数 ν の光を当て，光電子を止める阻止電圧 V₀ を測る．電気素量 e，プランク定数 h．',steps:[
+ p9s('光電子の運動エネルギーの最大値 K₀ を e，V₀ で表せ．','e V0','e*V0','K₀','阻止電圧がする負の仕事で止まります．','K₀=eV₀．'),
+ p9e('光電効果の式を，e，V₀，h，ν，W を用いて立てよ．','e V0 h nu W','e*V0=h*nu-W','K₀=hν−W．','eV₀=hν−W．','V0'),
+ p9s('振動数 ν₁，ν₂ の光で阻止電圧 V₁，V₂ を得た．h を求めよ．','e V1 V2 nu1 nu2','e*(V2-V1)/(nu2-nu1)','h','2つの式の差をとると W が消えます．','e(V₂−V₁)=h(ν₂−ν₁)．')]}],
+ matter:[{title:'電子線の波長',context:'静止していた電子（質量 m，電気量 −e）を電圧 V で加速する．プランク定数 h．',steps:[
+ p9s('電子の運動エネルギー K は？','e V','e*V','K','電界がした仕事．','K=eV．'),
+ p9s('電子の運動量の大きさ p は？','m e V','sqrt(2*m*e*V)','p','K=p²/(2m)．','p=√(2meV)．'),
+ p9s('電子のド・ブロイ波長 λ は？','h m e V','h/sqrt(2*m*e*V)','lambda','λ=h/p．','λ=h/√(2meV)．')]}],
+ spectrum:[{title:'水素原子のエネルギー準位',context:'水素原子のエネルギー準位を Eₙ=−E₀/n²（E₀>0，n=1,2,3,…）とする．プランク定数 h，光速 c．',steps:[
+ p9s('n=2 から n=1 に移るときに出る光子のエネルギーは？','E0','3*E0/4','E','E₂−E₁．','−E₀/4−(−E₀)=3E₀/4．'),
+ p9s('その光の波長 λ は？','E0 h c','4*h*c/(3*E0)','lambda','E=hc/λ．','λ=4hc/(3E₀)．'),
+ p9s('基底状態の水素原子を電離するのに必要な最小のエネルギーは？','E0','E0','E','n→∞ でエネルギーは0．','0−(−E₀)=E₀．')]}],
+ nucleus:[{title:'核融合で生じるエネルギー',context:'静止した2個の重水素の原子核が反応して，³He の原子核と中性子ができる．重水素の原子核1個の質量 m₁，³He の原子核の質量 m₂，中性子の質量 m₃，光速 c．反応前の運動エネルギーは無視する．',steps:[
+ p9s('この反応の質量欠損 Δm は？','m1 m2 m3','2*m1-m2-m3','Δm','反応前の質量の和−反応後の質量の和．','Δm=2m₁−m₂−m₃．'),
+ p9s('解放されるエネルギー Q は？','m1 m2 m3 c','(2*m1-m2-m3)*c^2','Q','E=Δm c²．','Q=(2m₁−m₂−m₃)c²．'),
+ p9s('反応後の運動エネルギーの和のうち，中性子がもつ割合は？ 運動量は保存し，運動エネルギーは K=p²/(2m) で考える．','m2 m3','m2/(m2+m3)','割合','2つの粒子の運動量の大きさは等しい．','運動エネルギーは質量に反比例するので，中性子の割合は m₂/(m₂+m₃)．')]}]
+};
+for(const [id,cs] of Object.entries(XB_P9)) P9_CASES[id]=cs;
+/* 単元ページの表示：力の図を含まない単元では「総合問題」とだけ表示する */
+const _xbActs=activities;
+activities=function(f){ const a=_xbActs(f); if(XB_P9[f.id]){ const c=a.find(x=>x.id==='case'); if(c){ c.title='総合問題'; c.desc='一つの状況を複数の小問で考える．立式・導出．'; } } return a; };
+for(const qs of Object.values(XB_P8)) qs.forEach(q=>q.numeric=true);
+for(const cs of Object.values(XB_P9)) cs.forEach(c=>c.steps.forEach(q=>q.numeric=true));
+/* ΔT や λ をそのまま入力しても読めるようにする（変数名 DT・lambda などに直す） */
+const _xbNorm=p8normalize;
+p8normalize=function(s){ return _xbNorm(String(s).replace(/ΔΦ/g,'Dphi').replace(/Δ\s*(T|U|V|x|t|m)/g,'D$1').replace(/λ/g,'lambda').replace(/ρ/g,'rho').replace(/ε/g,'eps')); };
+/* 分母に差を含む式（V−vₛ など）は厳密な代数判定ができず「判定保留」になりやすい．
+   追加した問題に限り，多数の点で値が一致すれば正解とする（一致しなければ不正解）． */
+const _xbGrade=p8grade;
+p8grade=function(str,q){
+  const g=_xbGrade(str,q); if(g.state!=='uncertain'||!q.numeric||q.eq) return g;
+  let a,b; try{ a=p8parse(str,q.vars,false); b=p8parse(q.ans,q.vars,false); }catch(e){ return g; }
+  let ok=0;
+  for(let j=0;j<80&&ok<24;j++){
+    const v={}; q.vars.forEach((n,i)=>{ v[n]=n==='theta'?.15+((j*37+i*13)%97)/97*1.2:.7+((j*53+i*29+j*i*7)%211)/211*8.3+i*.013; });
+    let x,y; try{ x=p8eval(a,v); y=p8eval(b,v); }catch(e){ continue; }
+    if(!Number.isFinite(y)||Math.abs(y)>1e12) continue;
+    if(!Number.isFinite(x)||Math.abs(x-y)>1e-9*Math.max(1,Math.abs(y))) return {state:'wrong',ast:a};
+    ok++;
+  }
+  return ok>=20?{state:'right',ast:a}:g;
+};
+
+/* ===================== 到達度テスト（試験モード） =====================
+   単元ごとに概念問題と数値問題を出す．ヒント・途中の解説・ノヴァは使えない（見出しに「試験中」を含めると質問室が隠れる）．
+   最後に正答率による到達度の目安と，1問ずつの解説を表示する．記録は通常の演習記録（activity:'test'）． */
+const TEST_N_MC=5, TEST_N_NUM=3;
+function testRand(seed){ let h=2166136261>>>0; for(const ch of String(seed)){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619)>>>0; } if(!h) h=1; return ()=>{ h^=h<<13; h>>>=0; h^=h>>>17; h^=h<<5; h>>>=0; return h/4294967296; }; }
+function testPick(arr,n,rnd){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a.slice(0,n); }
+function testQuestions(id,seed){
+  const rnd=testRand(seed);
+  const mc=testPick(concepts(id).filter(q=>q.type==='mc'),TEST_N_MC,rnd);
+  let num=numbers(id);
+  if(!num.length&&typeof P7_BANK!=='undefined'&&P7_BANK[id]&&typeof p7Set==='function'){ try{ num=p7Set(id,'mix',String(seed)); }catch(e){ num=[]; } }
+  num=testPick((num||[]).filter(q=>q&&q.type==='num'),TEST_N_NUM,rnd);
+  const all=[...mc,...num]; return testPick(all,all.length,rnd);
+}
+const testLevel=r=>r>=.8?['到達','#8fe3c0']:r>=.6?['おおむね到達','#ffd166']:['もう一度復習','#ff9a7a'];
+const _testActs=activities;
+activities=function(f){ const a=_testActs(f); if(concepts(f.id).length){ const i=a.findIndex(x=>x.id==='guided'); a.splice(i<0?a.length:i,0,{id:'test',k:'TEST',title:'到達度テスト',desc:'ヒントやノヴァを使わずに解き，最後に到達度の目安と解説を確認する．'}); } return a; };
+const _testOpen=openStudyActivity;
+openStudyActivity=function(id,act){ if(act==='test'&&sf(id)&&concepts(id).length){ VIEW='study'; STUDY_UNIT=id; return showUnitTest(id); } return _testOpen(id,act); };
+const _testP10Options=p10Options;
+p10Options=function(id){ const a=_testP10Options(id); if(sf(id)&&concepts(id).length&&!a.some(x=>x[0]==='test')) a.push(['test','到達度テスト']); return a; };
+const _testP10Expected=p10Expected;
+p10Expected=function(p,i){ const [id,a]=p.steps[i]; return a==='test'?testQuestions(id,p10Tag(p,i)).length:_testP10Expected(p,i); };
+
+function showUnitTest(id){
+  const f=sf(id), seed=TASK||('free-'+Date.now()), qs=testQuestions(id,seed);
+  const b=studyHead(`${sn(f)}｜到達度テスト`,'ヒント・途中の解説・ノヴァは使えません．最後に結果と解説を表示します．','unit');
+  const past=studyData(S).filter(s=>s.unit===id&&s.activity==='test'&&s.complete);
+  const last=past[past.length-1];
+  b.innerHTML=`<div class="panel study-box test-intro"><h3>到達度テスト　${qs.length} 問</h3>
+    <ul class="test-rules"><li>1問ずつ答えます．前の問題には戻れません．</li><li>ヒント・途中の解説・ノヴァの質問室は使えません．</li><li>わからないときは「わからない」を選んでください（不正解として記録します）．</li><li>結果は正答率による到達度の目安で，成績を決めるものではありません．</li></ul>
+    ${last?`<p class="note">前回：${last.answers.filter(a=>a.ok).length} / ${last.total} 問（${esc(String(last.at).slice(0,10))}）</p>`:''}
+    <button class="go" id="testStart">テストを始める</button></div>`;
+  $('#testStart').onclick=()=>runUnitTest(id,qs,seed);
+}
+function runUnitTest(id,qs,seed){
+  const f=sf(id); let i=0; const t0=Date.now();
+  const session={id:Date.now().toString(36)+'-test-'+Math.random().toString(36).slice(2,6),unit:id,activity:'test',task:TASK,total:qs.length,answers:[],at:new Date().toISOString(),complete:false,test:true};
+  const given=[];
+  const b=studyHead(`${sn(f)}｜到達度テスト（試験中）`,'ヒント・途中の解説・ノヴァは使えません．','unit');
+  const render=()=>{
+    if(i>=qs.length) return finish();
+    const q=qs[i];
+    b.innerHTML=`<div class="panel study-box test-box"><div class="study-progress"><span>${i+1} / ${qs.length} 問</span><progress value="${i}" max="${qs.length}"></progress></div>${q.context?`<p class="q">${esc(q.context)}</p>`:''}<h3>${esc(q.q)}</h3><div id="testInput"></div><p class="note" id="testMsg" aria-live="polite"></p></div>`;
+    const box=$('#testInput');
+    const commit=(ok,val,label)=>{ if(session.answers.length!==i)return; const opt=q.type==='mc'&&Number.isInteger(val)?q.opts[val]:null; const diag=q.type==='num'&&Number.isFinite(val)?(q.diag||[]).find(d=>Math.abs(val-d.v)<=Math.abs(d.v)*.03+.001):null;
+      session.answers.push({key:q.key,type:q.type,ok:!!ok,hint:false,hintCount:0,level:q.level||null,mis:!ok?opt?.mis||null:null,calc:!ok?diag?.calc||null:null,test:true,skip:label==='skip'});
+      given.push(label==='skip'?'わからない':q.type==='mc'?(opt?.t||''):`${val} ${q.unit||''}`);
+      session.at=new Date().toISOString(); session.complete=session.answers.length===session.total; studySaveSession(session); i++; render(); };
+    if(q.type==='mc'){ box.innerHTML=shuffledOrder(q.opts.length).map((j,k)=>`<button class="opt" data-opt="${j}"><span class="k">${String.fromCharCode(65+k)}</span><span>${esc(q.opts[j].t)}</span></button>`).join('')+'<div class="row"><button id="testSkip">わからない</button></div>'; box.querySelectorAll('[data-opt]').forEach(x=>x.onclick=()=>commit(!!q.opts[+x.dataset.opt].ok,+x.dataset.opt)); }
+    else { box.innerHTML=`<form id="testNum"><label class="study-label">答え（${esc(q.unit||'')}）<input id="testValue" type="text" inputmode="decimal" autocomplete="off" placeholder="数値を入力"></label><div class="row"><button class="go" type="submit">回答する</button><button type="button" id="testSkip">わからない</button></div></form>`;
+      $('#testNum').onsubmit=e=>{ e.preventDefault(); const str=$('#testValue').value.trim().normalize('NFKC').replace(/−/g,'-'); if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(str)||!Number.isFinite(+str)){ $('#testMsg').textContent='数値を入力してください（例：-3.0，7.56e3）．'; return; } commit(Math.abs(+str-q.ans)<=q.tol,+str); }; }
+    $('#testSkip').onclick=()=>commit(false,null,'skip');
+  };
+  const finish=()=>{
+    session.complete=true; session.elapsed=Math.round((Date.now()-t0)/1000); studySaveSession(session);
+    const right=session.answers.filter(a=>a.ok).length, r=qs.length?right/qs.length:0, [lv,col]=testLevel(r);
+    const mis=[...new Set(session.answers.map(a=>a.mis).filter(Boolean))];
+    const hasSora=typeof SORA_EX!=='undefined'&&SORA_EX.some(t=>t.unit===id);
+    const rb=studyHead(`${sn(f)}｜到達度テストの結果`,'正答率による到達度の目安です．成績を決めるものではありません．','unit');
+    rb.innerHTML=`<div class="panel study-box"><h3>結果　${right} / ${qs.length} 問 正解</h3><p class="test-level" style="color:${col}">到達度の目安：${lv}</p><p class="note">目安：正答率 80 % 以上「到達」，60 % 以上「おおむね到達」，それ未満「もう一度復習」．かかった時間 ${Math.floor(session.elapsed/60)} 分 ${session.elapsed%60} 秒．</p>
+      ${mis.length?`<p class="study-kicker">見直したい考え方</p><ul>${mis.map(k=>`<li>${esc(MIS[k]||k)}</li>`).join('')}</ul>`:''}
+      <div class="row"><button class="go" id="testReview">概念チェックで復習する</button>${hasSora?'<button id="testSora">ソラに説明する</button>':''}<button id="testAgain">もう一度テストする</button><button id="testRecord">学習記録・提出</button></div></div>
+      <div class="panel study-box"><h3>1問ずつの解説</h3>${qs.map((q,k)=>{const a=session.answers[k];return `<div class="test-item ${a&&a.ok?'ok':'ng'}"><p class="study-kicker">${k+1}．${a&&a.ok?'正解':'不正解'}</p>${q.context?`<p class="note">${esc(q.context)}</p>`:''}<p><b>${esc(q.q)}</b></p><p>あなたの答え：${esc(given[k]||'')}</p><p>正答：${esc(answerText(q))}</p><p class="note">${esc(q.type==='mc'?conceptWhy(q):q.sol||'')}</p></div>`;}).join('')}</div>`;
+    $('#testReview').onclick=()=>openStudyActivity(id,'concept');
+    if(hasSora) $('#testSora').onclick=()=>openStudyActivity(id,'explain');
+    $('#testAgain').onclick=()=>showUnitTest(id);
+    $('#testRecord').onclick=showRecord;
+    if(typeof p10Banner==='function') p10Banner();
+  };
+  render();
+}
+/* 学習記録に到達度の一覧を加える */
+const _testRecord=showRecord;
+showRecord=function(){ _testRecord(); try{ testRecordPanel(); }catch(e){ console.error(e); } };
+function testLatest(d){ const m=new Map(); for(const s of studyData(d).filter(s=>s.activity==='test'&&s.complete).sort((a,b)=>String(a.at).localeCompare(String(b.at)))) m.set(s.unit,s); return m; }
+function testRecordPanel(){
+  const root=app.querySelector('section')||app; const m=testLatest(S);
+  const div=document.createElement('div'); div.className='panel test-rec';
+  const units=STUDY_FAC.filter(f=>concepts(f.id).length);
+  div.innerHTML=`<h3>到達度テストの記録</h3>${m.size?`<div class="test-grid">${units.map(f=>{const s=m.get(f.id);if(!s)return `<div class="test-cell none"><b>${esc(sn(f))}</b><span>未実施</span></div>`;const right=s.answers.filter(a=>a.ok).length,[lv,col]=testLevel(s.total?right/s.total:0);return `<div class="test-cell"><b>${esc(sn(f))}</b><span style="color:${col}">${lv}（${right}/${s.total}）</span><small>${esc(String(s.at).slice(0,10))}</small></div>`;}).join('')}</div><p class="note">各単元の最新の結果です．正答率による目安で，成績を決めるものではありません．</p>`:'<p class="note">まだ到達度テストを受けていません．単元ページの「到達度テスト」から受けられます．</p>'}`;
+  root.append(div);
+}
+/* 先生用：到達度テストの一覧 */
+function testTeacher(){
+  const out=$('#tout'); if(!out||!T_DATA.length) return;
+  const rows=T_DATA.flatMap(x=>[...testLatest(x.d).values()].map(s=>({name:x.name,s})));
+  const box=document.createElement('details'); box.className='panel sora-teacher';
+  box.innerHTML=`<summary>到達度テスト（${rows.length}件・各生徒の単元ごとの最新）</summary>${rows.length?`<div class="tscroll"><table class="ttab"><thead><tr><th>生徒</th><th>単元</th><th>日時</th><th>正答</th><th>目安</th><th>見直したい考え方</th></tr></thead><tbody>${rows.map(({name,s})=>{const right=s.answers.filter(a=>a.ok).length,[lv]=testLevel(s.total?right/s.total:0);return `<tr><td>${esc(name)}</td><td>${esc(STUDY_NAMES[s.unit]||s.unit)}</td><td>${esc(String(s.at).slice(0,16).replace('T',' '))}</td><td>${right}/${s.total}</td><td>${lv}</td><td>${esc([...new Set(s.answers.map(a=>a.mis).filter(Boolean))].map(k=>MIS[k]||k).join('／'))}</td></tr>`;}).join('')}</tbody></table></div><button class="sm" id="testCsv">CSVで保存</button>`:'<p>提出されたコードに，到達度テストの記録はありません．</p>'}`;
+  out.append(box);
+  const cb=$('#testCsv'); if(cb) cb.onclick=()=>studyCsv([['生徒','単元','日時','正答数','問題数','目安','見直したい考え方'],...rows.map(({name,s})=>{const right=s.answers.filter(a=>a.ok).length;return [name,STUDY_NAMES[s.unit]||s.unit,s.at,right,s.total,testLevel(s.total?right/s.total:0)[0],[...new Set(s.answers.map(a=>a.mis).filter(Boolean))].map(k=>MIS[k]||k).join(' / ')];})],'astra-unit-tests.csv');
+}
+
+/* ===================== 生徒用の生成AI（クラス用リンク） =====================
+   先生が配るクラス用リンク（…/?cls=クラスの鍵）を一度開くと，その端末ではノヴァ・ソラ・考察の見直しで生成AIが使える．
+   生徒の画面での手続きはない（見えない確認 Cloudflare Turnstile が裏で動く）．
+   - 開発者用トークンを有効にしたタブでは，これまでどおり開発者用の経路を使う．
+   - 個人の情報らしい文字列や，悩み・危険に関わる語は，端末の中で見つけて送らない（Worker でも同じ確認をする）．
+   - 回数の上限・クラスの停止は Worker（第4版）が管理する． */
+const NOVA_WORKER='https://astra-nova.saiyama1126.workers.dev/';
+const STU={sess:'',exp:0,cls:'',sora_ai:false,remaining:null,limits:null,health:null,pending:null,device:''};
+(function stuReadLink(){ try{ const u=new URL(location.href), k=u.searchParams.get('cls'); if(k===null) return; if(/^[A-Za-z0-9_-]{1,24}\.\d{1,4}\.[A-Za-z0-9_-]{22}$/.test(k)) localStorage.setItem('astraClassKey',k); u.searchParams.delete('cls'); history.replaceState(history.state,'',u.pathname+u.search+u.hash); }catch(e){} })();
+function stuKey(){ try{ return localStorage.getItem('astraClassKey')||''; }catch(e){ return ''; } }
+function stuClassName(){ return stuKey().split('.')[0]||''; }
+function stuActive(){ return !novaDev&&!!stuKey(); }
+function stuDevice(){
+  if(STU.device) return STU.device;
+  const make=()=>crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+  try{ let d=localStorage.getItem('astraDeviceId'); if(!d||!/^[A-Za-z0-9-]{16,64}$/.test(d)){ d=make(); localStorage.setItem('astraDeviceId',d); } return STU.device=d; }catch(e){ return STU.device=make(); }
+}
+function stuForget(){ try{ localStorage.removeItem('astraClassKey'); }catch(e){} Object.assign(STU,{sess:'',exp:0,cls:'',sora_ai:false,remaining:null,limits:null}); novaStatus(); }
+const STU_CONCERN='その内容は，生成AIではなく人に相談してほしいことです．担任や保健室の先生，家の人など，話しやすい人に伝えてみてください．すぐに話を聞いてほしいときは，24時間子供SOSダイヤル 0120-0-78310（なやみいおう）に電話できます（通話無料・24時間）．';
+const STU_PERSONAL=[/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/,/(?<![\d.])0\d{1,4}[-‐‑–—―ー－]\d{1,4}[-‐‑–—―ー－]\d{3,4}(?!\d)/,/(?<![\d.])0[5789]0\d{8}(?!\d)/,/〒\s*\d{3}[-‐ー－]?\d{4}/];
+const STU_WORRY=/死にたい|しにたい|消えたい|きえたい|自殺|自傷|リスカ|リストカット|いじめ|イジメ|虐待|殴られ|なぐられ|殺したい|ころしたい|暴力を(?:ふる|振る)われ/;
+function stuCheck(t){ const s=String(t||'').normalize('NFKC'); if(STU_WORRY.test(s)) return 'concern'; if(STU_PERSONAL.some(r=>r.test(s))) return 'personal'; return ''; }
+function stuMsg(code){
+  return ({personal:'電話番号やメールアドレスなど，個人の情報が入っているようです．その部分を消してから送ってください．',too_long:'長すぎます（500字まで）．短くまとめて送ってください．',too_soon:'続けて送るときは，5秒ほど待ってください．',limit_device:'今日の生成AIの回数を使い切りました．毎朝9時に回復します．',limit_class:'このクラスの今日の生成AIの上限に達しました．毎朝9時に回復します．',limit_all:'今日の生成AIの上限に達しました．毎朝9時に回復します．',quota:'今日の生成AIの無料枠を使い切りました．毎朝9時に回復します．',class_off:'先生が生成AIを止めています．',class_old:'このクラス用リンクは使えなくなりました．先生から新しいリンクをもらって開き直してください．',class_unknown:'このクラス用リンクは使えなくなりました．先生から新しいリンクをもらって開き直してください．',class_bad:'クラス用リンクが正しくありません．先生から配られたリンクを開き直してください．',sora_off:'このクラスでは，ソラの生成AIは先生が使えるようにした日だけ使えます．',scene:'テスト中は生成AIを使えません．',turnstile:'自動の確認がうまくいきませんでした．ページを再読み込みして，もう一度試してください．',not_ready:'生成AIの準備がまだ終わっていません（先生に伝えてください）．',network:'生成AIにつながりませんでした．インターネットの接続か，学校のフィルターを確かめてください．',timeout:'応答が時間内に届きませんでした．少し待ってもう一度試してください．',model_failed:'AIの応答がうまく得られませんでした．少し待ってもう一度試してください．',model_empty:'AIの応答がうまく得られませんでした．少し待ってもう一度試してください．'})[code]||'生成AIを使えませんでした（'+code+'）．';
+}
+function stuErr(code,data){ const e=Error(stuMsg(code)); e.code=code; e.data=data||null; return e; }
+async function stuHealth(){
+  if(STU.health) return STU.health;
+  const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),15000);
+  try{ const {r,data}=await novaFetch(NOVA_WORKER+'health',{method:'GET',credentials:'omit',redirect:'error',signal:ctrl.signal}); if(!r.ok||!data.student) return {ready:false}; return STU.health=data.student; }
+  catch(e){ throw stuErr(e.name==='AbortError'?'timeout':'network'); }
+  finally{ clearTimeout(tm); }
+}
+function stuLoadTurnstile(){
+  if(window.turnstile) return Promise.resolve(window.turnstile);
+  if(stuLoadTurnstile.p) return stuLoadTurnstile.p;
+  return stuLoadTurnstile.p=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async=true; s.onload=()=>window.turnstile?res(window.turnstile):rej(Error('ts')); s.onerror=()=>{ stuLoadTurnstile.p=null; rej(Error('ts')); }; document.head.append(s); });
+}
+async function stuTurnstileToken(siteKey){
+  let ts; try{ ts=await stuLoadTurnstile(); }catch(e){ throw stuErr('network'); }
+  let box=$('#stuTS'); if(!box){ box=document.createElement('div'); box.id='stuTS'; box.setAttribute('aria-live','polite'); document.body.append(box); }
+  box.replaceChildren(); const holder=document.createElement('div'); box.append(holder);
+  return new Promise((res,rej)=>{ let id=null; const done=(f,v)=>{ clearTimeout(tm); try{ if(id!==null) ts.remove(id); }catch(e){} box.replaceChildren(); f(v); }; const tm=setTimeout(()=>done(rej,stuErr('turnstile')),45000);
+    try{ id=ts.render(holder,{sitekey:siteKey,callback:t=>done(res,t),'error-callback':()=>done(rej,stuErr('turnstile'))}); }catch(e){ done(rej,stuErr('turnstile')); } });
+}
+async function stuSession(force=false){
+  if(!stuKey()) throw stuErr('class_bad');
+  if(!force&&STU.sess&&STU.exp>Date.now()+60000&&STU.cls===stuClassName()) return STU;
+  if(STU.pending) return STU.pending;
+  STU.pending=(async()=>{
+    const h=await stuHealth(); if(!h.ready) throw stuErr('not_ready');
+    const tsTok=h.turnstile?await stuTurnstileToken(h.turnstile_sitekey):'';
+    const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),20000);
+    let res; try{ res=await novaFetch(NOVA_WORKER+'student/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cls:stuKey(),device:stuDevice(),ts:tsTok}),credentials:'omit',redirect:'error',signal:ctrl.signal}); }
+    catch(e){ throw stuErr(e.name==='AbortError'?'timeout':'network'); } finally{ clearTimeout(tm); }
+    if(!res.r.ok) throw stuErr(res.data.code||'network',res.data);
+    Object.assign(STU,{sess:res.data.session,exp:+res.data.exp||0,cls:res.data.class||stuClassName(),sora_ai:!!res.data.sora_ai,remaining:res.data.remaining||null,limits:res.data.limits||null});
+    novaStatus(); return STU;
+  })();
+  try{ return await STU.pending; } finally{ STU.pending=null; }
+}
+async function stuPost(path,payload,signal){
+  for(let i=0;i<2;i++){
+    await stuSession(i>0);
+    const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),60000); if(signal) signal.addEventListener('abort',()=>ctrl.abort(),{once:true});
+    let res; try{ res=await novaFetch(NOVA_WORKER+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,session:STU.sess}),credentials:'omit',redirect:'error',signal:ctrl.signal}); }
+    catch(e){ throw stuErr(e.name==='AbortError'?'timeout':'network'); } finally{ clearTimeout(tm); }
+    const d=res.data||{};
+    if(d.remaining) STU.remaining=d.remaining;
+    if(res.r.ok){ novaStatus(); return d; }
+    if(d.code==='session'&&i===0){ STU.sess=''; continue; }
+    if(['class_off','class_old','class_unknown'].includes(d.code)) STU.sess='';
+    novaStatus(); throw stuErr(d.code||'network',d);
+  }
+}
+const stuScene=()=>/試験中/.test(app.querySelector('.study-head h2')?.textContent||'')?'test':'study';
+
+/* ノヴァ：クラス用リンクがある端末では，登録済みの解説で答えられない質問を生成AIに送る */
+const _stuNovaAsk=novaAsk;
+novaAsk=async function(question,forceAI=false){
+  if(!stuActive()) return _stuNovaAsk(question,forceAI);
+  if(!novaOpen||!novaAllowed()||$('#novaSend').disabled) return;
+  const c=novaContext(),text=String(question).trim().slice(0,500); if(!text) return;
+  $('#novaInput').value=''; novaAdd('user',text);
+  const local=forceAI?null:novaLocal(text,c); if(local){ novaMark(); novaAdd('assistant',local.text,local.kind); return; }
+  const pre=stuCheck(text)||stuCheck(c.draft);
+  if(pre==='concern'){ novaAdd('assistant',STU_CONCERN,'相談先の案内・生成AI未使用'); return; }
+  if(pre){ novaAdd('assistant',stuMsg(pre),'送信なし・生成AI未使用'); return; }
+  const token=++novaEpoch,controller=new AbortController(); novaAbort=controller; $('#novaSend').disabled=true; $('#novaMode').textContent='生成AIに接続中…（数秒〜1分）';
+  try{
+    const d=await stuPost('student/chat',{question:text,scene:stuScene(),context:{title:c.title,question:c.question,context:c.context,draft:c.draft,lab:c.lab,answered:c.answered,answer:c.answer},history:novaThread.slice(-7,-1).filter(x=>!/未使用|送信なし/.test(x.label)).map(x=>({role:x.role,content:x.text.slice(0,500)}))},controller.signal);
+    if(typeof d.answer!=='string'||!d.answer.trim()) throw stuErr('model_empty');
+    if(token===novaEpoch){ novaMark(); novaAdd('assistant',d.answer.slice(0,2000),novaAILabel(d,'')); }
+  }catch(e){ if(token===novaEpoch) novaAdd('assistant',e.code==='concern'?STU_CONCERN:(e.code?e.message:stuMsg('network'))+(e.code==='concern'?'':' 教材内の解説は引き続き使えます．'),e.code==='concern'?'相談先の案内・生成AI未使用':'回答なし・生成AI未使用'); }
+  finally{ if(token===novaEpoch){ novaAbort=null; $('#novaSend').disabled=false; } novaStatus(); }
+};
+const _stuNovaStatus=novaStatus;
+novaStatus=function(){
+  const m=$('#novaMode'); if(!m) return;
+  if(!stuActive()) _stuNovaStatus();
+  else { const r=STU.remaining; m.textContent=`生成AI：クラス ${stuClassName()}`+(r?(r.chat>0?`・今日あと ${r.chat} 回（毎朝9時に回復）`:'・今日の回数は使い切りました（毎朝9時に回復）'):'・質問すると自動でつながります'); }
+  const f=$('#stuFoot'); if(f){ f.hidden=!stuActive(); const n=$('#stuClassName'); if(n) n.textContent=stuClassName(); }
+};
+const _stuNovaInit=novaInit;
+novaInit=function(){
+  _stuNovaInit();
+  const form=$('#novaForm'); if(!form) return;
+  const foot=document.createElement('div'); foot.id='stuFoot'; foot.className='stu-foot'; foot.hidden=true;
+  foot.innerHTML=`<p class="note">生成AIの答えは参考の一つです．教科書や先生の説明で確かめよう．名前・学校名・写真などは書かないでね．</p>
+   <details class="stu-privacy"><summary>プライバシーと生成AIの利用について</summary><ul class="note">
+    <li>生成AIに送るもの：質問の文と，いま開いている教材の名前・問題文・入力途中の式・実験の値（ソラでは説明の文と題材）．</li>
+    <li>送り先：このサイトの中継サーバー（Cloudflare Workers）と，Cloudflare の Workers AI（モデル gpt-oss-20b）．Cloudflare は，Workers AI に送られた内容を AI の学習に使わないとしています．</li>
+    <li>中継サーバーが保存するもの：クラス名と，端末ごとのランダムな番号ごとの，その日の利用回数だけです．質問の文や答えは保存しません．古い回数の記録は順に消します（目安30日）．</li>
+    <li>自動の確認：プログラムによる大量の利用を防ぐため，Cloudflare Turnstile を使っています．Turnstile での情報の扱いは <a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener">Cloudflare Turnstile Privacy Addendum</a> のとおりです．</li>
+    <li>この端末のクラス：<b id="stuClassName"></b>　<button type="button" class="sm" id="stuForget">この端末から消す</button></li></ul></details>`;
+  form.after(foot);
+  $('#stuForget').onclick=()=>{ if(confirm('この端末のクラス設定を消します．もう一度使うには，先生のクラス用リンクを開き直します．消しますか？')) stuForget(); };
+  novaStatus();
+};
+
+/* ソラ：先生が「ソラのAI」をオンにしたクラスでは，生成AIのソラが答える */
+const _stuSoraReady=soraAIReady;
+soraAIReady=async function(){ if(!stuActive()) return _stuSoraReady(); try{ await stuSession(); return !!STU.sora_ai&&(!STU.remaining||STU.remaining.sora>0); }catch(e){ return false; } };
+const _stuSoraReply=soraAIReply;
+soraAIReply=async function(task,st){
+  if(!stuActive()) return _stuSoraReply(task,st);
+  const last=st.turns[st.turns.length-1]; const pre=stuCheck(last&&last.text);
+  if(pre==='concern'){ const e=Error(STU_CONCERN); e.code='concern'; throw e; }
+  if(pre) throw stuErr(pre);
+  const d=await stuPost('student/sora',{round:st.round,maxRounds:SORA_MAX_ROUNDS,scene:stuScene(),task:{id:task.id,scene:task.scene,claim:task.claim,mis:MIS[task.mis]||'',points:task.points.map(p=>({id:p.id,label:p.label})),challenge:task.challenge,model:task.model},turns:st.turns.slice(-8).map(x=>({role:x.role,text:String(x.text).slice(0,500)}))});
+  if(typeof d.reply!=='string'||!d.reply.trim()) throw stuErr('model_empty');
+  const ids=new Set(task.points.map(p=>p.id)); const sm=$('#soraMode'); if(sm) sm.textContent=soraAIText();
+  return {text:d.reply.slice(0,800),aiCovered:(Array.isArray(d.covered)?d.covered:[]).filter(x=>ids.has(x)),convinced:d.convinced===true,model:d.model,ms:d.ms};
+};
+function soraAIText(){ if(novaDev) return `ソラの返事：生成AI（開発者試験．送信 ${novaUsed}/20回）`; const r=STU.remaining; return `ソラの返事：生成AI（クラス ${stuClassName()}${r?`・今日あと ${r.sora} 回`:''}）`; }
+
+/* 先生ページ：クラス用リンクの作成・停止・作り直し */
+let stuTeacherTok='';
+async function stuTeacherCall(body){
+  const tok=($('#stuTok')?.value||'').trim()||stuTeacherTok; if(tok.length<24) throw Error('開発者用トークン（24文字以上）を入力してください．');
+  stuTeacherTok=tok; if($('#stuTok')) $('#stuTok').value='';
+  const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),20000);
+  try{ const {r,data}=await novaFetch(NOVA_WORKER+'teacher/classes',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify(body),credentials:'omit',redirect:'error',signal:ctrl.signal});
+    if(!r.ok){ if(data.code==='token') stuTeacherTok=''; throw Error(data.code==='not_ready'?'Worker に D1（変数名 DB）と CLASS_SECRET が設定されていません．手順書を確認してください．':data.code==='class_name'?'クラス名は半角の英数字・-・_ で24字までにしてください．':novaError(r.status,data.code,data)); }
+    return data;
+  }catch(e){ if(e.name==='AbortError') throw Error('Worker から応答がありませんでした．'); if(e instanceof TypeError) throw Error('Worker と通信できませんでした（第4版の Worker をデプロイしたか確認してください）．'); throw e; }
+  finally{ clearTimeout(tm); }
+}
+function stuTeacherPanel(){
+  const sec=app.querySelector('.teacher'); if(!sec||$('#stuT')) return;
+  const p=document.createElement('div'); p.className='panel'; p.id='stuT';
+  p.innerHTML=`<h4>生徒用の生成AI（クラス用リンク）</h4>
+   <p class="note">クラス用リンクを一度開いた端末では，画面での手続きなしにノヴァ（とソラ）の生成AIを使えます．この枠だけは Worker と通信します．送るのはクラス名と設定だけで，生徒の記録は送りません．クラス名に生徒の名前は使わないでください．</p>
+   <label class="study-label">開発者用トークン（このページを閉じると消えます）<input id="stuTok" type="password" autocomplete="off"></label>
+   <div class="row"><button id="stuLoad">一覧を読み込む</button></div>
+   <label class="study-label">新しいクラス名（半角の英数字・-・_，24字まで．例：2A-2027）<input id="stuNew" maxlength="24" placeholder="2A-2027"></label>
+   <div class="row"><button class="go" id="stuCreate">クラス用リンクを作る</button></div>
+   <p class="note" id="stuTMsg" aria-live="polite"></p><div id="stuTList"></div>`;
+  sec.append(p);
+  const msg=t=>{ $('#stuTMsg').textContent=t; };
+  const link=k=>location.origin+location.pathname+'?cls='+k;
+  const draw=d=>{
+    const L=d.limits||{}, all=d.all||{neurons:0}, st=d.status||{};
+    const warn=[]; if(!st.ready){ if(!st.turnstile_secret_ok&&st.turnstile) warn.push('TURNSTILE_SECRET が未設定'); if(st.turnstile&&!st.turnstile_sitekey) warn.push('TURNSTILE_SITEKEY が未設定'); }
+    $('#stuTList').innerHTML=`<p class="note">今日（日本時間9時から）の生徒全体：約 ${Math.round(all.neurons)} / ${L.all} neurons．1端末1日：ノヴァ ${L.chat} 回・ソラ ${L.sora} 往復．1クラス1日：${L.cls} neurons まで．${warn.length?'<b>注意：'+warn.join('，')+'（生徒はまだ使えません）</b>':''}</p>
+     ${d.classes.length?`<div class="tscroll"><table class="ttab"><thead><tr><th>クラス</th><th>状態</th><th>ソラのAI</th><th>今日の利用</th><th>操作</th></tr></thead><tbody>${d.classes.map(c=>`<tr><td>${esc(c.id)}</td><td>${c.enabled?'使える':'停止中'}</td><td>${c.sora_ai?'オン':'オフ'}</td><td>質問 ${c.today.chat}・ソラ ${c.today.sora}・約 ${Math.round(c.today.neurons)} neurons</td><td class="stu-ops"><button class="sm" data-copy="${esc(c.key)}">リンクをコピー</button><button class="sm" data-op="set" data-id="${esc(c.id)}" data-en="${c.enabled?0:1}">${c.enabled?'停止':'再開'}</button><button class="sm" data-op="sora" data-id="${esc(c.id)}" data-sa="${c.sora_ai?0:1}">ソラのAIを${c.sora_ai?'オフ':'オン'}</button><button class="sm" data-op="rotate" data-id="${esc(c.id)}">作り直す</button><button class="sm" data-op="remove" data-id="${esc(c.id)}">削除</button></td></tr><tr><td colspan="5"><input class="stu-link" readonly value="${esc(link(c.key))}" aria-label="${esc(c.id)} のクラス用リンク"></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">まだクラスがありません．</p>'}`;
+    $('#stuTList').querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{ const u=link(b.dataset.copy); try{ await navigator.clipboard.writeText(u); msg('コピーしました：'+u); }catch(e){ const i=b.closest('tr').nextElementSibling.querySelector('input'); i.select(); msg('自動でコピーできなかったので，リンクを選択しました．コピーしてください．'); } });
+    $('#stuTList').querySelectorAll('[data-op]').forEach(b=>b.onclick=async()=>{
+      const id=b.dataset.id, op=b.dataset.op;
+      if(op==='rotate'&&!confirm(`${id} のリンクを作り直します．今のリンクは使えなくなり，生徒は新しいリンクを開き直す必要があります．続けますか？`)) return;
+      if(op==='remove'&&!confirm(`${id} を削除します．このクラスのリンクは使えなくなります．続けますか？`)) return;
+      try{ const d2=await stuTeacherCall(op==='set'?{op:'set',id,enabled:b.dataset.en==='1'}:op==='sora'?{op:'set',id,sora_ai:b.dataset.sa==='1'}:{op,id}); draw(d2); msg(({set:'状態を変えました．',sora:'ソラのAIの設定を変えました．',rotate:'リンクを作り直しました．新しいリンクを配ってください．',remove:'削除しました．'})[op]); }catch(e){ msg(e.message); }
+    });
+  };
+  $('#stuLoad').onclick=async()=>{ msg('読み込み中…'); try{ draw(await stuTeacherCall({op:'list'})); msg('読み込みました．'); }catch(e){ msg(e.message); } };
+  $('#stuCreate').onclick=async()=>{ const id=($('#stuNew').value||'').trim(); if(!/^[A-Za-z0-9_-]{1,24}$/.test(id)){ msg('クラス名は半角の英数字・-・_ で24字までにしてください．'); return; } msg('作成中…'); try{ const d=await stuTeacherCall({op:'create',id}); draw(d); $('#stuNew').value=''; msg(`${id} のクラス用リンクを作りました．「リンクをコピー」で Google Classroom などに貼って配ってください．`); }catch(e){ msg(e.message); } };
+}
+const _stuShowTeacher=showTeacher;
+showTeacher=function(...a){ const r=_stuShowTeacher(...a); try{ stuTeacherPanel(); }catch(e){ console.error(e); } return r; };
 
 /* ===================== 起動 ===================== */
 novaInit();
