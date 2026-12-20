@@ -104,7 +104,8 @@ p{margin:0}
   .lcol{position:sticky;top:8px}
 }
 .shead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}
-.shead h2{font-size:28px;flex:1}
+.shead h2{font-size:28px;flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.shead h2.long{font-size:23px}
 .cvw{border:3px solid var(--ln);box-shadow:0 0 0 3px var(--sh);background:#0e0b24;position:relative}
 .shake{animation:sh .35s steps(6)}
 @keyframes sh{0%,100%{transform:none}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(3px,1px)}}
@@ -158,7 +159,7 @@ p{margin:0}
 .snote{font-size:13px;color:var(--mut);line-height:1.5}
 /* 修了 */
 .clear{padding:16px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
-.clear h3{font-size:30px;color:var(--ac)}
+.clear h3{font-size:30px;color:var(--ac);word-break:keep-all;overflow-wrap:anywhere}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 /* 記録 */
 .rec h2{font-size:32px;margin-bottom:12px}
@@ -240,6 +241,25 @@ textarea{font:14px/1.4 ui-monospace,monospace;width:100%;min-height:90px;color:v
 .lg p{font-size:15px;margin-top:2px}
 .lg.no{opacity:.55}
 .lg.no b{color:var(--mut)}
+/* 補給所の遊び要素（金カプセル・ピックアップ・天井・コレクション） */
+.gold{color:#ffd166}
+.go.goldb{background:#6b5520;border-color:#ffd166;color:#fff3c4}
+.go small{font-size:12px;opacity:.9}
+.pickup{display:flex;gap:10px;align-items:center;padding:8px;margin:4px 0 10px;border:3px solid #ffd166;background:#2a2340}
+.pickup .iic{width:64px;height:64px;flex:none}
+.pickup p{margin:0}
+.pity{margin:8px 0;font-size:15px}
+.pity b{color:#ffd166;font-size:18px}
+.pity .note{display:block}
+.odds{margin-top:8px}
+.odds summary{cursor:pointer;color:#9aa3d6;font-size:14px}
+.it.rx{border-color:#66d4ff}
+.it.srx{border-color:#ffd166;box-shadow:0 0 0 2px #ffd16655,0 0 14px #ffd16688}
+.colrow{margin:8px 0}
+.colrow p{margin:4px 0}
+.colrow .items{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.colrow .it{font-size:12px;padding:6px 2px}
+.colrow .it .iic{width:48px;height:48px}
 
 </style>
 </head>
@@ -589,7 +609,7 @@ const BOSS_Q = [
     sol: '3.2×10⁻¹¹ × 5.0×10¹⁸ = 1.6×10⁸ J/s = 1.6×10⁸ W．入力する値は 1.6．', hints: ['1秒あたりのエネルギーが出力（W = J/s）だ．'],
     diag: [{ v: 16, calc: 'exp', msg: '10 の累乗の計算を見直そう．' }, { v: 0.16, calc: 'exp', msg: '10 の累乗の計算を見直そう．' }] },
   { course: 'kiso', field: '原子', type: 'mc', q: '半減期の2倍の時間がたつと，放射性原子核はどうなる？', opts: [
-    { t: 'すべて崩壊してなくなる', mis: 'halflife_linear', why: '半減期ごとに，そのとき残っている数の半分が崩壊する．0 にはならない．' },
+    { t: 'すべて崩壊してなくなる', mis: 'halflife_linear', why: '半減期ごとに，そのとき残っている数の半分が崩壊する．半減期の2倍の時間では 1/4 が残り，全部はなくならない．' },
     { t: 'はじめの 1/4 が残る', ok: true, why: '正しい．(1/2)² = 1/4 が残る．' },
     { t: 'はじめの 1/2 が残る', mis: 'halflife_const_amount', why: '1/2 が残るのは半減期1回分の時間だ．' }] },
   // ---------- 原子（物理） ----------
@@ -928,7 +948,7 @@ function stageDOM(tagHTML, title) {
   if (typeof metaSnap === 'function') metaSnap();
   app.innerHTML = `<section class="stage">
     <div class="lcol">
-      <div class="shead">${tagHTML}<h2>${title}</h2><button class="sm" id="back">${hubLabel()}</button></div>
+      <div class="shead">${tagHTML}<h2${[...String(title)].length > 11 ? ' class="long"' : ''}>${title}</h2><button class="sm" id="back">${hubLabel()}</button></div>
       <div class="cvw" id="cvw"><canvas id="cv" class="pixel" width="${W}" height="${H}"></canvas></div>
       <div id="ro" class="ro"></div>
     </div>
@@ -978,16 +998,24 @@ function talk(lines) {
   });
 }
 
-function choose({ q, opts, mode, aid }) {
+// 選択肢の並びは毎回シャッフルする（正答の位置で答えがわからないように）．keep: true なら並びを変えない
+function shuffledOrder(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// 予想の振り返り：実験のあとに，自分の予想と結果を比べる一言
+function predEcho(r) {
+  if (!r || !r.opt) return [];
+  return [['nova', r.ok ? `予想どおりだ．きみの予想「${r.opt.t}」は，結果と合っていた．` : `きみの予想は「${r.opt.t}」だった．結果とどこがちがうか，見比べよう．`]];
+}
+function choose({ q, opts, mode, aid, keep }) {
   return new Promise(res => {
     const ctrl = $('#ctrl'), L = 'ABCD';
-    ctrl.innerHTML = `<p class="q">${q}</p>` + opts.map((o, i) => `<button class="opt" data-i="${i}"><span class="k">${L[i]}</span><span>${o.t}</span></button>`).join('');
+    const ord = keep ? opts.map((_, i) => i) : shuffledOrder(opts.length);
+    ctrl.innerHTML = `<p class="q">${q}</p>` + ord.map((i, pos) => `<button class="opt" data-i="${i}"><span class="k">${L[pos]}</span><span>${opts[i].t}</span></button>`).join('');
     const bs = [...ctrl.querySelectorAll('.opt')];
     // 解析スキャン（修了試験の装備）：まちがいの選択肢を1つ消す．1問に1回まで
     if (aid && aid.n > 0 && mode === 'quiz') {
       ctrl.insertAdjacentHTML('beforeend', `<button class="sm scan" id="scanB">解析スキャンを使う（のこり ${aid.n} 回）</button>`);
       $('#scanB').onclick = e => {
-        const wrong = bs.filter((x, j) => !opts[j].ok && !x.disabled); if (!wrong.length) return;
+        const wrong = bs.filter(x => !opts[+x.dataset.i].ok && !x.disabled); if (!wrong.length) return;
         const w = wrong[Math.floor(Math.random() * wrong.length)]; w.disabled = true; w.classList.add('gone');
         aid.n--; if (aid.use) aid.use(); SFX.laser(); e.currentTarget.remove();
       };
@@ -997,12 +1025,12 @@ function choose({ q, opts, mode, aid }) {
       SFX.tap(); bs.forEach(x => x.disabled = true); b.classList.add('sel'); const sb0 = $('#scanB'); if (sb0) sb0.remove();
       if (typeof metaChoice === 'function') { try { metaChoice(opts, i); } catch (e) { console.error(e); } }
       if (mode === 'predict') { setTimeout(() => res({ i, ok: !!o.ok, opt: o }), 250); return; }
-      bs.forEach((x, j) => { if (opts[j].ok) x.classList.add('right'); else if (j === i) x.classList.add('wrong'); });
+      bs.forEach(x => { const j = +x.dataset.i; if (opts[j].ok) x.classList.add('right'); else if (j === i) x.classList.add('wrong'); });
       o.ok ? SFX.ok() : (SFX.ng(), noteMis(o.mis));
       const fb = document.createElement('div');
       fb.className = 'fb ' + (o.ok ? 'good' : 'bad');
       fb.innerHTML = `<b>${o.ok ? '○ 正解' : '× ざんねん'}</b>` +
-        opts.map((x, j) => `<div class="why ${x.ok ? 'r' : ''} ${j === i ? 'me' : ''}"><span class="mk">${x.ok ? '○' : '×'} ${L[j]}</span>${x.why}</div>`).join('') +
+        ord.map((j, pos) => { const x = opts[j]; return `<div class="why ${x.ok ? 'r' : ''} ${j === i ? 'me' : ''}"><span class="mk">${x.ok ? '○' : '×'} ${L[pos]}</span>${x.why}</div>`; }).join('') +
         '<button class="next" id="fbn">▶ つぎへ</button>';
       ctrl.appendChild(fb);
       fb.scrollIntoView({ block: 'nearest', behavior: REDUCED ? 'auto' : 'smooth' });
@@ -3545,7 +3573,7 @@ function emScene() {
 /* ===================== 原子（放射線防護区画）のシミュレーション =====================
    定数：h = 6.6×10⁻³⁴ J·s，1 eV = 1.6×10⁻¹⁹ J，電子の質量 9.1×10⁻³¹ kg，c = 3.0×10⁸ m/s．水素の準位 E_n = −13.6/n² eV */
 const H_PL = 6.6e-34, M_E = 9.1e-31;
-Object.assign(DIG, { 'Z': ['111', '001', '010', '100', '111'] });
+Object.assign(DIG, { '%': ['101', '001', '010', '100', '101'], 'q': ['011', '101', '011', '001', '001'], 'Z': ['111', '001', '010', '100', '111'] });
 const nmCol = nm => nm < 400 ? '#b48cff' : nm < 450 ? '#7b5cff' : nm < 495 ? '#4a7cf0' : nm < 520 ? '#3cc6e0' : nm < 570 ? '#3fae7a' : nm < 590 ? '#e8d23a' : nm < 620 ? '#f08a3c' : '#e0485a';
 const RNG = seed => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 const NUC_ORDER = (() => { const r = RNG(11), a = Array.from({ length: 64 }, (_, i) => i); for (let i = 63; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; })();
@@ -3564,8 +3592,8 @@ function atomScene() {
       const p = this.p, m = this.mode, on = this.running || this.t > 0;
       if (m === 'shield') return '<b>放射線の透過力</b><span>上：α線　中：β線　下：γ線</span><span>左から 紙，アルミニウム板，鉛板</span>';
       if (m === 'decay') { const N = Math.round(64 * Math.pow(0.5, this.tdays() / 2)); return `<b>半減期 2 日の原子核（はじめ 64 個）</b><span>${fmt(this.tdays(), 1)} 日後</span><span>残り ${on ? N : 64} 個</span>`; }
-      if (m === 'decayM') return `<b>半減期 8.0 日のヨウ素131</b><span>24 日後に残る割合の予想 ${p.PU ?? '?'} %（黄色の線）</span>`;
-      if (m === 'bq') return `<b>半減期 30 年のセシウム137</b><span>はじめ 8000 Bq</span><span>予想：${p.YU ?? '?'} 年後に 1000 Bq（黄色の線）</span>`;
+      if (m === 'decayM') return `<b>半減期 8.0 日のヨウ素131</b><span>24 日後に残る割合の予想 ${p.PU ?? '?'} %（黄色の線）</span><span>水色：残っている割合</span>`;
+      if (m === 'bq') return `<b>半減期 30 年のセシウム137</b><span>はじめ 8000 Bq</span><span>予想：${p.YU ?? '?'} 年後に 1000 Bq（黄色の線）</span><span>水色：放射能の強さ</span>`;
       if (m === 'fission') return `<b>原子炉の出力</b><span>核分裂1回 3.2×10⁻¹¹ J</span><span>1秒間に 1.0×10¹⁹ 回</span><span>予想した出力 ${p.PU ?? '?'} ×10⁸ W（黄色の線）</span>`;
       if (m === 'photo') return '<b>光電効果</b><span>上：明るい赤色の光</span><span>下：弱い紫外線</span><span>青い点：飛び出した電子</span>';
       if (m === 'photo2') return '<b>紫外線の強さを変える</b><span>上：ふつうの強さ</span><span>下：2倍の強さ</span><span>右のメーター：いちばん速い電子の運動エネルギー</span>';
@@ -3614,10 +3642,15 @@ function atomScene() {
         const isB = m === 'bq', T = isB ? 30 : 8, tmax = isB ? 120 : 32, sx = 250 / tmax, top = isB ? 8000 : 100, sy = 120 / top;
         axes(ctx, 40, 20, 260, 120);
         for (let d = 0; d <= tmax; d += T) { R(ctx, '#9f99d8', 40 + d * sx, 140, 1, 4); ptext(ctx, String(d), 36 + d * sx, 148, '#9f99d8', 1, false); }
+        // 縦軸の目盛り（半減期ごとの値）．グラフは水色，予想は黄色の線
+        (isB ? [8000, 4000, 2000, 1000] : [100, 50, 25, 12.5]).forEach(v => { R(ctx, '#3b3566', 40, 140 - v * sy, 260, 1); const lb = String(v); ptext(ctx, lb, 37 - lb.length * 4, 138 - v * sy, '#9f99d8', 1, false); });
+        ptext(ctx, isB ? 'Bq' : '%', isB ? 8 : 18, 8, '#9f99d8', 1, false);
         const k = on ? Math.min(1, t / 1.6) : 0;
-        for (let x = 0; x <= 250 * k; x++) { const v = top * Math.pow(0.5, x / sx / T); R(ctx, '#ff9f43', 40 + x, 140 - v * sy, 2, 2); }
-        if (isB) { R(ctx, '#3b3566', 40, 140 - 1000 * sy, 260, 1); ptext(ctx, '1000', 8, 136 - 1000 * sy, '#9f99d8', 1, false); if (p.YU > 0) R(ctx, '#ffd166', 40 + p.YU * sx, 20, 2, 120); }
-        else { R(ctx, '#3b3566', 40 + 24 * sx, 20, 1, 120); if (p.PU !== null && p.PU !== undefined) R(ctx, '#ffd166', 40, 140 - p.PU * sy, 260, 2); }
+        for (let x = 0; x <= 250 * k; x++) { const v = top * Math.pow(0.5, x / sx / T); R(ctx, '#66d4ff', 40 + x, 140 - v * sy, 2, 2); }
+        if (isB) { if (p.YU > 0) R(ctx, '#ffd166', 40 + p.YU * sx, 20, 2, 120); }
+        else { R(ctx, '#5f6799', 40 + 24 * sx, 20, 1, 120); if (p.PU !== null && p.PU !== undefined) R(ctx, '#ffd166', 40, 140 - p.PU * sy, 260, 2); }
+        // グラフの値（答え合わせの点）：曲線を描き終えたら白い輪で示す
+        if (k >= 1 && p.ok) { const tx = isB ? 90 : 24, ty = top * Math.pow(0.5, tx / T); ring(ctx, '#eef0ff', 40 + tx * sx, 140 - ty * sy, 4); }
       } else if (m === 'fission') {
         const k = on ? Math.min(1, t / 1.0) : 0;
         if (k < 0.5) { disc(ctx, '#ff9f43', 110, 90, 18); R(ctx, '#9aa3d6', 20 + 160 * k, 89, 4, 3); }
@@ -3764,9 +3797,9 @@ const STAGE_DATA = {
     ],
     explainQ: 'v-t グラフの「傾き」と「面積」が表すものは？',
     explainOpts: [
-      { t: '傾きが距離，面積が加速度', mis: 'vt_slope_distance', why: '傾きは「単位時間あたりの速さの変化」なので加速度だ．面積が「速さ × 時間」に当たり，変位（進んだ距離）を表す．' },
+      { t: '傾きが進んだ距離，面積が加速度（速さの変わり方）', mis: 'vt_slope_distance', why: '傾きは「単位時間あたりの速さの変化」なので加速度だ．面積が「速さ × 時間」に当たり，変位（進んだ距離）を表す．' },
       { t: '傾きが加速度，面積が変位（進んだ距離）', ok: true, why: '正しい．等加速度直線運動の x = v₀t + ½at² は，そのまま v-t グラフの下の台形（長方形 v₀t ＋ 三角形 ½at²）の面積に等しい．' },
-      { t: 'グラフの高さが加速度，傾きが速さ', mis: 'vt_height_accel', why: '縦軸の値（高さ）は速さ v だ．グラフの傾き Δv ÷ Δt が加速度になる．' }
+      { t: 'グラフの高さが加速度（速さの変わり方），傾きが速さ', mis: 'vt_height_accel', why: '縦軸の値（高さ）は速さ v だ．グラフの傾き Δv ÷ Δt が加速度になる．' }
     ],
     twistIntro: [
       ['nova', '条件を変えよう．今度は v₀ = 12 m/s で進んでいる探査車に，一定のブレーキ a = −3.0 m/s² を 4.0 秒間かける．'],
@@ -3775,9 +3808,9 @@ const STAGE_DATA = {
     ],
     twistQ: 'v₀ = 12 m/s，a = −3.0 m/s² の 4.0 秒間，探査車はどちら向きに進む？',
     twistOpts: [
-      { t: '最初から後ろ向き（バック）に下がる', mis: 'vt_slope_distance' },
+      { t: '最初から後ろ向き（バック）に下がり，速くなっていく', mis: 'vt_slope_distance' },
       { t: '前へ進みながらだんだん遅くなり，4.0 秒後に止まる', ok: true },
-      { t: '一定の速さで前へ進む', mis: 'const_v_accel' }
+      { t: '一定の速さで前へ進み続け，4.0 秒後も同じ速さ', mis: 'const_v_accel' }
     ],
     afterDemo2: [
       ['sora', '下がってるのに，ずっと前に進んでたんだ！ 24 m 進んでちょうど停止した！'],
@@ -3854,8 +3887,8 @@ const STAGE_DATA = {
     explainQ: 'なぜ質量が2倍でも最下点の速さが同じになったのだろう？',
     explainOpts: [
       { t: '力学的エネルギー保存 mgh = ½mv² の両辺から質量 m が消えるから', ok: true, why: '正しい．v = √(2gh) となり，速さは放した高さ h（と g）だけで決まり，質量にはよらない．' },
-      { t: '斜面の角度にかかわらず重さが消えて0になるから', mis: 'energy_not_conserved_slope', why: '重力ははたらき続けている．消えるのは方程式の両辺に共通して現れる質量 m の因数だ．' },
-      { t: '質量が2倍だと位置エネルギーが半分になるから', mis: 'heavy_faster_ramp', why: '位置エネルギー U = mgh は質量に比例して2倍になる．同時に運動エネルギー K = ½mv² も質量に比例する．' }
+      { t: '斜面の上では重さが斜面に支えられて消え，速さに影響しなくなるから', mis: 'energy_not_conserved_slope', why: '重力ははたらき続けている．消えるのは方程式の両辺に共通して現れる質量 m の因数だ．' },
+      { t: '質量が2倍だと位置エネルギーは半分になり，運動エネルギーと打ち消し合うから', mis: 'heavy_faster_ramp', why: '位置エネルギー U = mgh は質量に比例して2倍になる．同時に運動エネルギー K = ½mv² も質量に比例する．' }
     ],
     twistIntro: [
       ['nova', '条件を変えよう．谷の底の区間に摩擦を入れる．1回通ると，はじめのエネルギーの 40% が熱 Q に変わる．'],
@@ -3887,7 +3920,7 @@ const STAGE_DATA = {
     predictQ: '同じ高さから，水平投射した緑の球と自由落下する青の球を同時に放す．どちらが先に着地する？',
     predictOpts: [
       { t: '青の球（自由落下）が先に着く', mis: 'proj_drop_slower' },
-      { t: '2つの球は同時に着く（2.00 s）', ok: true },
+      { t: '2つの球は同時に着く', ok: true },
       { t: '緑の球（水平投射）が先に着く', mis: 'proj_horiz_slows' }
     ],
     afterDemo1: [
@@ -3896,9 +3929,9 @@ const STAGE_DATA = {
     ],
     explainQ: 'なぜ水平投射した球と自由落下した球が同時に着地したのだろう？',
     explainOpts: [
-      { t: '水平の速さがだんだん落ちて自由落下に近づくから', mis: 'proj_horiz_slows', why: '空気抵抗がないとき，水平方向には力がはたらかないので，水平の速さ v₀ はずっと一定だ．' },
+      { t: '水平に進むうちに水平の速さがだんだん落ちて，自由落下に近づくから', mis: 'proj_horiz_slows', why: '空気抵抗がないとき，水平方向には力がはたらかないので，水平の速さ v₀ はずっと一定だ．' },
       { t: '水平方向（等速）と鉛直方向（自由落下）の運動が互いに影響しないから', ok: true, why: '正しい．重力は鉛直下向きにだけはたらくので，落下時間は高さ h だけで決まり t = √(2h ÷ g) になる．' },
-      { t: '重い球のほうが横に飛びにくく先に落ちるから', mis: 'proj_heavy_far', why: '真空中では加速度 g が質量によらないため，質量を変えても落下時間は同じだ．' }
+      { t: '重い球のほうが横に飛びにくく，水平に進むより先に下へ落ちてしまうから', mis: 'proj_heavy_far', why: '真空中では加速度 g が質量によらないため，質量を変えても落下時間は同じだ．' }
     ],
     twistIntro: [
       ['nova', '条件を変えよう．地面（高さ 0 m）から初速度 20 m/s で，角度 30°（橙）・45°（緑）・60°（紫）で同時に斜方投射する．'],
@@ -3939,9 +3972,9 @@ const STAGE_DATA = {
     ],
     explainQ: '大きさのある剛体が回転も移動もせず静止するための条件は？',
     explainOpts: [
-      { t: '力の合計が 0 なら，どの点にはたらいていても必ず静止する', mis: 'moment_no_arm', why: '力の合計が 0 でも，作用線がずれていると回転してしまう（偶力）．モーメントのつり合いも必要だ．' },
-      { t: '力の合計が 0 であり，かつ任意の点のまわりの力のモーメントの合計が 0 であること', ok: true, why: '正しい．並進しない条件（合力＝0）と回転しない条件（モーメントの和＝0）の両方が必要だ．' },
-      { t: '重いほうのおもりだけを支点に近づければ，モーメントの向きは関係ない', mis: 'moment_wrong_sign', why: '反時計回りのモーメントと時計回りのモーメントが逆向きに打ち消し合うからつり合う．' }
+      { t: '力の合計が 0 でありさえすれば，力がどの点にはたらいていても必ず静止する', mis: 'moment_no_arm', why: '力の合計が 0 でも，作用線がずれていると回転してしまう（偶力）．モーメントのつり合いも必要だ．' },
+      { t: '力の合計が 0 で，かつ任意の点のまわりの力のモーメントの合計も 0 であること', ok: true, why: '正しい．並進しない条件（合力＝0）と回転しない条件（モーメントの和＝0）の両方が必要だ．' },
+      { t: '重いほうのおもりを支点に近づければよく，モーメントの向き（回る向き）は関係ない', mis: 'moment_wrong_sign', why: '反時計回りのモーメントと時計回りのモーメントが逆向きに打ち消し合うからつり合う．' }
     ],
     twistIntro: [
       ['nova', '条件を変えよう．今度は「一様で重さ 20 N の棒（長さ 4.0 m）」を，左端から 1.0 m の支点で支える．'],
@@ -3973,9 +4006,9 @@ const STAGE_DATA = {
     ],
     predictQ: '外力のない無重力で A と B が衝突して合体したとき，合計の運動量 p はどうなる？',
     predictOpts: [
-      { t: '合体の衝撃で減る', mis: 'momentum_lost_collision' },
+      { t: '合体の衝撃で減る（+12 より小さくなる）', mis: 'momentum_lost_collision' },
       { t: '衝突の前後で変わらない（+12 のまま）', ok: true },
-      { t: '質量が増えるぶん増える', mis: 'heavy_pushes_harder' }
+      { t: '質量が増えるぶん増える（+12 より大きくなる）', mis: 'heavy_pushes_harder' }
     ],
     afterDemo1: [
       ['sora', 'おおっ！ 速さは 2.0 m/s に落ちたけど，合計の棒グラフ p は 12 のままピタッと同じだ！'],
@@ -3983,9 +4016,9 @@ const STAGE_DATA = {
     ],
     explainQ: '衝突で「運動量の合計が保存する」理由として正しいのはどれか？',
     explainOpts: [
-      { t: '衝突する2物体が及ぼし合う力が作用・反作用で等しく逆向きのため，力積の和が 0 になるから', ok: true, why: '正しい．外力がなければ系全体の運動量は保存する（合体しても保存する）．' },
-      { t: '衝突のとき，重い側の物体がより大きな力を軽い側に与えるから', mis: 'heavy_pushes_harder', why: '作用・反作用の法則により，力の大きさは質量によらず等しい．速さの変化が異なるだけだ．' },
-      { t: '衝突では運動エネルギーが常に保存するから', mis: 'e_always_1', why: '合体（e = 0）などでは運動エネルギーは熱や音に変わって減る．保存するのは運動量だ．' }
+      { t: '2物体が及ぼし合う力は作用・反作用で等しく逆向きなので，力積の和が 0 になるから', ok: true, why: '正しい．外力がなければ系全体の運動量は保存する（合体しても保存する）．' },
+      { t: '衝突のとき，重い側の物体がより大きな力を軽い側に与え，その分が軽い側に移るから', mis: 'heavy_pushes_harder', why: '作用・反作用の法則により，力の大きさは質量によらず等しい．速さの変化が異なるだけだ．' },
+      { t: '衝突では運動エネルギーが常に保存し，それに合わせて運動量の合計も変わらないから', mis: 'e_always_1', why: '合体（e = 0）などでは運動エネルギーは熱や音に変わって減る．保存するのは運動量だ．' }
     ],
     twistIntro: [
       ['nova', '条件を変えよう．2.0 kg の A（6.0 m/s）が静止する 2.0 kg の B に反発係数 e = 0.50 でぶつかる．'],
@@ -4016,9 +4049,9 @@ const STAGE_DATA = {
     ],
     predictQ: '等速円運動しているおもりの糸が切れた瞬間，おもりはどう動く？（真上視点）',
     predictOpts: [
-      { t: '中心から外側へまっすぐ飛ぶ', mis: 'centrifugal_real' },
+      { t: '遠心力に引かれて，中心から外側へまっすぐ飛ぶ', mis: 'centrifugal_real' },
       { t: '切れた瞬間の接線方向へまっすぐ等速直線運動する', ok: true },
-      { t: 'しばらく円に沿って曲がりながら飛ぶ', mis: 'tangent_pull' }
+      { t: 'しばらく円に沿って曲がりながら，外へ離れていく', mis: 'tangent_pull' }
     ],
     afterDemo1: [
       ['sora', 'あっ！ 外でもカーブでもなく，その瞬間の「接線方向」にまっすぐ飛んだ！'],
@@ -4026,9 +4059,9 @@ const STAGE_DATA = {
     ],
     explainQ: '等速円運動している物体にはたらく力と加速度について正しいのは？',
     explainOpts: [
-      { t: '速さが一定なので加速度は 0 である', mis: 'circ_const_v_no_accel', why: '速度は向きも含む量だ．向きが変わり続けているため，中心向きの加速度 a = v² ÷ r が常に生じている．' },
-      { t: '張力や重力とは別に「向心力」という新しい力が外から生まれている', mis: 'centripetal_extra_force', why: '向心力とは，張力・重力・垂直抗力など「中心向きにはたらく合力の呼び名」であり，独立した別の力ではない．' },
-      { t: '速度の向きが変わり続けるので，常に中心向きの加速度と向心力（合力）がはたらいている', ok: true, why: '正しい．外から見た座標系では遠心力ははたらかない．中心向きに引き続けるから円を描ける．' }
+      { t: '速さが一定なので加速度は 0 であり，はたらく力もつり合っている', mis: 'circ_const_v_no_accel', why: '速度は向きも含む量だ．向きが変わり続けているため，中心向きの加速度 a = v² ÷ r が常に生じている．' },
+      { t: '張力や重力とは別に，「向心力」という新しい力が外から加わって中心へ引いている', mis: 'centripetal_extra_force', why: '向心力とは，張力・重力・垂直抗力など「中心向きにはたらく合力の呼び名」であり，独立した別の力ではない．' },
+      { t: '速度の向きが変わり続けるので，常に中心向きの加速度と向心力（合力）がある', ok: true, why: '正しい．外から見た座標系では遠心力ははたらかない．中心向きに引き続けるから円を描ける．' }
     ],
     twistIntro: [
       ['nova', '条件を変えよう．同じ半径 r・同じ質量 m で，速さ v のリングと 2倍の速さ 2v のリングを見比べる．'],
@@ -4059,9 +4092,9 @@ const STAGE_DATA = {
     ],
     predictQ: '同じばねと質量で振幅だけを 2倍にすると，1往復の時間（周期 T）はどうなる？',
     predictOpts: [
-      { t: '2倍に長くなる', mis: 'shm_period_amp' },
+      { t: '2倍に長くなる（約 3.14 s）', mis: 'shm_period_amp' },
       { t: '変わらない（約 1.57 s のまま）', ok: true },
-      { t: '半分に短くなる', mis: 'shm_max_v_end' }
+      { t: '半分に短くなる（約 0.79 s）', mis: 'shm_max_v_end' }
     ],
     afterDemo1: [
       ['sora', 'うそっ，グラフの山と谷がぴったり同じタイミングだ！ 距離が 2倍なのに周期は同じなんだ！'],
@@ -4069,9 +4102,9 @@ const STAGE_DATA = {
     ],
     explainQ: 'ばね振り子の周期 T = 2π√(m ÷ k) と，単振動の特徴として正しいのは？',
     explainOpts: [
-      { t: '周期は振幅 A によらず，質量 m とばね定数 k で決まる．折り返し点で復元力と加速度が最大になる', ok: true, why: '正しい．折り返し点では一瞬速さが 0 になるが，変位が最大なので復元力と加速度の大きさは最大だ．' },
-      { t: '折り返し点で一瞬止まるので，加速度も 0 になる', mis: 'shm_accel_zero_end', why: 'ばねが大きく伸び縮みしているので復元力が最大となり，加速度も最大になる．' },
-      { t: '折り返し点で速さが最大になり，振動中心で 0 になる', mis: 'shm_max_v_end', why: '逆だ．振動中心で速さが最大（v_max = Aω），折り返し点で速さ 0 になる．' }
+      { t: '周期は振幅によらず m と k で決まり，折り返し点で復元力と加速度が最大になる', ok: true, why: '正しい．折り返し点では一瞬速さが 0 になるが，変位が最大なので復元力と加速度の大きさは最大だ．' },
+      { t: '周期は振幅によらず m と k で決まり，折り返し点では一瞬止まるので，加速度も 0 になる', mis: 'shm_accel_zero_end', why: 'ばねが大きく伸び縮みしているので復元力が最大となり，加速度も最大になる．' },
+      { t: '周期は振幅によらず m と k で決まり，折り返し点で速さが最大，振動中心で 0 になる', mis: 'shm_max_v_end', why: '逆だ．振動中心で速さが最大（v_max = Aω），折り返し点で速さ 0 になる．' }
     ],
     twistIntro: [
       ['nova', '条件を変えよう．今度は同じ長さ l = 1.0 m の「単振り子」で，緑 0.5 kg と橙 2.0 kg を同時に放す．'],
@@ -4079,9 +4112,9 @@ const STAGE_DATA = {
     ],
     twistQ: '同じ長さ l = 1.0 m の単振り子で，おもりの質量を 4倍にすると周期はどうなる？',
     twistOpts: [
-      { t: '2倍に長くなる（√4 倍）', mis: 'shm_period_mass_pendulum' },
+      { t: '2倍に長くなる（√4 倍，約 4.0 s）', mis: 'shm_period_mass_pendulum' },
       { t: '変わらない（約 2.01 s のまま）', ok: true },
-      { t: '半分に短くなる', mis: 'shm_period_amp' }
+      { t: '半分に短くなる（約 1.0 s）', mis: 'shm_period_amp' }
     ],
     afterDemo2: [
       ['sora', 'どっちもぴったり一緒に揺れた！ ばね振り子とはちがうんだね！'],
@@ -4102,9 +4135,9 @@ const STAGE_DATA = {
     ],
     predictQ: '高度約 400 km を回る宇宙ステーションにはたらく地球の重力は，地表の約何%くらい？',
     predictOpts: [
-      { t: 'ほぼ 0%（無重力だから）', mis: 'orbit_no_gravity' },
+      { t: 'ほぼ 0%（宇宙は無重力だから）', mis: 'orbit_no_gravity' },
       { t: '約 89%（地表とあまり変わらない）', ok: true },
-      { t: '約 10%（とても遠いから）', mis: 'orbit_faster_far' }
+      { t: '約 10%（地表からとても遠いから）', mis: 'orbit_faster_far' }
     ],
     afterDemo1: [
       ['sora', 'ええっ！ 地球半径 6400 km に比べたら 400 km はすぐ近くだから，重力が約 89% もあるんだ！'],
@@ -4113,8 +4146,8 @@ const STAGE_DATA = {
     explainQ: '人工衛星がエンジンを切り続けても地球のまわりを回り続けられる理由は？',
     explainOpts: [
       { t: '地球からの万有引力が向心力となり，接線方向への高速な運動を曲げ続けているから', ok: true, why: '正しい．地球が丸く曲がっているのと同じペースで落ち続けるため，いつまでも地表にぶつからない．' },
-      { t: '宇宙には重力がないので，慣性で自然に丸い軌道を描くから', mis: 'orbit_no_gravity', why: '力がなければ直線運動になる．丸い軌道には必ず中心向きの万有引力が必要だ．' },
-      { t: '軌道上では常に小さな噴射をして進み続けているから', mis: 'orbit_needs_thrust', why: '大気抵抗がほとんどないので，一度軌道速度に乗れば噴射なしで回り続けられる．' }
+      { t: '宇宙には重力がないので，一度回り始めると慣性で自然に丸い軌道を描き続けるから', mis: 'orbit_no_gravity', why: '力がなければ直線運動になる．丸い軌道には必ず中心向きの万有引力が必要だ．' },
+      { t: '軌道上では見えないほど小さな噴射を続けていて，その力で円を描いて進んでいるから', mis: 'orbit_needs_thrust', why: '大気抵抗がほとんどないので，一度軌道速度に乗れば噴射なしで回り続けられる．' }
     ],
     twistIntro: [
       ['nova', '条件を変えよう．今度は惑星のまわりの「楕円軌道」を見る．等時間ごとに惑星と衛星を結んだ扇形を塗るぞ．'],
@@ -4122,9 +4155,9 @@ const STAGE_DATA = {
     ],
     twistQ: '楕円軌道を回る衛星の速さは，惑星に近い所（近日点）と遠い所（遠日点）でどう違う？',
     twistOpts: [
-      { t: 'どこでも一定の速さ', mis: 'kepler_const_speed' },
+      { t: '近い所でも遠い所でも，いつも同じ速さで回る', mis: 'kepler_const_speed' },
       { t: '近い所のほうが速く，遠い所のほうが遅い', ok: true },
-      { t: '遠い所のほうが速い', mis: 'orbit_faster_far' }
+      { t: '遠い所のほうが速く，近い所のほうが遅い', mis: 'orbit_faster_far' }
     ],
     afterDemo2: [
       ['sora', '近い所はビュッと速く進んで太い扇形，遠い所はゆっくり進んで細い扇形……でも面積はみんな同じ！'],
@@ -4159,9 +4192,9 @@ Object.assign(STAGE_DATA, {
     ],
     explainQ: 'なぜ 50 °C になったのだろう？',
     explainOpts: [
-      { t: '温度は物体がもつ熱の量なので，2つの温度の平均になるから', mis: 'temp_is_heat', why: '温度は熱の量ではなく，分子の熱運動の激しさの目安だ．ちょうど平均になったのは，同じ物質で質量も同じという条件のときだけだ．' },
-      { t: '高温の水が失った熱量と低温の水が得た熱量が等しく，質量も比熱も同じなので，温度変化の大きさが同じになるから', ok: true, why: '正しい．熱量の保存より 200 × 4.2 × (80 − T) = 200 × 4.2 × (T − 20)．よって T = 50 °C だ．' },
-      { t: '低温の水から「冷たさ」が移って，高温の水を冷やしたから', mis: 'cold_flows', why: '移動するのは熱（エネルギー）だけで，「冷たさ」というものが移るわけではない．熱は温度の高い方から低い方へ移る．' }
+      { t: '温度は物体がもつ熱の量そのものなので，2つの水の温度の平均になるから', mis: 'temp_is_heat', why: '温度は熱の量ではなく，分子の熱運動の激しさの目安だ．ちょうど平均になったのは，同じ物質で質量も同じという条件のときだけだ．' },
+      { t: '高温の水が失った熱量と低温の水が得た熱量が等しく，質量も比熱も同じだから', ok: true, why: '正しい．熱量の保存より 200 × 4.2 × (80 − T) = 200 × 4.2 × (T − 20)．よって T = 50 °C だ．' },
+      { t: '低温の水から「冷たさ」が移り，高温の水と同じだけ冷やし合ったから', mis: 'cold_flows', why: '移動するのは熱（エネルギー）だけで，「冷たさ」というものが移るわけではない．熱は温度の高い方から低い方へ移る．' }
     ],
     twistIntro: [
       ['nova', 'では，水の代わりに鉄で試そう．80 °C の鉄 200 g を，20 °C の水 200 g に入れる．'],
@@ -4214,9 +4247,9 @@ Object.assign(STAGE_DATA, {
     ],
     twistQ: '高温部から 1000 J の熱を受け取るエンジン．取り出せる仕事は？',
     twistOpts: [
-      { t: '1000 J すべて', mis: 'heat_all_work' },
+      { t: '1000 J すべて（熱は全部仕事に変えられる）', mis: 'heat_all_work' },
       { t: '1000 J より少ない（残りは低温部へ捨てる）', ok: true },
-      { t: '1000 J より多い', mis: 'energy_created' }
+      { t: '1000 J より多い（エンジンがエネルギーを生む）', mis: 'energy_created' }
     ],
     afterDemo2: [
       ['sora', '仕事は 300 J だけで，700 J は低温部に捨てられてる！'],
@@ -4247,9 +4280,9 @@ Object.assign(STAGE_DATA, {
     ],
     explainQ: 'なぜ圧力が大きくなったのだろう？',
     explainOpts: [
-      { t: '温められて分子そのものが大きくふくらみ，壁を押すから', mis: 'molecule_expand', why: '分子の大きさは温度で変わらない．変わるのは分子の速さ（熱運動の激しさ）だ．' },
-      { t: '分子の平均の速さが大きくなり，壁にぶつかる回数も，1回の衝突で壁に与える力積も大きくなるから', ok: true, why: '正しい．圧力は，たくさんの分子が壁に衝突して与える力積から生まれる．分子の運動エネルギーの平均は，絶対温度に比例する．' },
-      { t: '分子どうしが反発し合う力が強くなり，それが壁に伝わるから', mis: 'pressure_repulsion', why: '理想気体では，分子どうしの力は考えない．圧力の原因は，分子が壁に衝突することだ．' }
+      { t: '温められて分子そのものが大きくふくらみ，そのぶん壁を強く押し広げるから', mis: 'molecule_expand', why: '分子の大きさは温度で変わらない．変わるのは分子の速さ（熱運動の激しさ）だ．' },
+      { t: '分子の平均の速さが大きくなり，壁への衝突の回数も，1回の衝突の力積も大きくなるから', ok: true, why: '正しい．圧力は，たくさんの分子が壁に衝突して与える力積から生まれる．分子の運動エネルギーの平均は，絶対温度に比例する．' },
+      { t: '分子どうしが反発し合う力が温度とともに強くなり，それが壁に伝わるから', mis: 'pressure_repulsion', why: '理想気体では，分子どうしの力は考えない．圧力の原因は，分子が壁に衝突することだ．' }
     ],
     twistIntro: [
       ['nova', '今度は温度を一定に保ったまま，ピストンを押して体積を半分にする．'],
@@ -4290,9 +4323,9 @@ Object.assign(STAGE_DATA, {
     ],
     explainQ: 'なぜ断熱圧縮で温度が上がったのだろう？',
     explainOpts: [
-      { t: '圧縮で分子どうしがこすれ合い，摩擦熱が出たから', mis: 'friction_heat', why: '理想気体の分子どうしはこすれ合わない．温度が上がるのは，ピストンが気体にした仕事が内部エネルギーになったからだ．' },
-      { t: 'Q = 0 で，気体がした仕事 W は負（外から仕事をされた）．Q = ΔU + W より ΔU = −W > 0 となり，内部エネルギーが増えたから', ok: true, why: '正しい．断熱圧縮では，外からされた仕事のぶんだけ内部エネルギーが増える．単原子分子では U = (3/2)nRT なので，温度が上がる．' },
-      { t: '体積が小さくなり，もともとあった熱がせまい所に集まったから', mis: 'heat_concentrate', why: '気体が「熱をもっている」わけではない．エネルギーの出入りは Q と W で，その結果として内部エネルギーが変わる．' }
+      { t: '圧縮で分子どうしがこすれ合い，摩擦で熱 Q が生まれたので，Q = ΔU + W の Q が正になったから', mis: 'friction_heat', why: '理想気体の分子どうしはこすれ合わない．温度が上がるのは，ピストンが気体にした仕事が内部エネルギーになったからだ．' },
+      { t: 'Q = 0 で外から仕事をされた（W < 0）ので，Q = ΔU + W より ΔU = −W > 0 となったから', ok: true, why: '正しい．断熱圧縮では，外からされた仕事のぶんだけ内部エネルギーが増える．単原子分子では U = (3/2)nRT なので，温度が上がる．' },
+      { t: 'Q = 0 なので内部エネルギーは変わらず，体積が小さくなったぶん熱がせまい所に集まったから', mis: 'heat_concentrate', why: '気体が「熱をもっている」わけではない．エネルギーの出入りは Q と W で，その結果として内部エネルギーが変わる．' }
     ],
     twistIntro: [
       ['nova', '次は，同じ気体 1 mol の温度を 10 K 上げる方法を2つ比べる．'],
@@ -4339,9 +4372,9 @@ Object.assign(STAGE_DATA, {
     ],
     explainQ: '波が伝わるとき，右へ進んでいるものは何だろう？',
     explainOpts: [
-      { t: 'ロープそのもの（媒質）が，少しずつ右へ流れている', mis: 'medium_travels', why: '媒質はそれぞれの位置のまわりで振動するだけで，波といっしょには進まない．' },
+      { t: 'ロープそのもの（媒質）が，波といっしょに少しずつ右へ流れている', mis: 'medium_travels', why: '媒質はそれぞれの位置のまわりで振動するだけで，波といっしょには進まない．' },
       { t: '振動の状態（とエネルギー）が，となりの媒質へ次々に伝わっている', ok: true, why: '正しい．波とは，振動が次々に伝わっていく現象だ．運ばれるのは振動の状態とエネルギーで，媒質そのものは運ばれない．' },
-      { t: '波の山だけが，物質のかたまりとして移動している', mis: 'wave_is_matter', why: '山も谷も，媒質の各点が振動してできる形にすぎない．かたまりが移動しているわけではない．' }
+      { t: '波の山の部分だけが，物質のかたまりとして右へ移動している', mis: 'wave_is_matter', why: '山も谷も，媒質の各点が振動してできる形にすぎない．かたまりが移動しているわけではない．' }
     ],
     twistIntro: [
       ['nova', 'では，振る大きさ（振幅）だけを2倍にしたら，波の伝わる速さはどうなるか．上と下のロープは同じものだ．'],
@@ -4372,9 +4405,9 @@ Object.assign(STAGE_DATA, {
     ],
     predictQ: '高い音と低い音を同時に出すと，同じ距離のマイクに先に届くのは？',
     predictOpts: [
-      { t: '高い音', mis: 'high_faster' },
+      { t: '高い音が先に届く', mis: 'high_faster' },
       { t: '同時に届く', ok: true },
-      { t: '低い音', mis: 'low_faster' }
+      { t: '低い音が先に届く', mis: 'low_faster' }
     ],
     afterDemo1: [
       ['sora', '同時に届いた！'],
@@ -4383,8 +4416,8 @@ Object.assign(STAGE_DATA, {
     explainQ: 'なぜ振動数がちがっても同時に届いたのだろう？',
     explainOpts: [
       { t: '振動数が大きい音ほど速いが，波長が短いぶん遅くなって打ち消し合うから', mis: 'high_faster', why: '打ち消し合うわけではない．音の速さは，もともと振動数によらない．v = fλ で，振動数が大きい音は波長が短いだけだ．' },
-      { t: '音の速さは媒質（空気）で決まり，振動数が変わっても変わらないから．振動数が大きい音は，そのぶん波長が短い', ok: true, why: '正しい．同じ空気中なら音速は同じだ．v = fλ が一定なので，f が大きいと λ が小さくなる．' },
-      { t: 'マイクが近すぎて，ちがいがわからなかっただけだから', mis: 'high_faster', why: '距離を伸ばしても同時に届く．音の速さは振動数によらない．' }
+      { t: '音の速さは媒質（空気）で決まり，振動数によらないから．振動数が大きい音は波長が短い', ok: true, why: '正しい．同じ空気中なら音速は同じだ．v = fλ が一定なので，f が大きいと λ が小さくなる．' },
+      { t: 'マイクが近すぎて，届くまでの時間のちがいが小さく，測れなかっただけだから', mis: 'high_faster', why: '距離を伸ばしても同時に届く．音の速さは振動数によらない．' }
     ],
     twistIntro: [
       ['nova', '次は気柱の共鳴だ．左端を閉じた管（閉管）に音を入れると，特定の振動数で大きく鳴る．'],
@@ -4425,9 +4458,9 @@ Object.assign(STAGE_DATA, {
     ],
     explainQ: '強め合う点と弱め合う点は，何で決まるのだろう？',
     explainOpts: [
-      { t: '2つの波源からの距離の差（経路差）が，波長の整数倍なら強め合い，半波長の奇数倍なら弱め合う', ok: true, why: '正しい．P の経路差は 4λ − 3λ = λ なので，山と山，谷と谷が重なって強め合う．' },
-      { t: '波源に近い点ほど強め合い，遠い点ほど弱め合う', mis: 'distance_only', why: '近さではなく，2つの波源からの距離の「差」で決まる．遠くにも強め合う点はある．' },
-      { t: '2つの波の振幅の和で決まるので，重なる所はすべて強め合う', mis: 'always_constructive', why: '山と谷が重なると打ち消し合う．どこでも強め合うわけではない．' }
+      { t: '2つの波源からの経路差が，波長の整数倍なら強め合い，半波長の奇数倍なら弱め合う', ok: true, why: '正しい．P の経路差は 4λ − 3λ = λ なので，山と山，谷と谷が重なって強め合う．' },
+      { t: 'どちらかの波源に近い点ほど強め合い，2つの波源から遠い点ほど弱め合う', mis: 'distance_only', why: '近さではなく，2つの波源からの距離の「差」で決まる．遠くにも強め合う点はある．' },
+      { t: '2つの波の振幅の和で決まるので，2つの波が重なる所はどこでもすべて強め合う', mis: 'always_constructive', why: '山と谷が重なると打ち消し合う．どこでも強め合うわけではない．' }
     ],
     twistIntro: [
       ['nova', '次は回折だ．平面波を，波長と同じくらいの幅のすき間に通す．'],
@@ -4467,9 +4500,9 @@ Object.assign(STAGE_DATA, {
     ],
     explainQ: 'なぜ前方では高い音に聞こえたのだろう？',
     explainOpts: [
-      { t: '音源が動いたぶん，前方に向かう音の速さが速くなったから', mis: 'doppler_speed', why: '音の速さは空気で決まり，音源が動いても 340 m/s のままだ．変わったのは波長だ．' },
-      { t: '音源が波を追いかけながら出すので，前方では波長が短くなり，同じ音速で届く振動数が大きくなったから', ok: true, why: '正しい．前方の波長は λ′ = (V − v)/f と短くなり，f′ = V/λ′ = V/(V − v) × f と大きくなる．' },
-      { t: '音源の振動数そのものが，動くと大きくなるから', mis: 'doppler_source_changes', why: 'サイレン自体は 680 Hz で鳴り続けている．聞こえ方が変わるのは，波長が変わるからだ．' }
+      { t: '音源が動いたぶん，前方へ向かう音の速さが速くなり，速く届いたぶん高く聞こえたから', mis: 'doppler_speed', why: '音の速さは空気で決まり，音源が動いても 340 m/s のままだ．変わったのは波長だ．' },
+      { t: '音源が波を追いかけながら出すので前方の波長が短くなり，届く振動数が大きくなったから', ok: true, why: '正しい．前方の波長は λ′ = (V − v)/f と短くなり，f′ = V/λ′ = V/(V − v) × f と大きくなる．' },
+      { t: 'サイレンの振動数そのものが，動いている間は前へ向かって大きくなるから', mis: 'doppler_source_changes', why: 'サイレン自体は 680 Hz で鳴り続けている．聞こえ方が変わるのは，波長が変わるからだ．' }
     ],
     twistIntro: [
       ['nova', '次は音源を止めて，観測者のほうが動く．ソラが 34 m/s で音源に近づく．'],
@@ -4509,9 +4542,9 @@ Object.assign(STAGE_DATA, {
     ],
     explainQ: 'なぜ光は水中で，法線に近づく向きに曲がったのだろう？',
     explainOpts: [
-      { t: '水中では光が速くなり，進む向きが変わるから', mis: 'light_faster_dense', why: '水中の光の速さは c/n で，空気中より遅い．速くなるわけではない．' },
-      { t: '水中では光の速さが遅くなり，波面のうち先に水に入った部分から遅れていくので，進む向きが変わるから', ok: true, why: '正しい．屈折率 n の物質中では光の速さは c/n になる．波面の一部が先に遅くなるので，進む向きが法線側に曲がる．' },
-      { t: '水が光を引きつけるから', mis: 'light_attracted', why: '光を引きつける力がはたらくわけではない．速さのちがいで進む向きが変わる．' }
+      { t: '水中では光が速くなり，波面のうち先に水に入った部分が前へ進みすぎるから', mis: 'light_faster_dense', why: '水中の光の速さは c/n で，空気中より遅い．速くなるわけではない．' },
+      { t: '水中では光が遅くなり，波面のうち先に水に入った部分から遅れていくから', ok: true, why: '正しい．屈折率 n の物質中では光の速さは c/n になる．波面の一部が先に遅くなるので，進む向きが法線側に曲がる．' },
+      { t: '水が光を引きつけるので，光が水面に近づくほど下へ引っぱられるから', mis: 'light_attracted', why: '光を引きつける力がはたらくわけではない．速さのちがいで進む向きが変わる．' }
     ],
     twistIntro: [
       ['nova', '今度は逆に，水中から空気へ光を出す．入射角を 20° から少しずつ大きくしていこう．'],
@@ -4552,9 +4585,9 @@ Object.assign(STAGE_DATA, {
     ],
     explainQ: '明線ができる位置は，何で決まるのだろう？',
     explainOpts: [
-      { t: '2つのスリットからの経路差が波長の整数倍になる所に明線ができる．d が小さいほど，同じ経路差になるまでにスクリーン上で遠くまで離れる必要があるから', ok: true, why: '正しい．経路差は dx/L と近似でき，dx/L = mλ の位置が明線だ．d が小さいと x が大きくなる．' },
-      { t: '明線はスリットの影のようなもので，すき間の形がそのまま映っているから', mis: 'fringe_is_shadow', why: '影なら2本の線しかできない．たくさんの明線ができるのは，2つの光が干渉しているからだ．' },
-      { t: 'スリットが近いほど，光がスクリーンに強く集まるから', mis: 'slit_narrow_fringe', why: '集まるのではなく，干渉で強め合う位置が決まる．d が小さいほど明線の間隔は広がる．' }
+      { t: '経路差が波長の整数倍になる所に明線ができ，d が小さいほど，同じ経路差になる位置が中央から遠くなるから', ok: true, why: '正しい．経路差は dx/L と近似でき，dx/L = mλ の位置が明線だ．d が小さいと x が大きくなる．' },
+      { t: '明線はスリットの影のようなもので，すき間の形と間隔がそのままスクリーンに映っているから', mis: 'fringe_is_shadow', why: '影なら2本の線しかできない．たくさんの明線ができるのは，2つの光が干渉しているからだ．' },
+      { t: 'スリットの間隔 d が小さいほど光がスクリーンの中央に強く集まり，明線の間隔もせまくなるから', mis: 'slit_narrow_fringe', why: '集まるのではなく，干渉で強め合う位置が決まる．d が小さいほど明線の間隔は広がる．' }
     ],
     twistIntro: [
       ['nova', '次は光の色を変える．d = 0.30 mm にもどし，赤い光（波長 650 nm）から青い光（波長 450 nm）に変える．'],
@@ -4641,9 +4674,9 @@ Object.assign(STAGE_DATA, {
     ],
     explainQ: 'コイルに電流が流れたのは，なぜだろう？',
     explainOpts: [
-      { t: 'コイルの中に磁石があるから', mis: 'static_induction', why: '磁石が止まっている間は電流が流れなかった．磁石があるだけでは電流は流れない．' },
-      { t: 'コイルを貫く磁界（磁束）が変化したから', ok: true, why: '正しい．磁束が変化すると，コイルに誘導起電力が生じる．変化が速いほど，大きな電流が流れる．' },
-      { t: '磁石から電子がコイルへ飛び移ったから', mis: 'magnet_electrons', why: '磁石とコイルは触れていない．電子が飛び移るのではなく，コイルの中の電子が動かされる．' }
+      { t: 'コイルの中に磁石が入っていて，磁界がコイルを貫いているから', mis: 'static_induction', why: '磁石が止まっている間は電流が流れなかった．磁石があるだけでは電流は流れない．' },
+      { t: 'コイルを貫く磁界（磁束）が時間とともに変化したから', ok: true, why: '正しい．磁束が変化すると，コイルに誘導起電力が生じる．変化が速いほど，大きな電流が流れる．' },
+      { t: '磁石から電子が飛び出して，コイルの導線へ飛び移ったから', mis: 'magnet_electrons', why: '磁石とコイルは触れていない．電子が飛び移るのではなく，コイルの中の電子が動かされる．' }
     ],
     twistIntro: [
       ['nova', '作った電気は，送電線で遠くへ送る．同じ電力を送るとき，送電の電圧を10倍にすると，送電線での損失はどうなるか．'],
@@ -4683,9 +4716,9 @@ Object.assign(STAGE_DATA, {
     ],
     explainQ: '力が距離の2乗に反比例するのは，なぜだと考えられる？',
     explainOpts: [
-      { t: '力は距離に反比例し，それが2回はたらくから', mis: 'inverse_linear', why: '同じ力が2回はたらくわけではない．1/r² になる理由は，電気力線の広がり方にある．' },
-      { t: '電荷から出る電気力線が球面に広がり，その面積が r² に比例するので，力線の密度が 1/r² になるから', ok: true, why: '正しい．電気力線の本数は電荷で決まり，球面の面積 4πr² に広がる．電界の強さ（力線の密度）は 1/r² になる．' },
-      { t: '離すと，電荷の量そのものが減るから', mis: 'charge_decrease', why: '電荷は離しても減らない．減るのは，力線の密度（電界の強さ）だ．' }
+      { t: '力は距離に反比例し，同じ反比例が2つの電荷のそれぞれではたらいて2回かかるから', mis: 'inverse_linear', why: '同じ力が2回はたらくわけではない．1/r² になる理由は，電気力線の広がり方にある．' },
+      { t: '電気力線が球面に広がり，その面積が r² に比例するので，力線の密度が 1/r² になるから', ok: true, why: '正しい．電気力線の本数は電荷で決まり，球面の面積 4πr² に広がる．電界の強さ（力線の密度）は 1/r² になる．' },
+      { t: '電荷を離すと，離れたぶんだけ電荷の量そのものが減って，力が弱くなるから', mis: 'charge_decrease', why: '電荷は離しても減らない．減るのは，力線の密度（電界の強さ）だ．' }
     ],
     twistIntro: [
       ['nova', '次は，平行な2枚の極板の間だ．左が＋，右が－で，間には一様な電界ができている．正の電荷を，左の極板の近く，真ん中，右の極板の近くに置いてみる．'],
@@ -4716,7 +4749,7 @@ Object.assign(STAGE_DATA, {
     predictOpts: [
       { t: '2倍になる', mis: 'gap_more_capacity' },
       { t: '1/2 倍になる', ok: true },
-      { t: '変わらない', mis: 'gap_no_effect' }
+      { t: '変わらない（1 倍のまま）', mis: 'gap_no_effect' }
     ],
     afterDemo1: [
       ['sora', '極板の電荷が半分に減って，電池へもどっていった！'],
@@ -4724,9 +4757,9 @@ Object.assign(STAGE_DATA, {
     ],
     explainQ: '間隔を広げると電気容量が小さくなるのは，なぜだろう？',
     explainOpts: [
-      { t: '間隔が広いほど，電荷が入る空間が増えるから', mis: 'gap_more_capacity', why: '電荷は極板の間の空間ではなく，極板の表面にたまる．空間が広くなっても，ためられる電荷は増えない．' },
-      { t: '同じ電圧でも，極板の間の電界 E = V/d が弱くなり，極板にためられる電荷が減るから', ok: true, why: '正しい．極板の電荷が作る電界と，電圧 V = Ed の関係から，d が大きいほど同じ V でためられる電荷は少なくなる．' },
-      { t: '極板の面積が小さくなるから', mis: 'gap_no_effect', why: '極板の面積は変えていない．変えたのは間隔だけだ．' }
+      { t: '間隔が広いほど，電荷が極板の間の空間に散らばり，極板の上に残る電荷が減るから', mis: 'gap_more_capacity', why: '電荷は極板の間の空間ではなく，極板の表面にたまる．空間が広くなっても，ためられる電荷は増えない．' },
+      { t: '同じ電圧でも極板の間の電界 E = V/d が弱くなり，ためられる電荷が減るから', ok: true, why: '正しい．極板の電荷が作る電界と，電圧 V = Ed の関係から，d が大きいほど同じ V でためられる電荷は少なくなる．' },
+      { t: '間隔を広げると，そのぶん極板の面積が小さくなり，電荷をためる場所が減るから', mis: 'gap_no_effect', why: '極板の面積は変えていない．変えたのは間隔だけだ．' }
     ],
     twistIntro: [
       ['nova', '次は，同じコンデンサーを2つ並列につなぐ．合成容量はどうなるか．'],
@@ -4756,9 +4789,9 @@ Object.assign(STAGE_DATA, {
     ],
     predictQ: '紙面の裏から表へ（⊙）流れる電流のまわりで，方位磁針の N 極はどの向きを指す？',
     predictOpts: [
-      { t: '導線の方を向く', mis: 'wire_attracts_compass' },
+      { t: '導線に引きつけられて，N 極が導線の方を向く', mis: 'wire_attracts_compass' },
       { t: '導線を中心とする円にそって，反時計回りの向き', ok: true },
-      { t: '導線から遠ざかる向き', mis: 'field_radial' }
+      { t: '導線から放射状に，N 極が遠ざかる向きを向く', mis: 'field_radial' }
     ],
     afterDemo1: [
       ['sora', '方位磁針が，導線のまわりをぐるっと囲むように並んだ！'],
@@ -4766,9 +4799,9 @@ Object.assign(STAGE_DATA, {
     ],
     explainQ: '直線電流のまわりの磁界の向きは，どうやって決まる？',
     explainOpts: [
-      { t: '電流と同じ向き', mis: 'field_parallel_current', why: '磁界は電流と平行ではなく，電流を中心とする円にそっている．' },
+      { t: '電流が流れる向きと同じ，導線にそった向き', mis: 'field_parallel_current', why: '磁界は電流と平行ではなく，電流を中心とする円にそっている．' },
       { t: '電流の向きに右ねじを進めるとき，ねじを回す向き', ok: true, why: '正しい（右ねじの法則）．磁界の強さは H = I/(2πr)，磁束密度は B = μ₀H = μ₀I/(2πr) で，導線から離れるほど弱くなる．' },
-      { t: '導線から放射状に外向き', mis: 'field_radial', why: '放射状になるのは点電荷のまわりの電界だ．電流のまわりの磁界は円になる．' }
+      { t: '導線を中心に，外へ向かって放射状に広がる向き', mis: 'field_radial', why: '放射状になるのは点電荷のまわりの電界だ．電流のまわりの磁界は円になる．' }
     ],
     twistIntro: [
       ['nova', '次は，電流が磁界から受ける力だ．紙面の表から裏へ向かう磁界（⊗）の中に，水平な導線を置き，右向きに電流を流す．'],
@@ -4798,9 +4831,9 @@ Object.assign(STAGE_DATA, {
     ],
     predictQ: 'N 極を近づけるとき，コイルの磁石側の端は何極になるように電流が流れる？',
     predictOpts: [
-      { t: 'S 極（磁石を引き寄せる）', mis: 'lenz_attract' },
+      { t: 'S 極（近づく磁石を引き寄せて助ける）', mis: 'lenz_attract' },
       { t: 'N 極（磁石が近づくのをじゃまする）', ok: true },
-      { t: '極はできない', mis: 'no_induction' }
+      { t: '極はできない（電流は流れない）', mis: 'no_induction' }
     ],
     afterDemo1: [
       ['sora', 'コイルの左はしが N 極になった．磁石を押し返してる！'],
@@ -4808,9 +4841,9 @@ Object.assign(STAGE_DATA, {
     ],
     explainQ: '誘導電流が「変化をさまたげる向き」に流れるのは，なぜだと考えられる？',
     explainOpts: [
-      { t: 'もし引き寄せる向きなら，磁石はひとりでに加速し続け，エネルギーが増え続けてしまうから（エネルギー保存に反する）', ok: true, why: '正しい．磁石を近づけるには，押し返す力にさからって仕事をする必要がある．その仕事が電気エネルギーになる．' },
-      { t: '電流は，磁石と同じ極を作りたがる性質があるから', mis: 'lenz_attract', why: '近づけるときは同じ極になるが，遠ざけるときは引き止める向き（逆の極）になる．「同じ極を作りたがる」のではない．' },
-      { t: 'たまたまそうなっているだけ', mis: 'no_induction', why: '偶然ではない．エネルギー保存の法則から決まる向きだ．' }
+      { t: 'もし引き寄せる向きなら，磁石がひとりでに加速し続け，エネルギー保存に反してしまうから', ok: true, why: '正しい．磁石を近づけるには，押し返す力にさからって仕事をする必要がある．その仕事が電気エネルギーになる．' },
+      { t: '電流は，近づいてくる磁石と同じ極を作りたがる性質をもともともっているから', mis: 'lenz_attract', why: '近づけるときは同じ極になるが，遠ざけるときは引き止める向き（逆の極）になる．「同じ極を作りたがる」のではない．' },
+      { t: 'とくに理由はなく，コイルの巻き方によってたまたまそうなっているだけだから', mis: 'no_induction', why: '偶然ではない．エネルギー保存の法則から決まる向きだ．' }
     ],
     twistIntro: [
       ['nova', '次は，磁界（⊗）の中で，2本のレールの上の導体棒を動かす．動かす速さを2倍にすると，誘導起電力はどうなるか．'],
@@ -4855,9 +4888,9 @@ Object.assign(STAGE_DATA, {
     ],
     explainQ: 'α線が紙1枚で止まるのは，なぜだろう？',
     explainOpts: [
-      { t: 'α線はヘリウムの原子核で，電荷と質量が大きく，物質と強く作用してすぐにエネルギーを失うから', ok: true, why: '正しい．α線は物質の原子をたくさん電離させながら進むので，すぐにエネルギーを使い果たす．' },
-      { t: 'α線はいちばん弱い光だから', mis: 'radiation_all_penetrate', why: 'α線は光（電磁波）ではなく，ヘリウムの原子核の流れだ．光の仲間はγ線．' },
-      { t: '紙が放射線をはね返すから', mis: 'radiation_all_penetrate', why: 'はね返すのではなく，紙の中で物質と作用してエネルギーを失い，止まる．' }
+      { t: 'α線はヘリウムの原子核で電荷と質量が大きく，物質と強く作用してすぐに止まるから', ok: true, why: '正しい．α線は物質の原子をたくさん電離させながら進むので，すぐにエネルギーを使い果たす．' },
+      { t: 'α線は光（電磁波）の仲間で，3種類のうちいちばんエネルギーの弱い光だから', mis: 'radiation_all_penetrate', why: 'α線は光（電磁波）ではなく，ヘリウムの原子核の流れだ．光の仲間はγ線．' },
+      { t: '紙の繊維がα線をはね返して，紙の向こう側へ通さないようにしているから', mis: 'radiation_all_penetrate', why: 'はね返すのではなく，紙の中で物質と作用してエネルギーを失い，止まる．' }
     ],
     twistIntro: [
       ['nova', '次は半減期だ．放射性の原子核は，ある時間がたつと半分が崩壊する．この時間を半減期という．半減期が 2 日の原子核を 64 個用意した．'],
@@ -4875,7 +4908,7 @@ Object.assign(STAGE_DATA, {
     ],
     outro: [
       ['nova', '放射線管理室の訓練は修了だ．放射線は，種類と性質を知って正しく扱おう．'],
-      ['sora', '半分ずつ減るから，0 にはならないんだね．']
+      ['sora', '一気に全部なくなるんじゃなくて，半減期ごとに半分ずつ減っていくんだね．']
     ]
   },
   photo: {
@@ -4897,9 +4930,9 @@ Object.assign(STAGE_DATA, {
     ],
     explainQ: '紫外線でだけ電子が飛び出したのは，なぜだろう？',
     explainOpts: [
-      { t: '光子1個のエネルギー hf は振動数で決まり，紫外線の光子は仕事関数より大きなエネルギーをもつから', ok: true, why: '正しい．赤い光は振動数が小さく，光子1個のエネルギーが仕事関数より小さい．光子をいくら増やしても（明るくしても），1個ずつでは電子を取り出せない．' },
-      { t: '紫外線は熱いので，金属がとけて電子が出るから', mis: 'uv_heat', why: '紫外線は弱くても，当てた瞬間に電子が飛び出す．熱でとけるのではない．' },
-      { t: '光は波なので，たまたま紫外線の波が金属に合ったから', mis: 'light_wave_only', why: '光を波としてだけ考えると，明るい光ほどエネルギーが大きいはずになり，結果を説明できない．光の粒子性が必要だ．' }
+      { t: '光子1個のエネルギー hf は振動数で決まり，紫外線の光子は仕事関数より大きいから', ok: true, why: '正しい．赤い光は振動数が小さく，光子1個のエネルギーが仕事関数より小さい．光子をいくら増やしても（明るくしても），1個ずつでは電子を取り出せない．' },
+      { t: '紫外線は熱をよく伝えるので，金属があたためられて電子がとけ出すように出るから', mis: 'uv_heat', why: '紫外線は弱くても，当てた瞬間に電子が飛び出す．熱でとけるのではない．' },
+      { t: '光は波なので，紫外線の波の振動がたまたま金属の振動とぴったり合ったから', mis: 'light_wave_only', why: '光を波としてだけ考えると，明るい光ほどエネルギーが大きいはずになり，結果を説明できない．光の粒子性が必要だ．' }
     ],
     twistIntro: [
       ['nova', '次は，紫外線の明るさ（強さ）を2倍にする．飛び出す電子の運動エネルギーの最大値はどうなるか．'],
@@ -4907,9 +4940,9 @@ Object.assign(STAGE_DATA, {
     ],
     twistQ: '同じ紫外線を2倍の強さにすると，飛び出す電子の運動エネルギーの最大値は？',
     twistOpts: [
-      { t: '大きくなる', mis: 'intensity_energy' },
+      { t: '大きくなる（光のエネルギーが2倍になる）', mis: 'intensity_energy' },
       { t: '変わらない（飛び出す電子の数が増える）', ok: true },
-      { t: '小さくなる', mis: 'intensity_energy' }
+      { t: '小さくなる（電子が多くてエネルギーを分け合う）', mis: 'intensity_energy' }
     ],
     afterDemo2: [
       ['sora', '電子の数は増えたけど，いちばん速い電子の速さは同じだった．'],
@@ -4938,9 +4971,9 @@ Object.assign(STAGE_DATA, {
     ],
     explainQ: '電子を1個ずつ打っても，しま模様ができたのはなぜだろう？',
     explainOpts: [
-      { t: '電子どうしがぶつかって，向きが変わったから', mis: 'electron_collide', why: '電子は1個ずつ打っているので，電子どうしはぶつからない．' },
+      { t: '電子どうしがスリットの近くでぶつかり合って，向きが変わったから', mis: 'electron_collide', why: '電子は1個ずつ打っているので，電子どうしはぶつからない．' },
       { t: '電子も波の性質（物質波）をもち，2つのスリットを通る波が干渉するから', ok: true, why: '正しい．1個の電子がどこに当たるかは確率で決まり，その確率の分布が干渉じまになる．' },
-      { t: 'スリットのふちで電子がはね返ったから', mis: 'electron_particle_only', why: 'はね返りだけでは，明るい所と暗い所がくり返す模様は説明できない．' }
+      { t: 'スリットのふちで電子がはね返り，決まった向きにだけ飛んだから', mis: 'electron_particle_only', why: 'はね返りだけでは，明るい所と暗い所がくり返す模様は説明できない．' }
     ],
     twistIntro: [
       ['nova', '次は，電子を加速する電圧を上げて，電子を速くする．しま模様の間隔はどうなるか．'],
@@ -4979,9 +5012,9 @@ Object.assign(STAGE_DATA, {
     ],
     explainQ: '水素の光が，とびとびの線になるのはなぜだろう？',
     explainOpts: [
-      { t: 'プリズムが，ほかの色を吸収してしまうから', mis: 'prism_absorbs', why: '同じプリズムで，白熱電球の光は連続した帯になった．プリズムのせいではない．' },
-      { t: '原子のエネルギーはとびとびの値（エネルギー準位）しかとれず，準位の差に等しいエネルギーの光子だけが出るから', ok: true, why: '正しい．電子が高い準位から低い準位へ移るとき，その差 hf = E − E′ のエネルギーをもつ光子が出る．' },
-      { t: '水素がもともと赤い気体だから', mis: 'spectrum_continuous', why: '水素は無色の気体だ．色は，原子が出す光子のエネルギーで決まる．' }
+      { t: 'プリズムがほかの色の光を吸収してしまい，一部の色の光だけが通りぬけるから', mis: 'prism_absorbs', why: '同じプリズムで，白熱電球の光は連続した帯になった．プリズムのせいではない．' },
+      { t: '原子のエネルギーはとびとびの値しかとれず，その差に等しいエネルギーの光子だけが出るから', ok: true, why: '正しい．電子が高い準位から低い準位へ移るとき，その差 hf = E − E′ のエネルギーをもつ光子が出る．' },
+      { t: '水素がもともと赤い色の気体なので，その色の光が強く出ているだけだから', mis: 'spectrum_continuous', why: '水素は無色の気体だ．色は，原子が出す光子のエネルギーで決まる．' }
     ],
     twistIntro: [
       ['nova', '次はエネルギー準位図だ．水素原子のエネルギーは E_n = −13.6/n² eV だ．n = 3 から n = 2 へ移るときと，n = 2 から n = 1 へ移るときをくらべる．'],
@@ -5073,9 +5106,9 @@ async function stageDrop() {
       ? [['nova', '予想どおり，2つの球は同時に着いた．'], ['sora', 'うそ！ 55倍も重いのに同時！？'], ['nova', 'では，なぜ同時なのか．理由まで説明できるかな．']]
       : [['nova', '結果は……同時だった．予想とちがったね．'], ['sora', 'うそ！ 55倍も重いのに同時！？'], ['nova', '予想とちがったときこそ，理由を考えるチャンスだ．']]); guard(tok);
     const e = await choose({ mode: 'quiz', q: 'なぜ2つの球は同時に着いたのだろう？', opts: [
-      { t: '真空中では重力がはたらかないので，重さの差が出ないから', mis: 'no_gravity_vacuum', why: '真空でも重力ははたらく．重力がなければ，球は落ちずに浮かんだままのはずだ．' },
-      { t: '鉄球には大きな重力がはたらくが，質量が大きいぶん速さが変わりにくい．その2つがつり合って，加速度が同じになるから', ok: true, why: '正しい．重力の大きさは質量に比例し（W = mg），速さの変わりにくさも質量に比例する．だから加速度 a = W ÷ m = g は質量によらない．' },
-      { t: '重力の大きさは，物体の質量に関係なく同じだから', mis: 'gravity_same', why: '重力の大きさは質量に比例する．鉄球には，プラスチック球の55倍の重力がはたらいている．' }] }); guard(tok);
+      { t: '真空中では重力がはたらかないので，重い鉄球と軽い球の重さの差が出ないから', mis: 'no_gravity_vacuum', why: '真空でも重力ははたらく．重力がなければ，球は落ちずに浮かんだままのはずだ．' },
+      { t: '鉄球には大きな重力がはたらくが，質量が大きいぶん速さが変わりにくく，加速度が同じになるから', ok: true, why: '正しい．重力の大きさは質量に比例し（W = mg），速さの変わりにくさも質量に比例する．だから加速度 a = W ÷ m = g は質量によらない．' },
+      { t: '重力の大きさは物体の質量に関係なく同じなので，どの球も同じように引かれるから', mis: 'gravity_same', why: '重力の大きさは質量に比例する．鉄球には，プラスチック球の55倍の重力がはたらいている．' }] }); guard(tok);
     Rr.explain = e.ok; save();
     await talk([
       ['nova', '重力の大きさは質量に比例する．鉄球には，プラスチック球の55倍の重力がはたらいている．'],
@@ -5091,6 +5124,7 @@ async function stageDrop() {
     await talk([['nova', '空気を入れた．実験開始だ．']]); guard(tok);
     await sc.playPair(); guard(tok);
     await talk([
+      ...predEcho(tw),
       ['sora', 'あれ？ 今度は鉄球が先に着いた！'],
       ['nova', '条件が変わったんだ．空気の中では，落ちる物体に空気抵抗がはたらく．'],
       ['nova', '空気抵抗の大きさは，物体の形や大きさ，速さで決まる．2つの球は同じ大きさだから，同じ速さなら同じくらいの抵抗を受ける．'],
@@ -5180,9 +5214,9 @@ async function stageTrack() {
     await sc.play({ m: 200, F: 400, tEnd: 5 }); guard(tok);
     await talk([[ 'nova', p.ok ? '予想どおり．速さは増え続けた．' : '結果を見よう．速さは増え続けた．'], ['sora', 'グラフがまっすぐ右上がりだ！ 一定の力なのに，速さはどんどん上がるんだね．']]); guard(tok);
     const e = await choose({ mode: 'quiz', q: 'なぜ速さが増え続けたのだろう？', opts: [
-      { t: '力の大きさが速さを決める．押す力が強いと速くなるから', mis: 'force_speed', why: '力が決めるのは速さそのものではなく，速さの変わり方（加速度）だ．もし力が速さを決めるなら，力が一定のとき速さも一定になるはずだが，そうはならなかった．' },
-      { t: '押した力が台車の中にたまっていき，たまったぶん速くなるから', mis: 'impetus', why: '力は物体の中にたまるものではない．押したり引いたりしている間だけ，速さを変えるはたらきをする．このあとの実験で確かめよう．' },
-      { t: '力がはたらいている間は加速度が生じる．力が一定なら加速度も一定なので，速さは一定の割合で増えるから', ok: true, why: '正しい．運動方程式 ma = F より a = 400 ÷ 200 = 2.0 m/s²．1秒ごとに速さが 2.0 m/s ずつ増える．' }] }); guard(tok);
+      { t: '力の大きさが速さを決めるので，押す力が強いほど，台車の速さがどんどん大きくなるから', mis: 'force_speed', why: '力が決めるのは速さそのものではなく，速さの変わり方（加速度）だ．もし力が速さを決めるなら，力が一定のとき速さも一定になるはずだが，そうはならなかった．' },
+      { t: '押した力が台車の中にたまっていき，たまった力のぶんだけ速さが大きくなるから', mis: 'impetus', why: '力は物体の中にたまるものではない．押したり引いたりしている間だけ，速さを変えるはたらきをする．このあとの実験で確かめよう．' },
+      { t: '力がはたらく間は加速度が生じ，力が一定なら加速度も一定で，速さは一定の割合で増えるから', ok: true, why: '正しい．運動方程式 ma = F より a = 400 ÷ 200 = 2.0 m/s²．1秒ごとに速さが 2.0 m/s ずつ増える．' }] }); guard(tok);
     Rr.explain = e.ok; save();
     await talk([
       ['nova', '力が決めるのは，速さの変わり方，つまり加速度だ．v-tグラフの傾きが加速度を表している．'],
@@ -5196,6 +5230,7 @@ async function stageTrack() {
     await talk([['nova', '予想を記録した．点火！']]); guard(tok);
     await sc.play({ m: 200, F: 400, tOff: 3, tEnd: 6 }); guard(tok);
     await talk([
+      ...predEcho(tw),
       ['sora', '止まらない！ ずっと同じ速さで進んでる！'],
       ['nova', '水平方向の力がなくなると，加速度は0になる．つまり速さは変わらない．グラフも水平になっただろう．'],
       ['nova', '摩擦がなければ，動いている物体はそのままの速さで進み続ける．これが慣性の法則だ．'],
@@ -5259,7 +5294,7 @@ async function stageMotion() {
     Rr.predict = p.ok; save(); if (!p.ok) noteMis(p.opt.mis);
     await talk([['nova', '予想を記録した．では，探査車を発進させよう．']]); guard(tok);
     await sc.play({ v0: 2, a: 2, tEnd: 4 }); guard(tok);
-    await talk(D.afterDemo1); guard(tok);
+    await talk([...predEcho(p), ...D.afterDemo1]); guard(tok);
     const e = await choose({ mode: 'quiz', q: D.explainQ, opts: D.explainOpts }); guard(tok);
     Rr.explain = e.ok; save();
     await talk(D.twistIntro); guard(tok);
@@ -5268,7 +5303,7 @@ async function stageMotion() {
     Rr.twist = tw.ok; save(); if (!tw.ok) noteMis(tw.opt.mis);
     await talk([['nova', '予想を記録した．ブレーキ実験を開始する．']]); guard(tok);
     await sc.play({ v0: 12, a: -3, tEnd: 4 }); guard(tok);
-    await talk(D.afterDemo2); guard(tok);
+    await talk([...predEcho(tw), ...D.afterDemo2]); guard(tok);
 
     await talk([['nova', 'ここからは計算ミッションだ．v-t グラフと等加速度直線運動の式を使おう．']]); guard(tok);
     await mission(tok, 'motion', {
@@ -5342,7 +5377,7 @@ async function stageBalance() {
     Rr.predict = p.ok; save(); if (!p.ok) noteMis(p.opt.mis);
     await talk([['nova', '予想を記録した．作用・反作用の矢印を重ねて表示しよう．']]); guard(tok);
     await sc.play({ mode: 'pair', m: 2.0, showAR: true }); guard(tok);
-    await talk(D.afterDemo1); guard(tok);
+    await talk([...predEcho(p), ...D.afterDemo1]); guard(tok);
     const e = await choose({ mode: 'quiz', q: D.explainQ, opts: D.explainOpts }); guard(tok);
     Rr.explain = e.ok; save();
     await talk(D.twistIntro); guard(tok);
@@ -5351,7 +5386,7 @@ async function stageBalance() {
     Rr.twist = tw.ok; save(); if (!tw.ok) noteMis(tw.opt.mis);
     await talk([['nova', '予想を記録した．ばねばかりで 4.0 N をかけてみよう．']]); guard(tok);
     await sc.play({ mode: 'friction', m: 2.0, mu: 0.5, Fpull: 4.0 }); guard(tok);
-    await talk(D.afterDemo2); guard(tok);
+    await talk([...predEcho(tw), ...D.afterDemo2]); guard(tok);
 
     await talk([['nova', 'ここからは計算ミッションだ．重力加速度 g = 9.8 m/s² とする．']]); guard(tok);
     await mission(tok, 'balance', {
@@ -5424,7 +5459,7 @@ async function stageEnergy() {
     Rr.predict = p.ok; save(); if (!p.ok) noteMis(p.opt.mis);
     await talk([['nova', '予想を記録した．2台同時に放してみよう．']]); guard(tok);
     await sc.playPair(); guard(tok);
-    await talk(D.afterDemo1); guard(tok);
+    await talk([...predEcho(p), ...D.afterDemo1]); guard(tok);
     const e = await choose({ mode: 'quiz', q: D.explainQ, opts: D.explainOpts }); guard(tok);
     Rr.explain = e.ok; save();
     await talk(D.twistIntro); guard(tok);
@@ -5433,7 +5468,7 @@ async function stageEnergy() {
     Rr.twist = tw.ok; save(); if (!tw.ok) noteMis(tw.opt.mis);
     await talk([['nova', '予想を記録した．摩擦区間を入れて実験開始だ．']]); guard(tok);
     await sc.playPair(); guard(tok);
-    await talk(D.afterDemo2); guard(tok);
+    await talk([...predEcho(tw), ...D.afterDemo2]); guard(tok);
 
     await talk([['nova', 'ここからは計算ミッションだ．力学的エネルギー保存と仕事の関係を使おう（g = 9.8 m/s²）．']]); guard(tok);
     await mission(tok, 'energy', {
@@ -5510,7 +5545,7 @@ async function stageProj() {
     Rr.predict = p.ok; save(); if (!p.ok) noteMis(p.opt.mis);
     await talk([['nova', '予想を記録した．2つの球を同時に放す．']]); guard(tok);
     await sc.playHoriz(19.6, 10); guard(tok);
-    await talk(D.afterDemo1); guard(tok);
+    await talk([...predEcho(p), ...D.afterDemo1]); guard(tok);
     const e = await choose({ mode: 'quiz', q: D.explainQ, opts: D.explainOpts }); guard(tok);
     Rr.explain = e.ok; save();
     await talk(D.twistIntro); guard(tok);
@@ -5519,7 +5554,7 @@ async function stageProj() {
     Rr.twist = tw.ok; save(); if (!tw.ok) noteMis(tw.opt.mis);
     await talk([['nova', '予想を記録した．3つの角度で同時に発射する．']]); guard(tok);
     await sc.playOblique(20, [30, 45, 60]); guard(tok);
-    await talk(D.afterDemo2); guard(tok);
+    await talk([...predEcho(tw), ...D.afterDemo2]); guard(tok);
 
     await talk([['nova', 'ここからは計算ミッションだ．空気抵抗はなく，g = 9.8 m/s² とする．']]); guard(tok);
     await mission(tok, 'proj', {
@@ -5592,7 +5627,7 @@ async function stageRigid() {
     Rr.predict = p.ok; save(); if (!p.ok) noteMis(p.opt.mis);
     await talk([['nova', '予想を記録した．右 2.0 m（座標 4.0 m）に 20 N を掛けて確かめよう．']]); guard(tok);
     await sc.play({ mode: 'seesaw', pivot: 2.0, barW: 0, loads: [{ pos: 1.0, F: 40 }, { pos: 4.0, F: 20 }] }); guard(tok);
-    await talk(D.afterDemo1); guard(tok);
+    await talk([...predEcho(p), ...D.afterDemo1]); guard(tok);
     const e = await choose({ mode: 'quiz', q: D.explainQ, opts: D.explainOpts }); guard(tok);
     Rr.explain = e.ok; save();
     await talk(D.twistIntro); guard(tok);
@@ -5601,7 +5636,7 @@ async function stageRigid() {
     Rr.twist = tw.ok; save(); if (!tw.ok) noteMis(tw.opt.mis);
     await talk([['nova', '予想を記録した．支点で放してみよう．']]); guard(tok);
     await sc.play({ mode: 'seesaw', pivot: 1.0, barW: 20, loads: [] }); guard(tok);
-    await talk(D.afterDemo2); guard(tok);
+    await talk([...predEcho(tw), ...D.afterDemo2]); guard(tok);
 
     await talk([['nova', 'ここからは計算ミッションだ．入力したおもりや反力でバランスを試す．']]); guard(tok);
     await mission(tok, 'rigid', {
@@ -5673,7 +5708,7 @@ async function stageMom() {
     Rr.predict = p.ok; save(); if (!p.ok) noteMis(p.opt.mis);
     await talk([['nova', '予想を記録した．ドッキング実験を開始する．']]); guard(tok);
     await sc.play({ mode: 'coll', mA: 2, mB: 4, vA: 6, vB: 0, e: 0 }); guard(tok);
-    await talk(D.afterDemo1); guard(tok);
+    await talk([...predEcho(p), ...D.afterDemo1]); guard(tok);
     const e = await choose({ mode: 'quiz', q: D.explainQ, opts: D.explainOpts }); guard(tok);
     Rr.explain = e.ok; save();
     await talk(D.twistIntro); guard(tok);
@@ -5682,7 +5717,7 @@ async function stageMom() {
     Rr.twist = tw.ok; save(); if (!tw.ok) noteMis(tw.opt.mis);
     await talk([['nova', '予想を記録した．反発係数 e = 0.50 で衝突させよう．']]); guard(tok);
     await sc.play({ mode: 'coll', mA: 2, mB: 2, vA: 6, vB: 0, e: 0.5 }); guard(tok);
-    await talk(D.afterDemo2); guard(tok);
+    await talk([...predEcho(tw), ...D.afterDemo2]); guard(tok);
 
     await talk([['nova', 'ここからは計算ミッションだ．すべて右向きを正（＋）として答えよう．']]); guard(tok);
     await mission(tok, 'mom', {
@@ -5756,7 +5791,7 @@ async function stageCirc() {
     Rr.predict = p.ok; save(); if (!p.ok) noteMis(p.opt.mis);
     await talk([['nova', '予想を記録した．途中で糸を切ってみよう．']]); guard(tok);
     await sc.play({ mode: 'cut', r: 2, v: 4, m: 3, cutAt: 1.5 }); guard(tok);
-    await talk(D.afterDemo1); guard(tok);
+    await talk([...predEcho(p), ...D.afterDemo1]); guard(tok);
     const e = await choose({ mode: 'quiz', q: D.explainQ, opts: D.explainOpts }); guard(tok);
     Rr.explain = e.ok; save();
     await talk(D.twistIntro); guard(tok);
@@ -5765,7 +5800,7 @@ async function stageCirc() {
     Rr.twist = tw.ok; save(); if (!tw.ok) noteMis(tw.opt.mis);
     await talk([['nova', '予想を記録した．v と 2v のリングを比較しよう．']]); guard(tok);
     await sc.play({ mode: 'cmp', r: 2, v: 4, m: 3 }); guard(tok);
-    await talk(D.afterDemo2); guard(tok);
+    await talk([...predEcho(tw), ...D.afterDemo2]); guard(tok);
 
     await talk([['nova', 'ここからは計算ミッションだ．円運動の公式 F = mv² ÷ r，v = rω を使おう．']]); guard(tok);
     await mission(tok, 'circ', {
@@ -5837,7 +5872,7 @@ async function stageShm() {
     Rr.predict = p.ok; save(); if (!p.ok) noteMis(p.opt.mis);
     await talk([['nova', '予想を記録した．2つのばねを同時に放す．']]); guard(tok);
     await sc.play({ mode: 'spring', k: 16, m: 1 }); guard(tok);
-    await talk(D.afterDemo1); guard(tok);
+    await talk([...predEcho(p), ...D.afterDemo1]); guard(tok);
     const e = await choose({ mode: 'quiz', q: D.explainQ, opts: D.explainOpts }); guard(tok);
     Rr.explain = e.ok; save();
     await talk(D.twistIntro); guard(tok);
@@ -5846,7 +5881,7 @@ async function stageShm() {
     Rr.twist = tw.ok; save(); if (!tw.ok) noteMis(tw.opt.mis);
     await talk([['nova', '予想を記録した．2つの単振り子を同時に放す．']]); guard(tok);
     await sc.play({ mode: 'pend', l: 1.0 }); guard(tok);
-    await talk(D.afterDemo2); guard(tok);
+    await talk([...predEcho(tw), ...D.afterDemo2]); guard(tok);
 
     await talk([['nova', 'ここからは計算ミッションだ．π ≒ 3.14（電卓の π キーでもOK），g = 9.8 m/s² とする．']]); guard(tok);
     await mission(tok, 'shm', {
@@ -5917,7 +5952,7 @@ async function stageGrav() {
     Rr.predict = p.ok; save(); if (!p.ok) noteMis(p.opt.mis);
     await talk([['nova', '予想を記録した．軌道上の万有引力ベクトルを見よう．']]); guard(tok);
     await sc.play({ mode: 'circle', rNorm: 1.1 }); guard(tok);
-    await talk(D.afterDemo1); guard(tok);
+    await talk([...predEcho(p), ...D.afterDemo1]); guard(tok);
     const e = await choose({ mode: 'quiz', q: D.explainQ, opts: D.explainOpts }); guard(tok);
     Rr.explain = e.ok; save();
     await talk(D.twistIntro); guard(tok);
@@ -5926,7 +5961,7 @@ async function stageGrav() {
     Rr.twist = tw.ok; save(); if (!tw.ok) noteMis(tw.opt.mis);
     await talk([['nova', '予想を記録した．楕円軌道の扇形を見てみよう．']]); guard(tok);
     await sc.play({ mode: 'ellipse' }); guard(tok);
-    await talk(D.afterDemo2); guard(tok);
+    await talk([...predEcho(tw), ...D.afterDemo2]); guard(tok);
 
     await talk([['nova', 'ここからは計算ミッションだ．力学の締めくくり，電卓も活用して挑戦しよう．']]); guard(tok);
     await mission(tok, 'grav', {
@@ -6000,7 +6035,7 @@ async function heatIntroFlow(tok, D, Rr, run1, setTwist, run2, labels) {
   Rr.predict = p.ok; save(); if (!p.ok) noteMis(p.opt.mis);
   await talk([['nova', labels[0]]]); guard(tok);
   await run1(); guard(tok);
-  await talk(D.afterDemo1); guard(tok);
+  await talk([...predEcho(p), ...D.afterDemo1]); guard(tok);
   const e = await choose({ mode: 'quiz', q: D.explainQ, opts: D.explainOpts }); guard(tok);
   Rr.explain = e.ok; save();
   await talk(D.twistIntro); guard(tok);
@@ -6009,7 +6044,7 @@ async function heatIntroFlow(tok, D, Rr, run1, setTwist, run2, labels) {
   Rr.twist = tw.ok; save(); if (!tw.ok) noteMis(tw.opt.mis);
   await talk([['nova', labels[1]]]); guard(tok);
   await run2(); guard(tok);
-  await talk(D.afterDemo2); guard(tok);
+  await talk([...predEcho(tw), ...D.afterDemo2]); guard(tok);
 }
 
 /* ===================== 温度管理室（temp） ===================== */
@@ -7110,11 +7145,11 @@ async function stageRad() {
       q: '24 日後に残っているヨウ素131は，はじめの何 %？（半減期 8.0 日）',
       check: v => {
         const ok = Math.abs(v - 12.5) <= 0.3;
-        return { ok, msg: ok ? 'ミッション成功！ グラフの値とぴったり合った．' : '予想した割合（黄色の線）と，グラフの値が合わなかった．', run: () => sc.play('decayM', { PU: v }, 2.0) };
+        return { ok, msg: ok ? 'ミッション成功！ 黄色の線が，水色のグラフの 24 日後の値（白い輪）とぴったり合った．' : '予想した割合（黄色の線）と，水色のグラフの 24 日後の値が合わなかった．', run: () => sc.play('decayM', { PU: v, ok }, 2.0) };
       },
       diag: [
         { v: 25, calc: 'other', msg: '25 % は半減期2回分（16 日後）だ．24 日は3回分になる．' },
-        { v: 0, calc: 'other', msg: '0 にはならない．半減期ごとに，残っている量の半分になる．' }
+        { v: 0, calc: 'other', msg: '24 日で全部なくなるわけではない．半減期ごとに，そのとき残っている量の半分になる．' }
       ],
       hints: ['24 日は，半減期の何回分かな．', '(1/2)³ を % で表そう．'],
       solution: '24 ÷ 8.0 = 3 回分．(1/2)³ = 1/8 = 12.5 %．'
@@ -7126,7 +7161,7 @@ async function stageRad() {
       q: '8000 Bq が 1000 Bq になるのは何年後？（半減期 30 年）',
       check: v => {
         const ok = Math.abs(v - 90) <= 0.5;
-        return { ok, msg: ok ? 'ミッション成功！ 黄色の線が，ちょうど 1000 Bq の時刻に重なった．' : '黄色の線の時刻では，1000 Bq になっていない．', run: () => sc.play('bq', { YU: v }, 2.0) };
+        return { ok, msg: ok ? 'ミッション成功！ 黄色の線が，水色のグラフが 1000 Bq になる時刻（白い輪）に重なった．' : '黄色の線の時刻では，水色のグラフは 1000 Bq になっていない．', run: () => sc.play('bq', { YU: v, ok }, 2.0) };
       },
       diag: [
         { v: 240, calc: 'other', msg: '8000 ÷ 1000 = 8 を，そのまま 8 回分にしていないかな．8 = 2³ なので，半減期3回分だ．' },
@@ -7430,13 +7465,21 @@ const RANKS = [
   { name: '艦長', xp: 6000, perk: 'シールド +2（ライフが5つ）と「艦長の帽子」' }
 ];
 const CAPSULE_COST = 10, KAI_COST = 10, SHOP_COST = { N: 5, R: 10, SR: 20 };
-let META_T0 = [], META_B0 = 0, META_L0 = 0;
+// 補給カプセルの遊び要素（HANDOFF.md 1節）．確率はすべて画面に表示する
+const PITY = 20;                         // ★★★が出ないまま PITY − 1 回引くと，PITY 回目は★★★が確定（PITY 回のうちに必ず1つ出る）
+const DUP_FRAG = { N: 1, R: 2, SR: 5 };  // ダブったときにもらえる「かけら」の数
+const PICKUP_SHARE = 0.5;                // ★★★が出たとき，今週のピックアップが出る割合
+let META_T0 = [], META_B0 = 0, META_L0 = 0, META_G0 = 0;
 
 function award(k, p) { if (!Object.prototype.hasOwnProperty.call(S.xp, k)) S.xp[k] = p; }
 function xpTotal() { let s = 0; for (const v of Object.values(S.xp || {})) s += +v || 0; return s; }
 function rankIdx(xp = xpTotal()) { let i = 0; RANKS.forEach((r, j) => { if (xp >= r.xp) i = j; }); return i; }
 function gear(ri = rankIdx()) { return { hearts: 3 + (ri >= 2 ? 1 : 0) + (ri >= 6 ? 1 : 0), dmg: ri >= 5 ? 1.4 : ri >= 3 ? 1.2 : 1, scan: ri >= 4 ? 2 : ri >= 1 ? 1 : 0 }; }
 const chips = () => Math.max(0, Math.floor(xpTotal() / 10) - (S.spent || 0));
+// 金カプセル：修了試験の初合格・昇進・アイテムの種類をそろえたときに1つずつもらえる（記録から計算し直せる）
+function bossesCleared() { return typeof BOSS_META === 'object' ? Object.keys(BOSS_META).filter(id => id === 'boss' ? !!(S.boss && S.boss.cleared) : !!(S.stages[id] && S.stages[id].cleared)).length : 0; }
+function goldEarned() { return bossesCleared() + rankIdx() + (typeof catsFull === 'function' ? catsFull().length : 0); }
+const goldLeft = () => Math.max(0, goldEarned() - (S.goldUsed || 0));
 const isBossId = id => id === 'boss' || (typeof BOSS_META === 'object' && !!BOSS_META[id]);
 
 function metaFix() {
@@ -7469,7 +7512,7 @@ function metaSync() {
   if (rankIdx() >= RANKS.length - 1 && !S.inv.head_captain) S.inv.head_captain = 1;
 }
 // ステージを始めたときの値（終わったときに増えた分を表示する）
-function metaSnap() { try { metaFix(); META_XP0 = xpTotal(); META_T0 = earnedTitles(); META_B0 = Object.keys(S.bugs).length; META_L0 = typeof logCount === 'function' ? logCount() : 0; } catch (e) {} }
+function metaSnap() { try { metaFix(); META_G0 = goldEarned(); META_XP0 = xpTotal(); META_T0 = earnedTitles(); META_B0 = Object.keys(S.bugs).length; META_L0 = typeof logCount === 'function' ? logCount() : 0; } catch (e) {} }
 function metaGainHTML() {
   try {
     const x = xpTotal(), g = x - META_XP0, out = [];
@@ -7477,6 +7520,7 @@ function metaGainHTML() {
     const b = Object.keys(S.bugs).length - META_B0; if (b > 0) out.push(`物理バグを ${b} 匹つかまえた`);
     const lg = typeof logCount === 'function' ? logCount() - META_L0 : 0; if (lg > 0) out.push('航海日誌に1ページ増えた');
     const nt = earnedTitles().filter(t => !META_T0.includes(t)); if (nt.length) out.push('称号「' + nt.map(t => TITLE_MAP[t].name).join('」「') + '」を手に入れた');
+    const gg = goldEarned() - META_G0; if (gg > 0) out.push(`金カプセルを ${gg} 個もらった（補給所で開けられる）`);
     return out.length ? `<p class="xpgain">${out.join('　')}</p>` : '';
   } catch (e) { return ''; }
 }
@@ -7484,7 +7528,7 @@ function metaCheckPromotion() {
   const ri = rankIdx(), from = Math.min(S.rankSeen || 0, ri);
   if (ri <= (S.rankSeen || 0)) return;
   S.rankSeen = ri; save();
-  const perks = RANKS.slice(from + 1, ri + 1).filter(r => r.perk).map(r => `<li>${r.perk}</li>`).join('');
+  const perks = RANKS.slice(from + 1, ri + 1).filter(r => r.perk).map(r => `<li>${r.perk}</li>`).join('') + `<li>金カプセル ${ri - from} 個（★★以上が確定．補給所で開けられる）</li>`;
   const ov = document.createElement('div'); ov.className = 'modal'; ov.setAttribute('role', 'dialog');
   ov.innerHTML = `<div class="panel mbox"><p class="kick">昇進</p><h3>${RANKS[ri].name}になった！</h3><canvas class="pixel mav" width="24" height="28"></canvas>${perks ? `<p>手に入れた装備</p><ul>${perks}</ul>` : ''}<p class="note">装備は修了試験で使える．答えは自分で解く．</p><button class="go" id="mok">閉じる</button></div>`;
   document.body.appendChild(ov); SFX.clear();
@@ -7670,13 +7714,16 @@ const TITLES = [
   { id: 'heat', name: '熱の修了者', desc: '熱の修了試験に合格する', test: s => s.field('熱') },
   { id: 'wave', name: '波の修了者', desc: '波の修了試験に合格する', test: s => s.field('波') },
   { id: 'em', name: '電磁気の修了者', desc: '電磁気の修了試験に合格する', test: s => s.field('電磁気') },
-  { id: 'atom', name: '原子の修了者', desc: '原子（放射線）の修了試験に合格する', test: s => s.field('原子') },
+  { id: 'atom', name: '放射線・原子の修了者', desc: '放射線防護区画（放射線・原子）の修了試験に合格する', test: s => s.field('原子') },
   { id: 'lumina', name: 'ルミナへの航海士', desc: 'エンディングを見る', test: s => s.ending },
   { id: 'nomiss', name: '無傷の合格', desc: 'ライフを1つも減らさずに修了試験に合格する', test: s => s.nomiss },
   { id: 'bug10', name: 'バグハンター', desc: '物理バグを10匹つかまえる', test: s => s.bugs >= 10 },
   { id: 'bug40', name: 'バグ博士', desc: '物理バグを40匹つかまえる', test: s => s.bugs >= 40 },
   { id: 'daily7', name: '毎日点検', desc: '毎日の点検を7日分終える（続けてでなくてよい）', test: s => s.daily >= 7 },
   { id: 'items20', name: 'コレクター', desc: 'アバターのアイテムを20種類集める', test: s => s.items >= 20 },
+  { id: 'sr1', name: 'きらめく発見', desc: '★★★のアイテムを1つ手に入れる', test: s => s.sr >= 1 },
+  { id: 'catfull', name: 'そろえ上手', desc: '1つの種類（スーツ・頭など）のアイテムをすべてそろえる', test: s => s.catfull >= 1 },
+  { id: 'itemsall', name: '補給所のコンプリート', desc: '補給カプセルのアイテムをすべて集める', test: s => s.itemsall },
   { id: 'kai1', name: '改造職人', desc: 'アイテムを1つ「改」にする', test: s => s.kai >= 1 },
   { id: 'captain', name: 'アストラ号の艦長', desc: '階級が艦長になる', test: s => s.rank >= RANKS.length - 1 }
 ];
@@ -7696,6 +7743,7 @@ function metaStats() {
   s.nomiss = !!(S.boss && S.boss.nomiss) || Object.keys(BOSS_META).some(id => S.stages[id] && S.stages[id].nomiss);
   s.sora = Object.keys(S.sora || {}).length; s.bugs = Object.keys(S.bugs || {}).length;
   s.items = ITEMS.filter(i => !i.base && (S.inv[i.id] || 0) > 0).length; s.kai = Object.keys(S.kai || {}).length;
+  s.sr = GACHA.filter(i => i.rar === 'SR' && (S.inv[i.id] || 0) > 0).length; s.catfull = catsFull().length; s.itemsall = GACHA.every(i => (S.inv[i.id] || 0) > 0);
   s.daily = (S.daily && S.daily.days) || 0; s.rank = rankIdx(); s.ending = !!(S.story && S.story.seen && S.story.seen.ending);
   return s;
 }
@@ -7766,9 +7814,9 @@ function metaHubBar(el) {
     <div class="pinfo">
       <div class="prk"><b>${b.cur.name}</b>${S.title && TITLE_MAP[S.title] ? `<span class="ptl">称号：${TITLE_MAP[S.title].name}</span>` : ''}</div>
       <div class="xpbar" role="img" aria-label="次の階級まで ${b.pct}%"><i style="width:${b.pct}%"></i></div>
-      <div class="pnums">経験値 ${b.x}${b.nx ? `（次の「${b.nx.name}」まで ${b.nx.xp - b.x}）` : '（最高の階級）'}　チップ ${chips()}　かけら ${S.frag || 0}</div>
+      <div class="pnums">経験値 ${b.x}${b.nx ? `（次の「${b.nx.name}」まで ${b.nx.xp - b.x}）` : '（最高の階級）'}　チップ ${chips()}　かけら ${S.frag || 0}${goldLeft() ? `　<b class="gold">金カプセル ${goldLeft()}</b>` : ''}</div>
     </div>
-    <div class="pbtn"><button class="sm" id="toRoom">マイルーム</button><button class="sm" id="toCap">補給所</button><button class="sm" id="toZk">物理バグ図鑑</button><button class="sm${dailyDone ? '' : ' hot'}" id="toDaily">毎日の点検${dailyDone ? '（済）' : ''}</button></div>`;
+    <div class="pbtn"><button class="sm" id="toRoom">マイルーム</button><button class="sm${goldLeft() && !LESSON_MODE ? ' hot' : ''}" id="toCap">補給所${goldLeft() && !LESSON_MODE ? '（金カプセルあり）' : ''}</button><button class="sm" id="toZk">物理バグ図鑑</button><button class="sm${dailyDone ? '' : ' hot'}" id="toDaily">毎日の点検${dailyDone ? '（済）' : ''}</button></div>`;
   drawAvatarSmall(el.querySelector('canvas'));
   $('#toRoom').onclick = () => { SFX.tap(); showRoom(); };
   $('#toCap').onclick = () => { SFX.tap(); showDepot(); };
@@ -7807,9 +7855,9 @@ function roomScene() {
     }
   };
 }
-function metaPageDOM(title, body) {
+function metaPageDOM(title, body, kick = 'あなたの部屋') {
   updateCourseBtn();
-  app.innerHTML = `<section class="stage meta"><div class="lcol"><div class="shead"><span class="tag gr">あなたの部屋</span><h2>${title}</h2><button class="sm" id="back">${activeCourse() ? hubLabel() : '戻る'}</button></div>
+  app.innerHTML = `<section class="stage meta"><div class="lcol"><div class="shead"><span class="tag gr">${kick}</span><h2>${title}</h2><button class="sm" id="back">${activeCourse() ? hubLabel() : '戻る'}</button></div>
     <div class="cvw"><canvas id="cv" class="pixel" width="${W}" height="${H}"></canvas></div><div id="ro" class="ro"></div></div>
     <div class="rcol" id="mr">${body}</div></section>`;
   $('#back').onclick = () => { SFX.tap(); activeCourse() ? showHub() : showCourseSelect(); };
@@ -7856,12 +7904,24 @@ function showRoom(cat = 'suit') {
   });
 }
 
-/* ===================== 画面：補給所（カプセル・交換所・改造） ===================== */
+/* ===================== 画面：補給所（カプセル・コレクション・交換所・改造） ===================== */
+const RANK_N = { N: 0, R: 1, SR: 2 };
+// 今週のピックアップ（★★★のうち1つ）．週ごとに順番に変わる．日付だけで決まるので，サーバーは使わない
+function weekNo(d = new Date()) { const day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 3) / 7); return day; }
+function pickupItem() { const sr = GACHA.filter(i => i.rar === 'SR'); return sr.length ? sr[weekNo() % sr.length] : null; }
+function catsFull() { return CATS.map(([k]) => k).filter(k => { const l = GACHA.filter(i => i.cat === k); return l.length && l.every(i => (S.inv[i.id] || 0) > 0); }); }
+const pityLeft = () => Math.max(1, PITY - (S.pity || 0));  // あと何回のうちに★★★が必ず出るか
+// ★をドットで描く（キャンバス用）
+function drawStars(ctx, cx, y, n, col, sc = 1) {
+  const rows = ['..x..', '.xxx.', 'xxxxx', '.xxx.', '.x.x.'];
+  const x0 = Math.round(cx - (n * 6 - 1) * sc / 2);
+  for (let k = 0; k < n; k++) rows.forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] === 'x') R(ctx, col, x0 + (k * 6 + i) * sc, y + j * sc, sc, sc); });
+}
 function capsuleScene() {
   return {
-    anim: null, shown: null,
-    read() { return `<b>補給カプセル</b><span>チップ ${chips()}</span><span>かけら ${S.frag || 0}</span>`; },
-    play(res) { return new Promise(done => { this.anim = { t: 0, res, done }; this.shown = null; SFX.tap(); }); },
+    anim: null, shown: null, gold: false,
+    read() { return `<b>補給カプセル</b><span>チップ ${chips()}</span><span>金カプセル ${goldLeft()}</span><span>かけら ${S.frag || 0}</span>`; },
+    play(res, gold = false) { return new Promise(done => { const best = res.reduce((m, r) => Math.max(m, RANK_N[r.it.rar]), 0); this.anim = { t: 0, res, done, best, len: best === 2 ? 2.4 : 1.4 }; this.gold = gold; this.shown = null; SFX.tap(); }); },
     draw(dt) {
       const ctx = this.ctx, t = performance.now() / 1000;
       sky(ctx, t, 0, 150); R(ctx, '#272347', 0, 150, W, 30); R(ctx, '#3b3566', 0, 150, W, 2);
@@ -7869,7 +7929,7 @@ function capsuleScene() {
       const shake = a && a.t < 0.6 ? Math.sin(a.t * 60) * 2 : 0;
       const mx = 160 + shake;
       // 機械
-      R(ctx, '#0a0820', mx - 34, 86, 68, 64); R(ctx, '#5f6799', mx - 32, 88, 64, 60); R(ctx, '#4c4690', mx - 32, 88, 64, 4);
+      R(ctx, '#0a0820', mx - 34, 86, 68, 64); R(ctx, this.gold ? '#b8913a' : '#5f6799', mx - 32, 88, 64, 60); R(ctx, this.gold ? '#ffd166' : '#4c4690', mx - 32, 88, 64, 4);
       R(ctx, '#0a0820', mx - 11, 126, 22, 12); R(ctx, '#211b52', mx - 9, 128, 18, 8);
       const hr = a && a.t < 0.6 ? a.t * 10 : 0; disc(ctx, '#9aa3d6', mx, 106, 7); line(ctx, '#0a0820', mx, 106, mx + Math.cos(hr) * 6, 106 + Math.sin(hr) * 6);
       for (let j = 0; j < 60; j++) for (let i = 0; i < 64; i++) { const d = Math.hypot(i - 32, j - 32); if (d < 31) { if (d > 29) R(ctx, '#cfe8ff', mx - 32 + i, 28 + j, 1, 1); } }
@@ -7878,72 +7938,138 @@ function capsuleScene() {
       for (let i = 0; i < 12; i++) { const cx = mx - 18 + (i % 4) * 12, cy = 72 - Math.floor(i / 4) * 10 + (a && a.t < 0.6 ? Math.sin(a.t * 40 + i) * 2 : 0); disc(ctx, cc[i % 6], cx, cy, 4); R(ctx, '#eef0ff88', cx - 2, cy - 2, 2, 1); }
       R(ctx, '#0a0820', mx - 32, 84, 64, 4);
       if (a) {
-        const best = a.res.reduce((m, r) => (r.it.rar === 'SR' ? 2 : r.it.rar === 'R' ? 1 : 0) > m ? (r.it.rar === 'SR' ? 2 : r.it.rar === 'R' ? 1 : 0) : m, 0);
-        const col = best === 2 ? cc[Math.floor(t * 10) % 6] : best === 1 ? '#66d4ff' : '#9aa3d6';
+        const col = a.best === 2 ? cc[Math.floor(t * 10) % 6] : a.best === 1 ? '#66d4ff' : this.gold ? '#ffd166' : '#9aa3d6';
         if (a.t > 0.6 && a.t < 1.1) { const k = (a.t - 0.6) / 0.5, cy = 132 + k * 14; disc(ctx, col, 160, cy, 6); R(ctx, '#eef0ff', 156, cy - 1, 8, 1); }
         if (a.t >= 1.1 && a.t < 1.4) { const k = (a.t - 1.1) / 0.3; disc(ctx, col, 160 - k * 10, 146, 5); disc(ctx, col, 160 + k * 10, 146, 5); ctx.globalAlpha = 1 - k; R(ctx, '#ffffff', 0, 0, W, H); ctx.globalAlpha = 1; }
-        if (a.t >= 1.4) { this.shown = a.res[a.res.length - 1].it; const d = a.done; this.anim = null; d(); }
+        // ★★★のときだけ：虹色の光と星が飛ぶ
+        if (a.best === 2 && a.t >= 1.4) {
+          const k = (a.t - 1.4) / (a.len - 1.4);
+          for (let i = 0; i < 18; i++) { const th = i / 18 * Math.PI * 2 + t, r = 20 + k * 120; drawStars(ctx, 160 + Math.cos(th) * r, 90 + Math.sin(th) * r * 0.6, 1, cc[i % 6]); }
+          ctx.globalAlpha = 0.25 * (1 - k); R(ctx, cc[Math.floor(t * 12) % 6], 0, 0, W, H); ctx.globalAlpha = 1;
+          drawStars(ctx, 160, 30, 3, '#ffd166', 3);
+        }
+        if (a.t >= a.len) {
+          // いちばんレアなもの（同じならNEWのもの）を大きく見せる
+          const pick = a.res.slice().sort((x, y) => RANK_N[y.it.rar] - RANK_N[x.it.rar] || (x.dup ? 1 : 0) - (y.dup ? 1 : 0))[0];
+          this.shown = pick.it; const d = a.done; this.anim = null; d();
+        }
       }
       if (this.shown) {
         const it = this.shown, glow = it.rar === 'SR' ? '#ffd166' : it.rar === 'R' ? '#66d4ff' : '#9aa3d6';
         ctx.globalAlpha = 0.25 + 0.1 * Math.sin(t * 4); disc(ctx, glow, 250, 70, 34); ctx.globalAlpha = 1;
         drawItemBig(ctx, it, 250, 74, t);
-        ptext(ctx, it.rar === 'SR' ? 'SR' : it.rar, 236, 120, glow, 2, true);
+        drawStars(ctx, 250, 118, RANK_N[it.rar] + 1, glow);
       }
     }
   };
 }
-function rollItem() {
-  const r = Math.random(), rar = r < RARITY.SR.p ? 'SR' : r < RARITY.SR.p + RARITY.R.p ? 'R' : 'N';
+// mode：'normal'（ふつう）／'minR'（★★以上が確定）／'SR'（★★★が確定）
+function rollItem(mode = 'normal') {
+  let rar;
+  if (mode === 'SR') rar = 'SR';
+  else if (mode === 'minR') rar = Math.random() < RARITY.SR.p / (RARITY.SR.p + RARITY.R.p) ? 'SR' : 'R';
+  else { const r = Math.random(); rar = r < RARITY.SR.p ? 'SR' : r < RARITY.SR.p + RARITY.R.p ? 'R' : 'N'; }
   const pool = GACHA.filter(i => i.rar === rar);
+  if (rar === 'SR') {
+    const pu = pickupItem();
+    if (pu && Math.random() < PICKUP_SHARE) return pu;
+    const rest = pool.filter(i => i !== pu); return rest[Math.floor(Math.random() * rest.length)];
+  }
   return pool[Math.floor(Math.random() * pool.length)];
 }
-function pullCapsules(n) {
-  if (LESSON_MODE || chips() < n * CAPSULE_COST) return null;
-  S.spent = (S.spent || 0) + n * CAPSULE_COST;
+// kind：'chip'（チップで引く．n = 1 か 10）／'gold'（金カプセルを1つ開ける）
+function pullCapsules(n, kind = 'chip') {
+  if (LESSON_MODE) return null;
+  if (kind === 'gold') { if (goldLeft() < 1) return null; n = 1; S.goldUsed = (S.goldUsed || 0) + 1; }
+  else { if (chips() < n * CAPSULE_COST) return null; S.spent = (S.spent || 0) + n * CAPSULE_COST; }
   const out = [];
-  for (let i = 0; i < n; i++) { const it = rollItem(), dup = (S.inv[it.id] || 0) > 0; S.inv[it.id] = (S.inv[it.id] || 0) + 1; if (dup) S.frag = (S.frag || 0) + 1; out.push({ it, dup }); }
+  for (let i = 0; i < n; i++) {
+    const via = (S.pity || 0) >= PITY - 1 ? 'pity' : kind === 'gold' ? 'gold' : n === 10 && i === 9 ? 'ten' : '';
+    const it = rollItem(via === 'pity' ? 'SR' : via ? 'minR' : 'normal');
+    const dup = (S.inv[it.id] || 0) > 0;
+    S.inv[it.id] = (S.inv[it.id] || 0) + 1;
+    if (dup) S.frag = (S.frag || 0) + DUP_FRAG[it.rar];
+    S.pity = it.rar === 'SR' ? 0 : (S.pity || 0) + 1;
+    S.pulls = (S.pulls || 0) + 1;
+    out.push({ it, dup, via });
+  }
   save(); return out;
 }
 function showDepot(tab = 'cap', last = null) {
   newFlow(); metaFix();
-  const pct = rar => (RARITY[rar].p * 100 / GACHA.filter(i => i.rar === rar).length).toFixed(1);
-  const tabs = [['cap', '補給カプセル'], ['shop', '交換所'], ['kai', '改造']].map(([k, n]) => `<button class="sm tab${k === tab ? ' on' : ''}" data-tab="${k}">${n}</button>`).join('');
-  const head = `<div class="panel mp"><p class="pnums">チップ <b>${chips()}</b>　かけら <b>${S.frag || 0}</b></p><p class="note">チップは経験値10ごとに1枚たまる．カプセルで出るのは見た目のアイテムだけで，強さには関係しない．</p>${LESSON_MODE ? `<p class="note warn">${LESSON_MSG}</p>` : ''}<div class="tabs">${tabs}</div></div>`;
+  const nOf = rar => GACHA.filter(i => i.rar === rar).length;
+  const pct = rar => (RARITY[rar].p * 100 / nOf(rar)).toFixed(1);
+  const pu = pickupItem(), srP = RARITY.SR.p * 100, puP = (srP * PICKUP_SHARE).toFixed(1), srRest = (srP * (1 - PICKUP_SHARE) / Math.max(1, nOf('SR') - 1)).toFixed(2);
+  const minRsr = Math.round(RARITY.SR.p / (RARITY.SR.p + RARITY.R.p) * 100);
+  const got = GACHA.filter(i => (S.inv[i.id] || 0) > 0).length;
+  const tabs = [['cap', '補給カプセル'], ['col', 'コレクション'], ['shop', '交換所'], ['kai', '改造']].map(([k, n]) => `<button class="sm tab${k === tab ? ' on' : ''}" data-tab="${k}">${n}</button>`).join('');
+  const head = `<div class="panel mp"><p class="pnums">チップ <b>${chips()}</b>　金カプセル <b class="gold">${goldLeft()}</b>　かけら <b>${S.frag || 0}</b>　集めたアイテム <b>${got} / ${GACHA.length}</b></p><p class="note">チップは経験値10ごとに1枚たまる．金カプセルは，修了試験に初めて合格したとき・昇進したとき・1つの種類のアイテムをそろえたときにもらえる．カプセルで出るのは見た目のアイテムだけで，強さには関係しない．</p>${LESSON_MODE ? `<p class="note warn">${LESSON_MSG}</p>` : ''}<div class="tabs">${tabs}</div></div>`;
   let body = '';
   if (tab === 'cap') {
     body = `<div class="panel mp"><h4>補給カプセル</h4>
-      <div class="row"><button class="go" id="p1" ${LESSON_MODE || chips() < CAPSULE_COST ? 'disabled' : ''}>1回引く（チップ ${CAPSULE_COST}）</button><button class="go" id="p10" ${LESSON_MODE || chips() < CAPSULE_COST * 10 ? 'disabled' : ''}>10回引く（チップ ${CAPSULE_COST * 10}）</button></div>
+      ${pu ? `<div class="pickup"><canvas class="pixel iic" width="32" height="32"></canvas><div><p class="kick">今週のピックアップ</p><p><b>${esc(pu.name)}</b> <span class="rar rsr">★★★</span></p><p class="note">★★★が出たとき，半分の確率でこのアイテムになる．毎週月曜日に変わる．</p></div></div>` : ''}
+      <div class="row"><button class="go" id="p1" ${LESSON_MODE || chips() < CAPSULE_COST ? 'disabled' : ''}>1回引く（チップ ${CAPSULE_COST}）</button><button class="go" id="p10" ${LESSON_MODE || chips() < CAPSULE_COST * 10 ? 'disabled' : ''}>10回引く（チップ ${CAPSULE_COST * 10}）<br><small>10個目は★★以上が確定</small></button>${goldLeft() ? `<button class="go goldb" id="pg" ${LESSON_MODE ? 'disabled' : ''}>金カプセルを開ける（のこり ${goldLeft()}）<br><small>★★以上が確定</small></button>` : ''}</div>
       <div id="res" class="res"></div>
-      <p class="note">出る確率：★ ${RARITY.N.p * 100}%，★★ ${RARITY.R.p * 100}%，★★★ ${RARITY.SR.p * 100}%．同じ★の中では，どれも同じ確率（1つあたり ★ 約${pct('N')}%，★★ 約${pct('R')}%，★★★ 約${pct('SR')}%）．</p>
-      <p class="note">すでに持っているアイテムが出たら「かけら」1つになる．かけらは交換所と改造で使える．</p></div>`;
+      <p class="pity">★★★確定まで あと <b>${pityLeft()}</b> 回<span class="note">（${PITY} 回のうちに★★★が必ず1つ出る．${PITY - 1} 回出なければ，${PITY} 回目は★★★）</span></p>
+      <details class="odds"><summary>出る確率（くわしく）</summary>
+        <p class="note">ふつうの1回：★ ${RARITY.N.p * 100}%，★★ ${RARITY.R.p * 100}%，★★★ ${srP}%．同じ★の中では，★ 1つあたり約${pct('N')}%，★★ 1つあたり約${pct('R')}%．</p>
+        <p class="note">★★★（${srP}%）のうち，今週のピックアップ「${pu ? esc(pu.name) : '－'}」が ${puP}%，ほかの★★★は1つあたり約${srRest}%．</p>
+        <p class="note">10回引いたときの10個目と，金カプセル：★★ ${100 - minRsr}%，★★★ ${minRsr}%（★は出ない）．</p>
+        <p class="note">ダブったときにもらえるかけら：★ ${DUP_FRAG.N}個，★★ ${DUP_FRAG.R}個，★★★ ${DUP_FRAG.SR}個．かけらは交換所と改造で使える．</p>
+      </details></div>`;
+  } else if (tab === 'col') {
+    const full = catsFull();
+    body = `<div class="panel mp"><h4>コレクション</h4><p class="note">1つの種類をすべてそろえると，金カプセルを1つもらえる．</p>
+      ${CATS.map(([k, nm]) => { const l = GACHA.filter(i => i.cat === k), g = l.filter(i => (S.inv[i.id] || 0) > 0).length; return `<div class="colrow"><p><b>${nm}</b>　${g} / ${l.length}${full.includes(k) ? '　<span class="eq">コンプリート！ 金カプセル +1</span>' : ''}</p><div class="items" data-cat="${k}"></div></div>`; }).join('')}</div>`;
   } else if (tab === 'shop') {
     body = `<div class="panel mp"><h4>交換所</h4><p class="note">まだ持っていないアイテムを，かけらと交換できる（★ ${SHOP_COST.N}個，★★ ${SHOP_COST.R}個，★★★ ${SHOP_COST.SR}個）．</p><div class="items" id="items"></div></div>`;
   } else {
     body = `<div class="panel mp"><h4>改造</h4><p class="note">ダブりでたまった「かけら」${KAI_COST}個で，持っているアイテムを1つ「改」にランクアップできる．「改」になると，金色の飾りやきらめきが付く．</p><div class="items" id="items"></div></div>`;
   }
-  metaPageDOM('補給所', head + body);
+  metaPageDOM('補給所', head + body, '船内の補給所');
   const sc = capsuleScene(); mount(sc);
   document.querySelectorAll('.tab').forEach(t => t.onclick = () => { SFX.tap(); showDepot(t.dataset.tab); });
+  const puc = document.querySelector('.pickup canvas'); if (puc && pu) { const ic = itemIcon(pu, false); puc.getContext('2d').drawImage(ic, 0, 0); }
   const showRes = res => {
     const box = $('#res'); if (!box) return;
     box.innerHTML = '';
-    res.forEach(({ it, dup }) => { const d = document.createElement('div'); d.className = 'it'; d.appendChild(itemIcon(it)); d.insertAdjacentHTML('beforeend', `<span class="inm">${esc(it.name)}</span><span class="rar ${RARITY[it.rar].cls}">${RARITY[it.rar].star}</span>${dup ? '<span class="note">ダブり → かけら +1</span>' : '<span class="eq">NEW</span>'}`); box.appendChild(d); });
+    res.forEach(({ it, dup, via }) => {
+      const d = document.createElement('div'); d.className = 'it' + (it.rar === 'SR' ? ' srx' : it.rar === 'R' ? ' rx' : '');
+      d.appendChild(itemIcon(it));
+      const tagv = via === 'pity' ? '<span class="note">天井で確定</span>' : via === 'ten' ? '<span class="note">10個目の確定</span>' : via === 'gold' ? '<span class="note">金カプセル</span>' : '';
+      d.insertAdjacentHTML('beforeend', `<span class="inm">${esc(it.name)}</span><span class="rar ${RARITY[it.rar].cls}">${RARITY[it.rar].star}</span>${dup ? `<span class="note">ダブり → かけら +${DUP_FRAG[it.rar]}</span>` : '<span class="eq">NEW</span>'}${pu && it === pu ? '<span class="note">ピックアップ</span>' : ''}${tagv}`);
+      box.appendChild(d);
+    });
+    box.scrollIntoView({ block: 'nearest', behavior: REDUCED ? 'auto' : 'smooth' });
   };
-  const doPull = async n => {
-    const res = pullCapsules(n); if (!res) return;
+  const doPull = async (n, kind) => {
+    const T0 = earnedTitles(), G0 = goldEarned();
+    const res = pullCapsules(n, kind); if (!res) return;
     document.querySelectorAll('#mr button').forEach(b => b.disabled = true);
-    await sc.play(res);
+    await sc.play(res, kind === 'gold');
     res.some(r => r.it.rar === 'SR') ? SFX.clear() : SFX.ok();
     const keep = sc.shown;
     showDepot('cap', res);
     const sc2 = scene; if (sc2 && keep) sc2.shown = keep;
+    // 新しい称号や，種類をそろえてもらった金カプセルを知らせる
+    const nt = earnedTitles().filter(t => !T0.includes(t)), ng = goldEarned() - G0;
+    if (nt.length || ng > 0) { const msg = document.createElement('p'); msg.className = 'xpgain'; msg.textContent = [nt.length ? '称号「' + nt.map(t => TITLE_MAP[t].name).join('」「') + '」を手に入れた' : '', ng > 0 ? `種類をそろえたので，金カプセルを ${ng} 個もらった` : ''].filter(Boolean).join('　'); const r = $('#res'); if (r) r.before(msg); }
   };
   if (tab === 'cap') {
-    const p1 = $('#p1'), p10 = $('#p10');
-    if (p1) p1.onclick = () => doPull(1);
-    if (p10) p10.onclick = () => doPull(10);
+    const p1 = $('#p1'), p10 = $('#p10'), pg = $('#pg');
+    if (p1) p1.onclick = () => doPull(1, 'chip');
+    if (p10) p10.onclick = () => doPull(10, 'chip');
+    if (pg) pg.onclick = () => doPull(1, 'gold');
     if (last) showRes(last);
+  } else if (tab === 'col') {
+    document.querySelectorAll('.colrow .items').forEach(box => {
+      GACHA.filter(i => i.cat === box.dataset.cat).forEach(it => {
+        const have = (S.inv[it.id] || 0) > 0, d = document.createElement('div'); d.className = 'it' + (have ? '' : ' no');
+        d.appendChild(itemIcon(it, !have));
+        d.insertAdjacentHTML('beforeend', `<span class="inm">${have ? esc(itemName(it.id)) : '？？？'}</span><span class="rar ${RARITY[it.rar].cls}">${RARITY[it.rar].star}</span>${have && S.inv[it.id] > 1 ? `<span class="note">×${S.inv[it.id]}</span>` : ''}`);
+        box.appendChild(d);
+      });
+    });
   } else {
     const box = $('#items');
     const list = tab === 'shop' ? GACHA.filter(i => !owned(i.id)) : ITEMS.filter(i => owned(i.id) && !i.none && !S.kai[i.id]);
@@ -7982,7 +8108,7 @@ function showZukan(kind = 'm', sel = null) {
          <p class="note">${kind === 'm' ? 'この考え方を選ばずに，正しい選択肢を選べるとつかまえられる．' : 'この計算のつまずきのあとで，正しく計算できるとつかまえられる．'}${st === 'seen' ? '毎日の点検でも出てきやすい．' : ''}</p>
          ${where.length ? `<p class="note">出てくる場所：${where.map(esc).join('，')}</p>` : ''}`;
   }
-  app.innerHTML = `<section class="rec zk"><div class="shead"><span class="tag gr">あなたの部屋</span><h2>物理バグ図鑑</h2><button class="sm" id="back">${activeCourse() ? hubLabel() : '戻る'}</button></div>
+  app.innerHTML = `<section class="rec zk"><div class="shead"><span class="tag gr">船内の記録</span><h2>物理バグ図鑑</h2><button class="sm" id="back">${activeCourse() ? hubLabel() : '戻る'}</button></div>
     <div class="panel mp"><p class="note">間違えた考え方や計算のつまずきは「物理バグ」として図鑑に出てくる．あとで正しく答えるとつかまえられる（1匹につき経験値 +${XP_RULE.bug}）．間違えるのは，バグを見つけたということ．</p>
     <div class="tabs">${tabs}</div><p class="pnums">つかまえた ${got}　出会った ${got + seen}　全 ${keys.length}</p><div class="zdet">${detail}</div></div>
     <div class="zgrid" id="zg"></div></section>`;
@@ -8222,7 +8348,7 @@ const LOG = {
   induct: 'N 極を近づけると，コイルは N 極になって押し返してきた．誘導電流は，いつも磁束の変化をさまたげる向きに流れる．',
   boss_em_bu: '電源区画（物理）復旧．発電機と配電盤が安定し，船のすみずみまで電気が届いた．',
   boss_em_all: '統合物理 電磁気修了試験 合格．電気と磁気が，電磁誘導と電磁波でつながった．',
-  rad: 'α線は紙で，β線はアルミニウム板で止まり，γ線は鉛板でも少し通りぬけた．半減期ごとに残りは半分になり，0 にはならない．',
+  rad: 'α線は紙で，β線はアルミニウム板で止まり，γ線は鉛板でも少し通りぬけた．半減期ごとに残りは半分になり，2回分たつと 1/4 になった．',
   boss_atom: '放射線防護区画 復旧．クオンタムバグを追い出し，シールドがもとにもどった．',
   photo: '明るい赤い光では電子は飛び出さず，弱い紫外線で飛び出した．光は，振動数で決まるエネルギー hf をもつ光子の集まりだ．',
   matter: '電子を1個ずつ打っても，点が集まると干渉じまになった．電子も波の性質をもち，その波長は h/(mv) だ．',
@@ -8603,10 +8729,18 @@ async function runBoss(course = 'kiso', bossId = null) {
       ...(perks.length ? [['nova', `階級の装備を使える：${perks.join('，')}．`]] : []),
       ['nova', '準備はいいか．試験開始！']
     ]); guard(tok);
-    const queue = pool.slice();
+    const queue = pool.slice(), asked = new Set();
     let solved = 0;
+    const penalty = async Q => {
+      await sc.fx('hit'); guard(tok);
+      sc.hearts--; missed = true; queue.push(Q);
+      $('#cvw').classList.remove('shake'); void $('#cvw').offsetWidth; $('#cvw').classList.add('shake');
+    };
     while (queue.length && sc.hearts > 0 && sc.hp > 0) {
       const Q = queue.shift(); let ok;
+      // ふきだしに問題番号を出す（前の問題の説明が残らないように）
+      const no = pool.indexOf(Q) + 1, again = asked.has(Q); asked.add(Q);
+      setSpeaker('nova'); const dtx = $('#dtx'); if (dtx) dtx.textContent = again ? `やり直し：第${no}問．さっきまちがえた問題だ．` : `第${no}問（全${pool.length}問）．`;
       if (Q.pre) { await talk(Q.pre); guard(tok); }
       if (Q.type === 'mc') { const r = await choose({ mode: 'quiz', q: Q.q, opts: Q.opts, aid }); guard(tok); ok = r.ok; }
       else {
@@ -8615,18 +8749,15 @@ async function runBoss(course = 'kiso', bossId = null) {
         if (ok) { SFX.ok(); if (hitCalc.has(Q) && typeof metaCalcFixed === 'function') { metaCalcFixed([hitCalc.get(Q)]); save(); } await talk([['nova', '正解．' + Q.sol]]); guard(tok); }
         else {
           SFX.ng(); const d = Q.diag.find(d => Math.abs(v - d.v) <= Math.abs(d.v) * 0.03 + 0.001); if (d) { noteCalc(d.calc); hitCalc.set(Q, d.calc); }
-          await talk([['nova', d ? d.msg : '式の立て方を見直そう．'], ['nova', 'この問題は，あとでもう一度出てくる．']]); guard(tok);
+          await penalty(Q);
+          await talk([['nova', d ? d.msg : '式の立て方を見直そう．'], ...(sc.hearts > 0 ? [['nova', 'この問題は，あとでもう一度出てくる．']] : [])]); guard(tok);
         }
       }
       if (ok) {
         solved++;
         await sc.fx('atk'); guard(tok);
         sc.hp = Math.max(0, Math.round(sc.maxHp - solved * sc.maxHp / pool.length * GR.dmg));
-      } else {
-        await sc.fx('hit'); guard(tok);
-        sc.hearts--; missed = true; queue.push(Q);
-        $('#cvw').classList.remove('shake'); void $('#cvw').offsetWidth; $('#cvw').classList.add('shake');
-      }
+      } else if (Q.type === 'mc') await penalty(Q);
     }
     if (sc.hp <= 0) {
       bRec.cleared = true; bRec.at = today(); if (!missed) bRec.nomiss = true; save();
@@ -8693,16 +8824,17 @@ function updateCourseBtn() {
   b.textContent = `表示：${info.name}（切替）`;
   b.setAttribute('aria-label', `現在 ${info.name}．タップしてページを切り替える`);
 }
+let HUB_FOCUS = null;
 function buildFacCard(f, { open, done, tagCourse, review = false }) {
   const isOpen = !open || open.includes(f.id);
   const need = !review && f.need && !(open && open.includes(f.id)) ? f.need.filter(n => !done(n)) : [];
   const locked = f.soon || !isOpen || need.length > 0;
   const st = f.soon ? '準備中' : !isOpen ? '今回の授業では使いません' : need.length ? '先に必要な訓練：' + need.map(n => FAC.find(x => x.id === n).name).join('，') : review ? (done(f.id) ? '復習用（修了済み）' : '復習用（いつでも開ける）') : done(f.id) ? '修了済み' : '未修了';
   const btnTxt = review ? (done(f.id) ? 'もう一度復習する' : '復習をはじめる') : (done(f.id) ? 'もう一度やる' : '訓練をはじめる');
-  const card = document.createElement('div'); card.className = 'card' + (locked ? ' lock' : '');
+  const card = document.createElement('div'); card.className = 'card' + (locked ? ' lock' : ''); card.dataset.fid = (review ? 'r:' : '') + f.id;
   card.innerHTML = `<div class="hd"></div><div class="tags">${tagRow(f.tg, tagCourse)}</div><p>${f.desc}</p><div class="st">${st}</div>${locked ? '' : `<button class="go">${btnTxt}</button>`}`;
   const hd = card.querySelector('.hd'); hd.appendChild(iconCanvas(f.icon)); hd.insertAdjacentHTML('beforeend', `<h4>${f.name}</h4>`);
-  if (!locked) card.querySelector('button').onclick = () => { SFX.tap(); audioInit(); typeof storyGate === 'function' ? storyGate(f) : f.run(); };
+  if (!locked) card.querySelector('button').onclick = () => { SFX.tap(); audioInit(); HUB_FOCUS = card.dataset.fid; typeof storyGate === 'function' ? storyGate(f) : f.run(); };
   return card;
 }
 function buildShipCard(s, tagCourse) {
@@ -8793,7 +8925,8 @@ function showHub() {
   if (typeof metaHubBar === 'function') { try { metaHubBar($('#pbar')); } catch (e) { console.error(e); } }
   if (typeof bindStoryButtons === 'function') bindStoryButtons(app);
   mount(hubScene());
-  window.scrollTo(0, 0);
+  const fc = HUB_FOCUS && app.querySelector(`.card[data-fid="${HUB_FOCUS}"]`); HUB_FOCUS = null;
+  if (fc) fc.scrollIntoView({ block: 'center' }); else window.scrollTo(0, 0);
   if (typeof metaCheckPromotion === 'function') setTimeout(metaCheckPromotion, 400);
 }
 
