@@ -260,6 +260,58 @@ textarea{font:14px/1.4 ui-monospace,monospace;width:100%;min-height:90px;color:v
 .colrow .items{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
 .colrow .it{font-size:12px;padding:6px 2px}
 .colrow .it .iic{width:48px;height:48px}
+/* 入試チャレンジ室 */
+.exsec{margin-top:28px;padding:14px;background:#120f2e;border:3px solid #6b5520;box-shadow:0 0 0 3px var(--sh)}
+.hub h3.exh{color:#ffd166;margin-top:4px}
+.exlv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.exb{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:6px 8px;min-height:72px;font-size:14px;gap:1px;line-height:1.35}
+.card .exb{width:auto}
+.exb b{font-weight:400;color:#ffd166;font-size:15px}
+.exb small{font-size:12px;color:var(--mut)}
+.exb.done{border-color:var(--ac);background:#173a33}
+.exb:disabled{opacity:.5}
+.exlink{margin-top:10px;line-height:1.7}
+.exlink a{color:var(--cy)}
+.ro .exsetup{flex-basis:100%;line-height:1.6;font-size:15px}
+.q .exsetup{display:block;font-size:14px;color:var(--mut);margin-bottom:6px;line-height:1.6}
+.card .hardb{margin-top:2px;background:#4a1f33;border-color:#ff7a7a;color:#ffd8d8}
+/* 今週の任務 */
+.weekp{padding:12px;margin:12px 0 0}
+.wkh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.wkh b{font-weight:400;font-size:19px;color:#ffd166}
+.weekp ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.weekp li{display:flex;gap:8px;align-items:center;padding:6px 10px;background:#0e0b24;border:2px solid var(--ln);font-size:15px}
+.weekp li span:nth-child(2){flex:1}
+.weekp li.ok{border-color:var(--ac);color:var(--ac)}
+.wk{width:1em;text-align:center}
+.wkn{color:var(--mut);font-size:14px;white-space:nowrap}
+.wkall{color:#ffd166;margin:6px 0 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:#2a2459;border:3px solid #ffd166;color:#fff3c4;padding:10px 16px;box-shadow:0 0 0 3px var(--sh);max-width:90vw;transition:opacity .5s}
+.toast.out{opacity:0}
+/* 家具・ソラとの会話 */
+.furn{display:flex;flex-direction:column;gap:8px}
+.fi{display:flex;gap:10px;align-items:flex-start;padding:8px;background:#0e0b24;border:2px solid var(--ln)}
+.fi.on{border-color:var(--ac)}
+.ficon{width:120px;height:75px;flex:none}
+.fb2{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fb2 b{font-weight:400;font-size:16px}
+.fb2 .sm.on{border-color:var(--ac);background:#173a33}
+.newb{font-size:12px;color:#14112e;background:#ffd166;padding:0 4px}
+@media (max-width:600px){.fi{flex-direction:column}}
+/* 先生用の集計ページ */
+.teacher{max-width:1100px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.teacher h2{font-size:30px;color:var(--ac)}
+.teacher .panel{padding:14px;display:flex;flex-direction:column;gap:8px}
+.teacher h4{font-weight:400;font-size:20px;color:var(--ac);margin:0}
+.teacher select,.teacher input[type=file]{font:inherit;color:var(--ink);background:#0e0b24;border:2px solid var(--ln);padding:6px}
+.tnote b{font-weight:400;color:#ffd166}
+.tscroll{overflow-x:auto}
+.ttab{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+.ttab th,.ttab td{border:1px solid var(--ln);padding:6px 8px;text-align:left;vertical-align:top}
+.ttab th{color:var(--mut);font-weight:400;background:#0e0b24;position:sticky;top:0}
+.ttab tr:nth-child(even) td{background:#18153a}
+.tbar{display:inline-block;width:60px;height:8px;background:#0e0b24;border:1px solid var(--ln);vertical-align:middle;margin-left:4px}
+.tbar i{display:block;height:100%;background:var(--ac)}
 
 </style>
 </head>
@@ -973,6 +1025,7 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function talk(lines) {
   return new Promise(res => {
     const dlg = $('#dlg'), ctrl = $('#ctrl'); if (!dlg) return;
+    if (!lines || !lines.length) { res(); return; }
     ctrl.innerHTML = '<button class="next" id="nx">▶ つぎへ</button>';
     let i = 0, timer = null, full = '';
     const el = $('#dtx');
@@ -1024,6 +1077,7 @@ function choose({ q, opts, mode, aid, keep }) {
       const i = +b.dataset.i, o = opts[i];
       SFX.tap(); bs.forEach(x => x.disabled = true); b.classList.add('sel'); const sb0 = $('#scanB'); if (sb0) sb0.remove();
       if (typeof metaChoice === 'function') { try { metaChoice(opts, i); } catch (e) { console.error(e); } }
+      if (typeof weekEvent === 'function') weekEvent(mode === 'predict' ? 'predict' : o.ok ? 'quiz' : '');
       if (mode === 'predict') { setTimeout(() => res({ i, ok: !!o.ok, opt: o }), 250); return; }
       bs.forEach(x => { const j = +x.dataset.i; if (opts[j].ok) x.classList.add('right'); else if (j === i) x.classList.add('wrong'); });
       o.ok ? SFX.ok() : (SFX.ng(), noteMis(o.mis));
@@ -1246,6 +1300,7 @@ async function mission(tok, sid, M) {
     if (r.run) { $('#ctrl').innerHTML = `<p class="q">入力した値：${v} ${M.unit}　装置を動かしています……</p>`; await r.run(); guard(tok); }
     if (r.ok) {
       SFX.ok(); Rr.missions[M.id] = { ok: true, tries, hint: HELP_USED > 0 };
+      if (typeof weekEvent === 'function') { weekEvent('mission'); if (tries === 1) weekEvent('first'); }
       if ((M.diag || []).some(d => d.sora) && S.sora) S.sora[sid + ':' + M.id] = 1;
       if (typeof metaCalcFixed === 'function') metaCalcFixed([...hit]);
       save(); await talk([['nova', r.msg]]); guard(tok); return;
@@ -1264,6 +1319,7 @@ async function mission(tok, sid, M) {
 
 function clearPanel(title, lines, extra = '') {
   SFX.clear();
+  if (/修了$/.test(title) && typeof weekEvent === 'function') { weekEvent('clear'); save(); }
   const gain = typeof metaGainHTML === 'function' ? metaGainHTML() : '';
   $('#ctrl').innerHTML = `<div class="panel clear"><h3>${title}</h3>${lines.map(l => `<p>${l}</p>`).join('')}${gain}${extra}<div class="row"><button class="go" id="toHub">${hubLabel()}</button><button id="toRec">訓練記録を見る</button></div></div>`;
   $('#toHub').onclick = () => { SFX.tap(); showHub(); };
@@ -7478,7 +7534,7 @@ function gear(ri = rankIdx()) { return { hearts: 3 + (ri >= 2 ? 1 : 0) + (ri >= 
 const chips = () => Math.max(0, Math.floor(xpTotal() / 10) - (S.spent || 0));
 // 金カプセル：修了試験の初合格・昇進・アイテムの種類をそろえたときに1つずつもらえる（記録から計算し直せる）
 function bossesCleared() { return typeof BOSS_META === 'object' ? Object.keys(BOSS_META).filter(id => id === 'boss' ? !!(S.boss && S.boss.cleared) : !!(S.stages[id] && S.stages[id].cleared)).length : 0; }
-function goldEarned() { return bossesCleared() + rankIdx() + (typeof catsFull === 'function' ? catsFull().length : 0); }
+function goldEarned() { return bossesCleared() + rankIdx() + (typeof catsFull === 'function' ? catsFull().length : 0) + (typeof extraGold === 'function' ? extraGold() : 0); }
 const goldLeft = () => Math.max(0, goldEarned() - (S.goldUsed || 0));
 const isBossId = id => id === 'boss' || (typeof BOSS_META === 'object' && !!BOSS_META[id]);
 
@@ -7495,6 +7551,13 @@ function metaSync() {
   for (const [sid, r] of Object.entries(S.stages || {})) {
     if (!r || typeof r !== 'object') continue;
     if (isBossId(sid)) { if (r.cleared) award('boss:' + sid, XP_RULE.boss); if (r.nomiss) award('boss:' + sid + ':nomiss', XP_RULE.nomiss); continue; }
+    // 入試チャレンジ（ex_<分野>_<段階>）：修了で 40 + 30 × 段階，1回目・ヒントなしで正解した小問に +10
+    const exm = /^ex_\w+_(\d)$/.exec(sid);
+    if (exm) {
+      if (r.cleared) award(sid + ':clear', 40 + 30 * +exm[1]);
+      for (const [mid, m] of Object.entries(r.missions || {})) if (m && m.ok && m.tries === 1 && m.hint === false) award(`${sid}:${mid}:first`, 10);
+      continue;
+    }
     if (r.cleared) award(sid + ':clear', XP_RULE.clear);
     if (r.predict === true) award(sid + ':predict', XP_RULE.predict);
     if (r.twist === true) award(sid + ':twist', XP_RULE.twist);
@@ -7509,6 +7572,7 @@ function metaSync() {
   if (S.boss && S.boss.cleared) award('boss:boss', XP_RULE.boss);
   if (S.boss && S.boss.nomiss) award('boss:boss:nomiss', XP_RULE.nomiss);
   for (const k of Object.keys(S.bugs)) award('bug:' + k, XP_RULE.bug);
+  if (typeof extrasSync === 'function') extrasSync();
   if (rankIdx() >= RANKS.length - 1 && !S.inv.head_captain) S.inv.head_captain = 1;
 }
 // ステージを始めたときの値（終わったときに増えた分を表示する）
@@ -7725,7 +7789,13 @@ const TITLES = [
   { id: 'catfull', name: 'そろえ上手', desc: '1つの種類（スーツ・頭など）のアイテムをすべてそろえる', test: s => s.catfull >= 1 },
   { id: 'itemsall', name: '補給所のコンプリート', desc: '補給カプセルのアイテムをすべて集める', test: s => s.itemsall },
   { id: 'kai1', name: '改造職人', desc: 'アイテムを1つ「改」にする', test: s => s.kai >= 1 },
-  { id: 'captain', name: 'アストラ号の艦長', desc: '階級が艦長になる', test: s => s.rank >= RANKS.length - 1 }
+  { id: 'captain', name: 'アストラ号の艦長', desc: '階級が艦長になる', test: s => s.rank >= RANKS.length - 1 },
+  { id: 'exam1', name: 'はじめての入試', desc: '入試チャレンジ室の段階を1つクリアする', test: s => s.exam >= 1 },
+  { id: 'exam4', name: '入試の挑戦者', desc: '入試チャレンジ室のどれかの分野で，段階4までクリアする', test: s => s.exam4 >= 1 },
+  { id: 'hard1', name: '歴戦の技師', desc: '修了試験のハードモードに合格する', test: s => s.hard >= 1 },
+  { id: 'week1', name: '任務の達人', desc: '今週の任務を3つすべて終える', test: s => s.weekAll >= 1 },
+  { id: 'furn3', name: 'インテリア係', desc: 'マイルームに家具を3つ置く', test: s => s.furn >= 3 },
+  { id: 'talkall', name: 'ソラの話し相手', desc: 'ソラとの会話をすべて見る', test: s => s.talkAll }
 ];
 const TITLE_MAP = Object.fromEntries(TITLES.map(t => [t.id, t]));
 function metaStats() {
@@ -7745,6 +7815,12 @@ function metaStats() {
   s.items = ITEMS.filter(i => !i.base && (S.inv[i.id] || 0) > 0).length; s.kai = Object.keys(S.kai || {}).length;
   s.sr = GACHA.filter(i => i.rar === 'SR' && (S.inv[i.id] || 0) > 0).length; s.catfull = catsFull().length; s.itemsall = GACHA.every(i => (S.inv[i.id] || 0) > 0);
   s.daily = (S.daily && S.daily.days) || 0; s.rank = rankIdx(); s.ending = !!(S.story && S.story.seen && S.story.seen.ending);
+  s.exam = Object.keys(S.stages || {}).filter(k => /^ex_/.test(k) && S.stages[k].cleared).length;
+  s.exam4 = typeof examLaddersDone === 'function' ? examLaddersDone() : 0;
+  s.hard = Object.values(S.hard || {}).filter(h => h && h.cleared).length;
+  s.weekAll = Object.keys(S.xp || {}).filter(k => /^week:\d+:all$/.test(k)).length;
+  s.furn = S.furn && S.furn.place ? Object.values(S.furn.place).filter(Boolean).length : 0;
+  s.talkAll = typeof SORA_TALKS === 'object' && SORA_TALKS.every(t => S.soraTalk && S.soraTalk[t.id]);
   return s;
 }
 function earnedTitles() { const s = metaStats(); return TITLES.filter(t => t.test(s)).map(t => t.id); }
@@ -7816,7 +7892,7 @@ function metaHubBar(el) {
       <div class="xpbar" role="img" aria-label="次の階級まで ${b.pct}%"><i style="width:${b.pct}%"></i></div>
       <div class="pnums">経験値 ${b.x}${b.nx ? `（次の「${b.nx.name}」まで ${b.nx.xp - b.x}）` : '（最高の階級）'}　チップ ${chips()}　かけら ${S.frag || 0}${goldLeft() ? `　<b class="gold">金カプセル ${goldLeft()}</b>` : ''}</div>
     </div>
-    <div class="pbtn"><button class="sm" id="toRoom">マイルーム</button><button class="sm${goldLeft() && !LESSON_MODE ? ' hot' : ''}" id="toCap">補給所${goldLeft() && !LESSON_MODE ? '（金カプセルあり）' : ''}</button><button class="sm" id="toZk">物理バグ図鑑</button><button class="sm${dailyDone ? '' : ' hot'}" id="toDaily">毎日の点検${dailyDone ? '（済）' : ''}</button></div>`;
+    <div class="pbtn"><button class="sm${typeof talkNew === 'function' && talkNew() ? ' hot' : ''}" id="toRoom">マイルーム${typeof talkNew === 'function' && talkNew() ? '（ソラの話あり）' : ''}</button><button class="sm${goldLeft() && !LESSON_MODE ? ' hot' : ''}" id="toCap">補給所${goldLeft() && !LESSON_MODE ? '（金カプセルあり）' : ''}</button><button class="sm" id="toZk">物理バグ図鑑</button><button class="sm${dailyDone ? '' : ' hot'}" id="toDaily">毎日の点検${dailyDone ? '（済）' : ''}</button></div>`;
   drawAvatarSmall(el.querySelector('canvas'));
   $('#toRoom').onclick = () => { SFX.tap(); showRoom(); };
   $('#toCap').onclick = () => { SFX.tap(); showDepot(); };
@@ -7849,6 +7925,7 @@ function roomScene() {
       if (ri >= RANKS.length - 1) { R(ctx, '#ffd166', 256, 56, 16, 6); R(ctx, '#ff4d5e', 262, 57, 4, 4); }
       // 床
       R(ctx, '#272347', 0, 142, W, 38); R(ctx, '#3b3566', 0, 142, W, 2); for (let x = 0; x < W; x += 24) R(ctx, '#2f2a58', x, 144, 1, 36);
+      if (typeof drawRoomFurn === 'function') drawRoomFurn(ctx, t);
       R(ctx, '#0a082066', 120, 140, 72, 4);
       drawAvatar(ctx, 124, 58, 4, S.look, t);
       drawPet(ctx, S.look.pet, 204, 100, 3, t);
@@ -7863,7 +7940,7 @@ function metaPageDOM(title, body, kick = 'あなたの部屋') {
   $('#back').onclick = () => { SFX.tap(); activeCourse() ? showHub() : showCourseSelect(); };
   window.scrollTo(0, 0);
 }
-function showRoom(cat = 'suit') {
+function showRoom(cat = 'suit', focus = null) {
   newFlow(); metaFix();
   const b = rankBar(), g = gear(b.ri);
   const tabs = CATS.map(([k, n]) => `<button class="sm tab${k === cat ? ' on' : ''}" data-cat="${k}">${n}</button>`).join('');
@@ -7879,8 +7956,12 @@ function showRoom(cat = 'suit') {
     <div class="panel mp"><h4>着せ替え</h4>${LESSON_MODE ? `<p class="note">${LESSON_MSG}</p>` : ''}
       <div class="tabs">${tabs}</div><div class="items" id="items"></div></div>
     <div class="panel mp"><h4>称号</h4><p class="note">手に入れた称号を1つ選んで付けられる．</p><div class="titles" id="titles"></div></div>
+    ${typeof talkPanelHTML === 'function' ? talkPanelHTML() : ''}
+    ${typeof furnPanelHTML === 'function' ? furnPanelHTML() : ''}
     ${typeof storyLogPanel === 'function' ? storyLogPanel() : ''}`);
   if (typeof bindStoryButtons === 'function') bindStoryButtons($('#mr'));
+  if (typeof talkBind === 'function') talkBind($('#mr'));
+  if (typeof furnBind === 'function') furnBind(cat);
   mount(roomScene());
   document.querySelectorAll('.tab').forEach(t => t.onclick = () => { SFX.tap(); showRoom(t.dataset.cat); });
   const box = $('#items');
@@ -7902,6 +7983,7 @@ function showRoom(cat = 'suit') {
     if (has) btn.onclick = () => { SFX.tap(); S.title = on ? '' : tt.id; save(); showRoom(cat); };
     tb.appendChild(btn);
   });
+  const fe = focus && $('#' + focus); if (fe) fe.closest('.panel').scrollIntoView({ block: 'start' });
 }
 
 /* ===================== 画面：補給所（カプセル・コレクション・交換所・改造） ===================== */
@@ -8184,6 +8266,7 @@ async function runDaily() {
       S.daily.best = Math.max(S.daily.best || 0, S.daily.streak);
       S.daily.days = (S.daily.days || 0) + 1; S.daily.last = today();
       award('daily:' + today(), XP_RULE.daily);
+      if (typeof weekEvent === 'function') weekEvent('daily');
     }
     save();
     await talk([['nova', right === qs.length ? '全問正解だ．よく覚えている．' : 'おつかれさま．△の問題は，もう一度訓練で確かめておこう．']]); guard(tok);
@@ -8673,6 +8756,851 @@ function endingReady(c) {
 <script>
 'use strict';
 
+/* ===================== 入試チャレンジ室（段階1〜4の大問．すべてオリジナル問題） =====================
+   方針（HANDOFF.md 1節）：
+   - 本物の入試問題は書き写さない（著作権は各大学などにある）．形式と難しさをまねたオリジナル問題にする．
+   - 本物の過去問は，公式のページへのリンクで案内する．
+   - 段階1・2は物理基礎の範囲，段階3・4は物理の範囲．物理基礎のページでは段階1・2だけを出す．
+   - 小問の形は修了試験（BOSS_Q）と同じ（type: 'num' / 'mc'）．ハードモードでも使う． */
+
+Object.assign(MIS, {
+  vt_down_positive: '下向きに動いているときも速度は正だと思う',
+  eff_waste_ratio: '熱効率は捨てた熱の割合だと思う',
+  pipe_all_harmonics: '閉管でも整数倍の振動数で共鳴すると思う',
+  pipe_even: '閉管は偶数倍の振動数で共鳴すると思う',
+  loss_v2: '送電電圧が高いほど送電線の損失が大きいと思う',
+  loss_linear: '送電線の損失は電流に比例すると思う',
+  radiation_order_rev: '透過力の順番を逆に覚えている',
+  radioactivity_contagious: '放射線を浴びた物が放射線を出すようになると思う',
+  sv_bq_swap: 'Bq と Sv の意味を取り違えている'
+});
+
+const EXAM_LV = {
+  1: { name: '教科書の確認', short: '教科書', desc: '教科書の例題レベル．基本の式を正しく使えるか確かめる．', range: 'kiso' },
+  2: { name: '共通テスト型', short: '共通テスト型', desc: '大学入学共通テスト（物理基礎）の形式をまねた問題．考え方を選ぶ問題も出る．', range: 'kiso' },
+  3: { name: '二次試験（標準）', short: '二次・標準', desc: '国公立大学の二次試験などの標準レベル（物理の範囲）．小問を順に解いていく．', range: 'butsuri' },
+  4: { name: '二次試験（発展）', short: '二次・発展', desc: '二次試験の発展レベル（物理の範囲）．前の小問の結果を使って先へ進む．', range: 'butsuri' }
+};
+const EXAM_LINKS = [
+  { name: '大学入試センター（大学入学共通テストの公式サイト）', url: 'https://www.dnc.ac.jp/' }
+];
+
+const EXAM = [
+  { key: 'mech', field: '力学', name: '力学', icon: 'proj', lv: [
+    { lv: 1, title: '等加速度直線運動', setup: 'まっすぐなレールの上で，静止していた質量 2.0 kg の台車が一定の加速度で動き出し，4.0 s 後に速さが 6.0 m/s になった．', qs: [
+      { id: 'q1', type: 'num', q: '(1) 台車の加速度の大きさは何 m/s²？', unit: 'm/s²', ans: 1.5, tol: 0.05, hints: ['加速度は「速さの変化 ÷ かかった時間」．', 'a = (6.0 − 0) ÷ 4.0'], sol: 'a = (6.0 − 0) ÷ 4.0 = 1.5 m/s²．', diag: [{ v: 24, calc: 'mvt', msg: '速さと時間をかけていないかな．加速度は速さの変化を時間で割る．' }, { v: 0.67, calc: 'inverse', msg: '4.0 ÷ 6.0 になっている．逆だ．' }] },
+      { id: 'q2', type: 'num', q: '(2) 動き出してから 4.0 s 間に進んだ距離は何 m？', unit: 'm', ans: 12, tol: 0.3, hints: ['v-t グラフの下の面積が進んだ距離．', 'x = ½at² に a = 1.5，t = 4.0 を入れよう．'], sol: 'x = ½ × 1.5 × 4.0² = 12 m（v-t グラフの三角形の面積 ½ × 4.0 × 6.0 と同じ）．', diag: [{ v: 24, calc: 'half', msg: '½ を忘れていないかな．速さは 0 から 6.0 m/s へ増えていくので，ずっと 6.0 m/s で進んだわけではない．' }] },
+      { id: 'q3', type: 'num', q: '(3) 台車にはたらく力（合力）の大きさは何 N？', unit: 'N', ans: 3.0, tol: 0.08, hints: ['運動方程式 ma = F．', 'm = 2.0 kg，a は (1) の答え．'], sol: 'F = ma = 2.0 × 1.5 = 3.0 N．', diag: [{ v: 12, calc: 'momentum', msg: '12 は質量 × 速さ（運動量）だ．力は質量 × 加速度で求める．' }, { v: 19.6, calc: 'weight', msg: '19.6 N は台車の重力 mg だ．水平方向の運動なので，ここでは使わない．' }] }
+    ] },
+    { lv: 2, title: '鉛直投げ上げ', setup: '地面から小球を鉛直上向きに速さ 14 m/s で投げ上げた．重力加速度の大きさを 9.8 m/s² とし，空気抵抗は考えない．', qs: [
+      { id: 'q1', type: 'num', q: '(1) 小球が達する最高点の地面からの高さは何 m？', unit: 'm', ans: 10, tol: 0.25, hints: ['最高点では速さが 0 になる．', 'v² − v₀² = −2gh，または力学的エネルギー保存 ½mv₀² = mgh．'], sol: '0 − 14² = −2 × 9.8 × h より h = 196 ÷ 19.6 = 10 m．', diag: [{ v: 20, calc: 'half', msg: '2 で割るのを忘れていないかな．h = v₀² ÷ (2g)．' }, { v: 1.43, calc: 'other', msg: '1.43 は最高点までの時間（秒）だ．高さを求めよう．' }] },
+      { id: 'q2', type: 'mc', q: '(2) 上向きを正とする．投げてから地面に戻るまでの速度 v と時間 t の関係（v-t グラフ）として正しいものは？', opts: [
+        { t: 'v = 14 m/s から傾き −9.8 m/s² の直線で減り続け，t ≒ 1.4 s で v = 0 を通って負になる', ok: true, why: '正しい．はたらく力は重力だけなので，加速度はずっと −9.8 m/s²（一定）だ．最高点でも加速度は変わらない．' },
+        { t: 'v = 14 m/s から減って t ≒ 1.4 s で v = 0 になり，そこで折れ曲がって v が正のまま増えていく', mis: 'vt_down_positive', why: '上向きを正とすると，下向きに動くときの v は負になる．また，加速度は一定なのでグラフは折れ曲がらない．' },
+        { t: 'v = 14 m/s から減って t ≒ 1.4 s で v = 0 になり，最高点では加速度も 0 になって少しの間止まる', mis: 'rest_no_force', why: '最高点で止まるのは一瞬だけだ．重力ははたらき続けるので，加速度は −9.8 m/s² のまま．' }] },
+      { id: 'q3', type: 'num', q: '(3) 高さ 5.0 m の点を上向きに通過するときの速さは何 m/s？', unit: 'm/s', ans: 9.9, tol: 0.2, hints: ['力学的エネルギー保存：½mv₀² = ½mv² + mgh．', 'v² = 14² − 2 × 9.8 × 5.0 を計算して，平方根をとる．'], sol: 'v² = 196 − 98 = 98 より v = √98 ≒ 9.9 m/s．', diag: [{ v: 98, calc: 'sqrt', msg: '98 は v² の値だ．平方根をとろう．' }, { v: 7, calc: 'other', msg: '速さは高さに比例して減るわけではない．エネルギーの式で考えよう．' }] }
+    ] },
+    { lv: 3, title: '斜方投射と衝突', setup: '水平な床の上の点から，小球 A（質量 m）を速さ 20 m/s，水平から 30° 上向きに投げた．重力加速度の大きさを 9.8 m/s² とし，空気抵抗は考えない．√3 ≒ 1.73 とする．', qs: [
+      { id: 'q1', type: 'num', q: '(1) 最高点の床からの高さは何 m？', unit: 'm', ans: 5.1, tol: 0.12, hints: ['鉛直方向だけを見ると，初速度 20 sin30° の鉛直投げ上げ．', 'h = (20 sin30°)² ÷ (2g)'], sol: '鉛直方向の初速度は 20 × ½ = 10 m/s．h = 10² ÷ (2 × 9.8) ≒ 5.1 m．', diag: [{ v: 20.4, calc: 'other', msg: '初速度 20 m/s をそのまま鉛直方向に使っていないかな．鉛直成分は 20 sin30° = 10 m/s．' }, { v: 15.3, calc: 'other', msg: '20 cos30° を鉛直成分に使っていないかな．30° は水平からの角度だ．' }] },
+      { id: 'q2', type: 'num', q: '(2) 最高点で何にも当たらなかったとすると，投げてから床に落ちるまでの水平到達距離は何 m？', unit: 'm', ans: 35.3, tol: 0.8, hints: ['水平方向は等速直線運動．水平の速さは 20 cos30°．', '空中にいる時間は，最高点までの時間の2倍．'], sol: '水平の速さ 20 × √3/2 ≒ 17.3 m/s，空中にいる時間 2 × 10 ÷ 9.8 ≒ 2.04 s．x ≒ 17.3 × 2.04 ≒ 35 m．', diag: [{ v: 17.7, calc: 'half', msg: '最高点までの時間だけで計算していないかな．空中にいる時間は，その2倍だ．' }, { v: 40.8, calc: 'other', msg: '水平の速さに 20 m/s をそのまま使っていないかな．水平成分は 20 cos30°．' }] },
+      { id: 'q3', type: 'num', q: '(3) 実際には，A は最高点で，そこに静止していた同じ質量の小球 B に衝突し，一体となった．衝突直後の速さは何 m/s？', unit: 'm/s', ans: 8.65, tol: 0.2, hints: ['最高点では，A の速度は水平成分だけ（20 cos30°）．', '運動量保存：m × 17.3 = 2m × V'], sol: '最高点での A の速さは 20 × √3/2 ≒ 17.3 m/s．m × 17.3 = 2m × V より V ≒ 8.7 m/s．', diag: [{ v: 10, calc: 'other', msg: '20 m/s を2で割っていないかな．最高点での速さは水平成分 20 cos30° だけだ．' }, { v: 17.3, calc: 'other', msg: '一体となると質量が 2m になる．運動量保存で速さを求めよう．' }, { v: 12.2, calc: 'other', msg: '運動エネルギーが保存すると考えていないかな．一体となる衝突では，保存するのは運動量だ．' }] }
+    ] },
+    { lv: 4, title: 'ばねと衝突', setup: 'なめらかな水平面上で，ばね定数 50 N/m のばねの左端を壁に固定し，右端に質量 2.0 kg の物体 A をつけて静止させた．右から質量 0.50 kg の物体 B が速さ 5.0 m/s で A に向かって進み，衝突して A と一体になった．ばねの質量は考えない．', qs: [
+      { id: 'q1', type: 'num', q: '(1) 衝突直後の A と B の速さは何 m/s？', unit: 'm/s', ans: 1.0, tol: 0.03, hints: ['衝突は一瞬なので，ばねの力は考えず運動量保存を使う．', '0.50 × 5.0 = (0.50 + 2.0) × V'], sol: '0.50 × 5.0 = 2.5 × V より V = 1.0 m/s．', diag: [{ v: 1.25, calc: 'other', msg: 'A の質量 2.0 kg だけで割っていないかな．一体となった質量は 2.5 kg だ．' }, { v: 2.24, calc: 'other', msg: '運動エネルギーが保存すると考えていないかな．一体となる衝突では，運動エネルギーは保存しない．' }] },
+      { id: 'q2', type: 'num', q: '(2) 衝突で失われた力学的エネルギーは何 J？', unit: 'J', ans: 5.0, tol: 0.1, hints: ['衝突の前後の運動エネルギーを比べる．', '前：½ × 0.50 × 5.0²，後：½ × 2.5 × 1.0²'], sol: '前 6.25 J，後 1.25 J なので，5.0 J が失われた（熱や音などになる）．', diag: [{ v: 6.25, calc: 'other', msg: '6.25 J は衝突前の運動エネルギーだ．衝突後の運動エネルギーとの差を求めよう．' }, { v: 1.25, calc: 'other', msg: '1.25 J は衝突後の運動エネルギーだ．失われた分は，前との差になる．' }] },
+      { id: 'q3', type: 'num', q: '(3) その後，ばねは最大で何 m 縮む？', unit: 'm', ans: 0.224, tol: 0.006, hints: ['衝突後は力学的エネルギーが保存する（ばねの弾性エネルギー ½kx²）．', '½ × 2.5 × 1.0² = ½ × 50 × x²'], sol: '½ × 2.5 × 1.0² = ½ × 50 × x² より x² = 0.050，x ≒ 0.22 m．', diag: [{ v: 0.05, calc: 'sqrt', msg: '0.050 は x² の値だ．平方根をとろう．' }, { v: 0.5, calc: 'other', msg: '衝突前の B の運動エネルギー（6.25 J）をすべて使っていないかな．衝突で失われた分があるので，衝突直後の運動エネルギーを使う．' }] }
+    ] }
+  ] },
+  { key: 'heat', field: '熱', name: '熱', icon: 'temp', lv: [
+    { lv: 1, title: '熱量と比熱', setup: '水 300 g を，ヒーターで 20 °C から 50 °C まで温める．水の比熱を 4.2 J/(g·K) とし，熱はすべて水に伝わるものとする．', qs: [
+      { id: 'q1', type: 'num', q: '(1) 水に加える熱量は何 J？', unit: 'J', ans: 37800, tol: 600, hints: ['Q = mcΔT．', 'ΔT は温度の変化（50 − 20）．'], sol: 'Q = 300 × 4.2 × 30 = 37800 J（3.8 × 10⁴ J）．', diag: [{ v: 63000, calc: 'dT_final', msg: 'ΔT に 50 °C を使っていないかな．温度の変化は 50 − 20 = 30 K だ．' }, { v: 25200, calc: 'dT_final', msg: 'ΔT に 20 °C を使っていないかな．温度の変化は 30 K だ．' }] },
+      { id: 'q2', type: 'num', q: '(2) この水の熱容量は何 J/K？', unit: 'J/K', ans: 1260, tol: 25, hints: ['熱容量 C = mc（全体の温度を 1 K 上げるのに必要な熱量）．'], sol: 'C = 300 × 4.2 = 1260 J/K．', diag: [{ v: 4.2, calc: 'other', msg: '4.2 は比熱（1 g あたり）だ．熱容量は水全体の値なので，質量をかける．' }] },
+      { id: 'q3', type: 'num', q: '(3) 消費電力 500 W のヒーターを使うと，何 s かかる？', unit: 's', ans: 75.6, tol: 1.5, hints: ['500 W は 1 s あたり 500 J．', '時間 = 熱量 ÷ 電力'], sol: 't = 37800 ÷ 500 ≒ 76 s．', diag: [{ v: 126, calc: 'dT_final', msg: 'ΔT に 50 °C を使った熱量で計算していないかな．' }] }
+    ] },
+    { lv: 2, title: '熱量の保存と熱効率', setup: '80 °C の金属球（200 g）を，断熱容器に入った 20 °C の水 100 g に入れた．しばらくすると，全体が 30 °C になった．水の比熱を 4.2 J/(g·K) とし，容器と外との熱のやりとりはないものとする．', qs: [
+      { id: 'q1', type: 'num', q: '(1) 水が得た熱量は何 J？', unit: 'J', ans: 4200, tol: 80, hints: ['Q = mcΔT（水の ΔT は 30 − 20）．'], sol: 'Q = 100 × 4.2 × 10 = 4200 J．', diag: [{ v: 12600, calc: 'dT_final', msg: 'ΔT に 30 °C を使っていないかな．水の温度の変化は 10 K だ．' }] },
+      { id: 'q2', type: 'num', q: '(2) 金属の比熱は何 J/(g·K)？', unit: 'J/(g·K)', ans: 0.42, tol: 0.01, hints: ['金属が失った熱量 = 水が得た熱量．', '金属の温度の変化は 80 − 30 = 50 K．'], sol: '200 × c × 50 = 4200 より c = 0.42 J/(g·K)．', diag: [{ v: 0.35, calc: 'dT_final', msg: '金属の温度の変化を 80 − 20 = 60 K にしていないかな．金属は 80 °C から 30 °C になった．' }, { v: 0.84, calc: 'other', msg: '水の質量 100 g で割っていないかな．金属の質量は 200 g だ．' }] },
+      { indep: true, id: 'q3', type: 'mc', q: '(3) 高温の熱源から 600 J の熱を受け取り，低温の熱源に 450 J の熱を捨てる熱機関がある．熱効率として正しいものは？', opts: [
+        { t: '25 %（取り出した仕事 150 J ÷ 受け取った熱 600 J）', ok: true, why: '正しい．仕事 W = 600 − 450 = 150 J，熱効率 e = W ÷ Q = 150 ÷ 600 = 0.25．' },
+        { t: '75 %（捨てた熱 450 J ÷ 受け取った熱 600 J）', mis: 'eff_waste_ratio', why: '捨てた熱の割合ではなく，仕事として取り出せた割合が熱効率だ．' },
+        { t: '100 %（エネルギーは保存するので，熱はすべて仕事になる）', mis: 'heat_all_work', why: 'エネルギーは保存するが，熱機関は必ず一部の熱を低温部へ捨てる．すべてを仕事にすることはできない．' }] }
+    ] },
+    { lv: 3, title: '定圧変化', setup: '単原子分子理想気体 1.0 mol を，なめらかに動くピストン付きの容器に入れ，圧力を一定に保ったまま，温度を 300 K から 400 K まで上げた．気体定数を 8.3 J/(mol·K) とする．熱力学第一法則は Q = ΔU + W（W：気体がした仕事）とする．', qs: [
+      { id: 'q1', type: 'num', q: '(1) 気体がした仕事 W は何 J？', unit: 'J', ans: 830, tol: 15, hints: ['定圧変化では W = pΔV．', '状態方程式より pΔV = nRΔT．'], sol: 'W = nRΔT = 1.0 × 8.3 × 100 = 830 J．', diag: [{ v: 3320, calc: 'dT_final', msg: 'ΔT に 400 K を使っていないかな．温度の変化は 100 K だ．' }, { v: 1245, calc: 'other', msg: '1245 J は内部エネルギーの増加 (3/2)nRΔT だ．仕事は nRΔT．' }] },
+      { id: 'q2', type: 'num', q: '(2) 内部エネルギーの増加 ΔU は何 J？', unit: 'J', ans: 1245, tol: 25, hints: ['単原子分子理想気体では U = (3/2)nRT．', 'ΔU = (3/2)nRΔT'], sol: 'ΔU = (3/2) × 1.0 × 8.3 × 100 = 1245 J（約 1.2 × 10³ J）．', diag: [{ v: 830, calc: 'other', msg: '830 J は気体がした仕事だ．内部エネルギーの変化は (3/2)nRΔT．' }, { v: 2075, calc: 'other', msg: '2075 J は吸収した熱量 Q だ．' }] },
+      { id: 'q3', type: 'num', q: '(3) 気体が吸収した熱量 Q は何 J？', unit: 'J', ans: 2075, tol: 40, hints: ['Q = ΔU + W．'], sol: 'Q = 1245 + 830 = 2075 J（約 2.1 × 10³ J）．', diag: [{ v: 415, calc: 'other', msg: 'ΔU − W になっていないかな．気体がした仕事 W のぶんも熱として受け取る必要がある．Q = ΔU + W．' }] }
+    ] },
+    { lv: 4, title: '熱サイクルの効率', setup: '単原子分子理想気体を，A（圧力 p₀，体積 V₀）→ B（2p₀，V₀）→ C（2p₀，2V₀）→ D（p₀，2V₀）→ A と，定積・定圧・定積・定圧の変化でもとにもどした．p₀V₀ = 2.0 × 10³ J とする．', qs: [
+      { id: 'q1', type: 'num', q: '(1) 1サイクルで気体が外にした正味の仕事は何 J？', unit: 'J', ans: 2000, tol: 40, hints: ['p-V グラフで，サイクルが囲む面積が正味の仕事．', '長方形の面積：(2p₀ − p₀) × (2V₀ − V₀)'], sol: '正味の仕事 = p₀V₀ = 2.0 × 10³ J．', diag: [{ v: 4000, calc: 'other', msg: '4000 J は B→C で気体がした仕事だけだ．D→A では外から仕事をされている．' }] },
+      { id: 'q2', type: 'num', q: '(2) 1サイクルの間に気体が吸収した熱量の合計（放出した熱は含めない）は何 J？', unit: 'J', ans: 13000, tol: 250, hints: ['熱を吸収するのは A→B（定積で温度が上がる）と B→C（定圧で膨張）．', 'U = (3/2)pV を使うと，ΔU が計算しやすい．'], sol: 'A→B：Q = ΔU = (3/2)(2p₀V₀ − p₀V₀) = 3000 J．B→C：ΔU = (3/2)(4p₀V₀ − 2p₀V₀) = 6000 J，W = 2p₀V₀ = 4000 J なので Q = 10000 J．合計 13000 J（1.3 × 10⁴ J）．', diag: [{ v: 3000, calc: 'other', msg: 'A→B の分だけだ．B→C でも熱を吸収している．' }, { v: 10000, calc: 'other', msg: 'B→C の分だけだ．A→B でも熱を吸収している．' }] },
+      { id: 'q3', type: 'num', q: '(3) この熱機関の熱効率は何 %？', unit: '%', ans: 15.4, tol: 0.5, hints: ['熱効率 = 正味の仕事 ÷ 吸収した熱量．'], sol: 'e = 2000 ÷ 13000 ≒ 0.154 → 約 15 %．', diag: [{ v: 66.7, calc: 'other', msg: '吸収した熱量に A→B の分（3000 J）しか使っていないかな．' }, { v: 20, calc: 'other', msg: '吸収した熱量に B→C の分（10000 J）しか使っていないかな．' }] }
+    ] }
+  ] },
+  { key: 'wave', field: '波', name: '波', icon: 'sound', lv: [
+    { lv: 1, title: '波の基本式', setup: '空気中を，振動数 500 Hz，波長 0.68 m の音が伝わっている．', qs: [
+      { id: 'q1', type: 'num', q: '(1) 音の速さは何 m/s？', unit: 'm/s', ans: 340, tol: 5, hints: ['v = fλ'], sol: 'v = 500 × 0.68 = 340 m/s．', diag: [{ v: 735, calc: 'inverse', msg: '500 ÷ 0.68 になっていないかな．v = fλ はかけ算だ．' }] },
+      { id: 'q2', type: 'num', q: '(2) 同じ空気中を伝わる 850 Hz の音の波長は何 m？', unit: 'm', ans: 0.40, tol: 0.01, hints: ['音の速さは振動数によらない（同じ空気中なら 340 m/s）．', 'λ = v ÷ f'], sol: 'λ = 340 ÷ 850 = 0.40 m．', diag: [{ v: 1.156, calc: 'other', msg: '波長も振動数に比例すると考えていないかな．音の速さが一定なので，振動数が大きいほど波長は短い．' }, { v: 0.68, calc: 'other', msg: '波長は振動数で変わる．λ = v ÷ f で求め直そう．' }] },
+      { id: 'q3', type: 'num', q: '(3) 500 Hz の音の周期は何 ms？（1 ms = 0.001 s）', unit: 'ms', ans: 2.0, tol: 0.05, hints: ['周期 T = 1 ÷ f．', '秒で求めてから ms に直す．'], sol: 'T = 1 ÷ 500 = 0.0020 s = 2.0 ms．', diag: [{ v: 0.002, calc: 'unit_ms', msg: '0.002 は秒の値だ．ms に直すと？' }, { v: 500, calc: 'inverse', msg: '500 は振動数だ．周期はその逆数．' }] }
+    ] },
+    { lv: 2, title: '気柱の共鳴とうなり', setup: '長さ 0.17 m の閉管（一方の端が閉じた管）がある．音の速さを 340 m/s とし，開口端補正は考えない．', qs: [
+      { id: 'q1', type: 'num', q: '(1) この閉管の基本振動の振動数は何 Hz？', unit: 'Hz', ans: 500, tol: 8, hints: ['閉管の基本振動では，管の長さが 1/4 波長．', 'λ = 4 × 0.17，f = v ÷ λ'], sol: 'λ = 4 × 0.17 = 0.68 m，f = 340 ÷ 0.68 = 500 Hz．', diag: [{ v: 1000, calc: 'pipe_end', msg: '管の長さを 1/2 波長としていないかな．それは開管（両端が開いた管）の場合だ．' }, { v: 2000, calc: 'pipe_end', msg: '管の長さを 1 波長としていないかな．閉管の基本振動は 1/4 波長だ．' }] },
+      { id: 'q2', type: 'mc', q: '(2) この閉管が共鳴する振動数の組として正しいものは？', opts: [
+        { t: '500 Hz，1500 Hz，2500 Hz …（基本振動の奇数倍）', ok: true, why: '正しい．閉じた端が節，開いた端が腹になるので，管の長さが 1/4，3/4，5/4 波長…のときに共鳴する．' },
+        { t: '500 Hz，1000 Hz，1500 Hz …（基本振動の整数倍）', mis: 'pipe_all_harmonics', why: '整数倍になるのは開管や弦の場合だ．閉管では偶数倍の振動は起こらない．' },
+        { t: '1000 Hz，2000 Hz，3000 Hz …（基本振動の偶数倍）', mis: 'pipe_even', why: '偶数倍では，閉じた端を節，開いた端を腹にできない．' }] },
+      { indep: true, id: 'q3', type: 'num', q: '(3) 振動数 500 Hz のおんさと 504 Hz のおんさを同時に鳴らした．1 s あたりのうなりの回数は？', unit: '回', ans: 4, tol: 0.1, hints: ['うなりの回数 = 2つの振動数の差．'], sol: '504 − 500 = 4 回．', diag: [{ v: 2, calc: 'half', msg: '差を2で割っていないかな．うなりの回数は振動数の差そのものだ．' }, { v: 1004, calc: 'other', msg: '振動数を足していないかな．うなりは差で決まる．' }] }
+    ] },
+    { lv: 3, title: 'ドップラー効果', setup: '静止した観測者に向かって，振動数 680 Hz の音を出す音源が速さ 20 m/s で近づいてくる．音の速さを 340 m/s とし，風はないものとする．', qs: [
+      { id: 'q1', type: 'num', q: '(1) 観測者が聞く音の振動数は何 Hz？', unit: 'Hz', ans: 722.5, tol: 1.5, hints: ['f′ = (V − u)/(V − v) × f（音源から観測者へ向かう向きを正）．', '観測者は静止（u = 0），音源は観測者に近づく（v = +20）．'], sol: "f′ = 340 ÷ (340 − 20) × 680 = 722.5 Hz．", diag: [{ v: 720, calc: 'source_observer_swap', msg: '観測者が動く場合の式（(V − u)/V）を使っていないかな．動いているのは音源だ．' }, { v: 642.2, calc: 'other', msg: '近づくのに振動数が小さくなっている．符号を確かめよう．' }] },
+      { id: 'q2', type: 'num', q: '(2) 音源の前方（観測者の側）での音の波長は何 m？', unit: 'm', ans: 0.4706, tol: 0.008, hints: ['音源は1周期の間に v ÷ f だけ進むので，前方の波長は縮む．', 'λ′ = (V − v) ÷ f'], sol: 'λ′ = (340 − 20) ÷ 680 ≒ 0.47 m．', diag: [{ v: 0.5, calc: 'other', msg: '0.50 m は音源が静止しているときの波長だ．音源が動くと，前方では波長が短くなる．' }, { v: 0.529, calc: 'other', msg: '(340 + 20) ÷ 680 は後方の波長だ．前方では V − v．' }] },
+      { id: 'q3', type: 'num', q: '(3) 音源が観測者のそばを通り過ぎて遠ざかっていくとき，観測者が聞く振動数は何 Hz？', unit: 'Hz', ans: 642.2, tol: 1.5, hints: ['遠ざかるときは，音源の速度が観測者から離れる向き（v = −20）．'], sol: 'f″ = 340 ÷ (340 + 20) × 680 ≒ 642 Hz．', diag: [{ v: 722.5, calc: 'other', msg: '近づくときと同じ値になっている．遠ざかるときは振動数が小さくなる．' }] }
+    ] },
+    { lv: 4, title: '動く反射板', setup: '静止した音源が振動数 680 Hz の音を出している．音源に向かって，反射板が速さ 10 m/s で近づいてくる．反射板で反射した音を，音源の位置で聞く．音の速さを 340 m/s とする．', qs: [
+      { id: 'q1', type: 'num', q: '(1) 反射板が受け取る音の振動数は何 Hz？', unit: 'Hz', ans: 700, tol: 0.4, hints: ['反射板を「動く観測者」と考える．', '音源から反射板へ向かう向きを正とすると，反射板の速度は u = −10 m/s．'], sol: 'f₁ = (340 + 10) ÷ 340 × 680 = 700 Hz．', diag: [{ v: 660, calc: 'other', msg: '近づく観測者なのに振動数が小さくなっている．符号を確かめよう．' }, { v: 700.6, calc: 'source_observer_swap', msg: '音源が動く式を使っていないかな．ここで動いているのは観測者（反射板）だ．' }] },
+      { id: 'q2', type: 'num', q: '(2) 反射して音源の位置に届く音の振動数は何 Hz？', unit: 'Hz', ans: 721.2, tol: 0.4, hints: ['反射板を「振動数 f₁ の音を出しながら近づく音源」と考える．', 'f₂ = V ÷ (V − 10) × f₁'], sol: 'f₂ = 340 ÷ (340 − 10) × 700 ≒ 721 Hz．', diag: [{ v: 720.6, calc: 'source_observer_swap', msg: '反射板を動く観測者のまま計算していないかな．反射した音では，反射板が「動く音源」になる．' }, { v: 700, calc: 'other', msg: '700 Hz は反射板が受け取る振動数だ．反射するときに，もう一度ドップラー効果が起こる．' }] },
+      { id: 'q3', type: 'num', q: '(3) 音源から直接届く音と反射音を同時に聞くと，1 s あたり何回のうなりが聞こえる？', unit: '回', ans: 41.2, tol: 0.5, hints: ['うなりの回数 = 2つの振動数の差．'], sol: '721.2 − 680 ≒ 41 回．', diag: [{ v: 20, calc: 'other', msg: '反射板が受け取る振動数（700 Hz）との差になっていないかな．聞くのは反射音（約 721 Hz）だ．' }] }
+    ] }
+  ] },
+  { key: 'em', field: '電磁気', name: '電気と磁気', icon: 'ohm', lv: [
+    { lv: 1, title: 'オームの法則と電力', setup: '20 Ω の抵抗に，6.0 V の電圧を加えた．', qs: [
+      { id: 'q1', type: 'num', q: '(1) 流れる電流は何 A？', unit: 'A', ans: 0.30, tol: 0.01, hints: ['V = RI'], sol: 'I = 6.0 ÷ 20 = 0.30 A．', diag: [{ v: 120, calc: 'other', msg: '電圧と抵抗をかけていないかな．I = V ÷ R．' }, { v: 3.33, calc: 'inverse', msg: '20 ÷ 6.0 になっている．I = V ÷ R．' }] },
+      { id: 'q2', type: 'num', q: '(2) 抵抗で消費される電力は何 W？', unit: 'W', ans: 1.8, tol: 0.05, hints: ['P = VI'], sol: 'P = 6.0 × 0.30 = 1.8 W．', diag: [{ v: 120, calc: 'other', msg: '電圧と抵抗をかけていないかな．電力は 電圧 × 電流．' }] },
+      { id: 'q3', type: 'num', q: '(3) 1分間に発生するジュール熱は何 J？', unit: 'J', ans: 108, tol: 2, hints: ['Q = Pt．時間は秒に直す．'], sol: 'Q = 1.8 × 60 = 108 J．', diag: [{ v: 1.8, calc: 'power_time', msg: '1.8 は1秒あたりの値（電力）だ．60 s 分を求めよう．' }] }
+    ] },
+    { lv: 2, title: '直列回路と送電', setup: '10 Ω の抵抗 R₁ と 30 Ω の抵抗 R₂ を直列につなぎ，12 V の電源につないだ．', qs: [
+      { id: 'q1', type: 'num', q: '(1) 回路に流れる電流は何 A？', unit: 'A', ans: 0.30, tol: 0.01, hints: ['直列の合成抵抗は和．'], sol: '合成抵抗 40 Ω，I = 12 ÷ 40 = 0.30 A．', diag: [{ v: 1.6, calc: 'other', msg: '並列の合成抵抗（7.5 Ω）で計算していないかな．2つの抵抗は直列だ．' }, { v: 1.2, calc: 'other', msg: 'R₁ だけで計算していないかな．電流は両方の抵抗を通る．' }] },
+      { id: 'q2', type: 'num', q: '(2) R₂ の両端の電圧は何 V？', unit: 'V', ans: 9.0, tol: 0.2, hints: ['V₂ = R₂ × I'], sol: 'V₂ = 30 × 0.30 = 9.0 V．', diag: [{ v: 12, calc: 'other', msg: '12 V は2つの抵抗の電圧の合計だ．R₂ の分を求めよう．' }, { v: 3, calc: 'other', msg: '3.0 V は R₁ の両端の電圧だ．' }] },
+      { indep: true, id: 'q3', type: 'mc', q: '(3) 発電所から同じ電力を送るとき，送電電圧を2倍にすると，送電線で失われる電力はどうなる？', opts: [
+        { t: '1/4 倍になる（電流が 1/2 倍になり，損失 rI² は電流の2乗で減る）', ok: true, why: '正しい．P = VI が同じなら I は 1/2 倍．送電線の抵抗 r での損失 rI² は 1/4 倍だ．' },
+        { t: '2倍になる（電圧が高いほど，送電線で失われる電力も大きくなる）', mis: 'loss_v2', why: '送電線で失われるのは rI² だ．送電電圧を上げると電流が小さくなるので，損失は減る．' },
+        { t: '1/2 倍になる（電流が 1/2 倍になり，損失も同じ割合で減る）', mis: 'loss_linear', why: '失われる電力は電流の2乗に比例する（rI²）．1/2 倍ではなく 1/4 倍になる．' }] }
+    ] },
+    { lv: 3, title: '平行板コンデンサー', setup: '面積 0.010 m² の2枚の金属板を，間隔 2.0 mm で平行に置いたコンデンサー（間は真空）に，100 V の電圧を加えた．真空の誘電率を 8.85 × 10⁻¹² F/m とする．', qs: [
+      { id: 'q1', type: 'num', q: '(1) 電気容量は何 pF？（1 pF = 1 × 10⁻¹² F）', unit: 'pF', ans: 44.25, tol: 0.6, hints: ['C = ε₀S/d．', 'd は m に直す（2.0 mm = 2.0 × 10⁻³ m）．'], sol: 'C = 8.85 × 10⁻¹² × 0.010 ÷ (2.0 × 10⁻³) ≒ 4.4 × 10⁻¹¹ F = 44 pF．', diag: [{ v: 0.04425, calc: 'unit_mm', msg: '間隔を mm のまま使っていないかな．2.0 mm = 2.0 × 10⁻³ m．' }] },
+      { id: 'q2', type: 'num', q: '(2) コンデンサーにたくわえられる電気量は何 × 10⁻⁹ C？', unit: '×10⁻⁹ C', ans: 4.425, tol: 0.07, hints: ['Q = CV'], sol: 'Q = 4.4 × 10⁻¹¹ × 100 ≒ 4.4 × 10⁻⁹ C．', diag: [{ v: 0.4425, calc: 'other', msg: '10 のべきを確かめよう．44 pF × 100 V = 4400 pC = 4.4 × 10⁻⁹ C．' }] },
+      { id: 'q3', type: 'num', q: '(3) 電源を切り離してから，極板の間隔を 4.0 mm に広げた．極板間の電圧は何 V になる？', unit: 'V', ans: 200, tol: 3, hints: ['電源を切り離すと，電気量 Q は変わらない．', '間隔が2倍で C は 1/2 倍．V = Q/C'], sol: 'Q は一定，C が 1/2 倍になるので，V = Q/C は2倍の 200 V．', diag: [{ v: 100, calc: 'other', msg: '電源を切り離しているので，電圧は 100 V に保たれない．保たれるのは電気量だ．' }, { v: 50, calc: 'other', msg: 'C が小さくなると，同じ Q をためるのに大きな電圧が必要になる．' }] }
+    ] },
+    { lv: 4, title: '磁場中を動く導体棒', setup: '鉛直上向きで磁束密度 0.50 T の一様な磁場の中に，間隔 0.40 m の2本の水平なレールがあり，端を 2.0 Ω の抵抗でつないである．レールの上に質量 0.10 kg の導体棒を垂直に置き，レールに平行な一定の力 0.20 N で引き続けた．摩擦，導体棒とレールの電気抵抗，電流が作る磁場は考えない．', qs: [
+      { id: 'q1', type: 'num', q: '(1) 導体棒の速さが 2.0 m/s のとき，回路を流れる電流は何 A？', unit: 'A', ans: 0.20, tol: 0.006, hints: ['誘導起電力 V = vBL．', 'I = V ÷ R'], sol: 'V = 2.0 × 0.50 × 0.40 = 0.40 V，I = 0.40 ÷ 2.0 = 0.20 A．', diag: [{ v: 0.4, calc: 'other', msg: '0.40 は誘導起電力（V）の値だ．電流は抵抗で割る．' }, { v: 0.5, calc: 'other', msg: 'レールの間隔 L = 0.40 m をかけ忘れていないかな．V = vBL．' }] },
+      { id: 'q2', type: 'num', q: '(2) やがて導体棒の速さは一定になる．その速さは何 m/s？', unit: 'm/s', ans: 10, tol: 0.2, hints: ['速さが一定のとき，引く力と，電流が磁場から受ける力 IBL がつり合う．', 'I = vBL/R を代入して v を求める．'], sol: '0.20 = (v × 0.50 × 0.40 ÷ 2.0) × 0.50 × 0.40 より v = 10 m/s．', diag: [{ v: 2, calc: 'other', msg: '(1) の速さのままではない．速さが増えると電流が増え，力がつり合うところで一定になる．' }] },
+      { id: 'q3', type: 'num', q: '(3) 速さが一定になったとき，抵抗で消費される電力は何 W？', unit: 'W', ans: 2.0, tol: 0.05, hints: ['電流 I = vBL/R を求めて P = RI²．', 'または，引く力がする仕事率 Fv と等しい．'], sol: 'I = 10 × 0.50 × 0.40 ÷ 2.0 = 1.0 A，P = 2.0 × 1.0² = 2.0 W（= Fv = 0.20 × 10）．', diag: [{ v: 0.08, calc: 'other', msg: '(1) のときの電流 0.20 A で計算していないかな．速さが一定になったときの電流を使う．' }] }
+    ] }
+  ] },
+  { key: 'atom', field: '原子', name: '放射線と原子', icon: 'rad', lv: [
+    { lv: 1, title: '放射線と原子核', setup: '医療や工業で使われるコバルト60 は，半減期 5.3 年の放射性同位体である．また，原子力発電ではウラン235 の原子核が核分裂に使われる．', qs: [
+      { id: 'q1', type: 'num', q: '(1) 21.2 年後に残っているコバルト60 は，はじめの何 %？', unit: '%', ans: 6.25, tol: 0.15, hints: ['21.2 年は半減期の何回分？', '(1/2)ⁿ を % に直す．'], sol: '21.2 ÷ 5.3 = 4 回分．(1/2)⁴ = 1/16 = 6.25 %．', diag: [{ v: 0, calc: 'other', msg: '半減期の4回分で全部なくなるわけではない．半減期ごとに，そのとき残っている量の半分になる．' }, { v: 12.5, calc: 'other', msg: '半減期3回分になっていないかな．21.2 ÷ 5.3 = 4 回分だ．' }] },
+      { indep: true, id: 'q2', type: 'mc', q: '(2) 放射線をさえぎるものとして，正しい組み合わせは？', opts: [
+        { t: 'α線は紙1枚，β線はアルミニウム板，γ線は厚い鉛板などでさえぎる', ok: true, why: '正しい．透過力は α線 ＜ β線 ＜ γ線 の順に大きい．' },
+        { t: 'α線・β線・γ線とも紙1枚ではさえぎれず，厚い鉛板などでないと止まらない', mis: 'radiation_all_penetrate', why: 'α線は紙1枚で止まる．透過力は放射線の種類によってちがう．' },
+        { t: 'γ線は紙1枚，β線はアルミニウム板，α線は厚い鉛板などでさえぎる', mis: 'radiation_order_rev', why: '逆だ．透過力がいちばん大きいのはγ線，いちばん小さいのはα線．' }] },
+      { id: 'q3', type: 'num', q: '(3) ウラン235 の原子核（原子番号 92，質量数 235）に含まれる中性子の数は？', unit: '個', ans: 143, tol: 0.1, hints: ['質量数 = 陽子の数 + 中性子の数．', '陽子の数 = 原子番号．'], sol: '235 − 92 = 143 個．', diag: [{ v: 235, calc: 'other', msg: '235 は質量数（陽子と中性子の合計）だ．' }, { v: 327, calc: 'other', msg: '足し算になっている．中性子の数 = 質量数 − 原子番号．' }] }
+    ] },
+    { lv: 2, title: '放射能の強さ', setup: 'ある放射性物質の放射能（1 s あたりに崩壊する原子核の数）をはかると，はじめは 1600 Bq だったが，12 日後には 200 Bq になった．', qs: [
+      { id: 'q1', type: 'num', q: '(1) この放射性物質の半減期は何日？', unit: '日', ans: 4.0, tol: 0.1, hints: ['1600 → 800 → 400 → 200 と，半分を何回くり返した？'], sol: '半分を3回くり返したので，半減期は 12 ÷ 3 = 4.0 日．', diag: [{ v: 1.5, calc: 'other', msg: '1/8 になったから 12 ÷ 8 としていないかな．半分を何回くり返したかを数えよう．' }, { v: 6, calc: 'other', msg: '半分になったのは1回ではない．1600 → 200 は半分を3回．' }] },
+      { id: 'q2', type: 'num', q: '(2) さらに 8.0 日後（はじめから 20 日後）の放射能は何 Bq？', unit: 'Bq', ans: 50, tol: 1, hints: ['8.0 日は半減期の2回分．'], sol: '200 × (1/2)² = 50 Bq．', diag: [{ v: 100, calc: 'other', msg: '半減期1回分になっていないかな．8.0 日は2回分だ．' }, { v: 0, calc: 'other', msg: '一気に 0 にはならない．半減期ごとに，そのときの量の半分になる．' }] },
+      { indep: true, id: 'q3', type: 'mc', q: '(3) 放射線や放射能について，正しい説明は？', opts: [
+        { t: 'Bq（ベクレル）は放射能の強さ，Sv（シーベルト）は人体への影響を考えた放射線の量を表す単位である', ok: true, why: '正しい．ベクレルは1秒あたりに崩壊する原子核の数，シーベルトは放射線が人体に与える影響の大きさ（線量）を表す．' },
+        { t: 'α線・β線・γ線を浴びた物は，それ自身が放射線を出すようになる（放射線がうつる）', mis: 'radioactivity_contagious', why: 'α線・β線・γ線を浴びても，ふつう物が放射性物質に変わることはない．放射線と，放射線を出す物質（放射性物質）を区別しよう．' },
+        { t: 'Sv（シーベルト）は放射能の強さ，Bq（ベクレル）は人体への影響を考えた放射線の量を表す単位である', mis: 'sv_bq_swap', why: '逆だ．Bq が放射能の強さ，Sv が人体への影響を考えた線量の単位．' }] }
+    ] },
+    { lv: 3, title: '光電効果', setup: '仕事関数 2.3 eV の金属に，波長 400 nm の光を当てた．プランク定数 6.6 × 10⁻³⁴ J·s，光の速さ 3.0 × 10⁸ m/s，1 eV = 1.6 × 10⁻¹⁹ J とする．', qs: [
+      { id: 'q1', type: 'num', q: '(1) 光子1個のエネルギーは何 eV？', unit: 'eV', ans: 3.094, tol: 0.05, hints: ['E = hc/λ（J で求めてから eV に直す）．', '400 nm = 4.00 × 10⁻⁷ m'], sol: 'E = 6.6 × 10⁻³⁴ × 3.0 × 10⁸ ÷ (4.00 × 10⁻⁷) ≒ 4.95 × 10⁻¹⁹ J ≒ 3.1 eV．', diag: [{ v: 4.95, calc: 'other', msg: '4.95 は J で求めた値（×10⁻¹⁹）だ．1.6 × 10⁻¹⁹ で割って eV に直そう．' }] },
+      { id: 'q2', type: 'num', q: '(2) 飛び出す電子の運動エネルギーの最大値は何 eV？', unit: 'eV', ans: 0.794, tol: 0.05, hints: ['K_max = hν − W'], sol: '3.09 − 2.3 ≒ 0.79 eV．', diag: [{ v: 5.39, calc: 'work_add', msg: '仕事関数を足していないかな．電子を取り出すのに使った分を引く．' }] },
+      { id: 'q3', type: 'num', q: '(3) この金属から電子が飛び出す光の波長の上限（限界波長）は何 nm？', unit: 'nm', ans: 538, tol: 8, hints: ['hc/λ₀ = W となる波長 λ₀．', 'W を J に直す：2.3 × 1.6 × 10⁻¹⁹ J'], sol: 'λ₀ = hc/W = 6.6 × 10⁻³⁴ × 3.0 × 10⁸ ÷ (2.3 × 1.6 × 10⁻¹⁹) ≒ 5.4 × 10⁻⁷ m = 538 nm．', diag: [] }
+    ] },
+    { lv: 4, title: '水素原子と原子核のエネルギー', setup: '水素原子のエネルギー準位は Eₙ = −13.6/n² eV（n = 1，2，3，…）で表される．プランク定数 6.6 × 10⁻³⁴ J·s，光の速さ 3.0 × 10⁸ m/s，1 eV = 1.6 × 10⁻¹⁹ J，1 u = 1.66 × 10⁻²⁷ kg とする．', qs: [
+      { id: 'q1', type: 'num', q: '(1) 電子が n = 5 から n = 2 の準位に移るときに出る光子のエネルギーは何 eV？', unit: 'eV', ans: 2.856, tol: 0.03, hints: ['E₅ − E₂ = −13.6/25 − (−13.6/4)'], sol: '13.6 × (1/4 − 1/25) = 13.6 × 0.21 ≒ 2.86 eV．', diag: [{ v: 3.4, calc: 'other', msg: '3.4 eV は n = 2 の準位のエネルギーの大きさだ．2つの準位の差を求めよう．' }] },
+      { id: 'q2', type: 'num', q: '(2) その光の波長は何 nm？', unit: 'nm', ans: 433, tol: 6, hints: ['λ = hc/E（E は J に直す）．'], sol: 'λ = 6.6 × 10⁻³⁴ × 3.0 × 10⁸ ÷ (2.856 × 1.6 × 10⁻¹⁹) ≒ 4.33 × 10⁻⁷ m = 433 nm（紫色の光）．', diag: [] },
+      { id: 'q3', type: 'num', q: '(3) 陽子 1 個（1.0073 u）と中性子 1 個（1.0087 u）から重陽子（重水素の原子核，2.0136 u）ができるとき，放出されるエネルギーは何 × 10⁻¹³ J？', unit: '×10⁻¹³ J', ans: 3.586, tol: 0.08, hints: ['質量欠損 Δm = (1.0073 + 1.0087) − 2.0136 [u]．', 'E = Δmc²（Δm は kg に直す）．'], sol: 'Δm = 0.0024 u = 0.0024 × 1.66 × 10⁻²⁷ ≒ 3.98 × 10⁻³⁰ kg，E = 3.98 × 10⁻³⁰ × (3.0 × 10⁸)² ≒ 3.6 × 10⁻¹³ J．', diag: [] }
+    ] }
+  ] }
+];
+// 識別子：ex_<分野>_<段階>
+EXAM.forEach(F => F.lv.forEach(L => { L.id = `ex_${F.key}_${L.lv}`; L.F = F; }));
+const EXAM_ALL = EXAM.flatMap(F => F.lv);
+const examLvFor = c => c === 'kiso' ? [1, 2] : [1, 2, 3, 4];
+const examDone = id => !!(S.stages[id] && S.stages[id].cleared);
+const examOpen = L => L.lv === 1 || examDone(`ex_${L.F.key}_${L.lv - 1}`);
+function examLaddersDone() { return EXAM.filter(F => examDone(`ex_${F.key}_4`)).length; }
+
+/* ---------- 試験室の画面 ---------- */
+function examScene(L) {
+  return {
+    lamps: L.qs.map(() => ''),
+    read() { return `<b>入試チャレンジ　${L.F.name}　段階${L.lv}「${EXAM_LV[L.lv].name}」</b><span class="exsetup">${esc(L.setup)}</span>`; },
+    draw() {
+      const ctx = this.ctx, t = performance.now() / 1000;
+      R(ctx, '#1e1a42', 0, 0, W, H);
+      // 黒板と段階の星
+      R(ctx, '#0a0820', 40, 14, 240, 92); R(ctx, '#173a33', 44, 18, 232, 84);
+      for (let i = 0; i < 4; i++) { const on = i < L.lv; drawStarsSafe(ctx, 92 + i * 46, 30, on ? '#ffd166' : '#3b5a52'); }
+      this.lamps.forEach((l, i) => { const x = 160 - (this.lamps.length - 1) * 26 + i * 52; disc(ctx, '#0a0820', x, 76, 11); disc(ctx, l === 'ok' ? '#8fe3c0' : l === 're' ? '#ffd166' : (Math.floor(t * 2) % 2 && this.lamps.indexOf('') === i ? '#5f6799' : '#2c4a42'), x, 76, 9); ptext(ctx, String(i + 1), x - 1, 74, '#0a0820', 1, false); });
+      // 机と床
+      R(ctx, '#272347', 0, 140, W, 40); R(ctx, '#3b3566', 0, 140, W, 2);
+      for (let i = 0; i < 4; i++) { R(ctx, '#5f6799', 30 + i * 74, 124, 52, 5); R(ctx, '#4c4690', 34 + i * 74, 129, 3, 11); R(ctx, '#4c4690', 75 + i * 74, 129, 3, 11); }
+      spr(ctx, SPR.nova, 286, 112, 2);
+    }
+  };
+}
+function drawStarsSafe(ctx, cx, y, col) { if (typeof drawStars === 'function') drawStars(ctx, cx, y, 1, col, 3); else disc(ctx, col, cx, y + 6, 6); }
+
+/* ---------- 大問の進行 ---------- */
+async function runExam(L) {
+  const tok = newFlow(), F = L.F, info = EXAM_LV[L.lv];
+  stageDOM(tag(info.range === 'kiso' ? '基礎' : '物理', `入試 段階${L.lv}`), `入試チャレンジ ${F.name} 段階${L.lv}`);
+  const sc = examScene(L); mount(sc);
+  const Rr = rec(L.id); Rr.tries = (Rr.tries || 0) + 1; save();
+  try {
+    await talk([
+      ['nova', `入試チャレンジ室だ．段階${L.lv}「${info.name}」：${info.desc}`],
+      ['nova', `テーマは「${L.title}」．問題文は画面の左下に出している．(1) から順に解こう．`],
+      ...(L.lv >= 3 ? [['sora', 'うわ，文章が長い……．でも，前の小問の答えが次で使えるんだって！']] : [])
+    ]); guard(tok);
+    for (let i = 0; i < L.qs.length; i++) {
+      const Q = L.qs[i];
+      if (Q.type === 'mc') {
+        let tries = 0;
+        for (;;) {
+          tries++;
+          const r = await choose({ mode: 'quiz', q: Q.q, opts: Q.opts }); guard(tok);
+          if (r.ok) break;
+          await talk([['nova', 'もう一度，選択肢を見直そう．']]); guard(tok);
+        }
+        Rr.missions[Q.id] = { ok: true, tries, hint: false };
+        save();
+      } else {
+        await mission(tok, L.id, {
+          id: Q.id, unit: Q.unit, brief: [], q: Q.q, hints: Q.hints, solution: Q.sol, diag: Q.diag,
+          check: v => { const ok = Math.abs(v - Q.ans) <= Q.tol; return { ok, msg: ok ? '正解．' + Q.sol : 'ちがうようだ．' }; }
+        });
+      }
+      const m = Rr.missions[Q.id];
+      sc.lamps[i] = m && m.tries === 1 && !m.hint ? 'ok' : 're';
+    }
+    Rr.cleared = true; Rr.at = today();
+    if (typeof weekEvent === 'function') weekEvent('chal');
+    save();
+    const ms = L.qs.map((Q, i) => { const m = Rr.missions[Q.id] || {}; return `(${i + 1}) ${m.tries === 1 && !m.hint ? '○ 1回目で正解' : `△ ${m.tries || '－'}回目で正解${m.hint ? '（ヒント・解き方あり）' : ''}`}`; });
+    const nxL = F.lv.find(x => x.lv === L.lv + 1);
+    const canNext = nxL && examLvFor(activeCourse() || 'all').includes(nxL.lv);
+    await talk([['nova', L.lv === 4 ? `${F.name}の段階4まで突破した．入試本番でも戦える力がついてきたぞ．` : `段階${L.lv}クリアだ．`], ...(L.lv === 4 ? [['sora', 'すごい！ わたしも段階1からがんばる……！']] : [])]); guard(tok);
+    clearPanel(`入試チャレンジ ${F.name} 段階${L.lv} クリア`, ms, canNext ? `<button class="go" id="exNext">段階${nxL.lv}「${EXAM_LV[nxL.lv].name}」へ進む</button>` : '');
+    const nb = $('#exNext'); if (nb) nb.onclick = () => { SFX.tap(); runExam(nxL); };
+  } catch (err) { if (err !== ABORT) console.error(err); }
+}
+
+/* ---------- ハブの「入試チャレンジ室」 ---------- */
+function examHubHTML(c) {
+  const lvs = examLvFor(c);
+  return `<div class="sechd"><h3 class="exh">入試チャレンジ室</h3></div>
+    <p class="sub">${c === 'kiso' ? '物理基礎の範囲で，段階1「教科書の確認」と段階2「共通テスト型」に挑戦できる．' : '段階1「教科書の確認」→ 段階2「共通テスト型」→ 段階3「二次試験（標準）」→ 段階4「二次試験（発展）」と，順に難しくなる．段階1・2は物理基礎，段階3・4は物理の範囲．'}問題はすべてこのゲームのオリジナルで，本物の入試問題ではない．</p>
+    <div class="grid exgrid">${EXAM.map(F => `<div class="card excard" data-fid="ex:${F.key}"><div class="hd" data-icon="${F.icon}"><h4>${F.name}</h4></div><div class="exlv">${lvs.map(n => {
+      const L = F.lv.find(x => x.lv === n), done = examDone(L.id), open = examOpen(L);
+      return `<button class="exb${done ? ' done' : ''}" data-ex="${L.id}" ${open ? '' : 'disabled'}><b>段階${n}</b><span>${EXAM_LV[n].name}</span><small>${done ? '○ クリア' : open ? L.title : `段階${n - 1}のクリアで開く`}</small></button>`;
+    }).join('')}</div></div>`).join('')}</div>
+    <p class="note exlink">本物の過去問を解きたいときは，公式のページで：${EXAM_LINKS.map(l => `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join('，')}．各大学の過去問は，それぞれの大学の公式サイトの入試情報のページに載っていることが多い．</p>`;
+}
+function examHubBind(root) {
+  root.querySelectorAll('.excard .hd').forEach(hd => hd.prepend(iconCanvas(hd.dataset.icon)));
+  root.querySelectorAll('.exb').forEach(b => b.onclick = () => { const L = EXAM_ALL.find(x => x.id === b.dataset.ex); if (!L) return; SFX.tap(); audioInit(); if (typeof HUB_FOCUS !== 'undefined') HUB_FOCUS = 'ex:' + L.F.key; runExam(L); });
+}
+function examRecordHTML() {
+  const rows = EXAM.map(F => `<div class="rr"><span class="n">入試チャレンジ ${F.name}</span>${[1, 2, 3, 4].map(n => { const r = S.stages[`ex_${F.key}_${n}`]; return `<span data-l="段階${n}">${r && r.cleared ? '段階' + n + ' ○' : '段階' + n + ' －'}</span>`; }).slice(0, 3).join('')}</div>`).join('');
+  return rows;
+}
+
+/* ---------- ハードモード用の問題 ---------- */
+function hardPool(course, field) {
+  const F = EXAM.find(x => x.field === field); if (!F) return [];
+  const lvs = course === 'kiso' ? [1, 2] : [2, 3, 4];
+  const all = F.lv.filter(L => lvs.includes(L.lv)).flatMap(L => L.qs.map(Q => Object.assign({}, Q, { field, q: (Q.indep ? '' : `<span class="exsetup">${esc(L.setup)}</span>`) + Q.q.replace(/^\(\d\)\s*/, ''), diag: Q.diag || [] })));
+  for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+  return all.slice(0, 5);
+}
+
+</script>
+<script>
+'use strict';
+
+/* ===================== 遊び要素の追加（今週の任務・マイルームの家具・ソラとの会話） =====================
+   方針（HANDOFF.md 1節）：ごほうびは「学んだ行動」から．見た目だけで強さには関係させない．
+   記録：S.week（今週の数）・S.furn（家具）・S.soraTalk（見た会話）．経験値は metaSync → extrasSync で足す． */
+
+/* ---------- 今週の任務（毎週月曜日に入れかわる．3つ） ---------- */
+const WEEK_POOL = [
+  { k: 'quiz', n: 5, t: '選択問題に5問正解する' },
+  { k: 'predict', n: 3, t: '実験の結果を3回予想する' },
+  { k: 'mission', n: 3, t: '計算ミッションを3回成功させる' },
+  { k: 'first', n: 2, t: '計算ミッションを1回目の入力で2回成功させる' },
+  { k: 'daily', n: 3, t: '毎日の点検を3日分終える' },
+  { k: 'clear', n: 2, t: '訓練を2回修了する（同じ訓練をもう一度やっても数える）' },
+  { k: 'boss', n: 1, t: '修了試験に1回合格する（ハードモードも数える）' },
+  { k: 'chal', n: 1, t: '入試チャレンジ室の段階を1つクリアする' }
+];
+const WEEK_XP = 50;
+function weekTasks(no = weekNo()) {
+  const a = WEEK_POOL.map((x, i) => ({ x, r: hashStr('astra-week-' + no + '-' + i) }));
+  a.sort((p, q) => p.r - q.r);
+  return a.slice(0, 3).map(p => p.x);
+}
+function weekFix() { const no = weekNo(); if (!S.week || typeof S.week !== 'object' || S.week.no !== no) S.week = { no, c: {} }; if (!S.week.c) S.week.c = {}; }
+function weekEvent(k) {
+  if (!k) return;
+  try {
+    weekFix();
+    const before = S.week.c[k] || 0; S.week.c[k] = before + 1;
+    const T = weekTasks(S.week.no).find(x => x.k === k);
+    if (T && before < T.n && before + 1 >= T.n) toast(`今週の任務「${T.t}」を達成！ 経験値 +${WEEK_XP}`);
+  } catch (e) { console.error(e); }
+}
+function weekPanelHTML() {
+  try {
+    weekFix();
+    const ts = weekTasks(S.week.no), all = ts.every(T => (S.week.c[T.k] || 0) >= T.n);
+    return `<div class="panel weekp"><div class="wkh"><b>今週の任務</b><span class="note">毎週月曜日に入れかわる．1つにつき経験値 +${WEEK_XP}，3つとも終えると金カプセル +1．</span></div>
+      <ul>${ts.map(T => { const c = Math.min(T.n, S.week.c[T.k] || 0), ok = c >= T.n; return `<li class="${ok ? 'ok' : ''}"><span class="wk">${ok ? '✓' : '・'}</span><span>${T.t}</span><span class="wkn">${c} / ${T.n}</span></li>`; }).join('')}</ul>
+      ${all ? '<p class="wkall">今週の任務をすべて達成した！ 来週の任務もお楽しみに．</p>' : ''}</div>`;
+  } catch (e) { return ''; }
+}
+function toast(msg) {
+  const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = msg;
+  document.body.appendChild(el); try { SFX.ok(); } catch (e) {}
+  setTimeout(() => el.classList.add('out'), 2600); setTimeout(() => el.remove(), 3200);
+}
+
+/* ---------- 記録から経験値と金カプセルを計算（metaSync から呼ぶ） ---------- */
+function extrasSync() {
+  weekFix();
+  const ts = weekTasks(S.week.no); let n = 0;
+  ts.forEach((T, i) => { if ((S.week.c[T.k] || 0) >= T.n) { award(`week:${S.week.no}:${i}`, WEEK_XP); n++; } });
+  if (n === ts.length) award(`week:${S.week.no}:all`, 0);
+  for (const [id, h] of Object.entries(S.hard || {})) if (h && h.cleared) award('hard:' + id, 200);
+  for (const id of Object.keys(S.soraTalk || {})) award('talk:' + id, 20);
+}
+function extraGold() {
+  let g = 0;
+  if (typeof EXAM === 'object') g += EXAM.filter(F => S.stages['ex_' + F.key + '_2'] && S.stages['ex_' + F.key + '_2'].cleared).length + EXAM.filter(F => S.stages['ex_' + F.key + '_4'] && S.stages['ex_' + F.key + '_4'].cleared).length;
+  g += Object.values(S.hard || {}).filter(h => h && h.cleared).length;
+  g += Object.keys(S.xp || {}).filter(k => /^week:\d+:all$/.test(k)).length;
+  return g;
+}
+
+/* ---------- マイルームの家具（チップで買って置く．見た目だけ） ---------- */
+const FURN_SLOTS = {
+  F1: { name: '窓の下（左）', type: 'floor', x: 8, y: 94, w: 52, h: 48 },
+  F2: { name: '窓の下（右）', type: 'floor', x: 62, y: 94, w: 52, h: 48 },
+  R: { name: '部屋の右', type: 'floor', x: 238, y: 74, w: 76, h: 68 },
+  W: { name: '壁', type: 'wall', x: 142, y: 6, w: 82, h: 48 }
+};
+const FURN = [
+  { id: 'cradle', name: 'ニュートンのゆりかご', type: 'floor', cost: 40, w: 44, h: 34, cap: '端の球を1つ当てると，反対側の端の球が1つはね上がる．衝突のたびに，運動量とエネルギーが次の球へ受けわたされていく．',
+    draw(ctx, x, y, t) {
+      R(ctx, '#5f6799', x, y + 30, 44, 4); R(ctx, '#9aa3d6', x + 2, y, 2, 30); R(ctx, '#9aa3d6', x + 40, y, 2, 30); R(ctx, '#9aa3d6', x + 2, y, 40, 2);
+      const s = Math.sin(t * 4), L = 20;
+      for (let i = 0; i < 5; i++) {
+        const px = x + 12 + i * 5; let th = 0;
+        if (i === 0 && s < 0) th = s * 0.7; if (i === 4 && s > 0) th = s * 0.7;
+        const bx = px + L * Math.sin(th), by = y + 2 + L * Math.cos(th);
+        line(ctx, '#cfd4f5', px, y + 2, bx, by); disc(ctx, '#d8dcf0', bx, by, 2.5); R(ctx, '#ffffff', bx - 1, by - 2, 1, 1);
+      }
+    } },
+  { id: 'clock', name: '振り子時計', type: 'floor', cost: 50, w: 22, h: 46, cap: '振り子の周期は，ふれはばが小さいとき，おもりの質量によらず，振り子の長さで決まる（T = 2π√(L/g)）．',
+    draw(ctx, x, y, t) {
+      R(ctx, '#4a2f22', x, y, 22, 46); R(ctx, '#6b4430', x + 2, y + 2, 18, 42); disc(ctx, '#f3ead2', x + 11, y + 10, 7); R(ctx, '#2b1d14', x + 10, y + 5, 1, 5); R(ctx, '#2b1d14', x + 11, y + 10, 4, 1);
+      R(ctx, '#2b1d14', x + 4, y + 19, 14, 23);
+      const th = 0.3 * Math.sin(t * Math.PI), bx = x + 11 + 15 * Math.sin(th), by = y + 20 + 15 * Math.cos(th);
+      line(ctx, '#ffd166', x + 11, y + 20, bx, by); disc(ctx, '#ffd166', bx, by, 2.5);
+    } },
+  { id: 'plasma', name: 'プラズマボール', type: 'floor', cost: 50, w: 32, h: 38, cap: '中に入れた圧力の低い気体に高い電圧をかけて，光る放電（プラズマ）を起こしている．',
+    draw(ctx, x, y, t) {
+      R(ctx, '#15132a', x + 8, y + 30, 16, 8); R(ctx, '#3b3566', x + 10, y + 30, 12, 2);
+      disc(ctx, '#3b3566', x + 16, y + 15, 15); disc(ctx, '#140f2e', x + 16, y + 15, 14);
+      for (let k = 0; k < 6; k++) {
+        const a = k * 1.05 + Math.sin(t * 1.7 + k * 2.1) * 0.5; let px = x + 16, py = y + 15;
+        for (let j = 1; j <= 4; j++) { const r = j * 3.3, nx = x + 16 + Math.cos(a + Math.sin(t * 9 + j + k) * 0.35) * r, ny = y + 15 + Math.sin(a + Math.sin(t * 9 + j + k) * 0.35) * r; line(ctx, j % 2 ? '#cfa8ff' : '#ff8ab5', px, py, nx, ny); px = nx; py = ny; }
+      }
+      disc(ctx, '#ffffff', x + 16, y + 15, 2.5);
+    } },
+  { id: 'globe', name: '地球儀', type: 'floor', cost: 30, w: 28, h: 40, cap: '地球は，北極と南極を結ぶ軸のまわりを，約1日で1回自転している．',
+    draw(ctx, x, y, t) {
+      R(ctx, '#5f6799', x + 8, y + 36, 12, 4); R(ctx, '#9aa3d6', x + 13, y + 28, 2, 8);
+      ctx.save(); ctx.beginPath(); ctx.arc(x + 14, y + 14, 12, 0, Math.PI * 2); ctx.clip();
+      R(ctx, '#2b6fd6', x + 2, y + 2, 24, 24);
+      const off = (t * 6) % 32;
+      [[0, 5, 9, 6], [12, 9, 6, 9], [20, 3, 7, 5], [4, 15, 8, 7], [24, 16, 5, 6]].forEach(([lx, ly, lw, lh]) => { for (const d of [0, 32]) R(ctx, '#3fae7a', x + 2 + ((lx + off) % 32) - d, y + 2 + ly, lw, lh); });
+      ctx.restore();
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x + 14, y + 14, 13.5, -1.9, 1.9); ctx.stroke();
+    } },
+  { id: 'scope', name: '望遠鏡', type: 'floor', cost: 40, w: 40, h: 40, cap: 'レンズや鏡で光を集めて，遠くの天体を大きく，明るく見る道具．',
+    draw(ctx, x, y, t) {
+      line(ctx, '#9aa3d6', x + 20, y + 22, x + 8, y + 40); line(ctx, '#9aa3d6', x + 20, y + 22, x + 32, y + 40); line(ctx, '#9aa3d6', x + 20, y + 22, x + 20, y + 40);
+      ctx.save(); ctx.translate(x + 20, y + 20); ctx.rotate(-0.55); R(ctx, '#eef0ff', -14, -4, 30, 8); R(ctx, '#5f6799', 12, -5, 5, 10); R(ctx, '#66d4ff', 16, -4, 1, 8); R(ctx, '#3b3566', -18, -2, 5, 4); ctx.restore();
+      if (Math.sin(t * 2.3) > 0.6) { R(ctx, '#ffd166', x + 36, y + 1, 1, 3); R(ctx, '#ffd166', x + 35, y + 2, 3, 1); }
+    } },
+  { id: 'plant', name: '観葉植物', type: 'floor', cost: 20, w: 26, h: 38, cap: '植物は，光のエネルギーを使って，水と二酸化炭素から養分をつくる（光合成）．',
+    draw(ctx, x, y, t) {
+      R(ctx, '#b5651d', x + 6, y + 26, 14, 12); R(ctx, '#d0843a', x + 5, y + 26, 16, 3);
+      for (let k = 0; k < 6; k++) { const sw = Math.sin(t * 1.4 + k) * 1.5, lx = x + 13 + (k - 2.5) * 3 + sw, ly = y + 4 + (k % 3) * 6; line(ctx, '#3fae7a', x + 13, y + 26, lx, ly + 4); R(ctx, k % 2 ? '#7fd36b' : '#3fae7a', lx - 2, ly, 5, 4); }
+    } },
+  { id: 'tank', name: 'クラゲの水槽', type: 'floor', cost: 60, w: 46, h: 38, cap: '水中の物体には浮力がはたらく．浮力の大きさは，物体が押しのけた水の重さに等しい（アルキメデスの原理）．',
+    draw(ctx, x, y, t) {
+      R(ctx, '#3b3566', x, y + 34, 46, 4); R(ctx, '#9aa3d6', x, y + 2, 46, 32); R(ctx, '#1d4f8a', x + 1, y + 3, 44, 30); R(ctx, '#2a6fb0', x + 1, y + 3, 44, 3);
+      for (let k = 0; k < 2; k++) {
+        const jx = x + 14 + k * 18, jy = y + 14 + Math.sin(t * 1.6 + k * 2) * 6;
+        disc(ctx, k ? '#ff8ab5' : '#cfa8ff', jx, jy, 4); R(ctx, '#1d4f8a', jx - 4, jy + 1, 9, 4);
+        for (let i = -1; i <= 1; i++) line(ctx, '#eef0ff', jx + i * 2, jy + 1, jx + i * 2 + Math.sin(t * 5 + i + k) * 1.5, jy + 7);
+      }
+      for (let b = 0; b < 3; b++) { const by = y + 32 - ((t * 10 + b * 11) % 28); R(ctx, '#bfe6ff', x + 38 - b * 3, by, 1, 1); }
+    } },
+  { id: 'shelf', name: '本棚', type: 'floor', cost: 30, w: 40, h: 46, cap: '物理の教科書や図鑑がならんでいる．わからないことは，調べてたしかめよう．',
+    draw(ctx, x, y) {
+      R(ctx, '#4a2f22', x, y, 40, 46); for (let r = 0; r < 3; r++) { R(ctx, '#2b1d14', x + 2, y + 2 + r * 15, 36, 13); const cs = ['#ff4d5e', '#66d4ff', '#ffd166', '#8fe3c0', '#cfa8ff', '#ff9f43', '#eef0ff']; for (let b = 0; b < 7; b++) R(ctx, cs[(b + r * 3) % 7], x + 3 + b * 5, y + 4 + r * 15 + (b % 3), 4, 11 - (b % 3)); }
+    } },
+  { id: 'radio', name: 'ラジオメーター', type: 'floor', cost: 50, w: 24, h: 40, cap: '光が当たると羽根が回る．羽根の黒い面と明るい面の温度のちがいと，中にわずかに残った気体がかかわっている．',
+    draw(ctx, x, y, t) {
+      R(ctx, '#5f6799', x + 6, y + 34, 12, 6); R(ctx, '#9aa3d6', x + 11, y + 24, 2, 10);
+      disc(ctx, '#9aa3d6', x + 12, y + 13, 11); disc(ctx, '#1b1840', x + 12, y + 13, 10); R(ctx, '#cfd4f5', x + 11, y + 6, 2, 16);
+      for (let k = 0; k < 4; k++) { const a = t * 5 + k * Math.PI / 2, c = Math.cos(a), vx = x + 12 + 6 * c, w = Math.max(1, Math.abs(Math.sin(a)) * 4); R(ctx, k % 2 ? '#15132a' : '#eef0ff', vx - w / 2, y + 10, w, 6); line(ctx, '#cfd4f5', x + 12, y + 13, vx, y + 13); }
+      R(ctx, '#ffffff', x + 6, y + 6, 2, 1);
+    } },
+  { id: 'ptable', name: '周期表のポスター', type: 'wall', cost: 30, w: 76, h: 42, cap: '元素を原子番号の順にならべ，性質の似た元素が縦にそろうようにした表．',
+    draw(ctx, x, y, t) {
+      R(ctx, '#f3ead2', x, y, 76, 42); R(ctx, '#9aa3d6', x, y, 76, 2);
+      const rowCols = [[0, 17], [0, 1, 12, 13, 14, 15, 16, 17], [0, 1, 12, 13, 14, 15, 16, 17]];
+      for (let r = 0; r < 7; r++) { const cols = r < 3 ? rowCols[r] : [...Array(18).keys()]; cols.forEach(c => { const col = c < 2 ? '#ff9f43' : c < 12 ? '#66d4ff' : c < 17 ? '#8fe3c0' : '#cfa8ff'; R(ctx, col, x + 2 + c * 4, y + 5 + r * 5, 3, 4); }); }
+      const k = Math.floor(t * 2) % 18; R(ctx, '#ff4d5e', x + 2 + k * 4, y + 35, 3, 4);
+    } },
+  { id: 'prism', name: '虹のポスター', type: 'wall', cost: 30, w: 76, h: 42, cap: '白い光をプリズムに通すと，波長によって屈折のしかたがちがうので，虹色の帯に分かれる．',
+    draw(ctx, x, y, t) {
+      R(ctx, '#15132a', x, y, 76, 42); R(ctx, '#9aa3d6', x, y, 76, 2);
+      line(ctx, '#ffffff', x + 3, y + 26, x + 30, y + 21);
+      ctx.fillStyle = '#9aa3d6'; ctx.beginPath(); ctx.moveTo(x + 26, y + 32); ctx.lineTo(x + 34, y + 8); ctx.lineTo(x + 42, y + 32); ctx.closePath(); ctx.fill();
+      ['#ff4d5e', '#ff9f43', '#ffd166', '#7fd36b', '#66d4ff', '#4c6ef5', '#cfa8ff'].forEach((c, i) => { const sh = Math.sin(t * 2 + i) * 0.4; line(ctx, c, x + 38, y + 21 + i * 0.6, x + 73, y + 12 + i * 3.2 + sh); });
+    } },
+  { id: 'osc', name: 'オシロスコープ', type: 'wall', cost: 40, w: 70, h: 42, cap: '電圧が時間とともにどう変わるかを，波形として画面に表示する装置．マイクにつなぐと音の波形も見られる．',
+    draw(ctx, x, y, t) {
+      R(ctx, '#3b3566', x, y, 70, 42); R(ctx, '#0b2a1f', x + 3, y + 3, 48, 36);
+      for (let i = 1; i < 4; i++) R(ctx, '#174a37', x + 3 + i * 12, y + 3, 1, 36); for (let j = 1; j < 3; j++) R(ctx, '#174a37', x + 3, y + 3 + j * 12, 48, 1);
+      let px = null, py = null; for (let i = 0; i <= 48; i += 2) { const yy = y + 21 + 12 * Math.sin(i / 48 * Math.PI * 4 - t * 4); if (px !== null) line(ctx, '#8fe3c0', px, py, x + 3 + i, yy); px = x + 3 + i; py = yy; }
+      disc(ctx, '#9aa3d6', x + 60, y + 12, 4); disc(ctx, '#9aa3d6', x + 60, y + 28, 4); R(ctx, '#15132a', x + 60, y + 9, 1, 3); R(ctx, '#ff4d5e', x + 58, y + 36, 4, 2);
+    } }
+];
+const FURN_MAP = Object.fromEntries(FURN.map(f => [f.id, f]));
+function furnFix() { if (!S.furn || typeof S.furn !== 'object') S.furn = { own: {}, place: {} }; if (!S.furn.own) S.furn.own = {}; if (!S.furn.place) S.furn.place = {}; }
+function drawRoomFurn(ctx, t) {
+  if (!S.furn || !S.furn.place) return;
+  for (const [sl, id] of Object.entries(S.furn.place)) {
+    const B = FURN_SLOTS[sl], F = FURN_MAP[id]; if (!B || !F) continue;
+    try { F.draw(ctx, Math.round(B.x + (B.w - F.w) / 2), Math.round(B.y + B.h - F.h - (B.type === 'wall' ? Math.round((B.h - F.h) / 2) : 0)), t); } catch (e) {}
+  }
+}
+function furnIcon(F) {
+  const cv = document.createElement('canvas'); cv.width = 80; cv.height = 50; cv.className = 'pixel ficon';
+  const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+  R(ctx, F.type === 'wall' ? '#231e4c' : '#272347', 0, 0, 80, 50);
+  F.draw(ctx, Math.round((80 - F.w) / 2), Math.round(50 - F.h - (F.type === 'wall' ? 4 : 1)), 0.8);
+  return cv;
+}
+function furnPanelHTML() {
+  return `<div class="panel mp"><h4>家具</h4>${LESSON_MODE ? `<p class="note">${LESSON_MSG}</p>` : '<p class="note">チップで家具を買って，マイルームに置ける．置ける場所は「窓の下（左・右）」「部屋の右」と「壁」．</p>'}<div class="furn" id="furn"></div></div>`;
+}
+function furnBind(cat) {
+  furnFix();
+  const box = $('#furn'); if (!box) return;
+  FURN.forEach(F => {
+    const own = !!S.furn.own[F.id], at = Object.keys(S.furn.place).find(k => S.furn.place[k] === F.id);
+    const d = document.createElement('div'); d.className = 'fi' + (at ? ' on' : '');
+    d.appendChild(furnIcon(F));
+    const slots = Object.entries(FURN_SLOTS).filter(([, B]) => B.type === F.type);
+    d.insertAdjacentHTML('beforeend', `<div class="fb2"><b>${F.name}</b><span class="note">${F.cap}</span>
+      <div class="row">${!own ? `<button class="sm" data-buy="${F.id}" ${LESSON_MODE || chips() < F.cost ? 'disabled' : ''}>買う（チップ ${F.cost}）</button>`
+        : slots.map(([k, B]) => `<button class="sm${at === k ? ' on' : ''}" data-put="${F.id}" data-slot="${k}" ${LESSON_MODE ? 'disabled' : ''}>${at === k ? '✓ ' : ''}${B.name}</button>`).join('') + (at ? `<button class="sm" data-off="${F.id}" ${LESSON_MODE ? 'disabled' : ''}>片づける</button>` : '')}</div></div>`);
+    box.appendChild(d);
+  });
+  box.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {
+    const F = FURN_MAP[b.dataset.buy]; if (!F || chips() < F.cost) return;
+    S.spent = (S.spent || 0) + F.cost; S.furn.own[F.id] = 1;
+    const free = Object.keys(FURN_SLOTS).find(k => FURN_SLOTS[k].type === F.type && !S.furn.place[k]); if (free) S.furn.place[free] = F.id;
+    SFX.clear(); save(); showRoom(cat, 'furn');
+  });
+  box.querySelectorAll('[data-put]').forEach(b => b.onclick = () => {
+    const id = b.dataset.put, k = b.dataset.slot;
+    for (const s of Object.keys(S.furn.place)) if (S.furn.place[s] === id) delete S.furn.place[s];
+    S.furn.place[k] = id; SFX.ok(); save(); showRoom(cat, 'furn');
+  });
+  box.querySelectorAll('[data-off]').forEach(b => b.onclick = () => {
+    for (const s of Object.keys(S.furn.place)) if (S.furn.place[s] === b.dataset.off) delete S.furn.place[s];
+    SFX.tap(); save(); showRoom(cat, 'furn');
+  });
+}
+
+/* ---------- ソラとの会話（訓練を進めると話題が増える） ---------- */
+const anyDone = ids => ids.some(id => S.stages[id] && S.stages[id].cleared);
+const facName = id => { const f = typeof FAC === 'object' && FAC.find(x => x.id === id); return f ? f.name : id; };
+const SORA_TALKS = [
+  { id: 'station', title: '宇宙ステーションで浮く理由', art: 'station', need: () => Object.entries(S.stages || {}).some(([k, r]) => r && r.cleared && !/^ex_/.test(k)), needText: () => '訓練を1つ修了する', lines: [
+    ['sora', 'ねえ，宇宙ステーションの中だと，ものがふわふわ浮くよね．宇宙には重力がないからでしょ？'],
+    ['nova', 'よくある考えだが，ちがう．国際宇宙ステーションの高さ（約 400 km）でも，重力は地上の約9割はたらいている．'],
+    ['nova', 'ステーションも中の人も，同じように地球に向かって落ち続けている．いっしょに自由落下しているから，床を押さずに浮いて見えるんだ．'],
+    ['sora', 'えっ，落ちてるの？ じゃあ，なんで地面にぶつからないの？'],
+    ['nova', '横向きに，秒速約 7.7 km という速さで進んでいるからだ．落ちても落ちても，丸い地球の表面が向こうへ遠ざかっていく．これが人工衛星の運動だ．'],
+    ['sora', 'ずっと落ちてるのに着地しない……．なんかかっこいい！']] },
+  { id: 'thunder', title: '雷までの距離', art: 'thunder', need: () => anyDone(['wform', 'sound', 'ripple', 'doppler', 'fiber', 'young']), needText: () => '波の訓練を1つ修了する', lines: [
+    ['sora', '雷って，ピカッと光ってから，ゴロゴロが聞こえるまで時間があるよね．なんで？'],
+    ['nova', '光の速さは約 3.0 × 10⁸ m/s，音の速さは約 340 m/s だ．光はほとんど一瞬で届くが，音は遅れて届く．'],
+    ['nova', '光ってから音が聞こえるまでが 3 秒なら，雷までの距離は約 340 × 3 ≒ 1000 m．およそ 1 km だ．'],
+    ['sora', 'じゃあ 10 秒なら，3.4 km！ 時間をはかるだけで距離がわかるんだ．'],
+    ['nova', 'そうだ．ただし，雷の音が聞こえたら，雷は近くにあると考えよう．すぐに建物や自動車の中などの安全な場所へ移ること．']] },
+  { id: 'iron', title: '鉄が冷たく感じるわけ', art: 'iron', need: () => anyDone(['temp', 'engine', 'tank', 'cycle']), needText: () => '熱の訓練を1つ修了する', lines: [
+    ['sora', '冬の朝，鉄の手すりって，木のベンチよりずっと冷たいよね．鉄のほうが温度が低いの？'],
+    ['nova', '同じ場所に長く置いてあれば，どちらもまわりの空気と同じ温度になっている．'],
+    ['nova', 'ちがうのは，熱の伝わりやすさだ．鉄は熱を伝えやすいので，ふれた手から熱がどんどん移っていく．だから冷たく感じる．'],
+    ['sora', '温度じゃなくて，手から熱が出ていく速さを感じてたんだ．'],
+    ['nova', 'そのとおり．だから真夏の日なたでは逆に，鉄のほうが木より熱く感じる．']] },
+  { id: 'sky', title: '空が青いわけ', art: 'sky', need: () => ['wform', 'sound', 'ripple', 'doppler', 'fiber', 'young'].filter(id => S.stages[id] && S.stages[id].cleared).length >= 2, needText: () => '波の訓練を2つ修了する', lines: [
+    ['sora', '空って，なんで青いの？ 海の色がうつってるから？'],
+    ['nova', '海の色ではない．太陽の光には，いろいろな色（波長）の光がまざっている．'],
+    ['nova', '空気の分子は，波長の短い青い光を，波長の長い赤い光よりも強く散らす（散乱させる）．散らされた青い光が空のあちこちから目に届くから，空は青く見える．'],
+    ['sora', 'じゃあ，夕焼けが赤いのは？'],
+    ['nova', '夕方は，太陽の光が空気の中を通る道のりが長くなる．青い光は途中でたくさん散らされてしまい，残った赤っぽい光が届くからだ．']] },
+  { id: 'redshift', title: '遠ざかる銀河の光', art: 'redshift', need: () => anyDone(['doppler', 'boss_wave', 'boss_wave_bu', 'boss_wave_all']), needText: () => `「${facName('doppler')}」を修了するか，通信区画の修了試験に合格する`, lines: [
+    ['sora', '救急車のサイレンって，近づくときは高く，遠ざかるときは低く聞こえるよね．'],
+    ['nova', '音のドップラー効果だな．実は，遠くの銀河から届く光にも，似たことが起きている．'],
+    ['nova', '遠くの銀河の光は，波長が長い側（赤い側）にずれて見える．これを赤方偏移という．遠い銀河ほど大きくずれていることがわかり，宇宙が膨張していると考えられるようになった．'],
+    ['sora', '光も救急車と同じなんだ！'],
+    ['nova', '似た考え方で説明されることが多い．ただ，とても遠い銀河の場合は，光が進むあいだに宇宙そのものが膨張して，波長が引きのばされたためだと考えられている．']] },
+  { id: 'bird', title: '電線の鳥が感電しないわけ', art: 'bird', need: () => anyDone(['ohm', 'gen', 'efield', 'cap', 'mag', 'induct']), needText: () => '電気の訓練を1つ修了する', lines: [
+    ['sora', '電線にとまってるスズメって，なんで感電しないの？'],
+    ['nova', '電流は，電位差（電圧）があるところを流れる．鳥の2本の足は同じ1本の電線をつかんでいて，足と足の間の電位差はほとんどない．'],
+    ['nova', 'それに，電線の抵抗は鳥の体よりずっと小さい．だから電流は，ほとんど電線のほうを流れる．'],
+    ['sora', 'なるほど．じゃあ，人も平気？'],
+    ['nova', 'だめだ．2本の電線や，電線と電柱などに同時にふれると，大きな電位差がかかって電流が体を流れる．電線には絶対に近づかないこと．']] },
+  { id: 'pot', title: '圧力鍋とお湯の温度', art: 'pot', need: () => anyDone(['engine', 'cycle', 'tank']), needText: () => `「${facName('engine')}」「${facName('tank')}」「${facName('cycle')}」のどれかを修了する`, lines: [
+    ['sora', '圧力鍋って，なんで早く煮えるの？'],
+    ['nova', '水が沸騰する温度（沸点）は，まわりの圧力で変わる．1気圧ではおよそ 100 °C だが，圧力が高いと沸点は上がる．'],
+    ['nova', '圧力鍋はふたを密閉して中の圧力を上げるので，水は 100 °C より高い温度（110〜120 °C くらい）になる．温度が高いぶん，早く煮えるんだ．'],
+    ['sora', '逆に，高い山の上だと？'],
+    ['nova', '気圧が低いので，100 °C より低い温度で沸騰する．富士山の山頂では，約 87 °C で沸騰する．'],
+    ['sora', 'ぐらぐらしてるのに，ぬるいお湯なんだ……！']] },
+  { id: 'sun', title: '太陽が光るしくみ', art: 'sun', need: () => anyDone(['rad', 'nucleus', 'boss_atom', 'boss_atom_bu']), needText: () => `「${facName('rad')}」か「${facName('nucleus')}」を修了する`, lines: [
+    ['sora', '太陽って，何が燃えてるの？ 石炭みたいなもの？'],
+    ['nova', '燃焼（ものが酸素と結びつく反応）ではない．太陽の中心では，水素の原子核が次々に融合して，ヘリウムの原子核ができる核融合が起きている．'],
+    ['nova', 'できたヘリウムの原子核の質量は，もとの水素の原子核4個分の質量の合計より少し小さい．この質量の差が，E = mc² の関係でエネルギーになる．'],
+    ['sora', '質量がちょっと減るだけでも，c² がかかるから，ものすごいエネルギーになるんだ！'],
+    ['nova', 'そうだ．太陽は，1秒あたり約 4 × 10⁹ kg ずつ質量を減らしながら輝いている．']] }
+];
+const talkOpen = T => { try { return !!T.need(); } catch (e) { return false; } };
+const talkNew = () => SORA_TALKS.some(T => talkOpen(T) && !(S.soraTalk && S.soraTalk[T.id]));
+function talkPanelHTML() {
+  const rows = SORA_TALKS.map(T => {
+    const open = talkOpen(T), seen = !!(S.soraTalk && S.soraTalk[T.id]);
+    return `<button class="ttl tk${open ? '' : ' no'}" data-talk="${T.id}" ${open ? '' : 'disabled'}><b>${open ? T.title : '？？？'}${open && !seen ? ' <span class="newb">NEW</span>' : ''}</b><span>${open ? (seen ? '見た．もう一度見られる．' : 'ソラが話したがっている．') : '条件：' + T.needText()}</span></button>`;
+  }).join('');
+  return `<div class="panel mp"><h4>ソラとの会話</h4><p class="note">訓練を進めると，ソラとの会話が増える．見ると経験値 +20（1回だけ）．</p><div class="titles">${rows}</div></div>`;
+}
+function talkBind(root) { root.querySelectorAll('[data-talk]').forEach(b => b.onclick = () => { SFX.tap(); audioInit(); runSoraTalk(b.dataset.talk); }); }
+function talkScene(T) {
+  return {
+    read() { return `<b>ソラとの会話</b><span>${T.title}</span>`; },
+    draw() {
+      const ctx = this.ctx, t = performance.now() / 1000;
+      R(ctx, '#1e1a42', 0, 0, W, H); for (let x = 0; x < W; x += 16) R(ctx, '#231e4c', x, 0, 1, 142);
+      R(ctx, '#272347', 0, 142, W, 38); R(ctx, '#3b3566', 0, 142, W, 2);
+      R(ctx, '#0a0820', 96, 10, 128, 92); R(ctx, '#5f6799', 98, 12, 124, 88);
+      ctx.save(); ctx.beginPath(); ctx.rect(100, 14, 120, 84); ctx.clip(); talkArt(ctx, T.art, 100, 14, t); ctx.restore();
+      spr(ctx, SPR.sora, 52, 110 + Math.round(Math.sin(t * 3)), 2);
+      spr(ctx, SPR.nova, 238, 110, 2);
+    }
+  };
+}
+function talkArt(ctx, kind, x, y, t) {
+  const w = 120, h = 84;
+  if (kind === 'station') {
+    R(ctx, '#0e0b24', x, y, w, h); STARS.slice(0, 20).forEach(s => R(ctx, '#5f6799', x + s.x % w, y + s.y % h, 1, 1));
+    disc(ctx, '#2b6fd6', x + 60, y + 150, 92); disc(ctx, '#3fae7a', x + 40, y + 70, 8);
+    const a = t * 0.6, sx = x + 60 + Math.cos(a) * 44, sy = y + 50 - Math.abs(Math.sin(a)) * 26;
+    R(ctx, '#eef0ff', sx - 6, sy - 2, 12, 4); R(ctx, '#66d4ff', sx - 14, sy - 4, 6, 8); R(ctx, '#66d4ff', sx + 8, sy - 4, 6, 8);
+    arrow(ctx, '#ffd166', x + 60, y + 30, x + 60, y + 44, 3); ptext(ctx, 'g', x + 64, y + 32, '#ffd166', 1);
+  } else if (kind === 'thunder') {
+    R(ctx, '#151a33', x, y, w, h); for (let i = 0; i < 5; i++) disc(ctx, '#3b3566', x + 20 + i * 18, y + 12, 12);
+    const ph = (t % 3) / 3;
+    if (ph < 0.08) { R(ctx, '#ffffff22', x, y, w, h); }
+    if (ph < 0.15) { ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 40, y + 20); ctx.lineTo(x + 32, y + 42); ctx.lineTo(x + 44, y + 44); ctx.lineTo(x + 34, y + 72); ctx.stroke(); }
+    const r = ph * 90; if (r > 6) { ctx.strokeStyle = '#8fe3c0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x + 34, y + 72, r, -1.2, 0); ctx.stroke(); }
+    R(ctx, '#272347', x, y + 74, w, 10); spr(ctx, SPR.sora, x + 96, y + 58, 1);
+    ptext(ctx, '340m/s', x + 68, y + 30, '#8fe3c0', 1);
+  } else if (kind === 'iron') {
+    R(ctx, '#1e2a48', x, y, w, h);
+    R(ctx, '#9aa3d6', x + 12, y + 44, 40, 16); R(ctx, '#cfd4f5', x + 12, y + 44, 40, 2);
+    R(ctx, '#8a5a3a', x + 68, y + 44, 40, 16); R(ctx, '#a8714b', x + 68, y + 44, 40, 2);
+    ptext(ctx, '5°C', x + 24, y + 66, '#eef0ff', 1); ptext(ctx, '5°C', x + 80, y + 66, '#eef0ff', 1);
+    // 手（あたたかい）から，ふれた物へ熱が移る．鉄へは多く，木へは少し
+    for (const hx of [x + 22, x + 78]) { R(ctx, '#2b6fd6', hx + 5, y, 10, 10); R(ctx, '#f2c9a0', hx + 2, y + 10, 16, 9); for (let i = 0; i < 4; i++) R(ctx, '#f2c9a0', hx + 2 + i * 4, y + 19, 3, 5); }
+    const k = (t * 1.2) % 1;
+    for (let i = 0; i < 3; i++) { const yy = y + 26 + ((k + i / 3) % 1) * 10; arrow(ctx, '#ff9f43', x + 24 + i * 6, yy, x + 24 + i * 6, yy + 6, 2); }
+    { const yy = y + 26 + k * 10; arrow(ctx, '#ff9f43', x + 88, yy, x + 88, yy + 5, 2); }
+  } else if (kind === 'sky') {
+    for (let i = 0; i < 8; i++) R(ctx, ['#2b6fd6', '#3a7ee0', '#4a8de8', '#5c9cf0', '#6eabf5', '#86baf7', '#9fc9f9', '#b8d8fb'][i], x, y + i * 10.5, w, 11);
+    disc(ctx, '#ffd166', x + 18, y + 18, 8);
+    line(ctx, '#ffffff', x + 26, y + 22, x + 70, y + 46);
+    for (let i = 0; i < 5; i++) { const px = x + 36 + i * 8, py = y + 28 + i * 4.4, a = t * 3 + i; disc(ctx, '#15132a', px, py, 1.5); line(ctx, '#66d4ff', px, py, px + Math.cos(a) * 9, py + Math.sin(a) * 9); }
+    R(ctx, '#3fae7a', x, y + 74, w, 10);
+  } else if (kind === 'redshift') {
+    R(ctx, '#0e0b24', x, y, w, h);
+    const gx = x + 20 + (t * 8) % 40; for (let k = 0; k < 24; k++) { const a = k * 0.5 + t, r = k * 0.7; R(ctx, '#cfa8ff', gx + Math.cos(a) * r, y + 26 + Math.sin(a) * r * 0.5, 1, 1); } disc(ctx, '#ffd166', gx, y + 26, 2);
+    arrow(ctx, '#eef0ff', gx + 14, y + 26, gx + 26, y + 26, 3);
+    const cols = ['#cfa8ff', '#4c6ef5', '#66d4ff', '#7fd36b', '#ffd166', '#ff9f43', '#ff4d5e'];
+    cols.forEach((c, i) => R(ctx, c, x + 10 + i * 14, y + 52, 14, 8)); cols.forEach((c, i) => R(ctx, c, x + 10 + i * 14, y + 68, 14, 8));
+    R(ctx, '#15132a', x + 40, y + 52, 2, 8); R(ctx, '#15132a', x + 56, y + 68, 2, 8);
+    arrow(ctx, '#ff4d5e', x + 41, y + 64, x + 56, y + 64, 2);
+  } else if (kind === 'bird') {
+    R(ctx, '#86baf7', x, y, w, h); R(ctx, '#5f6799', x + 6, y + 20, 4, 64); R(ctx, '#5f6799', x + 110, y + 20, 4, 64);
+    line(ctx, '#15132a', x, y + 34, x + w, y + 38); line(ctx, '#15132a', x, y + 48, x + w, y + 52);
+    for (let i = 0; i < 2; i++) { const bx = x + 40 + i * 30, by = y + 29 + i * 1; disc(ctx, '#8a5a3a', bx, by, 4); disc(ctx, '#8a5a3a', bx + 4, by - 3, 2.5); R(ctx, '#ffd166', bx + 6, by - 3, 2, 1); R(ctx, '#15132a', bx - 1, by + 4, 1, 2); R(ctx, '#15132a', bx + 2, by + 4, 1, 2); }
+    const k = (t * 30) % 120; for (let i = 0; i < 3; i++) R(ctx, '#ffd166', x + ((k + i * 40) % 120), y + 35.5 + ((k + i * 40) % 120) / 30, 3, 1);
+  } else if (kind === 'pot') {
+    R(ctx, '#2a2050', x, y, w, h);
+    R(ctx, '#9aa3d6', x + 30, y + 40, 60, 28); R(ctx, '#cfd4f5', x + 26, y + 36, 68, 5); R(ctx, '#5f6799', x + 54, y + 28, 12, 8);
+    disc(ctx, '#eef0ff', x + 60, y + 24, 6); const a = -2.4 + Math.sin(t) * 0.2 + 1.6; line(ctx, '#ff4d5e', x + 60, y + 24, x + 60 + Math.cos(a) * 5, y + 24 + Math.sin(a) * 5);
+    for (let i = 0; i < 5; i++) { const fx = x + 36 + i * 11, fh = 6 + Math.sin(t * 9 + i) * 2; R(ctx, '#ff9f43', fx, y + 76 - fh, 6, fh); R(ctx, '#ffd166', fx + 2, y + 76 - fh / 2, 2, fh / 2); }
+    ptext(ctx, '120°C', x + 47, y + 50, '#15132a', 1, false);
+    for (let i = 0; i < 3; i++) { const sy = y + 18 - ((t * 10 + i * 7) % 18); R(ctx, '#eef0ff88', x + 66 + i * 3, sy, 2, 2); }
+  } else if (kind === 'sun') {
+    R(ctx, '#0e0b24', x, y, w, h); disc(ctx, '#ff9f43', x + 60, y + 42, 34); disc(ctx, '#ffd166', x + 60, y + 42, 26);
+    const ph = (t % 2.4) / 2.4;
+    if (ph < 0.75) { const r = 22 * (1 - ph / 0.75); [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(([sx, sy], i) => { disc(ctx, '#ff4d5e', x + 60 + sx * r, y + 42 + sy * r, 3); ptext(ctx, 'H', x + 58 + sx * r, y + 39 + sy * r, '#ffffff', 1); }); }
+    else { disc(ctx, '#ffffff', x + 60, y + 42, 4 + (ph - 0.75) * 30); ptext(ctx, 'He', x + 56, y + 40, '#ff4d5e', 1, false); }
+  }
+}
+async function runSoraTalk(id) {
+  const T = SORA_TALKS.find(x => x.id === id); if (!T || !talkOpen(T)) return;
+  const tok = newFlow();
+  stageDOM('<span class="tag gr">ソラとの会話</span>', T.title);
+  $('#back').textContent = 'マイルームへ戻る'; $('#back').onclick = () => { SFX.tap(); showRoom(); };
+  mount(talkScene(T));
+  try {
+    await talk(T.lines); guard(tok);
+    if (!S.soraTalk || typeof S.soraTalk !== 'object') S.soraTalk = {};
+    const first = !S.soraTalk[T.id]; S.soraTalk[T.id] = today(); save();
+    const gain = first && typeof metaGainHTML === 'function' ? metaGainHTML() : '';
+    $('#ctrl').innerHTML = `<div class="panel clear"><h3>${T.title}</h3><p>${first ? 'ソラとの会話を記録した．マイルームからいつでも見直せる．' : 'もう一度見た．'}</p>${gain}<div class="row"><button class="go" id="toRoom2">マイルームへ戻る</button><button id="toHub2">${hubLabel()}</button></div></div>`;
+    $('#toRoom2').onclick = () => { SFX.tap(); showRoom(); };
+    $('#toHub2').onclick = () => { SFX.tap(); showHub(); };
+    if (typeof metaCheckPromotion === 'function') setTimeout(metaCheckPromotion, 600);
+  } catch (err) { if (err !== ABORT) console.error(err); }
+}
+
+</script>
+<script>
+'use strict';
+
+/* ===================== 先生用の集計ページ（?teacher=1 または #teacher） =====================
+   生徒の「引き継ぎコード」をまとめて読み込み，クラス全体の様子を集計する．
+   - 読み込んだデータは，この端末のブラウザの中だけで処理する．送信も保存もしない（ページを閉じると消える）．
+   - 入力：1行に1人「名前（番号）, コード」，または Google フォームなどの回答 CSV（コードの列を自動で探す）． */
+
+function teacherRoute() {
+  try { return new URLSearchParams(location.search).get('teacher') === '1' || /(^#|-)teacher($|-)/.test(location.hash); }
+  catch (e) { return false; }
+}
+function tDecode(code) {
+  try {
+    const c = String(code || '').trim().replace(/^["']|["']$/g, '').replace(/\s+/g, '');
+    if (c.length < 20 || !/^[A-Za-z0-9+/=]+$/.test(c)) return null;
+    const d = JSON.parse(decodeURIComponent(escape(atob(c))));
+    return d && d.v === 1 && d.stages && typeof d.stages === 'object' ? d : null;
+  } catch (e) { return null; }
+}
+// CSV（引用符つきにも対応）．区切りは「,」か「タブ」
+function tParseCSV(text) {
+  const sep = text.split('\n')[0].includes('\t') && !text.split('\n')[0].includes(',') ? '\t' : ',';
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; continue; }
+    if (ch === '"') q = true;
+    else if (ch === sep) { row.push(cur); cur = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+    else cur += ch;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ''));
+}
+// 表から生徒の一覧を作る：コードの列は「読めるコードがいちばん多い列」．名前は見出しに「番号・名前・氏名」などがある列
+function tFromTable(rows) {
+  if (!rows.length) return { list: [], bad: 0 };
+  const nCol = Math.max(...rows.map(r => r.length));
+  const score = [...Array(nCol).keys()].map(c => rows.filter(r => tDecode(r[c])).length);
+  const cc = score.indexOf(Math.max(...score));
+  if (score[cc] === 0) return { list: [], bad: rows.length };
+  const head = tDecode(rows[0][cc]) ? null : rows[0];
+  const body = head ? rows.slice(1) : rows;
+  let nameCols = [];
+  if (head) {
+    const no = head.findIndex((h, i) => i !== cc && /番号|出席|学籍|ID|id|No/.test(h));
+    const nm = head.findIndex((h, i) => i !== cc && /名前|氏名|ニックネーム|name|Name/.test(h));
+    nameCols = [no, nm].filter(i => i >= 0);
+  }
+  if (!nameCols.length) nameCols = [...Array(nCol).keys()].filter(i => i !== cc && !/^\d{4}\/\d/.test((body[0] || [])[i] || '')).slice(0, 1);
+  let bad = 0; const list = [];
+  body.forEach((r, k) => {
+    const d = tDecode(r[cc]); if (!d) { if (r.some(x => x.trim())) bad++; return; }
+    const nm = nameCols.map(i => (r[i] || '').trim()).filter(Boolean).join(' ');
+    list.push({ name: nm || (d.name || '').trim() || `生徒${list.length + 1}`, d });
+  });
+  return { list, bad };
+}
+// 貼り付け：1行に1人．コードではない部分を名前とみなす
+function tFromPaste(text) {
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (lines.length && lines[0].split(/[,\t]/).length > 2) return tFromTable(tParseCSV(text));
+  let bad = 0; const list = [];
+  lines.forEach((l, k) => {
+    const parts = l.split(/[,\t　 ]+/).filter(Boolean);
+    const ci = parts.findIndex(p => tDecode(p));
+    if (ci < 0) { bad++; return; }
+    const d = tDecode(parts[ci]), nm = parts.filter((_, i) => i !== ci).join(' ').trim();
+    list.push({ name: nm || (d.name || '').trim() || `生徒${list.length + 1}`, d });
+  });
+  return { list, bad };
+}
+
+function tXp(d) { let s = 0; for (const v of Object.values(d.xp || {})) s += +v || 0; return s; }
+function tRank(xp) { let i = 0; RANKS.forEach((r, j) => { if (xp >= r.xp) i = j; }); return i; }
+const tBossDone = (d, id) => id === 'boss' ? !!(d.boss && d.boss.cleared) : !!(d.stages[id] && d.stages[id].cleared);
+const tBossTries = (d, id) => id === 'boss' ? ((d.boss && d.boss.tries) || 0) : ((d.stages[id] && d.stages[id].tries) || 0);
+const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '－';
+function tLastDay(d) {
+  let best = null;
+  const see = s => { if (!s || typeof s !== 'string') return; const t = Date.parse(s.replace(/\//g, '-')); if (!isNaN(t) && (best === null || t > best.t)) best = { t, s }; };
+  Object.values(d.stages || {}).forEach(r => r && see(r.at)); if (d.boss) see(d.boss.at); if (d.daily) see(d.daily.last);
+  return best ? best.s : '－';
+}
+
+let T_DATA = [];
+function showTeacher() {
+  try { newFlow(); } catch (e) {}
+  ['#courseBtn', '#recBtn', '#homeBtn', '#sndBtn'].forEach(q => { const b = $(q); if (b) b.hidden = true; });
+  document.title = '先生用の集計ページ｜アストラ号 エンジニア訓練';
+  app.innerHTML = `<section class="teacher">
+    <h2>先生用の集計ページ</h2>
+    <div class="panel tnote">
+      <p><b>データはこの端末のブラウザの中だけで処理します．</b>どこにも送信せず，保存もしません（このページを閉じると消えます）．</p>
+      <p class="note">このページのアドレスは，ゲームのアドレスの最後に「?teacher=1」を付けたもの．生徒には知らせなくてよい（ゲームに戻るときは「?teacher=1」を外して開く）．</p>
+      <p class="note">生徒は「訓練記録」→「引き継ぎコードを表示」→「コピーする」でコードをコピーし，Google フォームなどで提出します．引き継ぎコードには，生徒が訓練記録の画面で入力した名前と，訓練の記録が入っています．</p>
+    </div>
+    <div class="panel">
+      <h4>1. コードを読み込む</h4>
+      <p class="note">どちらか一方でよい．(a) 1行に1人「番号や名前, コード」の形で貼り付ける．(b) フォームの回答を CSV で書き出して選ぶ（コードの列は自動で見つける）．</p>
+      <textarea id="tin" placeholder="例）1 青木, eyJ2IjoxLCJuYW1lIjoi..."></textarea>
+      <div class="row"><input type="file" id="tfile" accept=".csv,.tsv,.txt,text/csv,text/plain"><button class="go" id="trun">集計する</button><button id="tclr">クリア</button></div>
+      <p class="note" id="tmsg" aria-live="polite"></p>
+    </div>
+    <div id="tout"></div>
+  </section>`;
+  const msg = t => { $('#tmsg').textContent = t; };
+  const runWith = r => {
+    // 同じ名前が2回以上あるときは，経験値の多いほう（新しい記録と考えられる）を使う
+    const map = new Map(); let dup = 0;
+    r.list.forEach(x => { const k = x.name; if (map.has(k)) { dup++; if (tXp(x.d) >= tXp(map.get(k).d)) map.set(k, x); } else map.set(k, x); });
+    T_DATA = [...map.values()];
+    msg(`${T_DATA.length} 人分を読み込んだ．${r.bad ? `読めなかった行 ${r.bad}．` : ''}${dup ? `同じ名前が重なった ${dup} 件は，経験値の多いほうを使った．` : ''}`);
+    renderTeacher();
+  };
+  $('#trun').onclick = () => { const r = tFromPaste($('#tin').value); if (!r.list.length) { msg('読み込めるコードが見つからなかった．コードが途中で切れていないか確かめてください．'); return; } runWith(r); };
+  $('#tclr').onclick = () => { $('#tin').value = ''; $('#tfile').value = ''; T_DATA = []; $('#tout').innerHTML = ''; msg(''); };
+  $('#tfile').onchange = e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => { const r = tFromTable(tParseCSV(String(rd.result || '').replace(/^\uFEFF/, ''))); if (!r.list.length) { msg('このファイルからはコードが見つからなかった．'); return; } runWith(r); };
+    rd.readAsText(f);
+  };
+  window.scrollTo(0, 0);
+}
+
+function renderTeacher(course = 'all') {
+  const D = T_DATA, N = D.length, out = $('#tout'); if (!N) { out.innerHTML = ''; return; }
+  const inC = f => course === 'all' || f.courses.includes(course);
+  const stages = FAC.filter(f => !f.soon && !f.isBoss && inC(f));
+  const bosses = FAC.filter(f => !f.soon && f.isBoss && inC(f));
+  // 階級
+  const xps = D.map(x => tXp(x.d)), ranks = RANKS.map(() => 0); xps.forEach(v => ranks[tRank(v)]++);
+  const avgXp = Math.round(xps.reduce((a, b) => a + b, 0) / N);
+  // 訓練ごと
+  const stRows = stages.map(f => {
+    let cl = 0, pr = [0, 0], tw = [0, 0], ex = [0, 0], mOk = 0, mFirst = 0, mTry = 0;
+    D.forEach(({ d }) => {
+      const r = d.stages[f.id]; if (!r) return;
+      if (r.cleared) cl++;
+      if (r.predict !== null && r.predict !== undefined) { pr[1]++; if (r.predict === true) pr[0]++; }
+      if (r.twist !== null && r.twist !== undefined) { tw[1]++; if (r.twist === true) tw[0]++; }
+      if (r.explain !== null && r.explain !== undefined) { ex[1]++; if (r.explain === true) ex[0]++; }
+      Object.values(r.missions || {}).forEach(m => { if (m && m.ok) { mOk++; mTry += m.tries || 0; if (m.tries === 1) mFirst++; } });
+    });
+    return { f, cl, pr, tw, ex, mOk, mFirst, mTry };
+  });
+  const bar = (a, b) => `<span class="tbar"><i style="width:${b ? Math.round(a / b * 100) : 0}%"></i></span>`;
+  // 修了試験
+  const bsRows = bosses.map(f => {
+    const pass = D.filter(({ d }) => tBossDone(d, f.id)).length, tried = D.filter(({ d }) => tBossTries(d, f.id) > 0).length;
+    const tries = D.reduce((a, { d }) => a + tBossTries(d, f.id), 0), hard = D.filter(({ d }) => d.hard && d.hard[f.id] && d.hard[f.id].cleared).length;
+    return `<tr><td>${esc(f.name)}</td><td>${pass} / ${N} ${bar(pass, N)}</td><td>${tried ? (tries / tried).toFixed(1) : '－'}</td><td>${hard}</td></tr>`;
+  }).join('');
+  // 入試チャレンジ
+  const exRows = typeof EXAM === 'object' ? EXAM.map(F => `<tr><td>${esc(F.name)}</td>${[1, 2, 3, 4].map(n => { const c = D.filter(({ d }) => d.stages[`ex_${F.key}_${n}`] && d.stages[`ex_${F.key}_${n}`].cleared).length; return `<td>${c}</td>`; }).join('')}</tr>`).join('') : '';
+  // 誤概念・計算のつまずき
+  const agg = (key, dict, bugPre) => {
+    const m = {};
+    D.forEach(({ d }) => Object.entries(d[key] || {}).forEach(([k, n]) => { if (!(n > 0)) return; const o = m[k] || (m[k] = { k, n: 0, st: 0, fixed: 0 }); o.n += n; o.st++; if (d.bugs && d.bugs[bugPre + k]) o.fixed++; }));
+    return Object.values(m).sort((a, b) => b.st - a.st || b.n - a.n).slice(0, 15).map(o => `<tr><td>${esc(dict[o.k] || o.k)}</td><td>${o.st} 人 ${bar(o.st, N)}</td><td>${o.n}</td><td>${o.fixed} 人</td></tr>`).join('');
+  };
+  const misRows = agg('mis', MIS, 'm:'), calRows = agg('calc', CALC, 'c:');
+  // 生徒ごと
+  const stuRows = D.map(({ name, d }, i) => {
+    const xp = xps[i], cl = stages.filter(f => d.stages[f.id] && d.stages[f.id].cleared).length;
+    const bp = bosses.filter(f => tBossDone(d, f.id)).length;
+    const exn = Object.keys(d.stages).filter(k => /^ex_/.test(k) && d.stages[k].cleared).length;
+    const topMis = Object.entries(d.mis || {}).sort((a, b) => b[1] - a[1])[0];
+    return { name, xp, rank: RANKS[tRank(xp)].name, cl, bp, exn, top: topMis ? (MIS[topMis[0]] || topMis[0]) : '', last: tLastDay(d), d };
+  });
+  out.innerHTML = `
+    <div class="panel">
+      <div class="row"><h4 style="margin:0">2. 集計結果（${N} 人）</h4>
+        <label class="note">表示する訓練：<select id="tcourse"><option value="all">すべて</option><option value="kiso">物理基礎</option><option value="butsuri">物理</option></select></label>
+        <button id="tcsv">生徒ごとの表を CSV で保存</button></div>
+      <p class="note">平均経験値 ${avgXp}．階級：${RANKS.map((r, i) => `${r.name} ${ranks[i]}人`).join('，')}．</p>
+    </div>
+    <div class="panel"><h4>訓練ごとの様子</h4>
+      <p class="note">「予想」「条件変更」「説明」は，答えた生徒のうち1回目で正しく選べた割合．計算ミッションは，成功した入力のうち1回目で正解だった割合と，成功までの平均の入力回数．</p>
+      <div class="tscroll"><table class="ttab"><thead><tr><th>訓練</th><th>修了</th><th>予想</th><th>条件変更</th><th>説明</th><th>計算：1回目で正解</th><th>平均入力回数</th></tr></thead><tbody>
+      ${stRows.map(o => `<tr><td>${esc(o.f.name)}</td><td>${o.cl} / ${N} ${bar(o.cl, N)}</td><td>${pct(...o.pr)}</td><td>${pct(...o.tw)}</td><td>${pct(...o.ex)}</td><td>${pct(o.mFirst, o.mOk)}</td><td>${o.mOk ? (o.mTry / o.mOk).toFixed(1) : '－'}</td></tr>`).join('')}
+      </tbody></table></div></div>
+    <div class="panel"><h4>修了試験</h4><div class="tscroll"><table class="ttab"><thead><tr><th>修了試験</th><th>合格</th><th>平均挑戦回数（挑戦した生徒）</th><th>ハード合格</th></tr></thead><tbody>${bsRows}</tbody></table></div></div>
+    ${exRows ? `<div class="panel"><h4>入試チャレンジ室（クリアした人数）</h4><div class="tscroll"><table class="ttab"><thead><tr><th>分野</th><th>段階1</th><th>段階2</th><th>段階3</th><th>段階4</th></tr></thead><tbody>${exRows}</tbody></table></div></div>` : ''}
+    <div class="panel"><h4>多く見られた考え方（誤概念）</h4><p class="note">まちがいの選択肢を選んだことがある生徒の数．「直した」は，その後に正しく答えて，物理バグとしてつかまえた生徒の数．</p>
+      <div class="tscroll"><table class="ttab"><thead><tr><th>考え方</th><th>出会った生徒</th><th>のべ回数</th><th>直した</th></tr></thead><tbody>${misRows || '<tr><td colspan="4">まだ記録がない</td></tr>'}</tbody></table></div></div>
+    <div class="panel"><h4>計算でつまずいたところ</h4>
+      <div class="tscroll"><table class="ttab"><thead><tr><th>つまずき</th><th>つまずいた生徒</th><th>のべ回数</th><th>直した</th></tr></thead><tbody>${calRows || '<tr><td colspan="4">まだ記録がない</td></tr>'}</tbody></table></div></div>
+    <div class="panel"><h4>生徒ごと</h4>
+      <div class="tscroll"><table class="ttab"><thead><tr><th>名前</th><th>階級</th><th>経験値</th><th>修了した訓練</th><th>合格した修了試験</th><th>入試クリア</th><th>最後の記録日</th><th>いちばん多い誤概念</th></tr></thead><tbody>
+      ${stuRows.map(o => `<tr><td>${esc(o.name)}</td><td>${o.rank}</td><td>${o.xp}</td><td>${o.cl} / ${stages.length}</td><td>${o.bp} / ${bosses.length}</td><td>${o.exn}</td><td>${o.last}</td><td>${esc(o.top)}</td></tr>`).join('')}
+      </tbody></table></div></div>`;
+  $('#tcourse').value = course;
+  $('#tcourse').onchange = e => renderTeacher(e.target.value);
+  $('#tcsv').onclick = () => {
+    const cell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const head = ['名前', '階級', '経験値', '修了した訓練数', '合格した修了試験数', '入試クリア数', '最後の記録日', ...stages.map(f => f.name), ...bosses.map(f => f.name), 'いちばん多い誤概念'];
+    const lines = [head, ...stuRows.map(o => [o.name, o.rank, o.xp, o.cl, o.bp, o.exn, o.last, ...stages.map(f => o.d.stages[f.id] && o.d.stages[f.id].cleared ? '修了' : ''), ...bosses.map(f => tBossDone(o.d, f.id) ? '合格' : ''), o.top])];
+    const blob = new Blob(['\uFEFF' + lines.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `astra-集計-${today().replace(/\//g, '-')}.csv`;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  };
+}
+
+</script>
+<script>
+'use strict';
+
 /* ===================== 修了試験（進行） ===================== */
 /* 修了試験の種類（分野ごと）．問題は BOSS_Q の course と field（なければ力学）で選ぶ */
 const BOSS_META = {
@@ -8697,26 +9625,30 @@ function bossPool(course, field = '力学') {
   if (!course || course === 'all') return BOSS_Q.filter(q => q.featured && inField(q));
   return BOSS_Q.filter(q => q.course === course && inField(q));
 }
-async function runBoss(course = 'kiso', bossId = null) {
+async function runBoss(course = 'kiso', bossId = null, hard = false) {
   const id = bossId || (course === 'butsuri' ? 'boss_bu' : course === 'all' ? 'boss_all' : 'boss');
   const meta = BOSS_META[id] || BOSS_META.boss;
   const tok = newFlow();
-  const pool = bossPool(course, meta.field);
+  // ハードモード（合格した修了試験だけ）：入試チャレンジの小問から5問．ライフは3つで固定，装備は使えない
+  hard = hard && typeof hardPool === 'function';
+  const pool = hard ? hardPool(course, meta.field) : bossPool(course, meta.field);
   const tagHTML = tag(meta.tag[0], meta.tag[1]);
-  const title = meta.title;
+  const title = hard ? meta.title.replace(/修了試験/, '修了試験 ハード') : meta.title;
   stageDOM(tagHTML, title);
   const sc = bossScene(); mount(sc);
-  const ST = typeof bossStory === 'function' ? bossStory(meta, id) : null;
+  const ST = !hard && typeof bossStory === 'function' ? bossStory(meta, id) : null;
+  if (hard) sc.name = 'ハードドローン';
   if (ST) { sc.kind = ST.B.kind; sc.name = ST.B.name; }
   if (!pool.length) {
     await talk([['nova', 'この科目の修了試験問題は，まだ準備中だ．']]); guard(tok);
     clearPanel('準備中', ['この科目の問題を追加してから挑戦できる．']);
     return;
   }
-  const bRec = id === 'boss' ? S.boss : rec(id);
+  if (hard && (!S.hard || typeof S.hard !== 'object')) S.hard = {};
+  const bRec = hard ? (S.hard[id] = S.hard[id] || { cleared: false, tries: 0, at: null }) : id === 'boss' ? S.boss : rec(id);
   bRec.tries = (bRec.tries || 0) + 1; save();
-  // 階級の装備（js/meta.js）：ライフ・ダメージ・解析スキャン．答えは自分で解く
-  const GR = typeof gear === 'function' ? gear() : { hearts: 3, dmg: 1, scan: 0 };
+  // 階級の装備（js/meta.js）：ライフ・ダメージ・解析スキャン．答えは自分で解く（ハードモードでは使えない）
+  const GR = hard ? { hearts: 3, dmg: 1, scan: 0 } : typeof gear === 'function' ? gear() : { hearts: 3, dmg: 1, scan: 0 };
   sc.hearts = sc.maxHearts = GR.hearts;
   const aid = { n: GR.scan };
   const perks = [GR.hearts > 3 ? `シールド（ライフ ${GR.hearts}つ）` : '', GR.dmg > 1 ? `主砲強化（ダメージ ×${GR.dmg}）` : '', GR.scan ? `解析スキャン ${GR.scan}回` : ''].filter(Boolean);
@@ -8724,7 +9656,8 @@ async function runBoss(course = 'kiso', bossId = null) {
   try {
     await talk([
       ['nova', `${title}だ（全${pool.length}問）．`],
-      ...(ST ? ST.intro : [['nova', '訓練用ドローンが暴走したという設定で行う．正しく答えるとダメージを与えられる．まちがえると反撃される．']]),
+      ...(hard ? [['nova', '入試チャレンジ室の問題から，ランダムに5問を出す．問題文の最初に，大問の設定が書いてある．'], ['nova', 'ハードモードでは，階級の装備は使えない．ライフは3つだ．']]
+        : ST ? ST.intro : [['nova', '訓練用ドローンが暴走したという設定で行う．正しく答えるとダメージを与えられる．まちがえると反撃される．']]),
       ['sora', `ライフは${GR.hearts}つ．まちがえた問題は，あとでもう一度出てくるんだって．`],
       ...(perks.length ? [['nova', `階級の装備を使える：${perks.join('，')}．`]] : []),
       ['nova', '準備はいいか．試験開始！']
@@ -8760,15 +9693,17 @@ async function runBoss(course = 'kiso', bossId = null) {
       } else if (Q.type === 'mc') await penalty(Q);
     }
     if (sc.hp <= 0) {
-      bRec.cleared = true; bRec.at = today(); if (!missed) bRec.nomiss = true; save();
-      const doneMsg = meta.done;
-      await talk([['nova', '試験合格だ！ おめでとう．']]); guard(tok);
+      bRec.cleared = true; bRec.at = today(); if (!missed) bRec.nomiss = true;
+      if (typeof weekEvent === 'function') weekEvent('boss');
+      save();
+      const doneMsg = hard ? 'ハードモードに合格した．入試レベルの問題でも戦える！' : meta.done;
+      await talk([['nova', hard ? 'ハードモード合格だ！ 見事だ．' : '試験合格だ！ おめでとう．']]); guard(tok);
       if (ST && typeof movieScene === 'function') { const ms = movieScene(); ms.setShot('restore', `<b>${ST.area}</b><span>復旧</span>`, { room: ST.room }); mount(ms); await talk(ST.win); guard(tok); }
       clearPanel(title + ' 合格', [doneMsg, '訓練記録の画面は，スクリーンショットで提出できる．']);
     } else {
       await talk([['nova', 'ここまでだ．でも，まちがえた問題こそ伸びしろだ．'], ['sora', 'もう一回やろう！']]); guard(tok);
       clearPanel('もう一歩', ['ライフがなくなった．もう一度挑戦しよう．'], '<button class="go" id="retry">もう一度挑戦する</button>');
-      $('#retry').onclick = () => { SFX.tap(); runBoss(course, id); };
+      $('#retry').onclick = () => { SFX.tap(); runBoss(course, id, hard); };
     }
   } catch (err) { if (err !== ABORT) console.error(err); }
 }
@@ -8835,6 +9770,13 @@ function buildFacCard(f, { open, done, tagCourse, review = false }) {
   card.innerHTML = `<div class="hd"></div><div class="tags">${tagRow(f.tg, tagCourse)}</div><p>${f.desc}</p><div class="st">${st}</div>${locked ? '' : `<button class="go">${btnTxt}</button>`}`;
   const hd = card.querySelector('.hd'); hd.appendChild(iconCanvas(f.icon)); hd.insertAdjacentHTML('beforeend', `<h4>${f.name}</h4>`);
   if (!locked) card.querySelector('button').onclick = () => { SFX.tap(); audioInit(); HUB_FOCUS = card.dataset.fid; typeof storyGate === 'function' ? storyGate(f) : f.run(); };
+  // 合格した修了試験には「ハードモード」を付ける
+  if (!locked && !review && f.isBoss && done(f.id) && typeof hardPool === 'function' && hardPool(f.courses[0], f.field).length) {
+    const hd2 = S.hard && S.hard[f.id];
+    const hb = document.createElement('button'); hb.className = 'hardb'; hb.textContent = hd2 && hd2.cleared ? 'ハードモード（合格済み）' : 'ハードモードに挑戦';
+    hb.onclick = () => { SFX.tap(); audioInit(); HUB_FOCUS = card.dataset.fid; runBoss(f.courses[0], f.id, true); };
+    card.appendChild(hb);
+  }
   return card;
 }
 function buildShipCard(s, tagCourse) {
@@ -8889,6 +9831,7 @@ function showHub() {
          </section>`
       : `${secHTML('kiso')}
          ${SHIP.some(s => s.courses.includes('kiso')) ? '<h3>宇宙船アストラ号（今後の区画）</h3><p class="sub">各区画は今後追加する予定．</p><div class="grid" id="ship"></div>' : ''}`;
+  const exOn = typeof examHubHTML === 'function' && !open;
   app.innerHTML = `<section class="hub">
     <div class="banner cvw"><canvas id="cv" class="pixel" width="${W}" height="120"></canvas>
       <div class="btxt">
@@ -8897,8 +9840,11 @@ function showHub() {
         <p>${bannerCfg.desc}</p>
       </div></div>
     <div id="pbar"></div>
+    ${typeof weekPanelHTML === 'function' ? weekPanelHTML() : ''}
     ${bodyHTML}
+    ${exOn ? `<section class="exsec" id="exSec">${examHubHTML(c)}</section>` : ''}
   </section>`;
+  if (exOn) examHubBind($('#exSec'));
   $('#swCourse').onclick = () => { SFX.tap(); showCourseSelect(); };
   if (c === 'all') {
     FIELDS.forEach(field => {
@@ -8949,7 +9895,10 @@ function showRecord() {
       return `<div class="rr"><span class="n">${f.name} ${tg}</span><span data-l="状態">${b.cleared ? '合格 ' + b.at : '未合格'}</span><span data-l="挑戦">${b.tries || 0}回</span><span></span></div>`;
     }
     return row(f.name, tg, S.stages[f.id]);
-  }).join('');
+  }).join('') + (typeof EXAM === 'object' ? EXAM.map(F => {
+    const lv = [1, 2, 3, 4].map(n => S.stages[`ex_${F.key}_${n}`]).map((r, i) => r && r.cleared ? `段階${i + 1}○` : `段階${i + 1}－`);
+    return `<div class="rr"><span class="n">入試チャレンジ ${F.name}</span><span data-l="段階1・2">${lv[0]} ${lv[1]}</span><span data-l="段階3・4">${lv[2]} ${lv[3]}</span><span></span></div>`;
+  }).join('') : '') + (S.hard && Object.keys(S.hard).length ? Object.entries(S.hard).map(([id, h]) => `<div class="rr"><span class="n">${BOSS_META[id] ? BOSS_META[id].title : id} ハード</span><span data-l="状態">${h.cleared ? '合格 ' + h.at : '未合格'}</span><span data-l="挑戦">${h.tries || 0}回</span><span></span></div>`).join('') : '');
   const mis = Object.entries(S.mis).sort((a, b) => b[1] - a[1]);
   const cal = Object.entries(S.calc).sort((a, b) => b[1] - a[1]);
   app.innerHTML = `<section class="rec">
@@ -8978,7 +9927,7 @@ function showRecord() {
   const code = () => { try { return btoa(unescape(encodeURIComponent(JSON.stringify(S)))); } catch (e) { return ''; } };
   $('#exp').onclick = () => {
     SFX.tap();
-    iox.innerHTML = `<p class="note">このコードを保存しておくと，別の端末でも続きから遊べる．</p><textarea id="cd" readonly></textarea><div class="row"><button id="cp">コピーする</button><span class="note" id="cpm"></span></div>`;
+    iox.innerHTML = `<p class="note">このコードを保存しておくと，別の端末でも続きから遊べる．先生に記録を提出するときも，このコードをコピーして，先生の指示（フォームなど）にしたがって貼り付ける．</p><textarea id="cd" readonly></textarea><div class="row"><button id="cp">コピーする</button><span class="note" id="cpm"></span></div>`;
     $('#cd').value = code();
     $('#cp').onclick = async () => { try { await navigator.clipboard.writeText($('#cd').value); $('#cpm').textContent = 'コピーした'; } catch (e) { $('#cd').select(); $('#cpm').textContent = 'コードを長押ししてコピーしてください'; } };
   };
@@ -9061,6 +10010,7 @@ $('#courseBtn').onclick = () => { SFX.tap(); showCourseSelect(); };
 $('#homeBtn').onclick = () => { SFX.tap(); activeCourse() && S.intro ? showHub() : showTitle(); };
 $('#recBtn').onclick = () => { SFX.tap(); showRecord(); };
 function start(d) {
+  if (typeof teacherRoute === 'function' && teacherRoute()) { showTeacher(); return; }
   load();
   if (d && d.v === 1) S = Object.assign(fresh(), d);
   const uc = urlCourse();
