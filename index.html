@@ -14303,6 +14303,7 @@ const UX_TRYIT = {
   nucleus: [['放射性原子の崩壊，半減期', '/chapters-8806/sections-8846/'], ['原子核反応，質量とエネルギー', '/chapters-8806/sections-8858/']]
 };
 const UX_TRYIT_NOTE = { engine: 'Try IT では熱力学第一法則を Qin = ΔU + Wout と書きます．ASTRA の Q = ΔU + W と同じ意味です（W は気体がした仕事）．', cycle: 'Try IT では熱力学第一法則を Qin = ΔU + Wout と書きます．ASTRA の Q = ΔU + W と同じ意味です（W は気体がした仕事）．' };
+let UX_VID_FLASH = null;
 const uxVidSeen = id => !!((uxGet().vid || {})[id]);
 const uxVidMark = id => { const v = Object.assign({}, uxGet().vid || {}); v[id] = Date.now(); uxSet({ vid: v }); };
 const uxVidLinks = (id, cls) => (UX_TRYIT[id] || []).map(([t, p]) => `<a class="${cls || ''}" data-uxvid="${esc(id)}" href="https://www.try-it.jp${p}" target="_blank" rel="noopener noreferrer">▶ ${esc(t)}</a>`).join('');
@@ -14336,13 +14337,23 @@ function uxUnitVideo(id) {
     const nc = b.querySelector('.ux-nextcard'); if (nc) { nc.classList.remove('ux-nextcard'); const nb = nc.querySelector('.ux-nb'); if (nb) nb.textContent = '動画を見たら，次はここ'; }
     if (row) row.querySelector('.ux-vstep').classList.add('ux-vnow');
     box.querySelector('[data-uxv="next"]')?.addEventListener('click', () => { uxVidMark(id); first.click(); });
-    box.querySelector('[data-uxv="skip"]').onclick = () => { uxVidMark(id); showStudyUnit(id); };
+    box.querySelector('[data-uxv="skip"]').onclick = () => { uxVidMark(id); UX_VID_FLASH = id; showStudyUnit(id); };
   } else {
     box = document.createElement('details'); box.className = 'ux-video ux-video-s';
     box.innerHTML = `<summary>${seen ? '✓ ' : ''}解説動画（Try IT）をもう一度見る</summary><div class="ux-vlinks">${uxVidLinks(id, 'ux-vbtn')}</div><p class="note">${uxVidNote(id)}</p>`;
   }
   uxVidBind(box, id);
   if (row) row.before(box); else order.append(box);
+  // 動画のあとは，おすすめの順番の「次の一歩」も金色にして，下の教材カードとそろえる
+  if (!fresh && row && !TASK) {
+    const nx = uxNextInUnit(id), ord = uxOrderFor(id), k = nx ? ord.findIndex(o => o[0] === nx[0]) : -1, bt = k >= 0 ? row.querySelectorAll('button')[k + 1] : null;
+    if (bt) bt.classList.add('ux-vnow');
+  }
+  if (UX_VID_FLASH === id) {
+    UX_VID_FLASH = null;
+    const nc = b.querySelector('.ux-nextcard');
+    if (nc) setTimeout(() => { nc.scrollIntoView({ block: 'center', behavior: 'smooth' }); nc.classList.add('ux-flash'); setTimeout(() => nc.classList.remove('ux-flash'), 2400); }, 60);
+  }
 }
 const _uxVideoUnit = showStudyUnit;
 showStudyUnit = function (id, ...rest) { const r = _uxVideoUnit(id, ...rest); try { uxUnitVideo(id); } catch (e) { console.error(e); } return r; };
@@ -14369,7 +14380,9 @@ uxNodeSheet = function (id, ...rest) {
 .ux-vbtn{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border:2px solid var(--cy);color:var(--cy);background:rgba(102,212,255,.08);text-decoration:none;font-weight:bold}
 .ux-vbtn:hover,.ux-vbtn:focus{background:rgba(102,212,255,.2)}
 .ux-video-s{border-style:dashed;padding:4px 10px}.ux-video-s summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--cy)}
-.ux-vstep.ux-vnow{border-color:#ffd166!important;color:#ffd166}
+.ux-order .row button.ux-vnow{border-color:#ffd166!important;color:#ffd166;box-shadow:0 0 0 2px rgba(255,209,102,.35)}
+@keyframes uxFlash{0%,100%{box-shadow:0 0 0 0 rgba(255,209,102,0)}30%,70%{box-shadow:0 0 0 6px rgba(255,209,102,.55)}}.ux-flash{animation:uxFlash 1.2s ease-in-out 2}
+@media (prefers-reduced-motion:reduce){.ux-flash{animation:none;box-shadow:0 0 0 4px rgba(255,209,102,.5)}}
 .ux-sheetvid{margin:8px 0 4px;padding:6px 8px;border:2px dashed var(--cy)}.ux-sheetvid .ux-vlinks{margin:4px 0 0}`;
   document.head.append(st);
 })();
@@ -14769,6 +14782,8 @@ function uxSprite(field, size, cls) {
   s.px.forEach((row, y) => { for (let x = 0; x < row.length; x++) { const col = s.pal[row[x]]; if (col) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${col}"/>`; } });
   return `<svg class="${cls || ''}" viewBox="0 0 16 16" width="${size}" height="${size}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
 }
+const UX_SHIP = { pal: { w: '#d9d4ff', c: '#66d4ff', r: '#e5484d', o: '#ff8a3d', y: '#ffd166' }, px: ['....oyo....', '.....o.....', '.r.wwwww.r.', '.rwwwwwwwr.', '.rwwcccwwr.', '..wwcccww..', '..wwwwwww..', '...wwwww...', '....www....', '.....w.....', '...........'] };
+function uxShip(size) { let r = ''; UX_SHIP.px.forEach((row, y) => { for (let x = 0; x < row.length; x++) { const c = UX_SHIP.pal[row[x]]; if (c) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`; } }); return `<svg viewBox="0 0 11 11" width="${size}" height="${size}" shape-rendering="crispEdges">${r}</svg>`; }
 function uxDecorateMap() {
   const m = document.querySelector('.ux-map'); if (!m || m.dataset.deco) return; m.dataset.deco = '1';
   const c = trCourse();
@@ -14783,8 +14798,12 @@ function uxDecorateMap() {
     if (area) h.insertAdjacentHTML('afterend', `<small class="ux-warea">${esc(area)}</small>`);
     const t = document.createElement('div'); t.className = 'ux-wtitle'; wh.querySelectorAll(':scope > b, :scope > small').forEach(x => t.append(x)); wh.querySelector('.ux-wicon').after(t);
     wh.insertAdjacentHTML('afterend', `<div class="ux-wbar" aria-hidden="true">${a.map((f, i) => `<i class="${i < done ? 'on' : ''}"></i>`).join('')}</div>`);
-    w.querySelector('.ux-wbody').insertAdjacentHTML('afterbegin', uxSprite(field, 120, 'ux-wbig'));
+    w.querySelector('.ux-wbody').insertAdjacentHTML('afterbegin', uxSprite(field, 120, 'ux-wbig') + [[12, 30], [78, 18], [88, 62], [8, 78], [64, 90]].map(([x, y], k) => `<i class="ux-tw" style="left:${x}%;top:${y}%;animation-delay:${k * .7}s"></i>`).join(''));
+    if (a.length && done === a.length) wh.querySelector(':scope > span').insertAdjacentHTML('afterend', '<span class="ux-clear">CLEAR</span>');
   });
+  const ws = [...m.querySelectorAll('.ux-world.ux-deco')];
+  ws.slice(0, -1).forEach(w => w.insertAdjacentHTML('afterend', `<div class="ux-warp" aria-hidden="true">${uxShip(24)}<span>次の区画へ</span></div>`));
+  const h3 = m.querySelector(':scope > h3'); if (h3) h3.textContent = '学習マップ｜アストラ号の航路';
 }
 const _uxDecoMap = uxStoryMap;
 uxStoryMap = function (...a) { const r = _uxDecoMap(...a); try { uxDecorateMap(); } catch (e) { console.error(e); } return r; };
@@ -14802,9 +14821,131 @@ uxStoryMap = function (...a) { const r = _uxDecoMap(...a); try { uxDecorateMap()
 .ux-deco .ux-nlab{background:rgba(21,18,47,.88);padding:1px 6px}
 .ux-deco .ux-wline line{stroke:color-mix(in srgb,var(--wc) 50%,var(--ln))}.ux-deco .ux-wline line.ok{stroke:var(--ac)}
 .ux-deco .ux-node.boss>button::after{content:'';position:absolute;right:-12px;top:-14px;width:16px;height:16px;background:url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect x="1" y="0" width="1" height="8" fill="#d9d4ff"/><rect x="2" y="0" width="4" height="1" fill="#ffd166"/><rect x="2" y="1" width="5" height="1" fill="#ffd166"/><rect x="2" y="2" width="4" height="1" fill="#ffd166"/></svg>')}") no-repeat center/contain;image-rendering:pixelated}
+.ux-tw{position:absolute;width:3px;height:3px;background:#fff;opacity:.15;pointer-events:none;animation:uxTw 3.4s ease-in-out infinite}
+@keyframes uxTw{0%,100%{opacity:.12}50%{opacity:.85}}
+.ux-clear{margin-left:8px;padding:2px 8px;border:2px solid #ffd166;color:#ffd166;font-weight:bold;letter-spacing:.08em;transform:rotate(-4deg)}
+.ux-warp{display:flex;flex-direction:column;align-items:center;gap:2px;margin:-8px 0;color:var(--mut);font-size:12px;position:relative}
+.ux-warp::before{content:'';width:0;height:16px;border-left:3px dotted var(--ln)}
+@media (prefers-reduced-motion:reduce){.ux-tw{animation:none;opacity:.4}}
 @keyframes uxGlow{0%,100%{box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 0 0 rgba(255,209,102,.0)}50%{box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 18px 4px rgba(255,209,102,.45)}}
 .ux-deco .ux-node.st-next>button{animation:uxGlow 2.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.ux-deco .ux-node.st-next>button{animation:none;box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 12px 3px rgba(255,209,102,.4)}}`;
+  document.head.append(st);
+})();
+
+/* ===================== ラボ・探究で「何ができるか」を直感的に（2026-12-21） =====================
+   - ラボの一覧：いちばん上に「ラボでできること」（3ステップ），各カードに実験室の名前（船の区画名）・分野のドット絵・「やってみよう」の問い．
+   - 実験室の中：いちばん上に「やってみよう」の問いを1つ示す（答えは書かない．自分で条件を変えて確かめる）．
+   - 探究の一覧：いちばん上に探究の流れ（問い → 予想 → 計画 → 測定 → 分析 → 考察），各カードに「変える量 → 測る量」と使う実験室．
+   - 「やってみよう」は各実験室で変えられる条件の範囲で書いた問い．正解は示さない． */
+const UX_TRY = {
+  motion: '初速度を正，加速度を負にしてみよう．台車はいつ止まり，そのあとどちら向きに動く？ v-t グラフで確かめよう．',
+  balance: '引く力を少しずつ大きくしよう．箱が動き出すのは何 N から？ 静止摩擦係数を変えるとどうなる？',
+  track: '途中で力を止めると，台車の速さはどうなる？ 力を止める時刻を変えて，v-t グラフを比べよう．',
+  drop: '空気抵抗なしで，質量の違う2球を同じ高さから落とすと，どちらが先に着く？ 空気抵抗ありにすると？',
+  energy: '散逸を 0 にして，運動エネルギーと位置エネルギーの和を見よう．散逸を大きくすると，和はどうなる？',
+  proj: '同じ高さから水平初速度だけを変えると，落ちるまでの時間は変わる？ 到達距離は？',
+  rigid: 'おもりの重さと位置を変えて，棒が水平につり合う条件を探そう．',
+  mom: '反発係数を 0 と 1 にして衝突させ，衝突前後の運動量の和と運動エネルギーの和を比べよう．',
+  circ: '速さを2倍にすると，必要な向心力は何倍になる？ 糸を切ると，物体はどの向きに進む？',
+  shm: 'ばね振り子で質量を4倍にすると，周期は何倍になる？',
+  grav: '中心からの距離を大きくすると，円軌道の速さと周期はそれぞれどう変わる？',
+  tank: '温度を一定にして体積を半分にすると，圧力はどうなる？ p-V グラフで確かめよう．',
+  cycle: '変化の種類を切りかえて，気体が受け取る熱 Q，気体がする仕事 W，内部エネルギーの変化 ΔU を比べよう（Q = ΔU + W）．',
+  ripple: '経路差が波長の整数倍の点と，半波長の奇数倍の点で，揺れ方を比べよう．',
+  wform: '振動数を変えると，波長と波の速さはそれぞれどうなる？',
+  sound: '開管と閉管を切りかえて，基本振動の節と腹の位置を比べよう．',
+  ohm: '2つの抵抗を直列と並列につなぎかえて，合成抵抗と電流を比べよう．',
+  cap: '抵抗を大きくすると，コンデンサーの充電にかかる時間はどう変わる？',
+  induct: '磁石の位置を変えながら，磁束の変化と誘導起電力の符号の関係を調べよう．',
+  photo: '光を強くすると，光電子の最大運動エネルギーは変わる？ 振動数を変えると？',
+  rad: '1個の原子核がいつ崩壊するかは予想できる？ 多数の原子核では，半減期ごとにどう減っていく？',
+  temp: '熱容量の違う2物体を接触させると，最後の温度はどちらの初めの温度に近くなる？',
+  engine: '高温熱源の温度を上げると，熱効率の上限はどうなる？',
+  doppler: '音源が近づくときと遠ざかるときで，観測者が聞く振動数を比べよう．',
+  fiber: '入射角を少しずつ大きくして，全反射が起こり始める角度（臨界角）を探そう．',
+  young: 'スリット間隔を半分にすると，明線の間隔はどうなる？',
+  gen: '送電電圧を2倍にすると，送電線で失われる電力は何倍になる？',
+  efield: '電荷からの距離を2倍にすると，電界の強さと電位はそれぞれ何倍になる？',
+  mag: '導線からの距離を2倍にすると，磁束密度は何倍になる？',
+  matter: '加速の電位差を大きくすると，電子のド・ブロイ波長はどうなる？',
+  spectrum: 'どの準位からどの準位へ移るときに，いちばん波長の短い光が出る？',
+  nucleus: '核子1個あたりの結合エネルギーがいちばん大きいのは，どの核種？'
+};
+const UX_LABSTEPS = [['条件を変える', 'スライダーや切りかえで'], ['動かして見る', '▶ 再生で現象を観察'], ['数値で確かめる', 'グラフ・測定値で比べる']];
+function uxLabCards(root) {
+  root.querySelectorAll('.card [data-lab]').forEach(bt => {
+    const card = bt.closest('.card'); if (!card || card.dataset.uxl) return; card.dataset.uxl = '1';
+    const id = bt.dataset.lab, f = sf(id); if (!f) return;
+    const h = card.querySelector('h4');
+    if (h) h.insertAdjacentHTML('beforebegin', `<div class="ux-labroom">${typeof uxSprite === 'function' ? uxSprite(f.field, 28, 'ux-labicon') : ''}<span>${esc(f.name || '')}</span></div>`);
+    if (UX_TRY[id]) { const d = card.querySelector('h4 + p'); (d || h).insertAdjacentHTML('afterend', `<p class="ux-try"><b>やってみよう</b>${esc(UX_TRY[id])}</p>`); if (d) d.classList.add('note'); }
+  });
+}
+function uxLabIntro() {
+  const b = document.getElementById('studyBody'); if (!b || !b.classList.contains('ux-labcat') || b.querySelector('.ux-labintro')) return;
+  const box = document.createElement('section'); box.className = 'ux-labintro panel';
+  box.innerHTML = `<p><b>ラボでできること</b>：アストラ号の実験室で，自分で条件を変えて物理現象を確かめる．</p>
+    <ol class="ux-flow">${UX_LABSTEPS.map(([a, c], i) => `<li><b>${i + 1}．${a}</b><small>${c}</small></li>`).join('')}</ol>
+    <p class="note">どの実験室にも「やってみよう」の問いがあります．まず予想してから動かそう．</p>`;
+  b.prepend(box);
+}
+let UX_LAB_MO = null;
+const _uxLabCat = showLabCatalog;
+showLabCatalog = function (...a) {
+  const r = _uxLabCat(...a);
+  try {
+    const b = document.getElementById('studyBody'); uxLabIntro(); uxLabCards(b);
+    if (UX_LAB_MO) UX_LAB_MO.disconnect();
+    UX_LAB_MO = new MutationObserver(() => { const s = document.getElementById('studyBody'); if (!s || !s.classList.contains('ux-labcat')) { UX_LAB_MO.disconnect(); return; } uxLabCards(s); });
+    UX_LAB_MO.observe(b, { childList: true, subtree: true });
+  } catch (e) { console.error(e); }
+  return r;
+};
+const _uxLabOpen = showStudyLab;
+showStudyLab = function (id, ...rest) {
+  const r = _uxLabOpen(id, ...rest);
+  try {
+    const b = document.getElementById('studyBody');
+    if (b && UX_TRY[id] && !b.querySelector('.ux-mission')) {
+      const m = document.createElement('div'); m.className = 'ux-mission';
+      m.innerHTML = `<span class="study-kicker">やってみよう</span><p><b>${esc(UX_TRY[id])}</b></p><p class="note">まず予想してから，条件を変えて動かそう．グラフや測定値でも確かめよう．</p>`;
+      b.prepend(m);
+    }
+  } catch (e) { console.error(e); }
+  return r;
+};
+const UX_IQSTEPS = [['問い', '何を調べる？'], ['予想', '実験の前に'], ['計画', '変える量・測る量'], ['測定', 'ラボで'], ['分析', 'グラフで'], ['考察', '答えをまとめる']];
+const _uxIqPage = uxInquiry;
+uxInquiry = function (...a) {
+  const r = _uxIqPage(...a);
+  try {
+    const b = document.getElementById('studyBody'); if (!b) return r;
+    const intro = document.createElement('section'); intro.className = 'ux-labintro panel';
+    intro.innerHTML = `<p><b>探究でできること</b>：1つの問いに，ラボで自分が測ったデータで答える．実験レポートを書く練習です．</p>
+      <ol class="ux-flow ux-flow6">${UX_IQSTEPS.map(([s, c], i) => `<li><b>${i + 1}．${s}</b><small>${c}</small></li>`).join('')}</ol>
+      <p class="note">ワークシートの順に書けば，最後にレポートの形になります．自動採点はしません．書いた内容は提出コードに入ります．</p>`;
+    const old = [...b.children].find(x => x.matches('section.panel') && /探究のすすめ方/.test(x.textContent));
+    if (old) old.replaceWith(intro); else b.prepend(intro);
+    b.querySelectorAll('[data-uxiq]').forEach(bt => {
+      const k = bt.dataset.uxiq, q = IQ_DATA[k], card = bt.closest('.card'); if (!q || !card || card.querySelector('.ux-iqvar')) return;
+      const u = typeof iqUnit === 'function' ? iqUnit(k) : k, f = sf(u);
+      bt.insertAdjacentHTML('beforebegin', `<p class="ux-iqvar"><span>変える量</span><b>${esc(q[2])}</b><span class="ux-iqar">→</span><span>測る量</span><b>${esc(q[3])}</b></p>${f ? `<p class="note">使う実験室：${esc(f.name || '')}</p>` : ''}`);
+    });
+  } catch (e) { console.error(e); }
+  return r;
+};
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `.ux-labintro{margin:0 0 12px;padding:10px 12px}.ux-labintro p{margin:0 0 6px}
+.ux-flow{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px;padding:0;counter-reset:none}
+.ux-flow li{flex:1 1 92px;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:2px solid var(--ln);background:var(--p2);position:relative}
+.ux-flow li b{color:var(--ac)}.ux-flow li small{color:var(--mut);font-size:13px}
+.ux-flow6 li{flex:1 1 84px;align-items:center;text-align:center;padding:6px 4px}
+.ux-labroom{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px;margin:2px 0}.ux-labicon{image-rendering:pixelated;flex:none}
+.ux-try{margin:6px 0 8px;padding:6px 8px;border-left:4px solid #ffd166;background:rgba(255,209,102,.07)}.ux-try b{display:block;color:#ffd166;font-size:13px}
+.ux-mission{margin:0 0 10px;padding:8px 12px;border:3px solid #ffd166;background:rgba(255,209,102,.07)}.ux-mission p{margin:2px 0}
+.ux-iqvar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:4px 0 6px;font-size:14px}.ux-iqvar span{color:var(--mut);font-size:12px}.ux-iqvar b{color:var(--cy)}.ux-iqvar .ux-iqar{color:var(--ink);font-size:14px}`;
   document.head.append(st);
 })();
 
