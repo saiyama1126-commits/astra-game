@@ -15176,6 +15176,50 @@ showPortal = function (...a) {
 };
 (function () { const st = document.createElement('style'); st.textContent = '.ux-trow.ux-task small{color:#ffd166;font-weight:700}'; document.head.append(st); })();
 
+/* ===================== 学習マップ：章ごとのノヴァ・ソラの一言（2026-12-22） =====================
+   章（分野）ごとに1行だけ．進み具合で入れかえる：未着手＝ソラの問い，途中＝ノヴァの要点，CLEAR＝ソラのまとめ．
+   物理基礎・物理のどちらのコースでも当てはまる内容にしている． */
+const UX_SAY = {
+  '力学': [['sora', 'エンジンを止めたら，宇宙船はどうなるんだろう？ 止まるのかな，進み続けるのかな？'],
+           ['nova', '合力が決めるのは速度そのものではなく，速度の変わり方（加速度）だ．'],
+           ['sora', '外から力がはたらかなければ，エンジンを止めても宇宙船は同じ速度で進み続けるんだね！']],
+  '熱':   [['sora', '温度と熱って，同じものじゃないの？'],
+           ['nova', '温度は分子の熱運動の激しさを表す量，熱は温度差によって移るエネルギーだ．'],
+           ['sora', '気体が吸収した熱 Q は，内部エネルギーの変化 ΔU と気体がした仕事 W の和．{Q = ΔU + W} だね！']],
+  '波':   [['sora', '音も光も通信の電波も「波」なの？ いったい何が揺れているんだろう？'],
+           ['nova', '水面波や音では，媒質は進まずにその場で振動する．伝わるのは振動とエネルギーだ．'],
+           ['sora', '2つの波は重なり合ったあとも，それぞれもとの形のまま進んでいくんだね．']],
+  '電磁気': [['sora', '電流って，豆電球を通ると使われて減っちゃうの？'],
+           ['nova', '枝分かれのない回路では，電流はどこでも同じ大きさだ．抵抗では，電気のエネルギーが熱などに変わる．'],
+           ['sora', 'コイルを貫く磁束が変化すると起電力が生じる．これが発電機のしくみなんだね！']],
+  '原子': [['sora', '放射線って目に見えないけど，どうやって身を守ればいいの？'],
+           ['nova', '外部被ばくを減らす基本は，距離をとる・時間を短くする・遮へいする，の3つだ．'],
+           ['sora', '原子核がたくさんあると，半減期ごとにほぼ半分ずつ減っていくんだね．']]
+};
+function uxMapSay() {
+  const m = document.querySelector('.ux-map'); if (!m || m.dataset.say) return; m.dataset.say = '1';
+  const c = trCourse();
+  m.querySelectorAll('.ux-world').forEach(w => {
+    const h = w.querySelector('.ux-wh b'), field = FIELDS.find(fd => h && h.textContent.includes(fd)), lines = UX_SAY[field]; if (!lines) return;
+    const a = trPath(c).filter(f => f.field === field); if (!a.length) return;
+    const done = a.filter(f => stageDone(f.id)).length, [who, text] = lines[done === 0 ? 0 : done >= a.length ? 2 : 1];
+    const el = document.createElement('div'); el.className = 'ux-say ux-say-' + who;
+    el.innerHTML = `<canvas class="pixel" width="16" height="16" aria-hidden="true"></canvas><p><b>${esc(WHO[who].name)}</b>${esc(text).replace(/\{([^}]+)\}/g, '<span class="ux-nw">$1</span>')}</p>`;
+    const at = w.querySelector('.ux-wbar') || w.querySelector('.ux-wh'); at.after(el);
+    try { spr(el.querySelector('canvas').getContext('2d'), WHO[who].spr, 0, 0, 1); } catch (e) {}
+  });
+}
+const _uxSayMap = uxStoryMap;
+uxStoryMap = function (...a) { const r = _uxSayMap(...a); try { uxMapSay(); } catch (e) { console.error(e); } return r; };
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `.ux-say{display:flex;align-items:flex-start;gap:10px;margin:10px 4px 2px;padding:8px 10px;background:var(--p2);border-left:4px solid var(--sc,#66d4ff);position:relative;z-index:1}
+.ux-say-nova{--sc:#66d4ff}.ux-say-sora{--sc:#ff9f43}
+.ux-say canvas{width:32px;height:32px;flex:none;image-rendering:pixelated}
+.ux-say p{margin:0;font-size:14px;line-height:1.55}.ux-say .ux-nw{white-space:nowrap}.ux-say b{display:block;font-size:12px;color:var(--sc)}`;
+  document.head.append(st);
+})();
+
 /* ===================== 起動 ===================== */
 novaInit();
 document.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn||btn.disabled)return;audioInit();if(btn.closest('.study-shell')&&!btn.matches('[data-opt],#studyNum button[type=submit],#p8Form button[type=submit]'))SFX.tap();},true);

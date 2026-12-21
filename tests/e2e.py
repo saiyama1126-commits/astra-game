@@ -142,6 +142,13 @@ async def main():
         # 分散復習
         due = await p.evaluate("() => { const D=864e5, qs=concepts('track'); studySaveSession({id:'sr1',unit:'track',activity:'concept',task:'',total:1,answers:[{key:qs[0].key,type:'mc',ok:false}],at:new Date(Date.now()-2*D).toISOString(),complete:true}); save(); const v=uxSrState().get(qs[0].key); return !!v && v.due<=Date.now() && uxSrDue().total>0; }")
         check('分散復習：2日前に間違えた問題が今日の復習に出る', due)
+        check('学習マップ：章ごとに一言が1つ出て，進み具合で ソラの問い → ノヴァの要点 → ソラのまとめ に変わる', await p.evaluate("""() => {
+            const keep = JSON.stringify({ stages: S.stages, boss: S.boss }), c = trCourse(), heat = trPath(c).filter(f => f.field === '熱');
+            const mark = (id, v) => { if (id === 'boss') { S.boss = S.boss || {}; S.boss.cleared = v; } else { S.stages[id] = Object.assign(S.stages[id] || {}, { cleared: v }); } };
+            const say = () => { uxGo('story'); const w = [...document.querySelectorAll('.ux-world')].find(x => /熱/.test(x.querySelector('.ux-wh b').textContent)); return w.querySelector('.ux-say').className.replace('ux-say ', ''); };
+            heat.forEach(f => mark(f.id, false)); const a = say(); mark(heat[0].id, true); const b = say(); heat.forEach(f => mark(f.id, true)); const d = say();
+            const k = JSON.parse(keep); S.stages = k.stages; S.boss = k.boss; save(); uxGo('story');
+            return document.querySelectorAll('.ux-map .ux-say').length === 5 && a === 'ux-say-sora' && b === 'ux-say-nova' && d === 'ux-say-sora' && FIELDS.every(fd => UX_SAY[fd] && UX_SAY[fd].length === 3); }"""))
         # 先生の課題を今日のメニューの先頭に
         plan = {"v": 1, "id": "e2e-hw", "title": "E2E 課題", "steps": [["motion", "concept"], ["motion", "lab"]]}
         await p.goto(SITE + '?plan=' + urllib.parse.quote(json.dumps(plan, ensure_ascii=False)), wait_until='load'); await p.wait_for_timeout(700)
