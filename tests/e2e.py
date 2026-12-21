@@ -35,9 +35,9 @@ async def main():
         await p.evaluate("() => uxTourEnd()")
         check('下に5つのタブがあり，ホームが光っている', await p.evaluate("() => document.querySelectorAll('#uxTabs [data-uxtab]').length === 5 && document.querySelector('#uxTabs [aria-current]')?.dataset.uxtab === 'home'"))
         # 学習ホーム．このページは初期状態なので，既存の問題や記録を後続の試験に残さない．
-        check('初回の週間集計はすべて0で，前回の続きは出ない', await p.evaluate("""() =>
-            [...document.querySelectorAll('.ux-totals dd')].map(x=>x.textContent).join() === '0日,0問,0問'
-            && !document.querySelector('[data-ut=continue]')"""))
+        check('初回は（記録がないので）週間集計を出さず，前回の続きも出ない．集計そのものは0', await p.evaluate("""() =>
+            !document.querySelector('.ux-week') && !document.querySelector('[data-ut=continue]')
+            && (() => { const w = uxWeekStats(); return w.days.every(d => !d) && w.count === 0 && w.fixed === 0; })()"""))
         check('週の境界と解き直しの集計：重複・再誤答・未採点・未来日を区別する', await p.evaluate("""() => {
             const orig = S;
             try {
@@ -67,7 +67,8 @@ async def main():
                 return uxContinue().label === '単元に戻る';
             } finally { S = orig; }
         }"""))
-        await p.click('[data-ut=record]')
+        # 記録がまだない状態では学習ホームに週間集計を出さないので，マイページの記録から開く
+        await p.evaluate("() => { UX_RET = 'home'; showRecord(); }")
         check('進み具合から5分野・32単元すべてを開ける', await p.evaluate("""() =>
             document.querySelectorAll('.ux-field').length === 5 &&
             new Set([...document.querySelectorAll('.ux-detail')].map(b=>b.dataset.uxUnit)).size === 32"""))
@@ -108,6 +109,7 @@ async def main():
         check('探究：流れの説明と，各課題の「変える量 → 測る量」が出る', await p.evaluate("() => { uxGo('inquiry'); return !!document.querySelector('.ux-labintro .ux-flow6') && document.querySelectorAll('[data-uxiq]').length === document.querySelectorAll('.ux-iqvar').length; }"))
         check('解説動画を「もう習った」でとばすと，次の一歩（概念チェック）が金色になる', await p.evaluate("() => { const v = Object.assign({}, uxGet().vid || {}); delete v.ohm; uxSet({ vid: v }); showStudyUnit('ohm'); document.querySelector('[data-uxv=skip]').click(); return /2\\. 概念チェック/.test((document.querySelector('.ux-order > .row button.ux-vnow') || {}).textContent || '') && !!document.querySelector('.ux-nextcard [data-act=concept]'); }"))
         check('学習マップ：区画のあいだの航路と見出し', await p.evaluate("() => { nxStory(); return document.querySelectorAll('.ux-warp').length === document.querySelectorAll('.ux-world').length - 1 && /航路/.test(document.querySelector('.ux-map > h3').textContent); }"))
+        check('前回の続きと同じ単元を，おすすめに重ねて出さない', await p.evaluate("""() => { const orig = S; try { S = fresh(); const qs = concepts('motion'); const s = { id: 'dup-test', unit: 'motion', activity: 'concept', task: '', total: qs.length, at: new Date().toISOString(), complete: false, answers: qs.slice(0, 3).map(q => ({ key: q.key, type: q.type || 'mc', ok: false, hint: false })) }; S.study = { sessions: [s] }; showPortal(); const rows = [...document.querySelectorAll('.ux-today .ux-trow b')].map(x => x.textContent); const name = sn(sf('motion')); return rows.filter(x => x === name).length === 1 && !!document.querySelector('[data-ut=continue]') && !!document.querySelector('.ux-week'); } finally { S = orig; showPortal(); } }"""))
         check('ステージを遊んでいる間はタブを隠す', await p.evaluate("() => new Promise(r => { trLaunch(trNext(trCourse()).id); setTimeout(() => { const h = document.querySelector('#uxTabs').hidden; showPortal(); r(h && !document.querySelector('#uxTabs').hidden); }, 300); })"))
         for js in ["showStudyCatalog()", "showStudyUnit('track')", "openStudyActivity('track','concept')", "showLabCatalog()", "showStudyReview()", "showRecord()", "showPortal()"]:
             await p.evaluate(f"() => {js}"); await p.wait_for_timeout(250)

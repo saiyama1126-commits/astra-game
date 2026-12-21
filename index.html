@@ -13683,7 +13683,8 @@ function uxWeekHTML() {
 }
 function uxInCourse(f) { return !!f && (!S.course || S.course === 'all' || f.courses.includes(S.course)); }
 function uxNextUnit(current) {
-  const r = p10Recs(S).find(x => x.wrong > 0 && uxInCourse(sf(x.id)));
+  // 「前回の続き」と同じ単元は，おすすめに重ねて出さない（続きを進めれば，その単元の間違いも単元のページで直せる）
+  const r = p10Recs(S).find(x => x.wrong > 0 && x.id !== current && uxInCourse(sf(x.id)));
   if (r) return { id: r.id, retry: true, why: `${P10_TYPES[r.type] || '演習'}で，直近の回答が不正解の問題が ${r.wrong} 問あります．`, label: '単元を開く' };
   const done = new Set(studyData(S).filter(s => s.complete && s.activity === 'concept').map(s => s.unit));
   const remaining = STUDY_FAC.filter(f => uxInCourse(f) && !done.has(f.id));
@@ -13743,7 +13744,9 @@ function uxTodayPanel() {
   const week = document.createElement('section'); week.className = 'panel ux-week';
   week.innerHTML = uxWeekHTML() + '<button class="sm" data-ut="record">分野・単元ごとの進み具合を見る ›</button>';
   week.querySelector('button').onclick = () => { UX_RET = 'home'; showRecord(); };
-  box.append(menu, week); return box;
+  // まだ学習記録が1つもない人には，0 ばかりの週間集計は出さない（初めの画面の情報量を抑える）
+  const hasAny = uxSessionsByTime().some(s => s.complete || s.answers.length) || uxExplainLog().length > 0;
+  box.append(menu); if (hasAny) box.append(week); return box;
 }
 (function () {
   const st = document.createElement('style');
