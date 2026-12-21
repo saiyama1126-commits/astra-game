@@ -14259,6 +14259,69 @@ new MutationObserver(() => {
   document.head.append(st);
 })();
 
+/* ===================== 単元ページに「解説動画（Try IT）」への入口（2026-12-21） =====================
+   はじめて学ぶ生徒・先に進みたい生徒が自学できるよう，各単元に対応する Try IT（株式会社トライグループの無料映像授業）の単元ページへリンクする．
+   - リンク先は Try IT の公式サイトの単元ページ（2026-12-21 に物理基礎・物理の一覧ページで URL を確認）．各授業には YouTube の動画，ポイントの文章，練習（解き方つき）がある．
+   - 物理基礎の単元には物理基礎のページ，物理の単元には物理のページを結ぶ．
+   - 熱力学第一法則：Try IT は Qin = ΔU + Wout（W は気体が外部にした仕事）と書く．ASTRA の Q = ΔU + W と同じ意味であることを注記する．
+   - 外部サイトは新しいタブで開く．記録や個人情報は送らない． */
+const UX_TRYIT = {
+  motion: [['速度と加速度', '/chapters-7691/sections-7692/'], ['等加速度直線運動', '/chapters-7691/sections-7712/']],
+  balance: [['力のつりあいと作用反作用', '/chapters-7691/sections-7755/'], ['摩擦力', '/chapters-7691/sections-7787/'], ['浮力と空気の抵抗力', '/chapters-7691/sections-7800/']],
+  track: [['運動の法則（運動方程式）', '/chapters-7691/sections-7771/']],
+  drop: [['落下運動', '/chapters-7691/sections-7726/']],
+  energy: [['仕事と運動エネルギー', '/chapters-7691/sections-7810/'], ['力学的エネルギー保存の法則', '/chapters-7691/sections-7823/']],
+  proj: [['落下運動（水平投射・斜方投射）', '/chapters-8001/sections-8036/'], ['合成速度と相対速度', '/chapters-8001/sections-8066/']],
+  rigid: [['力のモーメント', '/chapters-8001/sections-8127/']],
+  mom: [['力積と運動量', '/chapters-8001/sections-8214/'], ['運動量保存の法則', '/chapters-8001/sections-8222/'], ['はねかえり係数', '/chapters-8001/sections-8240/']],
+  circ: [['円運動', '/chapters-8001/sections-8254/'], ['慣性力', '/chapters-8001/sections-8171/']],
+  shm: [['単振動', '/chapters-8001/sections-8302/'], ['弾性力', '/chapters-8001/sections-8148/']],
+  grav: [['万有引力', '/chapters-8001/sections-8274/'], ['ケプラーの法則', '/chapters-8001/sections-8291/']],
+  temp: [['温度と熱', '/chapters-7859/sections-7860/']],
+  engine: [['熱力学第一法則', '/chapters-7859/sections-7877/']],
+  tank: [['気体の法則とボイル・シャルルの法則', '/chapters-8325/sections-8343/'], ['分子の運動論', '/chapters-8325/sections-8358/']],
+  cycle: [['熱力学第一法則', '/chapters-8325/sections-8372/']],
+  wform: [['波の基本', '/chapters-7894/sections-7895/'], ['横波と縦波・疎密', '/chapters-7894/sections-7904/'], ['重ね合わせの原理・定常波', '/chapters-7894/sections-7913/'], ['自由端反射・固定端反射', '/chapters-7894/sections-7921/']],
+  sound: [['弦の振動，共振（共鳴）', '/chapters-7894/sections-7930/'], ['気柱の振動', '/chapters-7894/sections-7938/'], ['うなり', '/chapters-7894/sections-7946/']],
+  ripple: [['干渉の条件', '/chapters-8414/sections-8521/'], ['ホイヘンスの原理，屈折の法則', '/chapters-8414/sections-8485/']],
+  doppler: [['ドップラー効果・うなり', '/chapters-8414/sections-8470/']],
+  fiber: [['光の屈折・全反射', '/chapters-8414/sections-8494/'], ['レンズの法則', '/chapters-8414/sections-8506/'], ['様々な光の性質（偏光など）', '/chapters-8414/sections-8554/']],
+  young: [['光の干渉', '/chapters-8414/sections-8532/'], ['反射を含む干渉', '/chapters-8414/sections-8542/']],
+  ohm: [['電流，オームの法則', '/chapters-7950/sections-7956/'], ['抵抗の接続', '/chapters-7950/sections-7970/']],
+  gen: [['交流（変圧器）', '/chapters-7950/sections-7981/'], ['電磁波', '/chapters-7950/sections-7986/']],
+  efield: [['クーロンの法則，電場，電位', '/chapters-8559/sections-8560/'], ['電場と電位の関係，電気力線，等電位面', '/chapters-8559/sections-8583/']],
+  cap: [['コンデンサーの基本', '/chapters-8559/sections-8603/'], ['コンデンサーの接続，回路の解法', '/chapters-8559/sections-8619/'], ['キルヒホッフの法則（RC回路を含む）', '/chapters-8559/sections-8668/'], ['半導体，ダイオード', '/chapters-8559/sections-8794/']],
+  mag: [['磁気量と磁場（磁界）の関係', '/chapters-8559/sections-8688/'], ['電場磁場中での荷電粒子の運動', '/chapters-8559/sections-8780/']],
+  induct: [['電磁誘導', '/chapters-8559/sections-8713/'], ['自己誘導，相互誘導', '/chapters-8559/sections-8729/'], ['交流', '/chapters-8559/sections-8744/'], ['交流回路，LC共振回路（電磁波を含む）', '/chapters-8559/sections-8766/']],
+  rad: [['放射性原子の崩壊，半減期', '/chapters-7991/sections-7992/'], ['原子核反応，質量とエネルギー', '/chapters-7991/sections-7997/']],
+  photo: [['光電効果', '/chapters-8806/sections-8807/']],
+  matter: [['コンプトン効果，粒子の波動性', '/chapters-8806/sections-8822/']],
+  spectrum: [['水素原子モデル，X線の発生', '/chapters-8806/sections-8830/']],
+  nucleus: [['放射性原子の崩壊，半減期', '/chapters-8806/sections-8846/'], ['原子核反応，質量とエネルギー', '/chapters-8806/sections-8858/']]
+};
+const UX_TRYIT_NOTE = { engine: 'Try IT では熱力学第一法則を Qin = ΔU + Wout と書きます．ASTRA の Q = ΔU + W と同じ意味です（W は気体がした仕事）．', cycle: 'Try IT では熱力学第一法則を Qin = ΔU + Wout と書きます．ASTRA の Q = ΔU + W と同じ意味です（W は気体がした仕事）．' };
+function uxVideoBox(id) {
+  const v = UX_TRYIT[id]; if (!v) return null;
+  const box = document.createElement('div'); box.className = 'ux-video';
+  box.innerHTML = `<p><b>はじめて学ぶなら，先に解説動画：</b>${v.map(([t, p]) => `<a href="https://www.try-it.jp${p}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join('　')}</p>
+    <p class="note">Try IT（無料の映像授業）が別のタブで開きます．各授業にポイントの説明と，解き方つきの練習があります．登録の案内が出ても，×で閉じれば登録せずに見られます．${UX_TRYIT_NOTE[id] ? '<br>' + UX_TRYIT_NOTE[id] : ''}</p>`;
+  return box;
+}
+function uxUnitVideo(id) {
+  const b = document.querySelector('.nx-study-unit'); if (!b || b.querySelector('.ux-video')) return;
+  const box = uxVideoBox(id); if (!box) return;
+  const order = b.querySelector('.ux-order');
+  if (order) { const row = order.querySelector('.row'); (row || order.firstChild).before(box); }
+  else { const s = document.createElement('section'); s.className = 'ux-order'; s.append(box); b.prepend(s); }
+}
+const _uxVideoUnit = showStudyUnit;
+showStudyUnit = function (id, ...rest) { const r = _uxVideoUnit(id, ...rest); try { uxUnitVideo(id); } catch (e) { console.error(e); } return r; };
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `.ux-video{margin:4px 0 8px;padding:8px 10px;border:2px dashed var(--cy);background:rgba(102,212,255,.06)}.ux-video p{margin:0 0 4px}.ux-video a{color:var(--cy);margin-right:4px;white-space:nowrap;display:inline-block}.ux-video .note{margin:0}`;
+  document.head.append(st);
+})();
+
 /* ===================== 起動 ===================== */
 novaInit();
 document.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn||btn.disabled)return;audioInit();if(btn.closest('.study-shell')&&!btn.matches('[data-opt],#studyNum button[type=submit],#p8Form button[type=submit]'))SFX.tap();},true);
