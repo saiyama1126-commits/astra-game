@@ -14160,6 +14160,105 @@ body:not(.ux-proto) .tr-after details.tr-extra{display:none}
   document.head.append(st);
 })();
 
+/* ===================== ストーリーの学習マップを「道」にする（2026-12-21） =====================
+   マリオのワールドマップやデュオリンゴの学習の道のように，章ごとにステージを1本の道で並べる．
+   - 終えたステージは ✓，次の目的地は光って自分のアバターが立つ，先取りできるステージは番号，修了試験は ★，まだ開かないものは錠前．
+   - ステージを押すと下にカードが出て，「挑戦する」と，同じ単元のラボ・探究・トレーニングへの入口を示す（3つの柱をつなぐ）．
+   - 元の一覧は消さずに隠す．ステージの開始は従来どおり trLaunch を使う（記録・経験値・解放条件は変えない）． */
+const UX_LOCK = '<svg viewBox="0 0 8 8" width="20" height="20" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="2" y="0" width="4" height="1"/><rect x="1" y="1" width="1" height="3"/><rect x="6" y="1" width="1" height="3"/><rect x="0" y="3" width="8" height="5"/></svg>';
+const UX_ZIG = [0, 1, 2, 1, 0, -1, -2, -1];
+let UX_BACK_TO = null;
+function uxNodeState(f, n) { return stageDone(f.id) ? 'done' : n && n.id === f.id ? 'next' : trEligible(f) ? 'open' : 'lock'; }
+function uxMapHTML(c, n) {
+  return FIELDS.map((field, i) => {
+    const a = trPath(c).filter(f => f.field === field); if (!a.length) return '';
+    const done = a.filter(f => stageDone(f.id)).length;
+    const nodes = a.map((f, j) => {
+      const s = uxNodeState(f, n), num = `${i + 1}-${j + 1}`;
+      const icon = s === 'done' ? '✓' : s === 'lock' ? UX_LOCK : f.isBoss ? '★' : num;
+      const say = { done: '修了', next: '次の目的地', open: '先取りできる', lock: 'まだ開かない' }[s];
+      return `<li class="ux-node st-${s}${f.isBoss ? ' boss' : ''}" style="--zig:${UX_ZIG[j % UX_ZIG.length]}">${s === 'next' ? '<div class="ux-here"><canvas class="pixel" width="24" height="28" aria-hidden="true"></canvas><span>次はここ！</span></div>' : ''}<button type="button" data-uxnode="${f.id}" aria-label="${esc(num + ' ' + trLabel(f) + '（' + say + '）')}">${icon}</button><span class="ux-nlab">${esc(trLabel(f))}</span></li>`;
+    }).join('');
+    return `<section class="ux-world"><div class="ux-wh"><b>CH.${i + 1}　${esc(field)}</b><span>${done}/${a.length} 修了</span></div><div class="ux-wbody"><svg class="ux-wline" aria-hidden="true"></svg><ol class="ux-path">${nodes}</ol></div></section>`;
+  }).join('');
+}
+function uxDrawLines(root) {
+  root.querySelectorAll('.ux-wbody').forEach(body => {
+    const svg = body.querySelector('.ux-wline'), br = body.getBoundingClientRect();
+    const pts = [...body.querySelectorAll('.ux-node > button')].map(b => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2 - br.left, r.top + r.height / 2 - br.top, b.closest('.ux-node').classList.contains('st-done')]; });
+    svg.setAttribute('width', br.width); svg.setAttribute('height', br.height); svg.setAttribute('viewBox', `0 0 ${br.width} ${br.height}`);
+    svg.innerHTML = pts.slice(1).map((p, k) => { const q = pts[k]; return `<line x1="${q[0]}" y1="${q[1]}" x2="${p[0]}" y2="${p[1]}" class="${q[2] && p[2] ? 'ok' : ''}"/>`; }).join('');
+  });
+}
+function uxSheetClose() { document.querySelectorAll('.ux-sheet').forEach(x => x.remove()); }
+function uxNodeSheet(id) {
+  uxSheetClose();
+  const f = FAC.find(x => x.id === id); if (!f) return;
+  const c = trCourse(), n = trNext(c), s = uxNodeState(f, n), path = trPath(c).filter(x => x.field === f.field), j = path.indexOf(f), i = FIELDS.indexOf(f.field);
+  const u = sf(f.id), need = (f.need || []).filter(x => !stageDone(x)).map(x => trLabel(FAC.find(y => y.id === x) || { name: x, isBoss: true })).join('，');
+  const main = s === 'lock' ? `<button class="go" disabled>まだ挑戦できない</button><p class="note">先に ${esc(need)} を修了しよう．</p>` : `<button class="go" data-ux="go">${f.isBoss ? (s === 'done' ? '修了試験にもう一度挑戦' : '修了試験に挑戦する') : s === 'done' ? 'もう一度挑戦する' : s === 'next' ? '挑戦する' : '先取りで挑戦する'}</button>`;
+  const links = [];
+  if (u && LABS[f.id]) links.push('<button class="sm" data-ux="lab">ラボで実験する</button>');
+  if (u && typeof iqValid === 'function' && iqValid(f.id)) links.push('<button class="sm" data-ux="iq">探究課題</button>');
+  if (u) links.push('<button class="sm" data-ux="train">トレーニング（問題演習）</button>');
+  const box = document.createElement('div'); box.className = 'ux-sheet panel'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', trLabel(f));
+  box.innerHTML = `<div class="ux-sheeth"><span class="study-kicker">CH.${i + 1} ${esc(f.field)} ・ ${i + 1}-${j + 1}${f.isBoss ? ' ・ 修了試験' : ''}</span><button class="sm" data-ux="x">閉じる</button></div>
+    <h3>${esc(trLabel(f))}</h3><p>${esc(f.isBoss ? 'この章で学んだことを使う，章のまとめの試験．' : (u && u.desc) || f.name || '')}</p>
+    <p class="ux-badge${s === 'done' ? ' ux-ok' : s === 'next' ? ' ux-nb' : ''}">${{ done: '✓ 修了', next: '次の目的地', open: '先取りできる', lock: 'まだ開かない' }[s]}</p>
+    <div class="row">${main}</div>${links.length ? `<p class="note">同じ単元を別の形で学ぶ</p><div class="row">${links.join('')}</div>` : ''}`;
+  document.body.append(box);
+  const back = { label: 'ストーリー', fn: () => nxStory() };
+  box.querySelector('[data-ux="x"]').onclick = uxSheetClose;
+  box.querySelector('[data-ux="go"]')?.addEventListener('click', () => { uxSheetClose(); trLaunch(f.id); });
+  box.querySelector('[data-ux="lab"]')?.addEventListener('click', () => { uxSheetClose(); UX_BACK_TO = back; showStudyLab(f.id); });
+  box.querySelector('[data-ux="iq"]')?.addEventListener('click', () => { uxSheetClose(); UX_BACK_TO = back; iqOpen(f.id); });
+  box.querySelector('[data-ux="train"]')?.addEventListener('click', () => { uxSheetClose(); UX_BACK_TO = back; showStudyUnit(f.id); });
+  box.querySelector('button:not([disabled])')?.focus();
+}
+function uxStoryMap() {
+  const b = document.getElementById('studyBody'), old = b && b.querySelector('section.tr-map'); if (!old || b.querySelector('.ux-map')) return;
+  const c = trCourse(), n = trNext(c), m = document.createElement('section'); m.className = 'ux-map';
+  m.innerHTML = `<h3>学習マップ</h3><p class="note">光っているステージが次の目的地．ステージを押すと，挑戦する入口と，同じ単元のラボ・探究・トレーニングへの入口が出ます．</p>${uxMapHTML(c, n)}`;
+  old.classList.add('ux-hide'); old.after(m);
+  m.querySelectorAll('[data-uxnode]').forEach(x => x.onclick = () => { try { SFX.tap(); } catch (e) {} uxNodeSheet(x.dataset.uxnode); });
+  const cv = m.querySelector('.ux-here canvas'); if (cv) { try { drawAvatarSmall(cv); } catch (e) {} }
+  requestAnimationFrame(() => uxDrawLines(m));
+}
+window.addEventListener('resize', () => { const m = document.querySelector('#screen .ux-map'); if (m) uxDrawLines(m); });
+const _uxMapStory = nxStory;
+nxStory = function (...a) { uxSheetClose(); const r = _uxMapStory(...a); try { uxStoryMap(); } catch (e) { console.error(e); } return r; };
+// 地図から開いた画面の戻るボタンは，地図へ戻す
+new MutationObserver(() => {
+  uxSheetClose();
+  if (!UX_BACK_TO) return;
+  const bk = document.querySelector('#screen #studyBack'); if (!bk) return;
+  const to = UX_BACK_TO; UX_BACK_TO = null;
+  bk.textContent = to.label; bk.classList.add('ux-back'); bk.classList.remove('ux-hide'); bk.dataset.uxb = '1'; bk.onclick = to.fn;
+}).observe(document.getElementById('screen'), { childList: true });
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `.ux-map{margin:14px 0}.ux-map>h3{margin:0 0 4px}
+.ux-world{margin:16px 0;border:3px solid var(--ln);background:var(--p1);padding:10px 10px 18px}
+.ux-wh{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 10px;border-bottom:2px dashed var(--ln)}
+.ux-wbody{position:relative}.ux-wline{position:absolute;left:0;top:0;pointer-events:none}
+.ux-wline line{stroke:var(--ln);stroke-width:4;stroke-dasharray:2 6;stroke-linecap:square}.ux-wline line.ok{stroke:var(--ac);stroke-dasharray:none}
+.ux-path{list-style:none;margin:0;padding:14px 0 0;display:flex;flex-direction:column;align-items:center;gap:18px;position:relative}
+.ux-node{display:flex;flex-direction:column;align-items:center;gap:4px;transform:translateX(calc(var(--zig) * min(56px, 12vw)));position:relative}
+.ux-node>button{width:64px;height:64px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:bold;background:var(--p2);border:3px solid var(--ln);color:var(--ink);position:relative;z-index:1}
+.ux-node.st-done>button{background:#1e4a3c;border-color:var(--ac);color:var(--ac)}
+.ux-node.st-next>button{background:#4a3d12;border-color:#ffd166;color:#ffd166;width:76px;height:76px;font-size:20px}
+.ux-node.st-lock>button{background:#17142f;color:var(--mut);border-style:dashed}
+.ux-node.boss>button{border-width:4px}.ux-node.boss.st-open>button,.ux-node.boss.st-next>button{color:#ffd166}
+.ux-nlab{font-size:13px;max-width:140px;text-align:center;color:var(--mut);background:var(--p1);padding:0 4px;position:relative;z-index:1}.ux-node.st-next .ux-nlab{color:#ffd166;font-weight:bold}
+.ux-here{display:flex;flex-direction:column;align-items:center;gap:0;margin-bottom:-2px;position:relative;z-index:2}.ux-here canvas{width:36px;height:42px}.ux-here span{font-size:12px;background:#ffd166;color:#2a2100;padding:1px 6px;font-weight:bold}
+@media (prefers-reduced-motion:no-preference){.ux-node.st-next>button{animation:uxPulse 1.4s ease-in-out infinite}.ux-here{animation:uxBob 1.4s ease-in-out infinite}}
+@keyframes uxPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,209,102,.6)}50%{box-shadow:0 0 0 10px rgba(255,209,102,0)}}
+@keyframes uxBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.ux-sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));z-index:45;width:min(560px,calc(100vw - 16px));box-sizing:border-box;border-color:#ffd166!important;box-shadow:0 6px 0 var(--sh);max-height:70vh;overflow:auto;padding:12px 14px!important}
+.ux-sheet h3{margin:4px 0}.ux-sheet p{margin:4px 0}.ux-sheet .row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.ux-sheeth{display:flex;justify-content:space-between;align-items:center;gap:8px}`;
+  document.head.append(st);
+})();
+
 /* ===================== 起動 ===================== */
 novaInit();
 document.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn||btn.disabled)return;audioInit();if(btn.closest('.study-shell')&&!btn.matches('[data-opt],#studyNum button[type=submit],#p8Form button[type=submit]'))SFX.tap();},true);
