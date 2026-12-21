@@ -13460,6 +13460,110 @@ function uxTeacherPage(tab) {
 showTeacher = function () { uxTeacherPage('collect'); };
 showTeacherMenu = function () { uxTeacherPage('prep'); };
 
+/* ===================== 記録を守る案内・教材の誤りの報告（2026-12-21） =====================
+   1) iPhone・iPad の Safari（ホーム画面から開いていない）で使っている人に，記録が消えることがある点と「ホーム画面に追加」を案内する
+      （WebKit の方針：Safari では，サイトを7日間使わないとスクリプトが保存したデータが消される．ホーム画面のWebアプリは数え方が別）
+   2) 最後に提出用のコードを作ってから学習が5回以上，または14日以上たったら，コードの保存を声かけする
+   3) 問題画面に「問題の誤りを知らせる」を置き，報告を S.fixReports に保存する（提出コードに含まれ，先生用ページの「見る」で一覧になる．サーバーには送らない）
+   案内の表示状態と最後にコードを作った時刻は，学習記録 S とは別のキー astra-ux-v1 に保存する． */
+const UX_KEY = 'astra-ux-v1';
+const uxGet = () => { try { return JSON.parse(localStorage.getItem(UX_KEY) || '{}') || {}; } catch (e) { return {}; } };
+const uxSet = o => { try { localStorage.setItem(UX_KEY, JSON.stringify(Object.assign(uxGet(), o))); } catch (e) {} };
+const uxIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const uxStandalone = () => navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist().catch(() => {}); }).catch(() => {}); } catch (e) {}
+(function () { const st = document.createElement('style'); st.textContent = `.ux-keep{border-color:#e8c46a!important}.ux-keep h3{margin:0 0 6px}.ux-keep ol{margin:6px 0 0;padding-left:1.4em}.ux-keep .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ux-fix{margin-top:10px}.ux-fix textarea{width:100%;min-height:70px;box-sizing:border-box}.ux-fix .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}`; document.head.append(st); })();
+function uxBackupDue() {
+  const n = studyData(S).length; if (!n) return null;
+  const u = uxGet(), days = u.codeAt ? Math.floor((Date.now() - u.codeAt) / 864e5) : null, newN = n - (u.codeN || 0);
+  if (!u.codeAt) return n >= 3 ? `まだ一度も提出用のコードを保存していません（学習 ${n} 回分）．` : null;
+  if (newN >= 5 || (days >= 14 && newN > 0)) return `最後にコードを作ってから ${days} 日，学習 ${newN} 回分が増えています．`;
+  return null;
+}
+function uxKeepPanel(where) {
+  const ios = uxIOS() && !uxStandalone(), u = uxGet(), hideUntil = u.iosHideUntil || 0, due = uxBackupDue();
+  const showIOS = ios && Date.now() > hideUntil;
+  if (!showIOS && !due) return null;
+  const box = document.createElement('section'); box.className = 'panel study-box ux-keep';
+  let html = '<h3>記録を守るために</h3>';
+  if (showIOS) html += '<p>iPhone・iPad の Safari では，このサイトを7日間開かないと，学習記録が消えることがあります．「ホーム画面に追加」して，ホーム画面のアイコンから開くと消えにくくなります．</p><details><summary>やり方</summary><ol><li>Safari の共有ボタン（四角から上向きの矢印）を押す</li><li>「ホーム画面に追加」を選ぶ</li><li>次からはホーム画面のアイコンから開く</li></ol><p class="note">ホーム画面から開くと，Safari とは別の保存場所になることがあります．その場合は，Safari で「学習記録」→「引き継ぎコードを表示」でコードをコピーし，ホーム画面から開いたあと「引き継ぎコードを入力」で読み込んでください．</p></details>';
+  if (due) html += `<p>${due}コードをコピーしてメモなどに保存しておくと，記録が消えても元に戻せます．</p>`;
+  html += '<div class="row">' + (due ? '<button class="go" data-ux="code">コードを作って保存する</button>' : '') + (showIOS ? '<button class="sm" data-ux="later">ホーム画面の案内を閉じる</button>' : '') + '</div>';
+  box.innerHTML = html;
+  box.querySelector('[data-ux="later"]')?.addEventListener('click', () => { uxSet({ iosHideUntil: Date.now() + 14 * 864e5 }); box.remove(); });
+  box.querySelector('[data-ux="code"]')?.addEventListener('click', () => { if (where === 'record') { document.getElementById('exp')?.click(); setTimeout(() => document.getElementById('iox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); } else { showRecord(); setTimeout(() => { document.getElementById('exp')?.click(); setTimeout(() => document.getElementById('iox')?.scrollIntoView({ block: 'center' }), 60); }, 80); } });
+  return box;
+}
+const _uxPortal3 = showPortal;
+showPortal = function (...a) {
+  const r = _uxPortal3(...a);
+  try { const home = document.querySelector('.nx-home'), hero = home && home.querySelector('.nx-hero'), box = uxKeepPanel('portal'); if (box && hero) hero.after(box); } catch (e) { console.error(e); }
+  return r;
+};
+const _uxRecord3 = showRecord;
+showRecord = function (...a) {
+  const r = _uxRecord3(...a);
+  try {
+    const exp = document.getElementById('exp');
+    if (exp) exp.addEventListener('click', () => uxSet({ codeAt: Date.now(), codeN: studyData(S).length }));
+    const sub = document.querySelector('.ux-submit'), box = uxKeepPanel('record');
+    if (box && sub) sub.after(box);
+  } catch (e) { console.error(e); }
+  return r;
+};
+// ---- 教材の誤りの報告 ----
+const UX_FIX_MAX = 40;
+function uxFixAdd(rep) { if (!Array.isArray(S.fixReports)) S.fixReports = []; S.fixReports.push(rep); if (S.fixReports.length > UX_FIX_MAX) S.fixReports = S.fixReports.slice(-UX_FIX_MAX); save(); }
+function uxFixButton(box) {
+  if (box.querySelector('.ux-fix')) return;
+  const wrap = document.createElement('div'); wrap.className = 'ux-fix';
+  const open = document.createElement('button'); open.className = 'sm'; open.textContent = '問題の誤りを知らせる';
+  wrap.append(open); box.append(wrap);
+  open.onclick = () => {
+    if (wrap.querySelector('textarea')) return;
+    const q = (box.querySelector('h3') || {}).textContent || '', title = (document.querySelector('.study-head h2') || {}).textContent || document.title, prog = (box.querySelector('.study-progress span') || {}).textContent || '';
+    const f = document.createElement('div');
+    f.innerHTML = '<p class="note">どこがおかしいと思ったかを書いてください（例：答えの単位がちがう，選択肢の文が分かりにくい）．先生が確認します．名前などの個人情報は書かないでください．</p><textarea maxlength="300"></textarea><div class="row"><button class="go">記録する</button><button class="sm">やめる</button><span class="note" aria-live="polite"></span></div>';
+    wrap.append(f);
+    const [ok, cancel] = f.querySelectorAll('button'), ta = f.querySelector('textarea'), msg = f.querySelector('span');
+    cancel.onclick = () => f.remove();
+    ok.onclick = () => {
+      const note = ta.value.trim().slice(0, 300); if (!note) { msg.textContent = '内容を書いてください．'; return; }
+      uxFixAdd({ at: new Date().toISOString(), unit: (typeof STUDY_UNIT !== 'undefined' && STUDY_UNIT) || '', title: title.slice(0, 80), pos: prog.slice(0, 20), q: q.slice(0, 200), note });
+      f.innerHTML = '<p class="note">記録しました．提出用のコードに含まれ，先生が確認します．ありがとう．</p>';
+    };
+  };
+}
+(function () {
+  const a = document.getElementById('app'); if (!a || typeof MutationObserver !== 'function') return;
+  new MutationObserver(() => { try { if (teacherRoute()) return; document.querySelectorAll('#app .quiz-box').forEach(uxFixButton); } catch (e) {} }).observe(a, { childList: true, subtree: true });
+})();
+const uxLocalTime = s => { const d = new Date(s); if (isNaN(d)) return ''; const z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}/${z(d.getMonth() + 1)}/${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; };
+const _uxRenderTeacher3 = renderTeacher;
+renderTeacher = function (...a) {
+  const r = _uxRenderTeacher3(...a);
+  try {
+    const out = document.getElementById('tout'); if (!out || out.querySelector('.ux-fixlist')) return r;
+    const rows = []; (T_DATA || []).forEach(x => (Array.isArray(x.d.fixReports) ? x.d.fixReports : []).forEach(f => rows.push([x.name, uxLocalTime(f.at), String(f.title || ''), String(f.pos || ''), String(f.q || ''), String(f.note || '')])));
+    if (!T_DATA.length) return r;
+    rows.sort((p, q) => q[1].localeCompare(p[1]));
+    const det = document.createElement('details'); det.className = 'panel ux-fixlist'; if (rows.length) det.open = true;
+    const sm = document.createElement('summary'); sm.textContent = `教材の誤りの報告（${rows.length}件）`; det.append(sm);
+    if (!rows.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = '提出されたコードに，誤りの報告はありません．'; det.append(p); }
+    else {
+      const wrapT = document.createElement('div'); wrapT.className = 'tscroll'; const t = document.createElement('table'); t.className = 'ttab';
+      const head = ['生徒', '日時', '教材', '位置', '問題', '報告の内容'];
+      const tr0 = document.createElement('tr'); head.forEach(h => { const th = document.createElement('th'); th.textContent = h; tr0.append(th); }); const thead = document.createElement('thead'); thead.append(tr0); t.append(thead);
+      const tb = document.createElement('tbody'); rows.forEach(rw => { const tr = document.createElement('tr'); rw.forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.append(td); }); tb.append(tr); }); t.append(tb);
+      wrapT.append(t); det.append(wrapT);
+      const b = document.createElement('button'); b.className = 'sm'; b.textContent = '報告のCSV'; b.onclick = () => studyCsv([head, ...rows], 'astra-fix-reports.csv'); det.append(b);
+    }
+    out.prepend(det);
+  } catch (e) { console.error(e); }
+  return r;
+};
+
 /* ===================== 起動 ===================== */
 novaInit();
 document.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn||btn.disabled)return;audioInit();if(btn.closest('.study-shell')&&!btn.matches('[data-opt],#studyNum button[type=submit],#p8Form button[type=submit]'))SFX.tap();},true);
