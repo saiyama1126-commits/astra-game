@@ -15100,6 +15100,82 @@ uxInquiry = function (...a) {
   document.head.append(st);
 })();
 
+/* ===================== 先生の課題を「今日のメニュー」の先頭に（2026-12-22） =====================
+   課題のURL（plan＝複数の教材をまとめた課題，または task＝単独の教材）から開いたとき，その課題をこの端末の astra-ux-v1 に覚えておき，
+   未完了のあいだは「今日のメニュー」の1番目に出す．学習記録 S と提出コードの形式は変えない．
+   完了した課題と，最後に開いてから30日たった課題はメニューに出さない（学習記録は消さない）． */
+const UX_TASK_DAYS = 30, UX_TASK_MAX = 8;
+function uxTaskList() { const a = uxGet().tasks; return Array.isArray(a) ? a.filter(t => t && typeof t === 'object') : []; }
+function uxTaskId(t) { return t.plan ? 'p:' + p10Tag(t.plan, 0) : 's:' + [t.task, t.unit, t.activity].join('|'); }
+function uxTaskRemember(t) {
+  t = { ...t, at: Date.now() };
+  const id = uxTaskId(t), list = uxTaskList().filter(x => { try { return uxTaskId(x) !== id; } catch (e) { return false; } });
+  uxSet({ tasks: [t, ...list].slice(0, UX_TASK_MAX) });
+}
+function uxTaskUnitName(id) { const f = sf(id); return f ? sn(f) : (EXAM_ALL.find(l => l.id === id)?.title || id); }
+function uxTaskActName(id, act) { const o = p10Options(id).find(a => a[0] === act); return o ? o[1] : act; }
+function uxTaskInfo(t) {
+  if (t.plan) {
+    const p = p10Validate(t.plan); if (!p) return null;
+    const n = p.steps.filter((_, i) => p10State(S, p, i).done).length;
+    return { key: 'p:' + p10Tag(p, 0), title: p.title, why: `進み具合　${n} / ${p.steps.length}`, done: n >= p.steps.length, label: n ? '続ける' : '課題を開く', run: () => p10ShowPlan(p) };
+  }
+  const task = String(t.task || '').slice(0, 40), unit = t.unit, act = t.activity || 'concept';
+  if (!task || !(sf(unit) || EXAM_ALL.some(l => l.id === unit))) return null;
+  const ss = studyData(S).filter(s => s.task === task && s.unit === unit && s.activity === act), done = ss.some(s => s.complete);
+  return { title: `${uxTaskUnitName(unit)}｜${uxTaskActName(unit, act)}`, why: `課題ID：${task}${ss.length && !done ? '　途中で終わっています（開くと最初の問題から）' : ''}`, done, label: ss.length ? 'もう一度開く' : '課題を開く', run: () => {
+    TASK = task; if (sf(unit)) STUDY_UNIT = unit;
+    if (act === 'practice' && NUMS[unit]) showStudyQuiz(`${sn(sf(unit))}｜計算演習`, numbers(unit), unit, 'practice'); else openStudyActivity(unit, act);
+  } };
+}
+function uxTasksOpen(now = Date.now()) {
+  return uxTaskList().filter(t => now - (+t.at || 0) <= UX_TASK_DAYS * 864e5)
+    .map(t => { try { return uxTaskInfo(t); } catch (e) { return null; } }).filter(x => x && !x.done);
+}
+const _uxTaskRoute = studyRoute;
+studyRoute = function (...a) {
+  const r = _uxTaskRoute(...a);
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.has('plan')) { const p = p10ReadPlan(q.get('plan')); if (p) uxTaskRemember({ plan: p }); }
+    else if (q.get('mode') === 'study') {
+      const task = (q.get('task') || '').slice(0, 40), u = q.get('unit');
+      if (task && (sf(u) || EXAM_ALL.some(l => l.id === u))) uxTaskRemember({ task, unit: u, activity: q.get('activity') || 'concept' });
+    }
+  } catch (e) { console.error(e); }
+  return r;
+};
+const _uxTodayTask = uxTodayPanel;
+uxTodayPanel = function (...a) {
+  const box = _uxTodayTask(...a);
+  try {
+    const open = uxTasksOpen(), menu = box.querySelector('.ux-today'), h = menu && menu.querySelector('h3');
+    if (!open.length || !h) return box;
+    // 先生の課題をいちばん上に置き，金色の主ボタンも課題に移す．
+    menu.querySelectorAll('button.go').forEach(b => { b.classList.remove('go'); b.classList.add('sm'); });
+    let at = h;
+    open.slice(0, 2).forEach((t, i) => {
+      const el = document.createElement('div'); el.className = 'ux-trow ux-task';
+      el.innerHTML = `<div><small>先生の課題</small><b>${esc(t.title)}</b><p class="note">${esc(t.why)}</p></div>`;
+      const bt = document.createElement('button'); bt.dataset.ut = 'task'; bt.className = i ? 'sm' : 'go'; bt.textContent = t.label; bt.onclick = t.run;
+      el.append(bt); at.after(el); at = el;
+    });
+    if (open.length > 2) { const p = document.createElement('p'); p.className = 'note'; p.textContent = `ほかに未完了の課題が ${open.length - 2} 件あります．先生から配られた課題のURLから開けます．`; at.after(p); }
+  } catch (e) { console.error(e); }
+  return box;
+};
+// URL の課題を知らせる以前のパネル（.nx-next）は，同じ課題が今日のメニューの先頭に出ているときだけ隠す（二重に出さない）．
+const _uxTaskPortal = showPortal;
+showPortal = function (...a) {
+  const r = _uxTaskPortal(...a);
+  try {
+    const old = document.getElementById('nxPlan')?.closest('section'), raw = new URLSearchParams(location.search).get('plan'), p = raw && p10ReadPlan(raw);
+    if (old && p && uxTasksOpen().some(t => t.key === 'p:' + p10Tag(p, 0)) && document.querySelector('.ux-today .ux-task')) old.style.display = 'none';
+  } catch (e) { console.error(e); }
+  return r;
+};
+(function () { const st = document.createElement('style'); st.textContent = '.ux-trow.ux-task small{color:#ffd166;font-weight:700}'; document.head.append(st); })();
+
 /* ===================== 起動 ===================== */
 novaInit();
 document.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn||btn.disabled)return;audioInit();if(btn.closest('.study-shell')&&!btn.matches('[data-opt],#studyNum button[type=submit],#p8Form button[type=submit]'))SFX.tap();},true);

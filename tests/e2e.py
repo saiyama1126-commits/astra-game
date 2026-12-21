@@ -1,6 +1,7 @@
 """ASTRA PHYSICS の主な画面を Chromium で通しで動かす回帰テスト．
 外部への通信はすべて遮断し，サイトのアドレスには手元の index.html を返す．
 1つでも失敗したら終了コード1．"""
+import urllib.parse
 import asyncio, json, pathlib, sys
 from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -141,6 +142,17 @@ async def main():
         # 分散復習
         due = await p.evaluate("() => { const D=864e5, qs=concepts('track'); studySaveSession({id:'sr1',unit:'track',activity:'concept',task:'',total:1,answers:[{key:qs[0].key,type:'mc',ok:false}],at:new Date(Date.now()-2*D).toISOString(),complete:true}); save(); const v=uxSrState().get(qs[0].key); return !!v && v.due<=Date.now() && uxSrDue().total>0; }")
         check('分散復習：2日前に間違えた問題が今日の復習に出る', due)
+        # 先生の課題を今日のメニューの先頭に
+        plan = {"v": 1, "id": "e2e-hw", "title": "E2E 課題", "steps": [["motion", "concept"], ["motion", "lab"]]}
+        await p.goto(SITE + '?plan=' + urllib.parse.quote(json.dumps(plan, ensure_ascii=False)), wait_until='load'); await p.wait_for_timeout(700)
+        check('課題のURLから開くと，今日のメニューの1番目に先生の課題が出る（主ボタンも課題）', await p.evaluate(r"""() => { showPortal(); const r = document.querySelector('.ux-today .ux-trow'); const b = r && r.querySelector('button');
+            return !!r && r.classList.contains('ux-task') && /E2E 課題/.test(r.innerText) && /0 \/ 2/.test(r.innerText) && b.classList.contains('go') && document.querySelectorAll('.ux-today button.go').length === 1 && !document.getElementById('nxPlan')?.offsetParent; }"""))
+        check('課題をすべて終えると，メニューから消える', await p.evaluate("""() => { const pl = p10ReadPlan(new URLSearchParams(location.search).get('plan')); pl.steps.forEach(([u, a], i) => { const n = p10Expected(pl, i);
+            studySaveSession({ id: 'e2ehw' + i, unit: u, activity: a, task: p10Tag(pl, i), total: n, answers: Array.from({ length: n }, (_, j) => ({ key: 'e2e' + i + ':' + j, type: a === 'lab' ? 'lab' : 'mc', ok: true })), at: new Date().toISOString(), complete: true }); });
+            showPortal(); return !document.querySelector('.ux-today .ux-task'); }"""))
+        await p.goto(SITE + '?mode=study&unit=energy&activity=concept&task=E2E2', wait_until='load'); await p.wait_for_timeout(700)
+        check('単独の教材の課題も覚えて，メニューから課題IDつきで開き直せる（30日で表示を終える）', await p.evaluate("""() => { TASK = ''; showPortal(); const r = document.querySelector('.ux-today .ux-task'); if (!r || !/仕事と力学的エネルギー｜概念チェック/.test(r.innerText) || !/E2E2/.test(r.innerText)) return false;
+            r.querySelector('button').click(); return TASK === 'E2E2' && /課題：E2E2/.test(document.getElementById('studyBody').innerText) && uxTasksOpen(Date.now() + 31 * 864e5).length === 0; }"""))
         # 先生用ページ
         await p.goto(SITE + '?teacher=1', wait_until='load'); await p.wait_for_timeout(700)
         check('先生用ページに4つのタブがある', await p.evaluate("() => [...document.querySelectorAll('.ux-ttabs button')].map(b=>b.dataset.ttab).join()") == 'prep,collect,view,ops')
