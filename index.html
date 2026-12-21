@@ -13898,6 +13898,268 @@ body:has(.nx-home) #novaBtn{display:none!important}`;
   document.head.append(st);
 })();
 
+/* ===================== 画面の構成：下のタブ・現在地・マイページ・探究（第1段階，2026-12-21） =====================
+   どの画面でも下に5つのタブ（ホーム・ストーリー・ラボ・探究・マイページ）を出し，今いる場所を光らせる．
+   - 既存の画面の中身は変えず，入口を付け替える．機能は削除しない．
+   - 問題演習（概念・計算・文字式・総合問題・ソラへの説明・到達度テスト・入試チャレンジ）は「トレーニング」にまとめる．
+   - 探究タブには探究課題ワークシートだけを置く（ラボの一覧からは外す）．
+   - 星の航海・実地任務・宇宙船・居住デッキは作り直しの相談がまとまるまで入口を隠す．?proto=1 で開くと表示する（データと機能は残す）．
+   - ステージを遊んでいる間と先生用ページでは，タブを出さない．
+   - 戻るボタンは画面の左上に置き，「‹ 行き先」の形にそろえる．画面上部の小さな文字は「現在地：タブ名」にする．
+   - はじめての人には，最初の1回だけ吹き出しで場所を案内する（飛ばせる）．案内を見たかどうかは astra-ux-v1 に保存する． */
+const UX_TAB_NAME = { home: 'ホーム', story: 'ストーリー', lab: 'ラボ', inquiry: '探究', my: 'マイページ' };
+const UX_ICON = {
+  home: ['...##...', '..####..', '.######.', '########', '.#....#.', '.#.##.#.', '.#.##.#.', '.######.'],
+  story: ['...##...', '..####..', '..#..#..', '..####..', '..####..', '.######.', '##.##.##', '#..##..#'],
+  lab: ['..####..', '...##...', '...##...', '..#..#..', '.#....#.', '#.####.#', '########', '.######.'],
+  inquiry: ['.####...', '#....#..', '#....#..', '#....#..', '.####...', '.....#..', '......#.', '.......#'],
+  my: ['..####..', '..####..', '..####..', '...##...', '.######.', '#.####.#', '..#..#..', '..#..#..']
+};
+let UX_TAB = 'home', UX_RET = null, UX_HOME_DUE = 0, UX_TOUR = null, UX_TOUR_DONE = !!uxGet().tour, UX_ROOT = false;
+const UX_PROTO = (() => { try { const q = new URLSearchParams(location.search).get('proto'); if (q === '1') sessionStorage.setItem('astra-proto', '1'); if (q === '0') sessionStorage.removeItem('astra-proto'); return sessionStorage.getItem('astra-proto') === '1'; } catch (e) { return false; } })();
+if (UX_PROTO) document.body.classList.add('ux-proto');
+function uxIcon(k) {
+  let r = '';
+  UX_ICON[k].forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') r += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }));
+  return `<svg viewBox="0 0 8 8" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor">${r}</svg>`;
+}
+const uxNav = document.createElement('nav');
+uxNav.id = 'uxTabs'; uxNav.setAttribute('aria-label', 'メインメニュー');
+uxNav.innerHTML = Object.entries(UX_TAB_NAME).map(([k, n]) => `<button type="button" data-uxtab="${k}">${uxIcon(k)}<span>${n}</span><i class="ux-dot" hidden></i></button>`).join('');
+document.body.append(uxNav);
+uxNav.addEventListener('click', e => { const b = e.target.closest('[data-uxtab]'); if (!b) return; try { SFX.tap(); } catch (err) {} uxGo(b.dataset.uxtab); });
+function uxGo(k) {
+  UX_RET = null; UX_TAB = k;
+  if (k === 'home') showPortal();
+  else if (k === 'story') nxStory();
+  else if (k === 'lab') showLabCatalog();
+  else if (k === 'inquiry') uxInquiry();
+  else if (k === 'my') uxMyPage();
+  UX_TAB = k; uxNavSync(); window.scrollTo(0, 0);
+}
+function uxNavSync() {
+  const scr = document.getElementById('screen');
+  const play = !!(scr && scr.querySelector('section.stage:not(.meta)'));
+  const teach = (typeof teacherRoute === 'function' && teacherRoute()) || !!(scr && scr.querySelector('.ux-ttabs'));
+  const on = !play && !teach;
+  uxNav.hidden = !on; document.body.classList.toggle('ux-tabs-on', on);
+  uxNav.querySelectorAll('[data-uxtab]').forEach(b => { const a = b.dataset.uxtab === UX_TAB; b.classList.toggle('on', a); if (a) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  try { uxNav.querySelector('[data-uxtab="my"] .ux-dot').hidden = !((goldLeft() && !LESSON_MODE) || (typeof talkNew === 'function' && talkNew())); } catch (e) {}
+  try { uxNav.querySelector('[data-uxtab="home"] .ux-dot').hidden = !(UX_HOME_DUE > 0); } catch (e) {}
+  if (!scr) return;
+  const k = scr.querySelector('.study-head .study-kicker');
+  if (k) {
+    const h = (scr.querySelector('.study-head h2') || {}).textContent || '', u = STUDY_UNIT && sf(STUDY_UNIT);
+    const sub = /^トレーニング｜/.test(h) ? ' › トレーニング' : u ? (h === sn(u) ? ' › 単元' : ' › ' + sn(u)) : '';
+    k.textContent = '現在地：' + UX_TAB_NAME[UX_TAB] + sub; k.classList.add('ux-where');
+  }
+  if (UX_ROOT) { const bk = scr.querySelector('#studyBack'); if (bk) bk.classList.add('ux-hide'); UX_ROOT = false; }
+  // 戻るボタン：「‹ 行き先」にそろえる．マイページ・探究から来たときは，そこへ戻す
+  const back = scr.querySelector('#studyBack');
+  if (back && !back.dataset.uxb) {
+    back.dataset.uxb = '1';
+    const h2 = (scr.querySelector('.study-head h2') || {}).textContent || '';
+    if (UX_TAB === 'inquiry' && h2.startsWith('探究課題｜')) { back.textContent = '探究'; back.onclick = () => uxInquiry(); }
+    else back.textContent = back.textContent.trim().replace(/へ戻る$|へ$/, '').replace(/^(学習ホーム|トップ)$/, 'ホーム');
+    back.classList.add('ux-back');
+  }
+  const mb = scr.querySelector('section.stage.meta #back');
+  if (mb && !mb.dataset.uxb && UX_RET) {
+    mb.dataset.uxb = '1'; const to = UX_RET;
+    mb.textContent = to === 'home' ? 'ホーム' : 'マイページ'; mb.classList.add('ux-back');
+    mb.onclick = () => { try { SFX.tap(); } catch (e) {} to === 'home' ? showPortal() : uxMyPage(); };
+  }
+  if (UX_TOUR && !document.body.contains(UX_TOUR.anchor)) uxTourEnd();
+}
+new MutationObserver(() => uxNavSync()).observe(document.getElementById('screen'), { childList: true });
+
+/* ---- 各画面の入口でタブを決める ---- */
+const _uxNavPortal = showPortal;
+showPortal = function (...a) {
+  UX_TAB = 'home'; UX_RET = null;
+  const r = _uxNavPortal(...a);
+  UX_ROOT = true;
+  try { uxHomeTidy(); } catch (e) { console.error(e); }
+  try { UX_HOME_DUE = uxSrDue().total; } catch (e) {}
+  uxNavSync();
+  if (!UX_TOUR_DONE) setTimeout(() => { try { uxTour(); } catch (e) { console.error(e); } }, 350);
+  return r;
+};
+const _uxNavStory = nxStory;
+nxStory = function (...a) { UX_TAB = 'story'; UX_RET = null; const r = _uxNavStory(...a); UX_ROOT = true; try { uxStoryTidy(); } catch (e) { console.error(e); } uxNavSync(); return r; };
+const _uxNavHub = showHub;
+showHub = function (...a) {
+  if (UX_RET && !LESSON_MODE) { const to = UX_RET; return to === 'home' ? showPortal() : uxMyPage(); }
+  UX_TAB = 'story'; return _uxNavHub(...a);
+};
+const _uxNavLaunch = trLaunch;
+trLaunch = function (...a) { UX_TAB = 'story'; UX_RET = null; return _uxNavLaunch(...a); };
+const _uxNavLabs = showLabCatalog;
+showLabCatalog = function (...a) {
+  UX_TAB = 'lab'; UX_RET = null;
+  const r = _uxNavLabs(...a); UX_ROOT = true;
+  try { const b = document.getElementById('studyBody'); if (b) b.classList.add('ux-labcat'); const h = document.querySelector('#screen .study-head h2'); if (h) h.textContent = 'ラボ｜実験室'; } catch (e) {}
+  uxNavSync(); return r;
+};
+const _uxNavCat = showStudyCatalog;
+showStudyCatalog = function (...a) {
+  const r = _uxNavCat(...a);
+  try { const h = document.querySelector('#screen .study-head h2'); if (h && /^課題解決/.test(h.textContent)) h.textContent = 'トレーニング｜単元を選ぶ'; const ex = document.querySelector('#fieldExam > summary'); if (ex) ex.textContent = '分野別の総合演習・入試チャレンジ'; } catch (e) {}
+  return r;
+};
+for (const name of ['showRecord', 'showRoom', 'showDepot', 'showZukan']) {
+  const orig = window[name];
+  if (typeof orig !== 'function') continue;
+  const wrapped = function (...a) { if (!LESSON_MODE) { UX_TAB = 'my'; if (name !== 'showRecord') UX_RET = 'my'; } const r = orig.apply(this, a); if (name === 'showRecord') { try { uxRecordProto(); } catch (e) {} } uxNavSync(); return r; };
+  if (name === 'showRecord') showRecord = wrapped; else if (name === 'showRoom') showRoom = wrapped; else if (name === 'showDepot') showDepot = wrapped; else showZukan = wrapped;
+}
+
+/* ---- ホーム：次の1手と，3つの柱・トレーニングの「続きから」 ---- */
+function uxLastLab() { const s = studyData(S).filter(x => x.activity === 'lab' && sf(x.unit) && LABS[x.unit]).pop(); return s ? s.unit : null; }
+function uxIqStatus(k) { try { const r = iqFind(S, k, ''); return !r ? 0 : r.complete ? 2 : 1; } catch (e) { return 0; } }
+function uxIqKeys() { try { return Object.keys(IQ_DATA).filter(iqValid); } catch (e) { return []; } }
+function uxHomeTidy() {
+  const home = document.querySelector('#screen .nx-home'); if (!home || home.dataset.ux) return; home.dataset.ux = '1';
+  const hero = home.querySelector('.nx-hero'); if (hero) hero.classList.add('ux-hide');
+  const three = home.querySelector('.nx-three'); if (!three) return;
+  let nextStage = '';
+  try { const n = trNext(trCourse()); nextStage = n ? trLabel(n) : '訓練プログラム修了'; } catch (e) {}
+  const lastLab = uxLastLab(), going = uxIqKeys().filter(k => uxIqStatus(k) === 1).length;
+  const card = (k, color, title, desc, label, extra = '') => `<article class="panel ux-pill" style="border-top-color:${color}"><div class="ux-pillh">${uxIcon(k === 'training' ? 'home' : k).replace('width="22" height="22"', 'width="26" height="26"')}<b>${title}</b></div><p>${desc}</p><div class="row"><button class="go" data-uxp="${k}">${label}</button>${extra}</div></article>`;
+  const w = document.createElement('div'); w.className = 'ux-pillars';
+  w.innerHTML = card('story', 'var(--bu)', 'ストーリー', nextStage ? `次のステージ：${esc(nextStage)}` : 'ノヴァとソラと，物理を順番に学ぶ冒険．', 'ストーリーへ')
+    + card('lab', 'var(--cy)', 'ラボ', lastLab ? `前回の実験：${esc(sn(sf(lastLab)))}` : '32の実験室で，条件を変えて現象を確かめよう．', 'ラボへ', lastLab ? '<button class="sm" data-uxp="lastlab">前回の実験を開く</button>' : '')
+    + card('inquiry', '#ffd166', '探究', going ? `途中のワークシートが ${going} 件あります．` : '問いを立て，ラボで測って，考察をまとめよう．', going ? '続きから' : '探究へ')
+    + `<article class="panel ux-pill" style="border-top-color:var(--ac)"><div class="ux-pillh"><b>トレーニング（問題演習）</b></div><p>単元を選んで，概念・計算・文字式・到達度テスト．</p><div class="row"><button class="go" data-uxp="train">単元を選ぶ</button><button class="sm" data-uxp="review">苦手を復習</button><button class="sm" data-uxp="daily">毎日の点検</button></div></article>`;
+  three.replaceWith(w);
+  w.querySelector('[data-uxp="story"]').onclick = () => uxGo('story');
+  w.querySelector('[data-uxp="lab"]').onclick = () => uxGo('lab');
+  w.querySelector('[data-uxp="inquiry"]').onclick = () => uxGo('inquiry');
+  const ll = w.querySelector('[data-uxp="lastlab"]'); if (ll) ll.onclick = () => { UX_TAB = 'lab'; showStudyLab(lastLab, true); };
+  w.querySelector('[data-uxp="train"]').onclick = () => showStudyCatalog();
+  w.querySelector('[data-uxp="review"]').onclick = () => showStudyReview();
+  w.querySelector('[data-uxp="daily"]').onclick = () => { UX_RET = 'home'; try { audioInit(); } catch (e) {} runDaily(); };
+  const cap = home.querySelector('.nx-caption'); if (cap && !cap.closest('.nx-teacher')) cap.textContent = 'どの柱からでも始められます．終えた教材は，アストラ号の経験値になります．';
+  ['#pReview', '#pRec'].forEach(s => { const x = home.querySelector(s); if (x) x.classList.add('ux-hide'); });
+}
+
+/* ---- ストーリー：試作中の寄り道を隠し，ごほうびはマイページへ ---- */
+function uxStoryTidy() {
+  const b = document.getElementById('studyBody'); if (!b) return;
+  if (!UX_PROTO) {
+    const ex = b.querySelector('#trApply'); if (ex) { const s = ex.closest('section'); if (s) s.classList.add('ux-hide'); }
+    const c = b.querySelector('#trContinue');
+    if (c && /実地任務/.test(c.textContent)) { c.innerHTML = 'すべての訓練を見る　›<small>ハードモード・入試チャレンジ</small>'; c.onclick = () => { VIEW = 'game'; trPreviousHub(); }; }
+  }
+  const d = b.querySelector('#trAllStages'); const det = d && d.closest('details');
+  if (det) {
+    const sum = det.querySelector('summary'); if (sum) sum.textContent = 'すべての訓練・ハードモード・入試チャレンジ';
+    ['#pbar', '#trRecord'].forEach(s => { const x = det.querySelector(s); if (x) x.classList.add('ux-hide'); });
+    det.querySelectorAll(':scope > p.note').forEach(p => { if (/補給所|着せ替え/.test(p.textContent)) p.textContent = 'ごほうび（マイルーム・補給所・図鑑）と学習記録は「マイページ」にあります．'; });
+  }
+}
+function uxRecordProto() {
+  if (UX_PROTO) return;
+  document.querySelectorAll('#cert .ux-gamerec > .panel').forEach(p => { if (/任務の記録|宙域探索の記録|星の航海の記録/.test((p.querySelector('h3') || {}).textContent || '')) p.classList.add('ux-hide'); });
+}
+
+/* ---- 単元ページ：問題演習を「トレーニング」に ---- */
+function uxUnitTidy() {
+  const b = document.querySelector('.nx-study-unit'); if (!b || b.dataset.uxt) return; b.dataset.uxt = '1';
+  const secs = [...b.querySelectorAll(':scope > section.nx-section')], by = t => secs.find(s => ((s.querySelector('h3') || {}).textContent || '') === t);
+  const s1 = by('理解する・問題を解く'), s2 = by('理解度を確認する'), s3 = by('実験する・探究する');
+  if (s1) { s1.querySelector('h3').textContent = 'トレーニング（問題演習）'; if (s2) { const g = s1.querySelector('.grid'); s2.querySelectorAll('.card').forEach(c => g.append(c)); s2.remove(); } }
+  if (s3) s3.querySelector('h3').textContent = 'ラボ・探究';
+  const sum = b.querySelector('details.nx-extra > summary'); if (sum && /体験型の基礎訓練/.test(sum.textContent)) sum.textContent = 'ストーリー：この単元のステージ';
+}
+const _uxNavUnit = showStudyUnit;
+showStudyUnit = function (...a) { const r = _uxNavUnit(...a); try { uxUnitTidy(); } catch (e) { console.error(e); } return r; };
+
+/* ---- 探究タブ ---- */
+function uxInquiry() {
+  UX_TAB = 'inquiry'; UX_RET = null; VIEW = 'study'; TASK = ''; STUDY_UNIT = null;
+  const b = studyHead('探究｜問いを立てて調べる', '予想 → 計画 → 測定 → 分析 → 考察 → 適用．ラボの実験室で，自分で確かめよう．');
+  const keys = uxIqKeys(), st = Object.fromEntries(keys.map(k => [k, uxIqStatus(k)]));
+  const card = k => { const q = IQ_DATA[k], s = st[k], f = sf(iqUnit(k)); return `<article class="card ux-iq${s === 1 ? ' ux-nextcard' : ''}"><span class="study-kicker">${esc(f ? sn(f) : '')}</span><h4>${esc(q[0])}</h4><p class="ux-badge${s === 2 ? ' ux-ok' : s === 1 ? ' ux-nb' : ''}">${['まだ', '途中', '✓ 完了'][s]}</p><p>${esc(q[1])}</p><button class="${s === 1 ? 'go' : 'sm'}" data-uxiq="${k}">${['はじめる', '続きから', '見直す'][s]}</button></article>`; };
+  const going = keys.filter(k => st[k] === 1), done = keys.filter(k => st[k] === 2).length;
+  let html = going.length ? `<section class="nx-section"><h3>続きから</h3><div class="grid">${going.map(card).join('')}</div></section>`
+    : '<section class="panel study-box"><h3>探究のすすめ方</h3><p>気になる問いを1つ選んで「はじめる」．ワークシートの順に予想を書き，ラボの実験室で測定して，グラフと考察をまとめよう．途中で閉じても，続きから再開できます．</p></section>';
+  html += `<p class="note">${keys.length} の探究課題．完了 ${done}．</p>`;
+  FIELDS.forEach(fd => { const a = keys.filter(k => !going.includes(k) && ((sf(iqUnit(k)) || {}).field === fd)); if (a.length) html += `<section class="nx-section"><h3>${esc(fd)}</h3><div class="grid">${a.map(card).join('')}</div></section>`; });
+  b.innerHTML = html;
+  b.querySelectorAll('[data-uxiq]').forEach(x => x.onclick = () => { UX_TAB = 'inquiry'; iqOpen(x.dataset.uxiq); });
+  UX_ROOT = true; uxNavSync();
+}
+
+/* ---- マイページ ---- */
+function uxMyPage() {
+  UX_TAB = 'my'; UX_RET = 'my'; VIEW = 'study'; TASK = ''; STUDY_UNIT = null;
+  const b = studyHead('マイページ', 'きみの階級・ごほうび・学習記録．経験値は，ストーリーでも単元の学習でもたまります．');
+  b.innerHTML = `<div id="uxPbar"></div>${typeof weekPanelHTML === 'function' ? weekPanelHTML() : ''}
+    <section class="nx-section"><h3>記録</h3><div class="ux-mygrid"><button data-uxmy="rec"><b>学習記録・提出</b><small>単元ごとの進み具合・先生への提出・引き継ぎコード</small></button></div></section>`;
+  try { metaHubBar(b.querySelector('#uxPbar')); } catch (e) { console.error(e); }
+  b.querySelector('[data-uxmy="rec"]').onclick = () => showRecord();
+  UX_TAB = 'my'; UX_RET = 'my'; UX_ROOT = true; uxNavSync();
+}
+
+/* ---- はじめての案内（最初の1回だけ） ---- */
+function uxTourEnd() { if (!UX_TOUR) return; UX_TOUR.box.remove(); UX_TOUR.ring.remove(); UX_TOUR = null; UX_TOUR_DONE = true; uxSet({ tour: 1 }); }
+function uxTour() {
+  if (UX_TOUR || UX_TOUR_DONE || LESSON_MODE || (typeof teacherRoute === 'function' && teacherRoute()) || !document.querySelector('#screen .nx-home') || uxNav.hidden) return;
+  const steps = [
+    [() => uxNav, '下のタブで，いつでも5つの場所に移動できます．光っているのが，今いる場所です．'],
+    [() => document.querySelector('#screen .ux-today'), '迷ったら「今日のメニュー」．今日やることが出ます．'],
+    [() => uxNav.querySelector('[data-uxtab="my"]'), '経験値・ガチャ（補給所）・学習記録は「マイページ」にあります．']
+  ];
+  const box = document.createElement('div'), ring = document.createElement('div');
+  box.className = 'ux-tour panel'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '使い方の案内'); ring.className = 'ux-ring';
+  document.body.append(ring, box);
+  UX_TOUR = { box, ring, anchor: document.querySelector('#screen .nx-home') };
+  let i = 0;
+  const show = () => {
+    if (!UX_TOUR) return;
+    const el = steps[i][0]();
+    if (!el) { i++; return i < steps.length ? show() : uxTourEnd(); }
+    if (el !== uxNav && el.closest('#screen')) el.scrollIntoView({ block: 'center' });
+    const r = el.getBoundingClientRect();
+    ring.style.cssText = `left:${r.left - 4}px;top:${r.top - 4}px;width:${r.width + 8}px;height:${r.height + 8}px`;
+    box.innerHTML = `<p>${steps[i][1]}</p><div class="row"><button class="go" data-t="n">${i < steps.length - 1 ? '次へ' : 'はじめる'}</button><button class="sm" data-t="s">スキップ</button><span class="note">${i + 1} / ${steps.length}</span></div>`;
+    const lower = r.top > innerHeight / 2;
+    box.style.top = lower ? '' : `${Math.min(r.bottom + 12, innerHeight - 180)}px`;
+    box.style.bottom = lower ? `${Math.max(12, innerHeight - r.top + 12)}px` : '';
+    box.querySelector('[data-t="n"]').onclick = () => { i++; if (i < steps.length) show(); else uxTourEnd(); };
+    box.querySelector('[data-t="s"]').onclick = uxTourEnd;
+  };
+  show();
+}
+
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `#uxTabs{position:fixed;left:0;right:0;bottom:0;z-index:38;display:flex;justify-content:center;background:#120f2a;border-top:3px solid var(--ln);padding:2px max(4px,env(safe-area-inset-right)) calc(2px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
+#uxTabs[hidden]{display:none}
+#uxTabs button{all:unset;box-sizing:border-box;flex:1;max-width:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:4px 2px;color:var(--mut);font-size:12px;cursor:pointer;position:relative;text-align:center}
+#uxTabs button:focus-visible{outline:2px solid var(--cy);outline-offset:-4px}
+#uxTabs button.on{color:var(--ac)}#uxTabs button.on::before{content:'';position:absolute;top:-3px;left:20%;right:20%;height:3px;background:var(--ac)}
+#uxTabs .ux-dot{position:absolute;top:5px;left:calc(50% + 8px);width:10px;height:10px;background:var(--ng);border:2px solid #120f2a}
+#uxTabs .ux-dot[hidden]{display:none}
+body.ux-tabs-on #screen{padding-bottom:88px}
+body.ux-tabs-on #novaBtn{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+#recBtn{display:none!important}.ux-hide{display:none!important}
+.study-head{flex-direction:column;align-items:stretch;gap:2px}.study-head>#studyBack{order:-1;align-self:flex-start;min-height:40px;padding:4px 12px}
+.ux-back::before{content:'‹ ';font-weight:bold}
+.study-kicker.ux-where{color:var(--cy)}
+.ux-pillars{display:grid;grid-template-columns:1fr;gap:12px;margin:12px 0}@media(min-width:600px){.ux-pillars{grid-template-columns:1fr 1fr}}
+.ux-pill{border-top-width:6px!important;display:flex;flex-direction:column;gap:8px;padding:14px 16px!important}.ux-pill p{margin:0;flex:1}.ux-pillh{display:flex;align-items:center;gap:8px;font-size:20px}.ux-pill .row{display:flex;flex-wrap:wrap;gap:8px}
+.ux-mygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.ux-mygrid button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}.ux-mygrid small{color:var(--mut)}
+#uxPbar .pbtn{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}#uxPbar .pbtn button{min-height:52px}
+.ux-labcat [data-nxiq]{display:none}
+body:not(.ux-proto) .tr-after details.tr-extra{display:none}
+.ux-ring{position:fixed;z-index:58;border:3px solid #ffd166;box-shadow:0 0 0 9999px rgba(10,8,32,.55);pointer-events:none}
+.ux-tour{position:fixed;z-index:59;left:50%;transform:translateX(-50%);width:min(440px,calc(100vw - 24px));box-sizing:border-box;border-color:#ffd166!important}
+.ux-tour p{margin:0 0 10px}.ux-tour .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}`;
+  document.head.append(st);
+})();
+
 /* ===================== 起動 ===================== */
 novaInit();
 document.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn||btn.disabled)return;audioInit();if(btn.closest('.study-shell')&&!btn.matches('[data-opt],#studyNum button[type=submit],#p8Form button[type=submit]'))SFX.tap();},true);

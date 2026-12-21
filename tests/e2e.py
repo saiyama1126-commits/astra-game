@@ -30,7 +30,19 @@ async def page_for(pw, ua=None, w=390, h=844):
 async def main():
     async with async_playwright() as pw:
         b, p, errs = await page_for(pw)
-        check('トップが表示される', await p.evaluate("() => !!document.querySelector('#pStudy')"))
+        check('トップが表示される', await p.evaluate("() => !!document.querySelector('.nx-home .ux-pillars')"))
+        check('はじめての人には場所の案内が出る', await p.evaluate("() => new Promise(r => setTimeout(() => r(!!document.querySelector('.ux-tour')), 500))"))
+        await p.evaluate("() => uxTourEnd()")
+        check('下に5つのタブがあり，ホームが光っている', await p.evaluate("() => document.querySelectorAll('#uxTabs [data-uxtab]').length === 5 && document.querySelector('#uxTabs [aria-current]')?.dataset.uxtab === 'home'"))
+        where = {}
+        for tab, name in [('story', 'ストーリー'), ('lab', 'ラボ'), ('inquiry', '探究'), ('my', 'マイページ'), ('home', 'ホーム')]:
+            await p.click(f'#uxTabs [data-uxtab={tab}]'); await p.wait_for_timeout(200)
+            where[tab] = await p.evaluate(f"() => document.querySelector('#uxTabs [aria-current]')?.dataset.uxtab === '{tab}' && (document.querySelector('.study-head .study-kicker')?.textContent || '').startsWith('現在地：{name}')")
+        check('タブを押すと，その場所に移り現在地が変わる', all(where.values()), where)
+        check('マイページにマイルーム・補給所・図鑑・学習記録がある', await p.evaluate("() => { uxMyPage(); return ['#toRoom','#toCap','#toZk','[data-uxmy=rec]'].every(s => !!document.querySelector(s)); }"))
+        check('探究タブに探究課題が並び，ラボの一覧では探究ボタンを出さない', await p.evaluate("() => { uxInquiry(); const n = document.querySelectorAll('[data-uxiq]').length; showLabCatalog(); const iq = [...document.querySelectorAll('[data-nxiq]')].filter(e => e.offsetParent).length; return n >= 20 && iq === 0; }"))
+        check('ストーリーに星の航海・実地任務などの入口が見えない', await p.evaluate("() => { nxStory(); return ![...document.querySelectorAll('#screen button')].some(b => b.offsetParent && /星の航海|実地任務|宇宙船|居住デッキ/.test(b.innerText)); }"))
+        check('ステージを遊んでいる間はタブを隠す', await p.evaluate("() => new Promise(r => { trLaunch(trNext(trCourse()).id); setTimeout(() => { const h = document.querySelector('#uxTabs').hidden; showPortal(); r(h && !document.querySelector('#uxTabs').hidden); }, 300); })"))
         for js in ["showStudyCatalog()", "showStudyUnit('track')", "openStudyActivity('track','concept')", "showLabCatalog()", "showStudyReview()", "showRecord()", "showPortal()"]:
             await p.evaluate(f"() => {js}"); await p.wait_for_timeout(250)
         check('主な画面を開いてもエラーが出ない', not errs, errs[:3])
@@ -39,7 +51,7 @@ async def main():
         check('単元ページ：はじめは概念チェックが次のおすすめ', await p.evaluate("() => { showStudyUnit('cap'); return !!document.querySelector('.ux-nextcard [data-act=concept]') && document.querySelectorAll('.ux-badge').length > 3; }"))
         check('演習を終えると「次にやること」と経験値が出る', await p.evaluate("""async () => { const qs = concepts('cap').slice(0, 2); showStudyQuiz('t', qs, 'cap', 'concept');
             for (let k = 0; k < 2; k++) { const box = document.querySelector('.quiz-box'), q = qs[k]; [...box.querySelectorAll('.opt')].find(o => q.opts[+o.dataset.opt].ok).click(); [...box.querySelectorAll('button')].find(b => /次の問題|結果を見る/.test(b.innerText))?.click(); }
-            await new Promise(r => setTimeout(r, 50)); const t = document.querySelector('.ux-next')?.innerText || ''; return /次へ：/.test(t) && /経験値 \+19/.test(t); }"""))
+            await new Promise(r => setTimeout(r, 50)); const t = document.querySelector('.ux-next')?.innerText || ''; return /次へ：/.test(t) && /経験値 [+]19/.test(t); }"""))
         check('数値だけが変わる問題では経験値が二重に入らない', await p.evaluate("() => { const a = [{key:'cap:p7n1v3',type:'num',ok:true}], b = [{key:'cap:p7n1v5',type:'num',ok:true}]; studySaveSession({id:'xa',unit:'cap',activity:'practice1',task:'',total:1,answers:a,at:new Date().toISOString(),complete:true}); const x = xpTotal(); studySaveSession({id:'xb',unit:'cap',activity:'practice1',task:'',total:1,answers:b,at:new Date().toISOString(),complete:true}); return xpTotal() === x && S.xp['sxq:cap:p7n1'] === 2; }"))
         check('学習記録：単元ごとの進み具合が先頭，冒険の記録は折りたたみ', await p.evaluate("() => { showRecord(); const c = document.querySelector('#cert'); return c.firstElementChild.classList.contains('ux-prog') && !!c.querySelector('details.ux-gamerec .rows'); }"))
         check('トップに「今日のメニュー」がある', await p.evaluate("() => { showPortal(); return !!document.querySelector('.nx-home .ux-today [data-ut=unit]'); }"))
