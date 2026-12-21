@@ -35,6 +35,13 @@ async def main():
             await p.evaluate(f"() => {js}"); await p.wait_for_timeout(250)
         check('主な画面を開いてもエラーが出ない', not errs, errs[:3])
         check('概念チェックに「問題の誤りを知らせる」がある', await p.evaluate("() => { openStudyActivity('track','concept'); return new Promise(r=>setTimeout(()=>r(!!document.querySelector('.quiz-box .ux-fix button')),200)); }"))
+        check('トップではノヴァの浮いたボタンが重ならない（学習サポートに同じ入口）', await p.evaluate("() => { showPortal(); return getComputedStyle(document.querySelector('#novaBtn')).display === 'none'; }"))
+        check('単元ページ：はじめは概念チェックが次のおすすめ', await p.evaluate("() => { showStudyUnit('cap'); return !!document.querySelector('.ux-nextcard [data-act=concept]') && document.querySelectorAll('.ux-badge').length > 3; }"))
+        check('演習を終えると「次にやること」と経験値が出る', await p.evaluate("""async () => { const qs = concepts('cap').slice(0, 2); showStudyQuiz('t', qs, 'cap', 'concept');
+            for (let k = 0; k < 2; k++) { const box = document.querySelector('.quiz-box'), q = qs[k]; [...box.querySelectorAll('.opt')].find(o => q.opts[+o.dataset.opt].ok).click(); [...box.querySelectorAll('button')].find(b => /次の問題|結果を見る/.test(b.innerText))?.click(); }
+            await new Promise(r => setTimeout(r, 50)); const t = document.querySelector('.ux-next')?.innerText || ''; return /次へ：/.test(t) && /経験値 \+19/.test(t); }"""))
+        check('数値だけが変わる問題では経験値が二重に入らない', await p.evaluate("() => { const a = [{key:'cap:p7n1v3',type:'num',ok:true}], b = [{key:'cap:p7n1v5',type:'num',ok:true}]; studySaveSession({id:'xa',unit:'cap',activity:'practice1',task:'',total:1,answers:a,at:new Date().toISOString(),complete:true}); const x = xpTotal(); studySaveSession({id:'xb',unit:'cap',activity:'practice1',task:'',total:1,answers:b,at:new Date().toISOString(),complete:true}); return xpTotal() === x && S.xp['sxq:cap:p7n1'] === 2; }"))
+        check('学習記録：単元ごとの進み具合が先頭，冒険の記録は折りたたみ', await p.evaluate("() => { showRecord(); const c = document.querySelector('#cert'); return c.firstElementChild.classList.contains('ux-prog') && !!c.querySelector('details.ux-gamerec .rows'); }"))
         check('トップに「今日のメニュー」がある', await p.evaluate("() => { showPortal(); return !!document.querySelector('.nx-home .ux-today [data-ut=unit]'); }"))
         check('到達度テストは追加問題を含まない', await p.evaluate("() => ['induct','cap','fiber','balance'].every(id=>testQuestions(id,'x').every(q=>!/:xc|:nx/.test(q.key)))"))
         check('教材の点検：選択問題の正答がちょうど1つ', await p.evaluate("() => allStudyQuestions().filter(q=>q.opts).every(q=>q.opts.filter(o=>o.ok).length===1)"))
