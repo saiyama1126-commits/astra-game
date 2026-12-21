@@ -10253,7 +10253,7 @@ function showStudyLab(id,fromLabs=false) {if(id==='track')return showForceLab(fr
 function openStudyActivity(id,act) {VIEW='study'; if(act==='exam'){STUDY_UNIT=null;const l=EXAM_ALL.find(l=>l.id===id);if(l)return showStudyQuiz(`総合演習：${l.title}`,examQuestions(id),id,act);return showStudyCatalog();}const f=sf(id);if(!f)return showStudyCatalog();STUDY_UNIT=id;if(/^case[12]?$/.test(act)&&P9_CASES[id])return p9Open(id,act);if(/^symbol(?:All|Guided|Model|[123])?$/.test(act)&&P8_BANK[id])return p8Open(id,act);if(act==='lab'&&LABS[id])return showStudyLab(id);if(act==='guided'){S.course=f.courses[0];save();audioInit();f.run();return;}if(act==='concept')return showStudyQuiz(`${sn(f)}｜概念チェック`,concepts(id),id,act);if(p7IsActivity(act)&&P7_BANK[id])return p7Open(id,act==='practiceMix'?'mix':act.slice(-1));if(act==='practice'&&NUMS[id]){if(!TASK&&P7_BANK[id])return p7Menu(id);return showStudyQuiz(`${sn(f)}｜計算演習`,numbers(id),id,act);}return showStudyUnit(id);}
 function answerText(q){return q.type==='mc'?(q.opts.find(o=>o.ok)?.t||''):`${Number(q.ans.toPrecision(5))} ${q.unit}`;}
 function conceptWhy(q){return q.opts.find(o=>o.ok)?.why || q.explanation || '正答と条件を確認し，必要に応じて既存の訓練や実験室で理由を確かめよう．';}
-function showStudyQuiz(title,qs,unit,activity){VIEW='study';const b=studyHead(title,'初回の回答を記録します．ヒントや解説も活用して理解を深めましょう．',sf(unit)?'unit':'catalog');if(!qs.length){b.textContent='この教材は準備中です．';return;}const session={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),unit,activity,task:TASK,total:qs.length,answers:[],at:new Date().toISOString(),complete:false}; let i=0;const render=()=>{if(i>=qs.length){session.complete=true;studySaveSession(session);const right=session.answers.filter(a=>a.ok).length; b.innerHTML=`<div class="panel study-box"><h3>演習完了</h3><p class="study-score">${right} / ${qs.length} 問 正解</p><p>初回回答の正答数（ヒント利用を含む）．理解度の確定評価ではありません．</p><p class="note">ヒント利用：${session.answers.filter(a=>a.hint).length}問．${session.task?' 課題ID：'+esc(session.task)+'．':''} この端末に記録しました．</p><div class="row"><button class="go" id="studyRetry">${p7IsActivity(activity)&&!session.task?'数値を変えてもう一度':'もう一度解く'}</button><button id="studyRecord">学習記録・提出</button></div></div>`;$('#studyRetry').onclick=()=>showStudyQuiz(title,p7IsActivity(activity)&&!session.task?p7NextSet(qs):qs,unit,activity);$('#studyRecord').onclick=showRecord;return;}
+function showStudyQuiz(title,qs,unit,activity,resume=null){VIEW='study';const b=studyHead(title,'初回の回答を記録します．ヒントや解説も活用して理解を深めましょう．',sf(unit)?'unit':'catalog');if(!qs.length){b.textContent='この教材は準備中です．';return;}const session=resume ? {...resume,answers:resume.answers.slice()} : {id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),unit,activity,task:TASK,total:qs.length,answers:[],at:new Date().toISOString(),complete:false}; let i=session.answers.length;const render=()=>{if(i>=qs.length){session.complete=true;studySaveSession(session);const right=session.answers.filter(a=>a.ok).length; b.innerHTML=`<div class="panel study-box"><h3>演習完了</h3><p class="study-score">${right} / ${qs.length} 問 正解</p><p>初回回答の正答数（ヒント利用を含む）．理解度の確定評価ではありません．</p><p class="note">ヒント利用：${session.answers.filter(a=>a.hint).length}問．${session.task?' 課題ID：'+esc(session.task)+'．':''} この端末に記録しました．</p><div class="row"><button class="go" id="studyRetry">${p7IsActivity(activity)&&!session.task?'数値を変えてもう一度':'もう一度解く'}</button><button id="studyRecord">学習記録・提出</button></div></div>`;$('#studyRetry').onclick=()=>showStudyQuiz(title,p7IsActivity(activity)&&!session.task?p7NextSet(qs):qs,unit,activity);$('#studyRecord').onclick=showRecord;return;}
  const q=qs[i];novaQ(q);let hinted=false,hintCount=0; b.innerHTML=`<div class="panel study-box quiz-box"><div class="study-progress"><span>${i+1} / ${qs.length} 問${q.level?`・Lv.${q.level} ${P7_LEVELS[q.level]}`:''}</span><progress value="${i}" max="${qs.length}"></progress>${TASK?`<span class="note">課題：${esc(TASK)}</span>`:''}</div>${q.context?`<p class="q">${esc(q.context)}</p>`:''}<h3>${esc(q.q)}</h3><div id="studyInput"></div><div id="studyFeedback" aria-live="polite"></div></div>`;const input=$('#studyInput');const commit=(ok,selected)=>{if(session.answers.length!==i)return;audioInit();if(ok)SFX.ok();else SFX.ng();const opt=q.type==='mc'?q.opts[selected]:null;const diag=q.type==='num'?(q.diag||[]).find(d=>Math.abs(selected-d.v)<=Math.abs(d.v)*.03+.001):null;session.answers.push({key:q.key,type:q.type,ok:!!ok,hint:hinted||novaHelp(),hintCount,level:q.level||null,mis:!ok?opt?.mis||null:null,calc:!ok?diag?.calc||null:null,answer:q.type==='mc'?String(opt?.t||''):String(selected)});session.at=new Date().toISOString();session.complete=session.answers.length===session.total;studySaveSession(session);input.querySelectorAll('button,input').forEach(x=>x.disabled=true);if(q.type==='mc')input.querySelectorAll('[data-opt]').forEach(x=>{const j=+x.dataset.opt;if(q.opts[j].ok)x.classList.add('right');else if(j===selected)x.classList.add('wrong');});const text=q.type==='mc'?conceptWhy(q):q.sol;const extra=!ok?(opt?.why||diag?.msg||(q.type==='num'?'条件，立式，単位と符号を確認しましょう．':'')) : '';$('#studyFeedback').innerHTML=`<div class="fb ${ok?'good':'bad'}"><b>${ok?'正解':'不正解'}</b><p>正答：${esc(answerText(q))}</p>${extra?`<p>${esc(extra)}</p>`:''}<p>${esc(text||'')}</p><button class="go" id="studyNext">${i+1===qs.length?'結果を見る':'次の問題'}</button></div>`;$('#studyNext').onclick=()=>{i++;render();};};
  if(q.type==='mc'){input.innerHTML=shuffledOrder(q.opts.length).map((j,k)=>`<button class="opt" data-opt="${j}"><span class="k">${String.fromCharCode(65+k)}</span><span>${esc(q.opts[j].t)}</span></button>`).join('');input.querySelectorAll('[data-opt]').forEach(x=>x.onclick=()=>commit(!!q.opts[+x.dataset.opt].ok,+x.dataset.opt));}else{input.innerHTML=`<form id="studyNum"><label class="study-label">答え（${esc(q.unit)}）<input id="studyValue" type="text" inputmode="decimal" autocomplete="off" placeholder="数値を入力"></label><div class="row"><button class="go" type="submit">回答する</button>${q.hints?.length?'<button type="button" id="studyHint">ヒントを見る</button>':''}</div><p class="note" id="studyHintText" aria-live="polite"></p></form>`;$('#studyNum').onsubmit=e=>{e.preventDefault();const str=$('#studyValue').value.trim().normalize('NFKC').replace(/−/g,'-');if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(str)||!Number.isFinite(+str)){$('#studyHintText').textContent='数値を入力してください（例：-3.0，7.56e3）．';return;}commit(Math.abs(+str-q.ans)<=q.tol,+str);};if($('#studyHint'))$('#studyHint').onclick=()=>{hinted=true;hintCount=Math.min(hintCount+1,q.hints.length);$('#studyHintText').textContent=q.hints.slice(0,hintCount).join(' ／ ');$('#studyHint').textContent=hintCount<q.hints.length?'次のヒント':'ヒント表示済み';$('#studyHint').disabled=hintCount===q.hints.length;};}
  };render();}
@@ -13646,34 +13646,146 @@ numbers = function (id, ...r) { const a = _uxNumbersX(id, ...r); if (UX_EXTRA_OF
 const _uxTestQX = testQuestions;
 testQuestions = function (...a) { UX_EXTRA_OFF++; try { return _uxTestQX(...a); } finally { UX_EXTRA_OFF--; } };
 
-/* ===================== 今日のメニュー（2026-12-21） =====================
-   トップの「今日は何をする？」のすぐ下に，その日にやることを2つだけ示す．迷ったらこれを押せばよい，という入口．
-   1) 今日の復習：分散復習で期限が来た問題（uxSrDue）
-   2) 次に進む単元：つまずきの多い単元（p10Recs の1位）．なければ，まだ概念チェックを終えていない最初の単元（コースの順）．
-   既存の入口・ボタンはそのまま残す．記録の形式は変えない． */
-function uxNextUnit() {
-  try { const recs = typeof p10Recs === 'function' ? p10Recs(S) : []; const r = recs.find(x => x.wrong > 0 && sf(x.id)); if (r) return { id: r.id, why: `前回の回答で間違いが ${r.wrong} 問あった単元です．`, label: 'この単元を確かめる' }; } catch (e) {}
+/* 学習ホーム．既存の記録から表示時に集計し，保存・提出の形式は変えない． */
+function uxWeekStats(now = new Date()) {
+  const days = Array(7).fill(false), wrong = new Set(), fixed = new Set();
+  let count = 0;
+  const mark = date => {
+    if (!(date <= now) || weekNo(date) !== weekNo(now)) return false;
+    days[(date.getDay() + 6) % 7] = true;
+    return true;
+  };
+  for (const s of uxSessionsByTime()) {
+    const date = new Date(s.at || '');
+    if (!(date <= now) || (!s.complete && !s.answers.length)) continue;
+    const thisWeek = mark(date);
+    for (const a of s.answers) {
+      if (!a || a.type === 'lab' || typeof a.ok !== 'boolean') continue;
+      if (thisWeek) count++;
+      if (!a.key) continue;
+      if (!a.ok) { wrong.add(a.key); fixed.delete(a.key); }
+      else if (wrong.delete(a.key) && thisWeek) fixed.add(a.key);
+    }
+  }
+  for (const l of uxExplainLog()) mark(new Date(l.at || ''));
+  return { days, count, fixed: fixed.size };
+}
+function uxWeekHTML() {
+  const now = new Date(), today = (now.getDay() + 6) % 7, start = new Date(now);
+  start.setDate(now.getDate() - today);
+  const end = new Date(start); end.setDate(start.getDate() + 6);
+  const stamp = d => `${d.getMonth() + 1}/${d.getDate()}`;
+  const { days, count, fixed } = uxWeekStats(now);
+  const calendar = days.map((on, i) => `<span class="${on ? 'learned' : ''}" ${i === today ? 'aria-current="date"' : ''}>${'月火水木金土日'[i]}<b>${on ? '✓' : '−'}</b></span>`).join('');
+  return `<div class="ux-week-head"><h3>今週の学習</h3><small>${stamp(start)} 〜 ${stamp(end)}</small></div>
+    <div class="ux-week-days" aria-label="学習した曜日にチェック">${calendar}</div>
+    <dl class="ux-totals">${[['学習日数',days.filter(Boolean).length,'日'],['解いた問題',count,'問'],['解き直し成功',fixed,'問']].map(([k,n,u]) => `<div><dt>${k}</dt><dd>${n}<small>${u}</small></dd></div>`).join('')}</dl>`;
+}
+function uxInCourse(f) { return !!f && (!S.course || S.course === 'all' || f.courses.includes(S.course)); }
+function uxNextUnit(current) {
+  const r = p10Recs(S).find(x => x.wrong > 0 && uxInCourse(sf(x.id)));
+  if (r) return { id: r.id, retry: true, why: `${P10_TYPES[r.type] || '演習'}で，直近の回答が不正解の問題が ${r.wrong} 問あります．`, label: '単元を開く' };
   const done = new Set(studyData(S).filter(s => s.complete && s.activity === 'concept').map(s => s.unit));
-  const course = S.course && S.course !== 'all' ? S.course : null;
-  const list = STUDY_FAC.filter(f => !course || !Array.isArray(f.courses) || f.courses.includes(course));
-  const f = list.find(f => !done.has(f.id));
-  if (f) return { id: f.id, why: done.size ? 'まだ概念チェックを終えていない単元のうち，最初のものです．' : 'まずはここから．単元のページで，解説動画を見てから順番に進もう．', label: done.size ? 'この単元に進む' : 'はじめる' };
+  const remaining = STUDY_FAC.filter(f => uxInCourse(f) && !done.has(f.id));
+  const f = remaining.find(f => f.id !== current) || remaining[0];
+  return f ? { id: f.id, why: done.size || current ? '概念チェックがまだの単元です．' : '解説動画や概念チェックから始めよう．', label: done.size || current ? '単元を開く' : 'はじめる' } : null;
+}
+function uxContinue() {
+  // 課題やテストには割り込まず，設問の並びを復元できる通常の概念チェックだけ途中再開する．
+  const s = uxSessionsByTime().reverse().find(s => !s.task && uxInCourse(sf(s.unit)) &&
+    uxFam(s.activity) && !['review','test'].includes(uxFam(s.activity)) && (s.complete || s.answers.length));
+  if (!s) return null;
+  const f = sf(s.unit), title = sn(f);
+  if (!s.complete && s.activity === 'concept' && s.id) {
+    const qs = concepts(f.id), n = s.answers.length;
+    if (n < qs.length && s.total === qs.length && s.answers.every((a,i) => a?.key === qs[i].key && typeof a.ok === 'boolean')) {
+      return { id: f.id, title, why: `概念チェック　${n + 1} / ${qs.length} 問目から`, label: '再開する', run() {
+        TASK = ''; STUDY_UNIT = f.id;
+        showStudyQuiz(`${title}｜概念チェック`, qs, f.id, 'concept', s);
+      } };
+    }
+  }
+  const next = uxNextInUnit(f.id);
+  if (s.complete && next) return { id: f.id, title, why: `次の教材　${next[1]}`, label: '続ける', run: () => { TASK = ''; STUDY_UNIT = f.id; openStudyActivity(f.id, next[0]); } };
+  if (!s.complete) return { id: f.id, title, why: '前回の単元で教材を選び直せます．', label: '単元に戻る', run: () => showStudyUnit(f.id) };
   return null;
 }
 function uxTodayPanel() {
-  const d = uxSrDue(), nx = uxNextUnit(), box = document.createElement('section'); box.className = 'panel study-box ux-today';
-  const rows = [];
-  if (d.total) rows.push(`<div class="ux-trow"><div><b>1．今日の復習（${d.total}問）</b><p class="note">前に間違えた問題を，間をあけて解き直します．</p></div><button class="go" data-ut="sr">復習する</button></div>`);
-  else rows.push(`<div class="ux-trow"><div><b>1．今日の復習</b><p class="note">今日の分はありません．${d.tomorrow ? `明日 ${d.tomorrow}問の予定です．` : '間違えた問題は，1日後から出てきます．'}</p></div></div>`);
-  if (nx) rows.push(`<div class="ux-trow"><div><b>2．${esc(sn(sf(nx.id)))}</b><p class="note">${nx.why}</p></div><button class="${d.total ? 'sm' : 'go'}" data-ut="unit">${nx.label}</button></div>`);
-  else rows.push(`<div class="ux-trow"><div><b>2．到達度テスト</b><p class="note">すべての単元の概念チェックが済んでいます．単元を選んで到達度テストに挑戦しよう．</p></div><button class="sm" data-ut="cat">単元を選ぶ</button></div>`);
-  box.innerHTML = `<h3>今日のメニュー</h3>${rows.join('')}`;
-  box.querySelector('[data-ut="sr"]')?.addEventListener('click', () => { const q = uxSrDue(); if (q.qs.length) showStudyQuiz('今日の復習', q.qs, 'review', 'review'); });
-  box.querySelector('[data-ut="unit"]')?.addEventListener('click', () => showStudyUnit(nx.id));
-  box.querySelector('[data-ut="cat"]')?.addEventListener('click', () => showStudyCatalog());
-  return box;
+  const d = uxSrDue(), last = uxContinue(), nx = uxNextUnit(last?.id);
+  const box = document.createElement('div'); box.className = 'ux-flight';
+  const menu = document.createElement('section'); menu.className = 'panel ux-today';
+  menu.innerHTML = `<h3>${uxIcon('story')}今日のメニュー</h3>`;
+  const row = (key,tag,title,why,label,run) => {
+    const el = document.createElement('div'); el.className = 'ux-trow';
+    el.innerHTML = `<div><small>${tag}</small><b>${esc(title)}</b><p class="note">${esc(why)}</p></div>`;
+    if (run) {
+      const bt = document.createElement('button'); bt.dataset.ut = key; bt.textContent = label;
+      bt.className = menu.querySelector('button') ? 'sm' : 'go'; bt.onclick = run; el.append(bt);
+    }
+    menu.append(el);
+  };
+  if (last) row('continue', '前回の続き', last.title, last.why, last.label, last.run);
+  if (d.total) row('sr', '今日の復習', `解き直す問題　${d.total} 問`, d.total > d.qs.length ? `まずは期限の早い ${d.qs.length} 問から．` : '間をあけて，もう一度挑戦しよう．', '復習する', () => {
+    const q = uxSrDue(); if (q.qs.length) showStudyQuiz('今日の復習', q.qs, 'review', 'review'); else showPortal();
+  });
+  if (nx && last?.id === nx.id && !nx.retry) {
+    const link = document.createElement('button'); link.className = 'sm'; link.dataset.ut = 'unit';
+    link.textContent = 'この単元の教材を見る'; link.onclick = () => showStudyUnit(nx.id); menu.append(link);
+  } else if (nx) {
+    row('unit', 'おすすめ', sn(sf(nx.id)), nx.why, nx.label, () => showStudyUnit(nx.id));
+  } else if (!nx) {
+    row('cat', 'おすすめ', '到達度テスト', '概念チェックは全単元で完了．単元を選んで力を試そう．', '単元を選ぶ', showStudyCatalog);
+  }
+  if (!d.total) {
+    const p = document.createElement('p'); p.className = 'note ux-rest';
+    p.textContent = `今日の復習はありません．${d.tomorrow ? `24時間以内に ${d.tomorrow} 問の予定です．` : ''}`; menu.append(p);
+  }
+  const week = document.createElement('section'); week.className = 'panel ux-week';
+  week.innerHTML = uxWeekHTML() + '<button class="sm" data-ut="record">分野・単元ごとの進み具合を見る ›</button>';
+  week.querySelector('button').onclick = () => { UX_RET = 'home'; showRecord(); };
+  box.append(menu, week); return box;
 }
-(function () { const st = document.createElement('style'); st.textContent = `.ux-today h3{margin:0 0 6px}.ux-trow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(143,227,192,.25)}.ux-trow:first-of-type{border-top:0}.ux-trow p{margin:2px 0 0}.ux-trow button{flex:0 0 auto;white-space:nowrap}`; document.head.append(st); })();
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `
+.ux-flight{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:14px}
+.ux-flight>section{min-width:0;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.ux-flight h3{margin:0;font-size:21px;color:var(--ac);display:flex;align-items:center;gap:10px}
+.ux-trow,.ux-week-head,.ux-detail{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ux-trow{border-top:1px solid var(--ln);padding-top:8px;flex:1}
+.ux-trow small,.ux-trow b,.ux-detail small{display:block}
+.ux-trow small{color:#ffd166;font-size:14px;margin-bottom:3px}
+.ux-trow b{line-height:1.35;font-size:18px}
+.ux-trow .note,.ux-rest{margin:3px 0 0;font-size:14px;line-height:1.45}
+.ux-trow button,.ux-detail span:last-child{flex:none}
+.ux-flight button,.ux-prog button{min-height:44px}
+.ux-week-head small,.ux-detail small,.ux-totals dt{font-size:14px;color:var(--mut)}
+.ux-week-head h3{color:var(--cy)}
+.ux-week-days,.ux-totals{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;margin:0}
+.ux-week-days span{background:var(--p2);color:var(--mut);padding:5px 0;font-size:14px;border:2px solid transparent}
+.ux-week-days span[aria-current]{border-color:#ffd166;color:#ffd166}
+.ux-week-days b{display:block;font-size:17px}
+.ux-week-days .learned{background:#214443;color:var(--ac)}
+.ux-totals{grid-template-columns:repeat(3,1fr);gap:0;margin:auto 0}
+.ux-totals div+div{border-left:1px solid var(--ln)}
+.ux-totals dd{margin:0;font-size:26px;line-height:1.4;color:var(--ac)}
+.ux-totals small{font-size:14px;margin-left:3px}
+.ux-week button{width:100%;font-size:15px}
+.ux-field{border-top:1px solid var(--ln);min-width:0}
+.ux-field summary{cursor:pointer;display:grid;grid-template-columns:5.5em minmax(40px,1fr) 5.5em;align-items:center;min-height:48px;gap:6px}
+.ux-field summary::-webkit-details-marker{display:none}
+.ux-field summary span:first-child:before{content:'▸ ';color:var(--cy)}
+.ux-field[open] summary span:first-child:before{content:'▾ '}
+.ux-field summary span:last-child{text-align:right}
+.ux-field progress{width:100%;height:14px;accent-color:var(--ac)}
+.ux-detail{width:100%;margin:5px 0 8px;text-align:left;font-size:16px;padding:10px;white-space:normal}
+.ux-detail small{margin-top:4px;line-height:1.5}
+.ux-detail span:last-child{color:var(--ac)}
+.ux-prog .ux-legend{cursor:pointer;min-height:44px;padding:10px 0;color:var(--cy)}
+@media(max-width:740px){.ux-flight{grid-template-columns:minmax(0,1fr)}.ux-flight>section{padding:12px}.ux-trow b{font-size:16px}.ux-trow button{padding:8px 10px;font-size:15px}.ux-field summary{font-size:14px}.ux-totals dt{font-size:13px}}
+`;
+  document.head.append(st);
+})();
 const _uxPortalToday = showPortal;
 showPortal = function (...a) {
   const r = _uxPortalToday(...a);
@@ -13838,18 +13950,54 @@ const _uxUnitB = showStudyUnit;
 showStudyUnit = function (id, ...rest) { const r = _uxUnitB(id, ...rest); try { uxUnitBadges(id); } catch (e) { console.error(e); } return r; };
 
 /* ---- C 学習記録：単元ごとの進み具合を先頭に，冒険の記録は折りたたむ ---- */
+function uxFieldProgress() {
+  // 同じ問題は最新の採点結果で1回ずつ数える．誘導・ヒント付きの正解は区別する．
+  const scores = new Map(), bank = p10Bank(), byUnit = new Map();
+  for (const s of uxSessionsByTime()) for (const a of s.answers) {
+    if (!a?.key || a.type === 'lab' || typeof a.ok !== 'boolean') continue;
+    const id = bank.get(a.key)?.unitId || s.unit;
+    if (sf(id)) scores.set(a.key, { id, a });
+  }
+  for (const { id, a } of scores.values()) {
+    if (!byUnit.has(id)) byUnit.set(id, { right: 0, help: 0, wrong: 0 });
+    byUnit.get(id)[!a.ok ? 'wrong' : a.guided || a.hint ? 'help' : 'right']++;
+  }
+  const item = f => {
+    const state = uxUnitState(f.id), order = uxOrderFor(f.id);
+    const done = order.filter(([k]) => state[k]).length, score = byUnit.get(f.id);
+    return { f, done, total: order.length, score };
+  };
+  return FIELDS.map(field => {
+    const units = STUDY_FAC.filter(f => f.field === field).map(item);
+    const n = units.reduce((sum,u) => sum + u.done, 0), total = units.reduce((sum,u) => sum + u.total, 0);
+    const rows = units.map(({ f, done, total, score }) => {
+      const summary = !score ? '採点記録なし' : `自力で正解 ${score.right}　補助あり ${score.help}　誤答 ${score.wrong}`;
+      return `<button data-ux-unit="${f.id}" class="ux-detail"><span>${esc(sn(f))}<small>${summary}</small></span><span>${done} / ${total} ›</span></button>`;
+    }).join('');
+    return `<details class="ux-field"><summary><span>${field}</span><progress max="${total}" value="${n}" aria-label="${field}の完了教材数"></progress><span>${n} / ${total}</span></summary>${rows}</details>`;
+  }).join('');
+}
 function uxProgressPanel() {
   const seen = new Set();
   studyData(S).forEach(s => { if (sf(s.unit)) seen.add(s.unit); });
   uxExplainLog().forEach(l => seen.add(l.unit));
   const units = STUDY_FAC.filter(f => seen.has(f.id)), box = document.createElement('section'); box.className = 'panel study-box ux-prog';
-  if (!units.length) { box.innerHTML = '<h3>単元ごとの進み具合</h3><p class="note">まだ記録がありません．トップの「今日のメニュー」から始めよう．</p>'; return box; }
-  const cols = [['concept', '概念'], ['practice', '計算'], ['symbol', '文字式'], ['case', '総合'], ['explain', '説明'], ['test', 'テスト']];
+
+  const cols = [['concept', '概念'], ['worked', '例題'], ['practice', '計算'], ['symbol', '文字式'], ['case', '総合'], ['explain', '説明'], ['test', 'テスト']];
   const rows = units.map(f => {
     const st = uxUnitState(f.id), have = new Set(activities(f).map(a => a.id));
     return `<tr><td><button class="ux-ulink" data-ux-unit="${f.id}">${esc(sn(f))}</button></td>${cols.map(([k]) => { if (!have.has(k)) return '<td class="na"></td>'; const x = st[k]; return x ? `<td class="ok">✓${x.total ? ` <small>${x.right}/${x.total}</small>` : ''}</td>` : '<td class="no">－</td>'; }).join('')}</tr>`;
   }).join('');
-  box.innerHTML = `<h3>単元ごとの進み具合</h3><p class="note">手をつけた単元 ${units.length} / ${STUDY_FAC.length}．✓ は終えた教材で，数字は前回の正答数．単元名を押すと，その単元を開きます．</p><div class="tscroll"><table class="ttab ux-progt"><thead><tr><th>単元</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  box.innerHTML = `<h3>分野・単元ごとの進み具合</h3>
+    <p class="note">バーはおすすめの教材を終えた数です．動画は含みません．分野を押すと，単元ごとの結果を見られます．</p>
+    <div class="ux-fields">${uxFieldProgress()}</div>
+    <details><summary class="ux-legend">数字の見方・集計の範囲</summary>
+      <p class="note">各問題の直近の採点結果を表示します．補助ありはヒントや誘導を使った正解です．単元名を押すと教材を開けます．</p>
+      <p class="note">今週は端末の月曜から日曜まで．学習日は演習・実験・探究の記録とソラへの説明から数えます．演習は最後に記録した日にまとめ，採点した回答を毎回数えます．解き直し成功は，誤答後に今週正解し，直近も正解の問題数です．</p>
+      <p class="note">この端末に残っている直近${STUDY_LIMIT}件の学習記録とソラへの説明が対象です．</p>
+    </details>`;
+  if (!units.length) box.insertAdjacentHTML('beforeend', '<p class="note">まだ記録がありません．ホームの「今日のメニュー」から始めよう．</p>');
+  else box.insertAdjacentHTML('beforeend', `<h3>教材別の記録</h3><p class="note">手をつけた単元 ${units.length} / ${STUDY_FAC.length}．✓ は終えた教材で，数字は前回の正答数．単元名を押すと，その単元を開きます．</p><div class="tscroll"><table class="ttab ux-progt"><thead><tr><th>単元</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`);
   box.querySelectorAll('[data-ux-unit]').forEach(x => x.onclick = () => showStudyUnit(x.dataset.uxUnit));
   return box;
 }

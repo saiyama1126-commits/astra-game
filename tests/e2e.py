@@ -34,6 +34,57 @@ async def main():
         check('はじめての人には場所の案内が出る', await p.evaluate("() => new Promise(r => setTimeout(() => r(!!document.querySelector('.ux-tour')), 500))"))
         await p.evaluate("() => uxTourEnd()")
         check('下に5つのタブがあり，ホームが光っている', await p.evaluate("() => document.querySelectorAll('#uxTabs [data-uxtab]').length === 5 && document.querySelector('#uxTabs [aria-current]')?.dataset.uxtab === 'home'"))
+        # 学習ホーム．このページは初期状態なので，既存の問題や記録を後続の試験に残さない．
+        check('初回の週間集計はすべて0で，前回の続きは出ない', await p.evaluate("""() =>
+            [...document.querySelectorAll('.ux-totals dd')].map(x=>x.textContent).join() === '0日,0問,0問'
+            && !document.querySelector('[data-ut=continue]')"""))
+        check('週の境界と解き直しの集計：重複・再誤答・未採点・未来日を区別する', await p.evaluate("""() => {
+            const orig = S;
+            try {
+                S = fresh();
+                const at = d => new Date(2026,11,d,10).toISOString();
+                const a = (key,ok) => ({key,ok,type:'mc'});
+                const s = (d,...answers) => ({at:at(d),answers,complete:true,unit:'motion',activity:'concept'});
+                S.study = {sessions:[
+                    s(22,a('b',true),a('a',true)), s(20,a('a',false)), s(21,a('a',true),a('b',false)),
+                    s(23,a('b',false),a('c',null)), s(24,{type:'lab',key:'lab',ok:true}), s(28,a('d',true))
+                ]};
+                const v = uxWeekStats(new Date(2026,11,27,20));
+                return v.count===5 && v.fixed===1 && v.days.join()==='true,true,true,true,false,false,false';
+            } finally { S = orig; }
+        }"""))
+        check('課題・テスト・別コースを途中再開せず，問題の変更時は単元に戻す', await p.evaluate("""() => {
+            const orig = S;
+            try {
+                S = fresh(); S.course = 'kiso';
+                const s = {id:'resume',unit:'motion',activity:'concept',task:'assignment',at:new Date().toISOString(),
+                    total:concepts('motion').length,answers:[{key:concepts('motion')[0].key,ok:false}],complete:false};
+                S.study = {sessions:[s]};
+                if (uxContinue()) return false;
+                s.task = ''; s.activity = 'test'; if (uxContinue()) return false;
+                s.activity = 'concept'; s.unit = 'proj'; if (uxContinue()) return false;
+                s.unit = 'motion'; s.answers[0].key = 'obsolete';
+                return uxContinue().label === '単元に戻る';
+            } finally { S = orig; }
+        }"""))
+        await p.click('[data-ut=record]')
+        check('進み具合から5分野・32単元すべてを開ける', await p.evaluate("""() =>
+            document.querySelectorAll('.ux-field').length === 5 &&
+            new Set([...document.querySelectorAll('.ux-detail')].map(b=>b.dataset.uxUnit)).size === 32"""))
+        await p.click('.ux-field summary')
+        await p.click('.ux-detail[data-ux-unit=motion]')
+        await p.click('[data-act=concept]')
+        await p.click('#studyInput [data-opt]')
+        prior = await p.evaluate('studyData(S).at(-1)')
+        await p.reload(wait_until='load')
+        await p.click('[data-ut=continue]')
+        check('再読込後に概念チェックの2問目から再開できる', await p.evaluate("""() =>
+            document.querySelector('.quiz-box h3').textContent === concepts('motion')[1].q"""))
+        await p.click('#studyInput [data-opt]')
+        after = await p.evaluate('studyData(S)')
+        check('再開前の回答が残り，学習記録が二重にならない', len(after)==1 and after[0]['id']==prior['id']
+              and len(after[0]['answers'])==2 and after[0]['answers'][0]==prior['answers'][0])
+        await p.evaluate("() => { S=fresh(); save(); showPortal(); }")
         where = {}
         for tab, name in [('story', 'ストーリー'), ('lab', 'ラボ'), ('inquiry', '探究'), ('my', 'マイページ'), ('home', 'ホーム')]:
             await p.click(f'#uxTabs [data-uxtab={tab}]'); await p.wait_for_timeout(200)
