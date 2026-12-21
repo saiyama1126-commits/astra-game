@@ -94,7 +94,7 @@ async def main():
         check('タブを押すと，その場所に移り現在地が変わる', all(where.values()), where)
         check('マイページにマイルーム・補給所・図鑑・学習記録がある', await p.evaluate("() => { uxMyPage(); return ['#toRoom','#toCap','#toZk','[data-uxmy=rec]'].every(s => !!document.querySelector(s)); }"))
         check('探究タブに探究課題が並び，ラボの一覧では探究ボタンを出さない', await p.evaluate("() => { uxInquiry(); const n = document.querySelectorAll('[data-uxiq]').length; showLabCatalog(); const iq = [...document.querySelectorAll('[data-nxiq]')].filter(e => e.offsetParent).length; return n >= 20 && iq === 0; }"))
-        check('ストーリーに星の航海・実地任務などの入口が見えない', await p.evaluate("() => { nxStory(); return ![...document.querySelectorAll('#screen button')].some(b => b.offsetParent && /星の航海|実地任務|宇宙船|居住デッキ/.test(b.innerText)); }"))
+        check('ストーリーに星の航海の旧メニュー（航海日誌・宙域マップ・装備工房・居住デッキ・艦内探索）の入口が見えない', await p.evaluate("() => { nxStory(); return ![...document.querySelectorAll('#screen button')].some(b => b.offsetParent && /航海日誌|宙域マップ|装備工房|居住デッキ|艦内探索|宇宙船/.test(b.innerText)); }"))
         check('ストーリーの学習マップが道になり，次の目的地が1つだけ光る', await p.evaluate("() => { nxStory(); return document.querySelectorAll('.ux-map .ux-node').length >= 10 && document.querySelectorAll('.ux-map .ux-node.st-next').length === 1 && !!document.querySelector('.ux-map .ux-here'); }"))
         check('ステージを押すと，挑戦とラボ・探究・トレーニングの入口が出る', await p.evaluate("() => { document.querySelector('.ux-node.st-next > button').click(); const s = document.querySelector('.ux-sheet'); return !!s && ['go','lab','train'].every(k => !!s.querySelector(`[data-ux=${k}]`)); }"))
         check('地図からラボを開くと，戻るボタンで地図に戻る', await p.evaluate("() => new Promise(r => { document.querySelector('.ux-sheet [data-ux=lab]').click(); setTimeout(() => { const bk = document.querySelector('#studyBack'); const ok1 = bk && bk.textContent === 'ストーリー'; bk.click(); setTimeout(() => r(ok1 && !!document.querySelector('.ux-map')), 100); }, 100); })"))
@@ -158,6 +158,25 @@ async def main():
             showPortal(); const b = document.querySelector('button.go'), cs = getComputedStyle(b), L1 = lum(cs.color), L2 = lum(cs.backgroundColor), cr = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
             const icon = document.querySelector('link[rel=apple-touch-icon]'), im = new Image(); im.src = icon.href; await im.decode();
             return cr >= 4.5 && im.naturalWidth === 180 && document.querySelector('meta[name=apple-mobile-web-app-title]').content === 'ASTRA物理'; }"""))
+        check('星の航海：任務の計算（灯台は v=fλ，共鳴管・半減期・定積変化・電磁誘導の新しい任務）', await p.evaluate("""() => {
+            const st = (id, q) => GZ_TASKS.find(t => t.id === id).calc(q).stars;
+            return st('relay', { f: 6 }) === 3 && st('relay', { f: 4 }) === 0 && st('pipe', { L: .2 }) === 3 && st('pipe', { L: .4 }) === 0
+              && st('halflife', { t: 24 }) === 3 && st('halflife', { t: 23 }) === 0 && st('tankp', { T: 450 }) === 3 && st('tankp', { T: 440 }) === 0
+              && st('emf', { dt: .25 }) === 3 && st('emf', { dt: .27 }) === 0 && st('cargo', { F: 160 }) === 3
+              && GZ_TASKS.at(-1).id === 'rescue' && GZ_TASKS.find(t => t.id === 'cargo').unit === 'energy'
+              && uxVoySites('kiso').length === 6 && uxVoySites('butsuri').length === 5; }"""))
+        check('星の航海：ステージを修了すると実地任務が届き，使う物理を示した画面で挑戦して学習マップへ戻れる', await p.evaluate("""async () => {
+            const keep = JSON.stringify({ c: S.course, st: S.stages, ex: S.expedition || null }), wait = ms => new Promise(r => setTimeout(r, ms));
+            S.course = 'kiso'; S.stages.energy = Object.assign(S.stages.energy || {}, { cleared: true }); save(); uxGo('story');
+            const chip = document.querySelector('.ux-map [data-uxv="gz:cargo"]'); if (!chip || !/NEW/.test(chip.innerText)) return 'no chip';
+            chip.click(); await wait(100);
+            const ok1 = /仕事と運動エネルギー/.test(document.querySelector('.ux-vt-phys')?.innerText || '') && document.getElementById('studyBack').innerText === '学習マップへ';
+            const r = document.getElementById('uxvr_F'); r.value = 160; r.dispatchEvent(new Event('input')); document.getElementById('uxVtRun').click(); await wait(1300);
+            const ok2 = /任務成功/.test(document.getElementById('uxVtRes').innerText) && gzBest('cargo') === 3;
+            document.getElementById('uxVtMap').click(); await wait(100);
+            const ok3 = /★★★/.test(document.querySelector('[data-uxv="gz:cargo"]')?.innerText || '') && !!document.querySelector('.ux-voyfin');
+            const k = JSON.parse(keep); S.course = k.c; S.stages = k.st; if (k.ex) S.expedition = k.ex; else delete S.expedition; save();
+            return ok1 && ok2 && ok3; }"""))
         # 先生の課題を今日のメニューの先頭に
         plan = {"v": 1, "id": "e2e-hw", "title": "E2E 課題", "steps": [["motion", "concept"], ["motion", "lab"]]}
         await p.goto(SITE + '?plan=' + urllib.parse.quote(json.dumps(plan, ensure_ascii=False)), wait_until='load'); await p.wait_for_timeout(700)

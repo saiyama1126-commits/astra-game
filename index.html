@@ -15250,6 +15250,287 @@ function uxFixHeadings() {
   new MutationObserver(() => { if (!timer) timer = setTimeout(run, 400); }).observe(document.getElementById('screen'), { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open', 'class'] });
 })();
 
+/* ===================== 星の航海：学習マップの「実地任務」（2026-12-22） =====================
+   星の航海の任務を，学習マップのステージにつなぐ．ステージを修了すると，その単元の物理を使う「実地任務」が届く．
+   任務の画面の先頭に「この任務で使う物理」を示し，困ったら単元に戻れるようにする．
+   観測所の任務をすべて終えると「復旧」．コースで出会える観測所をすべて復旧すると，最終任務（救難船）に挑戦できる．
+   記録は従来どおり gzData().log（S.expedition.saga）と gxData().missions に保存し，形式は変えない．
+   宙域マップ・装備工房・艦内探索・居住デッキの入口は出さない（機能とデータは残す）． */
+(function () {
+  // 解き方に合わせて単元を付け替える（貨物：仕事と運動エネルギー，接岸：運動方程式）
+  const cargo = GZ_TASKS.find(t => t.id === 'cargo'); if (cargo) cargo.unit = 'energy';
+  const dock = GX_MISS.find(t => t.id === 'dock'); if (dock) dock.unit = 'track';
+  // 灯台：距離÷光速だけだった任務を，波の基本式 v = fλ を使う任務に書き直す
+  const relay = GZ_TASKS.find(t => t.id === 'relay');
+  if (relay) Object.assign(relay, {
+    goal: '灯台の受信アンテナは，波長 0.50 m の電波に合わせてある．発信機の振動数を決めて，波長 0.48〜0.52 m の電波を送る．',
+    model: '真空中の電波の速さ 3.0×10⁸ m/s．波の基本式 v = fλ．',
+    hint: '波長 λ = v / f．振動数を大きくするほど，波長は短くなる．',
+    controls: [gzC('f', '発信振動数', '×10⁸ Hz', 2, 10, .1, 4)],
+    calc: p => { const l = 3 / p.f, d = Math.abs(l - .5); return gzResult([gzR('電波の波長', l, 'm', d <= .02 + 1e-9, '0.48〜0.52 m'), gzR('発信振動数', p.f, '×10⁸ Hz', true, '参考')], [d <= .01 + 1e-9, d <= 1e-9], '波長 = 3.0×10⁸ m/s ÷ 振動数．6.0×10⁸ Hz で 0.50 m になります．'); }
+  });
+  // どのコースでも各章に1つ以上の任務があるように，4つの任務を加える（最終任務は最後のまま）
+  const add = [
+    { id: 'pipe', site: 'echo', title: '共鳴管で信号音を拾う', unit: 'sound', scene: 'pipe',
+      goal: '片側を閉じた共鳴管を，振動数 425 Hz の信号音に基本振動で共鳴させる．管の基本振動数を 404〜446 Hz（425 Hz の ±5 %）にする．',
+      model: '音速 340 m/s．閉じた端は振動の節，開いた端は腹．開口端補正は無視する．閉管の基本振動では，管の長さ L は波長の 1/4．',
+      hint: '閉管の基本振動では L = λ/4．まず λ = v/f を求めよう．',
+      controls: [gzC('L', '管の長さ', 'm', .05, .8, .005, .4)],
+      calc: p => { const f = 340 / (4 * p.L), d = Math.abs(f - 425); return gzResult([gzR('管の基本振動数', f, 'Hz', d <= 21.25 + 1e-9, '404〜446 Hz'), gzR('基本振動の波長', 4 * p.L, 'm', true, '参考')], [d <= 10 + 1e-9, d <= 1e-9], '閉管の基本振動数は v/(4L)．管を長くするほど低い音で共鳴します．'); } },
+    { id: 'halflife', site: 'quanta', title: '線源室の安全確認', unit: 'rad', scene: 'decay',
+      goal: '半減期 8.0 日の放射性の線源がある．放射能がはじめの 1/8 以下に減ってから作業を始める．待ち時間は 30 日以内にする．',
+      model: '放射能（1 s あたりに崩壊する原子核の数）は，未崩壊の原子核の数に比例する．N = N₀(1/2)^(t/T)．原子核が十分に多いときの平均的な減り方．',
+      hint: '半減期1回で 1/2，2回で 1/4．1/8 になるのは何回分？',
+      controls: [gzC('t', '待ち時間', '日', 0, 40, 1, 10)],
+      calc: p => { const r = Math.pow(.5, p.t / 8); return gzResult([gzR('残る放射能の割合', 100 * r, '%', r <= .125 + 1e-12, '12.5 %以下'), gzR('待ち時間', p.t, '日', p.t <= 30, '30 日以内')], [p.t <= 27, p.t === 24], '24 日（半減期3回分）で 1/8 になります．放射能は0にはならず，半減期ごとに半分になります．'); } },
+    { id: 'tankp', site: 'ember', title: '圧力タンクを加熱する', unit: 'tank', scene: 'gas',
+      goal: '容積が一定のタンクの気体（はじめ 300 K，100 kPa）を加熱して，圧力を 148〜152 kPa にする．',
+      model: '理想気体．容積と物質量は一定（定積変化）．状態方程式 pV = nRT より，p/T は一定．',
+      hint: '容積と物質量が一定なら，圧力は絶対温度に比例する．',
+      controls: [gzC('T', '加熱後の温度', 'K', 300, 600, 5, 400)],
+      calc: p => { const P = 100 * p.T / 300, d = Math.abs(P - 150); return gzResult([gzR('タンクの圧力', P, 'kPa', d <= 2 + 1e-9, '148〜152 kPa')], [d <= 1.7, d <= 1e-9], '定積変化では p/T が一定．300 K を 450 K にすると，圧力は 1.5 倍になります．'); } },
+    { id: 'emf', site: 'volt', title: '発電機のコイルを調整する', unit: 'induct', scene: 'coil',
+      goal: '巻数 100 回のコイルを貫く磁束を，0 から 3.0×10⁻² Wb まで一定の割合で増やす．誘導起電力の大きさを 11.5〜12.5 V にする．',
+      model: 'ファラデーの電磁誘導の法則．誘導起電力の大きさ V = N ΔΦ/Δt．磁束は一定の割合で変化させる．コイルの抵抗と自己誘導は無視する．',
+      hint: '起電力の大きさは，巻数 N と，1巻あたりの磁束の変化の速さ ΔΦ/Δt の積．',
+      controls: [gzC('dt', '磁束を変化させる時間', 's', .05, 1, .01, .5)],
+      calc: p => { const V = 100 * .03 / p.dt, d = Math.abs(V - 12); return gzResult([gzR('誘導起電力の大きさ', V, 'V', d <= .5 + 1e-9, '11.5〜12.5 V')], [d <= .3, d <= 1e-9], '同じ磁束の変化でも，短い時間で変化させるほど起電力は大きくなります．'); } }
+  ];
+  const at = GZ_TASKS.findIndex(t => t.id === 'rescue');
+  for (const t of add) if (!GZ_TASKS.some(x => x.id === t.id)) GZ_TASKS.splice(at < 0 ? GZ_TASKS.length : GZ_TASKS.indexOf(GZ_TASKS.find(x => x.id === 'rescue')), 0, t);
+})();
+
+// 任務ごとの「この任務で使う物理」
+const UX_VOY_PHYS = {
+  'gz:relay': '波の基本式　v = fλ', 'gz:lamp': '電力量　E = Pt（充電の効率 75 %）', 'gz:orbit': '円軌道の速さ　v = √(GM/r)',
+  'gz:cargo': '仕事と運動エネルギー　Fx = ½mv²', 'gz:cool': '熱量と温度変化　Q = CΔT', 'gz:engine': '熱効率　e = W/Q（理想的な熱機関では 1 − T低/T高）',
+  'gz:dop': 'ドップラー効果　f′ = fV/(V − v)', 'gz:interf': '波の干渉（経路差と波長）', 'gz:circuit': 'オームの法則と直列の合成抵抗',
+  'gz:grid': '送電損失　P損 = RI²，I = P/V', 'gz:photo': '光電効果　K = hf − W', 'gz:spec': 'エネルギー準位と光子　hf = E上 − E下',
+  'gz:pipe': '閉管の基本振動　L = λ/4，v = fλ', 'gz:halflife': '半減期　N = N₀(1/2)^(t/T)', 'gz:tankp': '定積変化　p/T = 一定（pV = nRT）',
+  'gz:emf': '電磁誘導　V = N ΔΦ/Δt', 'gz:rescue': '送電損失・熱の移動・電磁波（v = fλ）の総合',
+  'gx:land': '運動方程式　ma = F − mg', 'gx:dock': '運動方程式と等加速度運動', 'gx:cargo': '斜方投射　R = v₀² sin2θ / g',
+  'gx:crane': '力のモーメントのつり合い', 'gx:spin': '等速円運動の向心力　F = mv²/r'
+};
+function uxVoyList() {
+  return [...GZ_TASKS.filter(t => t.id !== 'rescue').map(t => ({ kind: 'gz', id: t.id, unit: t.unit, site: t.site, title: t.title })),
+    ...GX_MISS.map(t => ({ kind: 'gx', id: t.id, unit: t.unit, site: 'ship', title: t.title }))];
+}
+function uxVoyBest(t) { return t.kind === 'gz' ? gzBest(t.id) : Math.max(0, Math.min(3, Math.floor(Number(gxData().missions[t.id]?.best) || 0))); }
+function uxVoyCourse(c = trCourse()) { const ids = new Set(trPath(c).map(f => f.id)); return uxVoyList().filter(t => ids.has(t.unit)); }
+function uxVoySites(c = trCourse()) {
+  const list = uxVoyCourse(c).filter(t => t.kind === 'gz');
+  return GZ_CHAPTERS.map(ch => ({ ch, site: GY_SITES.find(s => s.id === ch.id), tasks: list.filter(t => t.site === ch.id) })).filter(x => x.tasks.length);
+}
+const uxVoyRestored = x => x.tasks.every(t => uxVoyBest(t) > 0);
+function uxVoyFinalOpen(c = trCourse()) { const s = uxVoySites(c); return s.length > 0 && s.every(uxVoyRestored); }
+function uxVoyUnlocked(kind, id) {
+  if (kind === 'gz' && id === 'rescue') return uxVoyFinalOpen();
+  const t = uxVoyList().find(x => x.kind === kind && x.id === id); return !!t && stageDone(t.unit);
+}
+function uxVoyOpen(kind, id) { if (kind === 'gx') return uxVoyGx(id); return uxVoyGz(id); }
+const uxVoyBack = () => ({ label: '学習マップへ', fn: () => uxGo('story') });
+function uxVoyUnitBtn(kind, id, unit) {
+  if (!sf(unit)) return;
+  UX_BACK_TO = { label: '任務に戻る', fn: () => uxVoyOpen(kind, id) }; showStudyUnit(unit);
+}
+
+// 任務の画面（星の航海の任務）
+function uxVoyGz(id) {
+  const m = GZ_TASKS.find(x => x.id === id); if (!m || !uxVoyUnlocked('gz', id)) return uxGo('story');
+  UX_BACK_TO = uxVoyBack();
+  const ch = GZ_CHAPTERS.find(c => c.id === m.site), gs = GY_SITES.find(s => s.id === m.site), fin = id === 'rescue';
+  const b = studyHead(m.title, fin ? '星の航海｜最終任務' : `${gs ? gs.name : ''}｜実地任務`); VIEW = 'game'; TASK = ''; STUDY_UNIT = null;
+  const tok = FLOW, d = gzData(), old = d.log[id] || {}, unit = fin ? '' : m.unit;
+  const snap = (v, c) => { const n = Number(v); if (!Number.isFinite(n)) return c.initial; return +Math.max(c.min, Math.min(c.max, c.min + Math.round((n - c.min) / c.step) * c.step)).toFixed(8); };
+  const p = Object.fromEntries(m.controls.map(c => [c.k, snap(old.params?.[c.k] ?? c.initial, c)]));
+  const color = ch?.color || '#ffd166';
+  b.innerHTML = `<section class="panel ux-vt-top" style="--vc:${color}">
+      <div class="ux-vt-site">${uxShip(28)}<div><small>${esc(fin ? '救難船アステリオン' : (gs ? gs.name : ''))}</small><b>${esc(fin ? '星の航海　最終任務' : (ch ? ch.title : ''))}</b></div><span class="ux-vt-best" id="uxVtBest" aria-label="最高評価">${gzStar(gzBest(id))}</span></div>
+      ${fin || !ch ? '' : `<p class="ux-vt-story">${esc(ch.intro)}</p>`}
+      <div class="ux-vt-phys"><small>この任務で使う物理</small><b>${esc(UX_VOY_PHYS['gz:' + id] || '')}</b></div>
+      <p class="ux-vt-goal"><b>目標</b>${esc(m.goal)}</p>
+    </section>
+    <div class="ux-vt-area">
+      <section class="panel ux-vt-view"><canvas class="gz-canvas" id="uxVtCv" width="640" height="330" role="img" aria-label="${esc(m.title)}の装置の模式図"></canvas>
+        <div class="gx-result" id="uxVtRes" aria-live="polite">数値を決めて「任務を実行」を押そう．</div></section>
+      <section class="panel ux-vt-ctl">
+        ${m.controls.map(c => `<label class="ux-vt-c" for="uxvr_${c.k}"><span>${esc(c.label)}</span><b><output id="uxvo_${c.k}">${gxFmt(p[c.k], 3)}</output> ${esc(c.unit)}</b><input type="range" id="uxvr_${c.k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${p[c.k]}"></label>`).join('')}
+        <button class="go" id="uxVtRun">任務を実行</button>
+        <div class="row">${unit && sf(unit) ? `<button class="sm" id="uxVtUnit">単元で確かめる</button>` : ''}<button class="sm" id="uxVtMap">学習マップへ</button></div>
+        <details class="ux-vt-more"><summary>ヒント</summary><p>${esc(m.hint)}</p></details>
+        <details class="ux-vt-more"><summary>モデル・近似の条件</summary><p class="note">${esc(m.model)}</p></details>
+        <p class="note">挑戦 <span id="uxVtTries">${Number(old.attempts) || 0}</span> 回</p>
+      </section></div>`;
+  const cv = b.querySelector('#uxVtCv'), box = b.querySelector('#uxVtRes'); let anim = 0, playing = false;
+  const render = () => { try { gzDraw(cv, m, p, null, 0); } catch (e) { console.error(e); } };
+  for (const c of m.controls) {
+    const r = b.querySelector('#uxvr_' + c.k);
+    r.oninput = () => { p[c.k] = snap(r.value, c); b.querySelector('#uxvo_' + c.k).textContent = gxFmt(p[c.k], 3); box.className = 'gx-result'; box.textContent = '数値を変えました．「任務を実行」で確かめよう．'; render(); };
+  }
+  b.querySelector('#uxVtMap').onclick = () => uxGo('story');
+  b.querySelector('#uxVtUnit')?.addEventListener('click', () => uxVoyUnitBtn('gz', id, unit));
+  const sitesBefore = uxVoySites().filter(uxVoyRestored).length;
+  b.querySelector('#uxVtRun').onclick = () => {
+    if (playing) return; const runP = { ...p }, run = m.calc(runP); playing = true; b.querySelector('#uxVtRun').disabled = true;
+    box.className = 'gx-result'; box.textContent = '装置を動かしています…';
+    const finish = () => {
+      if (tok !== FLOW) return; playing = false; b.querySelector('#uxVtRun').disabled = false;
+      try { gzDraw(cv, m, runP, run, 1); } catch (e) { console.error(e); }
+      const log = d.log[id] || {}, prev = gzBest(id, d);
+      d.log[id] = { ...log, best: Math.max(prev, run.stars), attempts: (Number(log.attempts) || 0) + 1, params: { ...runP }, last: { stars: run.stars, at: new Date().toISOString(), rows: run.rows } }; save();
+      b.querySelector('#uxVtBest').textContent = gzStar(gzBest(id)); b.querySelector('#uxVtTries').textContent = d.log[id].attempts;
+      const sites = uxVoySites(), restoredNow = sites.filter(uxVoyRestored).length, site = sites.find(x => x.ch.id === m.site);
+      const story = fin && run.stars ? '<div class="gz-ending">救難船の電源・冷却・通信を復旧した！ 全員無事に帰還．<br>星の航海 COMPLETE</div>'
+        : run.stars && site && uxVoyRestored(site) && restoredNow > sitesBefore ? `<p class="ux-vt-restore">${esc(site.site ? site.site.name : '')}を復旧した！　${esc(site.ch.end || '')}</p>${uxVoyFinalOpen() ? '<p class="ux-vt-restore">すべての観測所を復旧した．学習マップの最後に，最終任務が届いている．</p>' : ''}` : '';
+      box.className = 'gx-result ' + (run.stars ? 'good' : 'bad');
+      box.innerHTML = `<h3>${run.stars ? '任務成功 ' + gzStar(run.stars) : 'もう少し．数値を見直そう'}</h3>${run.rows.map(x => `<div class="gz-metric"><b>${esc(x.name)}</b><span class="${x.ok ? 'gz-pass' : 'gz-fail'}">${x.v === null ? '—' : gxFmt(x.v, 3) + ' ' + esc(x.u)}</span><small>${x.ok ? '達成' : '未達成'} ／ ${esc(x.condition)}</small></div>`).join('')}<p>${esc(run.explain)}</p>${run.stars ? '' : `<p class="note">ヒント：${esc(m.hint)}</p>`}${story}`;
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
+    const a = ++anim, t0 = performance.now();
+    const frame = t => { if (tok !== FLOW || a !== anim) return; const v = Math.min(1, (t - t0) / 900); try { gzDraw(cv, m, runP, null, v); } catch (e) {} if (v >= 1) finish(); else requestAnimationFrame(frame); };
+    requestAnimationFrame(frame);
+  };
+  render();
+}
+// 任務の画面（アストラ号の整備任務）：既存の画面を使い，入口と戻り先だけ学習マップに合わせる
+function uxVoyGx(id) {
+  const m = GX_MISS.find(x => x.id === id); if (!m || !uxVoyUnlocked('gx', id)) return uxGo('story');
+  UX_BACK_TO = uxVoyBack(); gxMission(id);
+  const b = document.getElementById('studyBody'); if (!b) return;
+  // 見出しと戻るボタンが二重にならないよう，艦内探索用の見出しは外し，状況説明を任務の枠に移す
+  b.querySelector('.gx-head')?.remove();
+  const sub = document.querySelector('.study-head .note'); if (sub) sub.textContent = 'アストラ号の整備｜実地任務';
+  const card = b.querySelector('.gx-card'); if (card) card.insertAdjacentHTML('afterbegin', `<p class="ux-vt-story">${esc(m.brief)}</p><div class="ux-vt-phys"><small>この任務で使う物理</small><b>${esc(UX_VOY_PHYS['gx:' + id] || '')}</b></div>`);
+  const learn = b.querySelector('#gxLearn');
+  if (learn && sf(m.unit)) { const run = b.querySelector('#gxRun'); const btn = document.createElement('button'); btn.className = 'sm'; btn.textContent = '単元で確かめる'; btn.onclick = () => uxVoyUnitBtn('gx', id, m.unit); run?.parentElement?.querySelector('.row')?.append(btn); }
+}
+
+// 学習マップ：修了したステージの下に実地任務を出す／最後に観測所と最終任務
+function uxVoyChip(t) {
+  const best = uxVoyBest(t);
+  return `<button type="button" class="ux-vchip ${best ? 'done' : 'new'}" data-uxv="${t.kind}:${t.id}">${uxShip(18)}<span><small>${best ? gzStar(best) : 'NEW　実地任務'}</small><b>${esc(t.title)}</b></span></button>`;
+}
+function uxVoyMap() {
+  const m = document.querySelector('.ux-map'); if (!m || m.dataset.voy) return; m.dataset.voy = '1';
+  const c = trCourse(), list = uxVoyCourse(c);
+  m.querySelectorAll('.ux-node').forEach(li => {
+    const id = li.querySelector('[data-uxnode]')?.dataset.uxnode, ts = list.filter(t => t.unit === id);
+    if (!ts.length || !stageDone(id)) return;
+    li.insertAdjacentHTML('beforeend', `<div class="ux-vchips">${ts.map(uxVoyChip).join('')}</div>`);
+  });
+  const note = m.querySelector(':scope > p.note'); if (note) note.textContent = '光っているステージが次の目的地．ステージを修了すると，その物理を使う「実地任務」が届く．';
+  const sites = uxVoySites(c);
+  if (sites.length) {
+    const fin = uxVoyFinalOpen(c), n = sites.filter(uxVoyRestored).length, done = gzBest('rescue') > 0;
+    const box = document.createElement('section'); box.className = 'ux-voyfin';
+    box.innerHTML = `<div class="ux-wh"><div class="ux-wtitle"><b>星の航海</b><small>観測所を復旧して，救難船を助けよう</small></div><span>${n}/${sites.length} 復旧</span></div>
+      <ol class="ux-vsites">${sites.map(x => `<li class="${uxVoyRestored(x) ? 'ok' : ''}" style="--sc:${x.ch.color}"><i aria-hidden="true">${uxVoyRestored(x) ? '✓' : x.tasks.filter(t => uxVoyBest(t) > 0).length + '/' + x.tasks.length}</i><span>${esc(x.site ? x.site.name : x.ch.title)}</span></li>`).join('')}</ol>
+      ${fin ? `<button class="go ux-vfinal" data-uxv="gz:rescue">${done ? '最終任務にもう一度挑戦 ' + gzStar(gzBest('rescue')) : '最終任務｜救難船アステリオンへ'}</button>` : `<p class="note">すべての観測所を復旧すると，最終任務に挑戦できる．</p>`}`;
+    m.append(box);
+  }
+  m.querySelectorAll('[data-uxv]').forEach(x => x.onclick = e => { e.stopPropagation(); try { SFX.tap(); } catch (er) {} const [k, i] = x.dataset.uxv.split(':'); uxSheetClose(); uxVoyOpen(k, i); });
+  requestAnimationFrame(() => uxDrawLines(m));
+}
+const _uxVoyMap = uxStoryMap;
+uxStoryMap = function (...a) { const r = _uxVoyMap(...a); try { uxVoyMap(); } catch (e) { console.error(e); } return r; };
+// ステージの説明に，届く任務（または届いた任務）を出す
+const _uxVoySheet = uxNodeSheet;
+uxNodeSheet = function (id, ...a) {
+  const r = _uxVoySheet(id, ...a);
+  try {
+    const box = document.querySelector('.ux-sheet'), ts = uxVoyCourse().filter(t => t.unit === id); if (!box || !ts.length) return r;
+    const open = stageDone(id), el = document.createElement('div'); el.className = 'ux-vsheet';
+    el.innerHTML = open ? `<p class="note">実地任務（学んだ物理を使う）</p><div class="ux-vchips">${ts.map(uxVoyChip).join('')}</div>`
+      : `<p class="note">修了すると実地任務が届く：${ts.map(t => esc(t.title)).join('，')}</p>`;
+    box.append(el);
+    el.querySelectorAll('[data-uxv]').forEach(x => x.onclick = () => { const [k, i] = x.dataset.uxv.split(':'); uxSheetClose(); uxVoyOpen(k, i); });
+  } catch (e) { console.error(e); }
+  return r;
+};
+// 新しい任務と書き直した任務の模式図
+const UX_GZ_DRAW = {
+  relay(c, p, ph, h) {
+    const l = 3 / p.f, px = l * 300, x0 = 110, x1 = 520;
+    h.rect(40, 125, 70, 70, '#383360'); h.rect(520, 110, 16, 100, '#8fe3c0'); h.txt('発信機', 40, 225); h.txt('受信アンテナ', 470, 236);
+    h.line(Array.from({ length: 211 }, (_, i) => { const x = x0 + (x1 - x0) * i / 210; return [x, 160 + 34 * Math.sin(2 * Math.PI * ((x - x0) / px - ph * 2))]; }), '#66d4ff', 3);
+    h.line([[x0, 268], [x0 + 150, 268]], '#ffd166', 3); h.txt('0.50 m の長さ', x0, 292, '#ffd166', 15);
+    h.line([[x0, 248], [x0 + Math.min(410, px), 248]], '#66d4ff', 3); h.txt(`いまの波長 ${gxFmt(l, 3)} m`, x0 + 170, 252, '#66d4ff', 15);
+    h.txt(`振動数 ${gxFmt(p.f, 2)}×10⁸ Hz`, 150, 92);
+  },
+  pipe(c, p, ph, h) {
+    const len = p.L * 560, x0 = 50, y = 165, lam = 340 / 425;
+    h.rect(x0 - 10, y - 46, 10, 92, '#d9d4ff'); h.line([[x0, y - 40], [x0 + len, y - 40]], '#b9b3e6', 4); h.line([[x0, y + 40], [x0 + len, y + 40]], '#b9b3e6', 4);
+    const amp = Math.cos(2 * Math.PI * ph * 3);
+    for (const s of [1, -1]) h.line(Array.from({ length: 121 }, (_, i) => { const x = p.L * i / 120; return [x0 + x * 560, y + s * 32 * Math.sin(2 * Math.PI * x / lam)]; }), s > 0 ? '#66d4ff' : '#4f88a8', 2);
+    h.line(Array.from({ length: 121 }, (_, i) => { const x = p.L * i / 120; return [x0 + x * 560, y + 32 * amp * Math.sin(2 * Math.PI * x / lam)]; }), '#ffd166', 3);
+    h.txt('閉じた端', x0 - 14, y + 74, '#d9d4ff', 15); h.txt('開いた端', Math.max(x0 + 40, x0 + len - 50), y + 74, '#d9d4ff', 15);
+    h.txt(`管の長さ ${gxFmt(p.L, 3)} m　管の基本振動数 ${gxFmt(340 / (4 * p.L), 1)} Hz`, 20, 64, '#f3f1ff', 17);
+    h.txt('線：425 Hz の音の振幅（模式）', 20, 300, '#b9b3e6', 14);
+  },
+  halflife(c, p, ph, h) {
+    const X = t => 70 + t * 13.5, Y = r => 270 - r * 200;
+    h.line([[X(0), Y(0)], [X(40), Y(0)]], '#69658e', 2); h.line([[X(0), Y(0)], [X(0), Y(1)]], '#69658e', 2);
+    h.line(Array.from({ length: 81 }, (_, i) => { const t = i / 2; return [X(t), Y(Math.pow(.5, t / 8))]; }), '#66d4ff', 3);
+    h.line([[X(0), Y(.125)], [X(40), Y(.125)]], '#8fe3c0', 1); h.txt('1/8', X(40) - 30, Y(.125) - 6, '#8fe3c0', 14);
+    for (const k of [8, 16, 24, 32]) h.txt(k + '日', X(k) - 12, Y(0) + 20, '#b9b3e6', 13);
+    const t = p.t * ph, r = Math.pow(.5, t / 8); h.rect(X(t) - 6, Y(r) - 6, 12, 12, '#ffd166');
+    h.txt(`待ち時間 ${gxFmt(t, 1)} 日　残る放射能 ${gxFmt(100 * r, 1)} %`, 150, 64);
+  },
+  tankp(c, p, ph, h) {
+    const T = 300 + (p.T - 300) * ph, P = 100 * T / 300;
+    h.rect(70, 80, 230, 190, '#302b4b'); h.rect(74, 84, 222, 182, '#1a1638');
+    for (let i = 0; i < 18; i++) { const s = Math.sqrt(T / 300), x = 90 + ((i * 53 + ph * 400 * s * (1 + i % 3)) % 190), y = 100 + ((i * 37 + ph * 260 * s * (2 + i % 2)) % 150); h.rect(x, y, 7, 7, T > 400 ? '#ff9a7a' : '#66d4ff'); }
+    h.txt(`温度 ${gxFmt(T, 0)} K`, 340, 130); h.txt(`圧力 ${gxFmt(P, 1)} kPa`, 340, 175, '#ffd166'); h.txt('目標 148〜152 kPa', 340, 220, '#8fe3c0', 16);
+    h.txt('容積は一定（分子は模式）', 70, 300, '#b9b3e6', 14);
+  },
+  emf(c, p, ph, h) {
+    for (let i = 0; i < 6; i++) { c.strokeStyle = '#ffd166'; c.lineWidth = 3; c.beginPath(); c.ellipse(120 + i * 14, 170, 10, 46, 0, 0, 2 * Math.PI); c.stroke(); }
+    const X = t => 300 + t * 300, Y = f => 250 - f * 5000;
+    h.line([[X(0), Y(0)], [X(1), Y(0)]], '#69658e', 2); h.line([[X(0), Y(0)], [X(0), Y(.035)]], '#69658e', 2);
+    const tt = Math.min(p.dt, p.dt * ph); h.line([[X(0), Y(0)], [X(tt), Y(.03 * tt / p.dt)]], '#66d4ff', 3);
+    if (ph >= 1) h.line([[X(p.dt), Y(.03)], [X(1), Y(.03)]], '#66d4ff', 3);
+    h.txt('磁束 Φ', X(0) - 6, Y(.035) - 8, '#b9b3e6', 14); h.txt('時間', X(1) - 30, Y(0) + 22, '#b9b3e6', 14);
+    h.txt(`変化させる時間 ${gxFmt(p.dt, 2)} s`, 300, 64); h.txt(`起電力 ${gxFmt(3 / p.dt, 2)} V`, 300, 96, '#ffd166');
+    h.txt('コイル（100 回）', 80, 250, '#d9d4ff', 15);
+  }
+};
+const _uxGzDraw = gzDraw;
+gzDraw = function (cv, m, p, r, phase = 1) {
+  const f = UX_GZ_DRAW[m.id]; if (!f) return _uxGzDraw(cv, m, p, r, phase);
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const h = { rect: (x, y, w, hh, col) => { c.fillStyle = col; c.fillRect(x, y, w, hh); }, txt: (s, x, y, col = '#f3f1ff', size = 19) => { c.fillStyle = col; c.font = `${size}px system-ui,sans-serif`; c.textAlign = 'left'; c.fillText(String(s), x, y); }, line: (pts, col = '#66d4ff', w = 3) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); } };
+  h.rect(0, 0, W, H, '#0a0820'); for (let i = 0; i < 70; i++) h.rect((i * 137 + 19) % W, (i * 53 + 11) % H, 2, 2, '#494567');
+  h.txt(m.title, 20, 32, GZ_CHAPTERS.find(x => x.id === m.site)?.color || '#ffd166', 22);
+  f(c, p, phase, h);
+  if (r) h.txt(r.stars ? '任務達成 ' + gzStar(r.stars) : '条件未達成', 20, 322, r.stars ? '#8fe3c0' : '#ff7a7a', 17);
+};
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `.ux-vchips{display:flex;flex-direction:column;gap:6px;align-items:center;margin-top:4px;position:relative;z-index:2;transform:translateX(calc(var(--zig,0) * min(56px, 12vw) * -.7))}
+.ux-vsheet .ux-vchips{transform:none}
+.ux-vchip{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;max-width:min(230px,82vw);text-align:left;background:var(--p1);border:2px solid var(--ln);box-shadow:0 3px 0 var(--sh)}
+.ux-vchip svg{flex:none}.ux-vchip span{display:flex;flex-direction:column;line-height:1.3}.ux-vchip small{font-size:12px;color:var(--mut)}.ux-vchip b{font-weight:400;font-size:14px}
+.ux-vchip.new{border-color:#ffd166;animation:uxvglow 1.6s ease-in-out infinite}.ux-vchip.new small{color:#ffd166}.ux-vchip.done small{color:#ffd166}
+@keyframes uxvglow{50%{box-shadow:0 0 0 3px rgba(255,209,102,.35),0 3px 0 var(--sh)}}
+.ux-vsheet{border-top:2px dashed var(--ln);padding-top:8px}.ux-vsheet .ux-vchips{align-items:flex-start}
+.ux-voyfin{margin:18px 0;border:3px solid #ffd166;background:var(--p1);padding:10px 12px 14px;display:grid;gap:10px}
+.ux-vsites{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ux-vsites li{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--p2);border-left:4px solid var(--sc);font-size:14px}
+.ux-vsites li i{font-style:normal;min-width:30px;text-align:center;color:var(--mut)}.ux-vsites li.ok i{color:var(--ac)}
+.ux-vfinal{justify-self:start}
+.ux-vt-top{display:grid;gap:10px;border-top:5px solid var(--vc);padding:12px 14px}
+.ux-vt-site{display:flex;align-items:center;gap:10px}.ux-vt-site div{display:flex;flex-direction:column;flex:1}.ux-vt-site small{color:var(--mut);font-size:13px}.ux-vt-site b{font-weight:400;color:var(--vc)}
+.ux-vt-best{color:#ffd166}.ux-vt-story{margin:0;color:var(--mut);font-size:15px}
+.ux-vt-phys{background:#173b4e;border:2px solid var(--cy);padding:8px 12px;display:flex;flex-direction:column}.ux-vt-phys small{font-size:12px;color:var(--cy)}.ux-vt-phys b{font-weight:400;font-size:17px}
+.ux-vt-goal{margin:0}.ux-vt-goal b{display:inline-block;margin-right:8px;color:var(--ac);font-weight:400}
+.ux-vt-area{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:14px;margin-top:14px}
+.ux-vt-view,.ux-vt-ctl{padding:12px;display:grid;gap:10px;align-content:start}
+.ux-vt-c{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}.ux-vt-c input{grid-column:1/-1;width:100%}.ux-vt-c b{font-weight:400;color:#ffd166}
+.ux-vt-restore{margin:6px 0 0;color:#ffd166}
+@media(max-width:740px){.ux-vt-area{grid-template-columns:minmax(0,1fr)}}`;
+  document.head.append(st);
+})();
+
 /* ===================== 起動 ===================== */
 novaInit();
 document.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn||btn.disabled)return;audioInit();if(btn.closest('.study-shell')&&!btn.matches('[data-opt],#studyNum button[type=submit],#p8Form button[type=submit]'))SFX.tap();},true);
