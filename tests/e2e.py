@@ -149,6 +149,15 @@ async def main():
             heat.forEach(f => mark(f.id, false)); const a = say(); mark(heat[0].id, true); const b = say(); heat.forEach(f => mark(f.id, true)); const d = say();
             const k = JSON.parse(keep); S.stages = k.stages; S.boss = k.boss; save(); uxGo('story');
             return document.querySelectorAll('.ux-map .ux-say').length === 5 && a === 'ux-say-sora' && b === 'ux-say-nova' && d === 'ux-say-sora' && FIELDS.every(fd => UX_SAY[fd] && UX_SAY[fd].length === 3); }"""))
+        check('読み上げ：見出し1があり，カードの見出しの段が飛ばない（並んだ見出しは同じ段）', await p.evaluate("""async () => {
+            showStudyCatalog(); await new Promise(r => setTimeout(r, 600));
+            const lv = [...document.querySelectorAll('#app h1,#app h2,#app h3,#app h4,#app h5,#app h6')].filter(h => h.getClientRects().length).map(h => +(h.getAttribute('aria-level') || h.tagName.slice(1)));
+            return lv[0] === 1 && lv.every((x, i) => i === 0 || x <= lv[i - 1] + 1) && lv.slice(2, 6).every(x => x === 3); }"""))
+        check('読み上げ・見やすさ：主ボタンの文字のコントラスト 4.5 以上，ホーム画面用のアイコンと名前がある', await p.evaluate("""async () => {
+            const lum = c => { const v = c.match(/\\d+/g).slice(0, 3).map(n => { n = n / 255; return n <= .03928 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+            showPortal(); const b = document.querySelector('button.go'), cs = getComputedStyle(b), L1 = lum(cs.color), L2 = lum(cs.backgroundColor), cr = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
+            const icon = document.querySelector('link[rel=apple-touch-icon]'), im = new Image(); im.src = icon.href; await im.decode();
+            return cr >= 4.5 && im.naturalWidth === 180 && document.querySelector('meta[name=apple-mobile-web-app-title]').content === 'ASTRA物理'; }"""))
         # 先生の課題を今日のメニューの先頭に
         plan = {"v": 1, "id": "e2e-hw", "title": "E2E 課題", "steps": [["motion", "concept"], ["motion", "lab"]]}
         await p.goto(SITE + '?plan=' + urllib.parse.quote(json.dumps(plan, ensure_ascii=False)), wait_until='load'); await p.wait_for_timeout(700)

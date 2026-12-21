@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#14112e">
+<meta name="apple-mobile-web-app-title" content="ASTRA物理">
+<meta name="application-name" content="ASTRA物理">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAElBMVEXZ1P9m1P//0Wb/ij3lSE0UES75FAvUAAAAWklEQVR42mMMZUAFTAwDKvB7AwEVvzfAlOBQ8XsD3BTsKiCSEBJDBQuEYhRg+P8BtxlQOQiNy4z/7/H7ljUAQWKoYITGy79HCjjMgNry7/5HBgW8KpiUKYgXAEHPGidDyBcpAAAAAElFTkSuQmCC">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0BAMAAADP4xsBAAAAG1BMVEXz8f/Z1P+P48Bm1P//0Wa5s+b/ij3lSE0UES6rKMRDAAABEUlEQVR42u3auw3CMBSF4eMIKXU2QIgNMgsrUNOZEZKOmhWYJRITIDaAlobQUARCUCzl5fh3B1I+Wcfh6trYZOprRIKGhoaeC114OeuUZYT2iN7vCaRX2gTf8xXnGSzjokMr5SfTUdaPgyTJUp6goaEnU57y+od4R9bQ0NAjbjjeDVPzsGQNDQ09cPeUt3v6bytF1m3oo5ez3rKM0BPZ3K3qXz2vZA0NDT1seSrv7kZ5kyQlZA0NDT1w93Qh69DoyiUTAunxYoEkZbx8rllbl6Pxho6LrKGhg6O/7rZ1W55MdYsW2/px04+DKJOMW1RT3hBo6LA3dx+n4dGSrKFdxsnLWW9YRl/+uVuTNTQ09ID0CxJnJCoo0wtfAAAAAElFTkSuQmCC">
 <title>ASTRA PHYSICS｜物理学習ポータル</title>
 <meta name="claude:search" content="高校物理を学ぶドット絵の学習ゲーム．宇宙船のエンジニア見習いとして，予想してからシミュレーションで確かめ，理由を説明し，計算した値で装置を動かす．物理基礎・物理・統合物理のページを選べ，力学・熱・波・電磁気・原子の訓練ステージと修了試験，訓練記録の画面がある．階級，補給カプセルで集めるアバター，称号，物理バグ図鑑，毎日の点検などの遊び要素もある．レトロゲーム風の教育用シミュレーション．">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,6 +25,7 @@ button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 button:disabled{cursor:default;opacity:.55}
 button[hidden]{display:none}
+.ux-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 .pixel{image-rendering:pixelated;image-rendering:crisp-edges;display:block;width:100%;height:auto}
 h1,h2,h3{font-weight:400;line-height:1.1;margin:0}
 p{margin:0}
@@ -95,7 +100,7 @@ p{margin:0}
 .card button{width:100%}
 .card .ic{width:44px;height:44px;flex:none}
 .card .hd{display:flex;gap:8px;align-items:center}
-.go{background:#2f7f63;border-color:var(--ac)}
+.go{background:#287156;border-color:var(--ac)}
 /* ステージ */
 .stage{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:900px) and (orientation:landscape){
@@ -364,6 +369,7 @@ textarea{font:14px/1.4 ui-monospace,monospace;width:100%;min-height:90px;color:v
 <body>
 <div id="app">
   <header class="top">
+    <h1 class="ux-sr">ASTRA PHYSICS 物理学習ポータル</h1>
     <button class="home" id="homeBtn">ASTRA PHYSICS</button>
     <div class="tb">
       <button class="sm cbtn" id="courseBtn" hidden></button>
@@ -1051,7 +1057,7 @@ function stageDOM(tagHTML, title) {
       <div id="ro" class="ro"></div>
     </div>
     <div class="rcol">
-      <div id="dlg" class="dlg" role="button" aria-label="つぎへ"><canvas id="pt" class="pixel pt" width="16" height="16"></canvas><div class="dbody"><div id="dnm" class="dnm"></div><p id="dtx" class="dtx" aria-live="polite"></p></div></div>
+      <div id="dlg" class="dlg"><canvas id="pt" class="pixel pt" width="16" height="16"></canvas><div class="dbody"><div id="dnm" class="dnm"></div><p id="dtx" class="dtx" aria-live="polite"></p></div></div>
       <div id="ctrl" class="ctrl"></div>
     </div>
   </section>`;
@@ -9640,7 +9646,7 @@ function showTeacher() {
       <p class="note">どちらか一方でよい．(a) 1行に1人「番号や名前, コード」の形で貼り付ける．スプレッドシートの回答を見出しごと範囲選択して貼り付けてもよい．(b) フォームの回答を CSV で書き出して選ぶ（コードの列は自動で見つける）．生徒が「ファイルに保存」したコードのファイルは，まとめて選べる．</p>
       <p class="note">コードは「AS2.」で始まる短い形式と，従来の長い形式のどちらでも読める．</p>
       <textarea id="tin" placeholder="例）1 青木, eyJ2IjoxLCJuYW1lIjoi..."></textarea>
-      <div class="row"><input type="file" id="tfile" multiple accept=".csv,.tsv,.txt,text/csv,text/plain"><button class="go" id="trun">集計する</button><button id="tclr">クリア</button></div>
+      <div class="row"><input type="file" id="tfile" multiple accept=".csv,.tsv,.txt,text/csv,text/plain" aria-label="コードを保存したファイルを選ぶ（CSV・TSV・テキスト）"><button class="go" id="trun">集計する</button><button id="tclr">クリア</button></div>
       <p class="note" id="tmsg" aria-live="polite"></p>
     </div>
     <div id="tout"></div>
@@ -9911,7 +9917,7 @@ function updateCourseBtn() {
   b.hidden = false;
   b.className = 'sm cbtn ' + info.badge;
   b.textContent = `表示：${info.name}（切替）`;
-  b.setAttribute('aria-label', `現在 ${info.name}．タップしてページを切り替える`);
+  b.setAttribute('aria-label', `表示：${info.name}（切替）．タップしてページを切り替える`);
 }
 let HUB_FOCUS = null;
 function buildFacCard(f, { open, done, tagCourse, review = false }) {
@@ -15218,6 +15224,30 @@ uxStoryMap = function (...a) { const r = _uxSayMap(...a); try { uxMapSay(); } ca
 .ux-say canvas{width:32px;height:32px;flex:none;image-rendering:pixelated}
 .ux-say p{margin:0;font-size:14px;line-height:1.55}.ux-say .ux-nw{white-space:nowrap}.ux-say b{display:block;font-size:12px;color:var(--sc)}`;
   document.head.append(st);
+})();
+
+/* ===================== 画面の読み上げ：見出しの段をそろえる（2026-12-22） =====================
+   見出しの段が飛ぶ（h2 のすぐ下に h4 など）と，読み上げで構成がわかりにくい．画面が変わるたびに，
+   段が2つ以上飛んだ見出しだけ aria-level で1段下に読み上げさせる（見た目と既存のタグは変えない）． */
+function uxFixHeadings() {
+  // 見出しの入れ子を，元の段（タグの数字）を親子関係として読みかえる．並んだ同じ段の見出しは同じ段になる．
+  const stack = [];
+  document.querySelectorAll('#app h1, #app h2, #app h3, #app h4, #app h5, #app h6').forEach(h => {
+    if (!h.getClientRects().length) return;
+    const tag = +h.tagName.slice(1);
+    if (!h.dataset.uxLv) h.dataset.uxLv = String(h.hasAttribute('aria-level') ? +h.getAttribute('aria-level') : tag);
+    const nat = +h.dataset.uxLv;
+    while (stack.length && stack[stack.length - 1].nat >= nat) stack.pop();
+    const eff = Math.min(nat, (stack.length ? stack[stack.length - 1].eff : 0) + 1);
+    stack.push({ nat, eff });
+    if (eff !== nat || h.dataset.uxSet) { if (eff === tag) { h.removeAttribute('aria-level'); delete h.dataset.uxSet; } else { h.setAttribute('aria-level', eff); h.dataset.uxSet = '1'; } }
+  });
+}
+(function () {
+  // 実験の再生中は画面が毎コマ書きかわるので，最大でも 0.4 秒に1回だけ点検する．
+  let timer = null;
+  const run = () => { timer = null; try { uxFixHeadings(); } catch (e) { console.error(e); } };
+  new MutationObserver(() => { if (!timer) timer = setTimeout(run, 400); }).observe(document.getElementById('screen'), { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open', 'class'] });
 })();
 
 /* ===================== 起動 ===================== */
