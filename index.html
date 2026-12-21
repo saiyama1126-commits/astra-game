@@ -14322,6 +14322,166 @@ showStudyUnit = function (id, ...rest) { const r = _uxVideoUnit(id, ...rest); tr
   document.head.append(st);
 })();
 
+/* ===================== 例題で学ぶ（2026-12-21） =====================
+   はじめて学ぶ生徒向け．同じ型の問題を，数値を変えて3回扱い，手助けを少しずつ減らす．
+     ① 例題を読む：「何に注目する？」「どの式？」「計算すると？」を，考えてから1行ずつ開く．
+     ② 一部を自分で：注目点と式は示し，計算だけ自分で行う（式が長いときは途中まで示す）．
+     ③ 自力で解く：ヒントは必要なときだけ開く．
+   - 問題・ヒント・解答は，既存の数値計算演習（P7_BANK）の生成器をそのまま使う（新しい物理の記述は加えない）．
+   - 記録は通常の学習セッションとして保存する（activity: 'worked'，②は guided: true）．間違えた問題は「苦手を復習」にも出る．
+   - 課題URL（task付き）で開くと，同じ課題・同じ型なら全員が同じ数値になる（授業で先生と同じ例題を見られる）．
+   - 研究の知見（例題は初学者に有効で，慣れるにつれて手助けを減らすのがよい）にもとづく設計．この教材自体の効果は未検証． */
+const UX_WE_LABEL = ['基礎', '基礎', '標準', '標準', '応用', '応用'];
+const uxWeHas = id => !!(typeof P7_BANK !== 'undefined' && P7_BANK[id] && P7_BANK[id].length);
+function uxWeDone(id) { return new Set(studyData(S).filter(s => s && s.unit === id && s.activity === 'worked' && s.complete && Number.isInteger(s.gen)).map(s => s.gen)); }
+function uxWeDefault(id) { if (TASK) return 0; const d = uxWeDone(id); for (let i = 0; i < P7_BANK[id].length; i++) if (!d.has(i)) return i; return 0; }
+function uxWeSteps(sol) { return String(sol || '').split('．').map(s => s.trim()).filter(Boolean).map(s => s + '．'); }
+function uxWeLeak(text, ans) {
+  const a = Math.abs(ans), forms = new Set([String(Number(a.toPrecision(3))), String(Number(a.toPrecision(5))), typeof p7f === 'function' ? String(p7f(a)) : '']);
+  return [...forms].filter(Boolean).some(n => new RegExp('(^|[^\\d.])' + n.replace('.', '\\.') + '(?![\\d])').test(text));
+}
+function uxWeQuestions(id, gi) {
+  const seed = TASK ? p7Hash(TASK + '|' + id + '|worked|' + gi) : p7Hash(String(Date.now()) + '|' + Math.random());
+  const out = [];
+  for (let k = 0; k < P7_VARIANTS && out.length < 3; k++) {
+    const q = p7Question(id, gi, ((seed >>> 0) + k * 5) % P7_VARIANTS);
+    if (q && !out.some(o => o.q === q.q || Math.abs(o.ans - q.ans) <= Math.max(o.tol, q.tol))) out.push(q);
+  }
+  for (let k = 0; out.length < 3 && k < P7_VARIANTS; k++) { const q = p7Question(id, gi, k); if (q && !out.some(o => o.q === q.q)) out.push(q); }
+  return out;
+}
+function uxWeOpen(id, gi) {
+  const f = sf(id); if (!f || !uxWeHas(id)) return showStudyUnit(id);
+  VIEW = 'study'; STUDY_UNIT = id;
+  if (!Number.isInteger(gi) || gi < 0 || gi >= P7_BANK[id].length) gi = uxWeDefault(id);
+  const qs = uxWeQuestions(id, gi);
+  if (qs.length < 3) return p7Menu(id);
+  const session = { id: Date.now().toString(36) + '-we-' + Math.random().toString(36).slice(2, 8), unit: id, activity: 'worked', task: TASK, total: 2, answers: [], at: new Date().toISOString(), complete: false, gen: gi };
+  const b = studyHead(`${sn(f)}｜例題で学ぶ`, 'はじめての人向け．同じ型の問題を3回．① 解き方を読む → ② 計算だけ自分で → ③ 自力で解く．', 'unit');
+  const typeName = i => `${UX_WE_LABEL[i] || ''}の型 ${i % 2 + 1}`;
+  const head = phase => `<div class="ux-we-bar">${['① 例題を読む', '② 一部を自分で', '③ 自力で解く'].map((t, i) => `<span class="${i === phase ? 'on' : i < phase ? 'done' : ''}">${t}</span>`).join('')}</div>`;
+  const pick = `<details class="ux-we-pick"><summary>型：${typeName(gi)}（ほかの型を選ぶ）</summary><div class="row">${P7_BANK[id].map((_, i) => `<button class="sm${i === gi ? ' on' : ''}" data-we-gen="${i}">${typeName(i)}${uxWeDone(id).has(i) ? '（済）' : ''}</button>`).join('')}</div></details>`;
+  const bindPick = () => b.querySelectorAll('[data-we-gen]').forEach(x => x.onclick = () => uxWeOpen(id, +x.dataset.weGen));
+  const stepsHTML = q => uxWeSteps(q.sol).map(s => `<span class="ux-we-line">${esc(s)}</span>`).join('');
+  const ansText = q => `${esc(answerText(q))}`;
+  const nova = q => { try { if (typeof novaQ === 'function') novaQ(q); } catch (e) {} };
+  const novaUsed = () => { try { return typeof novaHelp === 'function' ? !!novaHelp() : false; } catch (e) { return false; } };
+  const parse = v => { const str = String(v || '').trim().normalize('NFKC').replace(/−/g, '-'); return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(str) && Number.isFinite(+str) ? +str : null; };
+
+  /* ① 例題を読む */
+  const phase1 = () => {
+    const q = qs[0]; nova(q);
+    const rows = [['何に注目する？', esc(q.hints[0])], ['どの式・関係を使う？', esc(q.hints[1])], ['数値を入れて計算すると？', stepsHTML(q)]];
+    b.innerHTML = `${head(0)}${pick}<div class="panel study-box"><span class="study-kicker">例題</span><h3>${esc(q.q)}</h3>
+      <p class="note">解き方を1行ずつ開きます．<b>開く前に，自分ならどうするかを考えてから</b>押そう．</p>
+      <ol class="ux-we-steps">${rows.map(([h, c], i) => `<li data-we-row="${i}"><b>${h}</b><div class="ux-we-c" hidden>${c}</div></li>`).join('')}</ol>
+      <p class="ux-we-ans" hidden>答え：${ansText(q)}</p>
+      <div class="row"><button class="go" id="weReveal">1行目を開く</button></div></div>`;
+    bindPick();
+    let k = 0; const btn = $('#weReveal');
+    btn.onclick = () => {
+      if (k < rows.length) { b.querySelector(`[data-we-row="${k}"] .ux-we-c`).hidden = false; b.querySelector(`[data-we-row="${k}"]`).classList.add('open'); k++; }
+      if (k < rows.length) { btn.textContent = `${k + 1}行目を開く`; return; }
+      b.querySelector('.ux-we-ans').hidden = false;
+      btn.textContent = '② へ：計算を自分でやってみる'; btn.onclick = phase2;
+    };
+  };
+  /* 回答の共通処理 */
+  const answerUI = (q, phase, onDone) => {
+    let hintCount = 0;
+    const box = document.createElement('div');
+    box.innerHTML = `<form id="weForm"><label class="study-label">答え（${esc(q.unit)}）<input id="weValue" type="text" inputmode="decimal" autocomplete="off" placeholder="数値を入力"></label><div class="row"><button class="go" type="submit">回答する</button>${phase === 2 ? '<button type="button" id="weHint">ヒントを見る</button>' : ''}</div><p class="note" id="weHintText" aria-live="polite"></p></form><div id="weFeedback" aria-live="polite"></div>`;
+    const hintBtn = box.querySelector('#weHint');
+    if (hintBtn) hintBtn.onclick = () => { if (hintCount < q.hints.length) { hintCount++; box.querySelector('#weHintText').innerHTML = q.hints.slice(0, hintCount).map((h, i) => `ヒント${i + 1}：${esc(h)}`).join('<br>'); } if (hintCount >= q.hints.length) hintBtn.disabled = true; };
+    box.querySelector('#weForm').onsubmit = e => {
+      e.preventDefault();
+      const v = parse(box.querySelector('#weValue').value);
+      if (v === null) { box.querySelector('#weHintText').textContent = '数値を入力してください（例：-3.0，7.56e3）．'; return; }
+      const ok = Math.abs(v - q.ans) <= q.tol;
+      const diag = !ok ? (q.diag || []).find(d => Math.abs(v - d.v) <= Math.abs(d.v) * .03 + .001) : null;
+      audioInit(); if (ok) SFX.ok(); else SFX.ng();
+      session.answers.push({ key: q.key, type: 'num', ok, hint: hintCount > 0 || novaUsed(), hintCount, level: q.level || null, guided: phase === 1, mis: null, calc: diag ? diag.calc || null : null, answer: String(v) });
+      session.at = new Date().toISOString(); session.complete = session.answers.length === session.total;
+      box.querySelectorAll('button,input').forEach(x => x.disabled = true);
+      const extra = !ok ? (diag && diag.msg) || '注目した点・使った式・単位と符号を，もう一度確かめよう．' : '';
+      box.querySelector('#weFeedback').innerHTML = `<div class="fb ${ok ? 'good' : 'bad'}"><b>${ok ? '正解' : '不正解'}</b><p>正答：${ansText(q)}</p>${extra ? `<p>${esc(extra)}</p>` : ''}<p class="ux-we-sol">${stepsHTML(q)}</p></div>`;
+      onDone(ok, box.querySelector('#weFeedback .fb'));
+    };
+    return box;
+  };
+  /* ② 一部を自分で */
+  const phase2 = () => {
+    const q = qs[1]; nova(q);
+    const st = uxWeSteps(q.sol), part = st.length > 1 ? st.slice(0, -1).join('') : '';
+    const showPart = part && !uxWeLeak(part, q.ans);
+    b.innerHTML = `${head(1)}<div class="panel study-box quiz-box"><span class="study-kicker">数値を変えた問題</span><h3>${esc(q.q)}</h3>
+      <ol class="ux-we-steps"><li class="open"><b>何に注目する？</b><div class="ux-we-c">${esc(q.hints[0])}</div></li><li class="open"><b>どの式・関係を使う？</b><div class="ux-we-c">${esc(q.hints[1])}</div></li>
+      <li class="ux-we-you"><b>数値を入れて計算すると？</b><div class="ux-we-c">${showPart ? `途中まで：${esc(part)}<br>` : ''}ここから先を，自分で計算しよう．</div></li></ol><div id="weAns"></div></div>`;
+    $('#weAns').append(answerUI(q, 1, (ok, fb) => {
+      studySaveSession(session);
+      const nb = document.createElement('div'); nb.className = 'row'; nb.innerHTML = `<button class="go" id="weTo3">③ へ：自力で解く</button>`; fb.append(nb);
+      $('#weTo3').onclick = phase3;
+    }));
+    $('#weValue').focus({ preventScroll: true });
+  };
+  /* ③ 自力で解く */
+  const phase3 = () => {
+    const q = qs[2]; nova(q);
+    b.innerHTML = `${head(2)}<div class="panel study-box quiz-box"><span class="study-kicker">数値を変えた問題</span><h3>${esc(q.q)}</h3><p class="note">今度は自力で．困ったら「ヒントを見る」で，注目点と式を1つずつ開けます．</p><div id="weAns"></div></div>`;
+    $('#weAns').append(answerUI(q, 2, () => {
+      studySaveSession(session);
+      const [a2, a3] = session.answers;
+      const done = document.createElement('div'); done.className = 'panel study-box ux-we-done';
+      done.innerHTML = `<h3>例題で学ぶ：${typeName(gi)} 完了</h3><p>② 一部を自分で：${a2 && a2.ok ? '正解' : '不正解'}　③ 自力で：${a3 && a3.ok ? (a3.hint ? '正解（ヒントあり）' : '正解') : '不正解'}</p>
+        <p class="note">${a3 && a3.ok && !a3.hint ? '自力で解けました．次は数値計算演習で，ほかの型にも挑戦しよう．' : '③ をもう一度，別の数値で解いてみると定着しやすくなります．'}</p>
+        <div class="row"><button class="go" id="studyRetry">${a3 && a3.ok && !a3.hint ? '別の型で例題をする' : '同じ型をもう一度'}</button><button class="sm" id="weUnit">単元へ戻る</button></div>`;
+      b.append(done);
+      $('#studyRetry').onclick = () => uxWeOpen(id, a3 && a3.ok && !a3.hint ? (gi + 1) % P7_BANK[id].length : gi);
+      $('#weUnit').onclick = () => showStudyUnit(id);
+      done.scrollIntoView({ block: 'nearest' });
+    }));
+    $('#weValue').focus({ preventScroll: true });
+  };
+  phase1();
+}
+/* 教材一覧・単元ページ・おすすめの順番・経験値への組み込み */
+const _uxWeActs = activities;
+activities = function (f, ...rest) {
+  const a = _uxWeActs(f, ...rest);
+  if (!f || !uxWeHas(f.id) || a.some(x => x.id === 'worked')) return a;
+  const i = a.findIndex(x => x.id === 'concept');
+  a.splice(i + 1, 0, { id: 'worked', k: 'WORKED EXAMPLE', title: '例題で学ぶ', desc: 'はじめての人向け．解き方を読む → 計算だけ自分で → 自力で，の3段階で1つの型を身につける．' });
+  return a;
+};
+const _uxWeOpenAct = openStudyActivity;
+openStudyActivity = function (id, act, ...rest) {
+  if (act === 'worked' && sf(id) && uxWeHas(id)) { STUDY_UNIT = id; return uxWeOpen(id); }
+  return _uxWeOpenAct(id, act, ...rest);
+};
+const _uxWeFam = uxFam;
+uxFam = function (a, ...rest) { return String(a || '') === 'worked' ? 'worked' : _uxWeFam(a, ...rest); };
+UX_XP.worked = 10;
+if (!UX_ORDER.some(([k]) => k === 'worked')) UX_ORDER.splice(UX_ORDER.findIndex(([k]) => k === 'concept') + 1, 0, ['worked', '例題で学ぶ']);
+function uxWeUnitCard() {
+  const b = document.querySelector('.nx-study-unit'); if (!b) return;
+  const card = b.querySelector('[data-act="worked"]'); if (!card) return;
+  const art = card.closest('.card'), concept = b.querySelector('[data-act="concept"]');
+  const cArt = concept && concept.closest('.card');
+  if (art && cArt && art.previousElementSibling !== cArt) {
+    const old = art.closest('section.nx-section'); cArt.after(art);
+    if (old && !old.querySelector('.card')) old.remove();
+  }
+}
+const _uxWeUnit = showStudyUnit;
+showStudyUnit = function (id, ...rest) { const r = _uxWeUnit(id, ...rest); try { uxWeUnitCard(); } catch (e) { console.error(e); } return r; };
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `.ux-we-bar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.ux-we-bar span{padding:4px 10px;border:2px solid var(--line,#5a4fa0);font-size:14px;opacity:.7}.ux-we-bar span.on{border-color:var(--gold,#ffd166);opacity:1;font-weight:bold}.ux-we-bar span.done{opacity:.9}.ux-we-bar span.done::before{content:'✓ '}
+.ux-we-pick{margin:0 0 8px}.ux-we-pick summary{cursor:pointer;min-height:36px;display:flex;align-items:center}.ux-we-pick .row{margin-top:6px}.ux-we-pick button.on{border-color:var(--gold,#ffd166)}
+.ux-we-steps{margin:8px 0;padding-left:1.6em}.ux-we-steps li{margin:0 0 8px;padding:6px 8px;border-left:3px solid var(--line,#5a4fa0)}.ux-we-steps li.open{border-left-color:var(--cy,#66d4ff)}.ux-we-steps li.ux-we-you{border-left-color:var(--gold,#ffd166)}.ux-we-c{margin-top:4px}.ux-we-line{display:block}.ux-we-ans{font-weight:bold;font-size:1.1em}.ux-we-sol .ux-we-line{display:block}`;
+  document.head.append(st);
+})();
+
 /* ===================== 起動 ===================== */
 novaInit();
 document.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn||btn.disabled)return;audioInit();if(btn.closest('.study-shell')&&!btn.matches('[data-opt],#studyNum button[type=submit],#p8Form button[type=submit]'))SFX.tap();},true);
