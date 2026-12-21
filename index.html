@@ -13637,6 +13637,41 @@ numbers = function (id, ...r) { const a = _uxNumbersX(id, ...r); if (UX_EXTRA_OF
 const _uxTestQX = testQuestions;
 testQuestions = function (...a) { UX_EXTRA_OFF++; try { return _uxTestQX(...a); } finally { UX_EXTRA_OFF--; } };
 
+/* ===================== 今日のメニュー（2026-12-21） =====================
+   トップの「今日は何をする？」のすぐ下に，その日にやることを2つだけ示す．迷ったらこれを押せばよい，という入口．
+   1) 今日の復習：分散復習で期限が来た問題（uxSrDue）
+   2) 次に進む単元：つまずきの多い単元（p10Recs の1位）．なければ，まだ概念チェックを終えていない最初の単元（コースの順）．
+   既存の入口・ボタンはそのまま残す．記録の形式は変えない． */
+function uxNextUnit() {
+  try { const recs = typeof p10Recs === 'function' ? p10Recs(S) : []; const r = recs.find(x => x.wrong > 0 && sf(x.id)); if (r) return { id: r.id, why: `前回の回答で間違いが ${r.wrong} 問あった単元です．`, label: 'この単元を確かめる' }; } catch (e) {}
+  const done = new Set(studyData(S).filter(s => s.complete && s.activity === 'concept').map(s => s.unit));
+  const course = S.course && S.course !== 'all' ? S.course : null;
+  const list = STUDY_FAC.filter(f => !course || !Array.isArray(f.courses) || f.courses.includes(course));
+  const f = list.find(f => !done.has(f.id));
+  if (f) return { id: f.id, why: done.size ? 'まだ概念チェックを終えていない単元のうち，最初のものです．' : 'まずはここから．単元のページに，おすすめの順番があります．', label: done.size ? 'この単元に進む' : 'はじめる' };
+  return null;
+}
+function uxTodayPanel() {
+  const d = uxSrDue(), nx = uxNextUnit(), box = document.createElement('section'); box.className = 'panel study-box ux-today';
+  const rows = [];
+  if (d.total) rows.push(`<div class="ux-trow"><div><b>1．今日の復習（${d.total}問）</b><p class="note">前に間違えた問題を，間をあけて解き直します．</p></div><button class="go" data-ut="sr">復習する</button></div>`);
+  else rows.push(`<div class="ux-trow"><div><b>1．今日の復習</b><p class="note">今日の分はありません．${d.tomorrow ? `明日 ${d.tomorrow}問の予定です．` : '間違えた問題は，1日後から出てきます．'}</p></div></div>`);
+  if (nx) rows.push(`<div class="ux-trow"><div><b>2．${esc(sn(sf(nx.id)))}</b><p class="note">${nx.why}</p></div><button class="${d.total ? 'sm' : 'go'}" data-ut="unit">${nx.label}</button></div>`);
+  else rows.push(`<div class="ux-trow"><div><b>2．到達度テスト</b><p class="note">すべての単元の概念チェックが済んでいます．単元を選んで到達度テストに挑戦しよう．</p></div><button class="sm" data-ut="cat">単元を選ぶ</button></div>`);
+  box.innerHTML = `<h3>今日のメニュー</h3>${rows.join('')}`;
+  box.querySelector('[data-ut="sr"]')?.addEventListener('click', () => { const q = uxSrDue(); if (q.qs.length) showStudyQuiz('今日の復習', q.qs, 'review', 'review'); });
+  box.querySelector('[data-ut="unit"]')?.addEventListener('click', () => showStudyUnit(nx.id));
+  box.querySelector('[data-ut="cat"]')?.addEventListener('click', () => showStudyCatalog());
+  return box;
+}
+(function () { const st = document.createElement('style'); st.textContent = `.ux-today h3{margin:0 0 6px}.ux-trow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(143,227,192,.25)}.ux-trow:first-of-type{border-top:0}.ux-trow p{margin:2px 0 0}.ux-trow button{flex:0 0 auto;white-space:nowrap}`; document.head.append(st); })();
+const _uxPortalToday = showPortal;
+showPortal = function (...a) {
+  const r = _uxPortalToday(...a);
+  try { const hero = document.querySelector('.nx-home .nx-hero'); if (hero && !document.querySelector('.ux-today')) hero.after(uxTodayPanel()); } catch (e) { console.error(e); }
+  return r;
+};
+
 /* ===================== 起動 ===================== */
 novaInit();
 document.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn||btn.disabled)return;audioInit();if(btn.closest('.study-shell')&&!btn.matches('[data-opt],#studyNum button[type=submit],#p8Form button[type=submit]'))SFX.tap();},true);

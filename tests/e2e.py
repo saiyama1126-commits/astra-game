@@ -35,6 +35,8 @@ async def main():
             await p.evaluate(f"() => {js}"); await p.wait_for_timeout(250)
         check('主な画面を開いてもエラーが出ない', not errs, errs[:3])
         check('概念チェックに「問題の誤りを知らせる」がある', await p.evaluate("() => { openStudyActivity('track','concept'); return new Promise(r=>setTimeout(()=>r(!!document.querySelector('.quiz-box .ux-fix button')),200)); }"))
+        check('トップに「今日のメニュー」がある', await p.evaluate("() => { showPortal(); return !!document.querySelector('.nx-home .ux-today [data-ut=unit]'); }"))
+        check('到達度テストは追加問題を含まない', await p.evaluate("() => ['induct','cap','fiber','balance'].every(id=>testQuestions(id,'x').every(q=>!/:xc|:nx/.test(q.key)))"))
         check('教材の点検：選択問題の正答がちょうど1つ', await p.evaluate("() => allStudyQuestions().filter(q=>q.opts).every(q=>q.opts.filter(o=>o.ok).length===1)"))
         check('教材の点検：数値問題に許容差がある', await p.evaluate("() => allStudyQuestions().filter(q=>q.type==='num').every(q=>Number.isFinite(q.ans)&&Number.isFinite(q.tol))"))
         # 提出コード
