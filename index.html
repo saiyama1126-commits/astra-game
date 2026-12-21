@@ -14300,6 +14300,7 @@ body.ux-tabs-on #novaBtn{bottom:calc(76px + env(safe-area-inset-bottom))!importa
 .ux-back::before{content:'‹ ';font-weight:bold}
 .study-kicker.ux-where{color:var(--cy)}
 .ux-pillars{display:grid;grid-template-columns:1fr;gap:12px;margin:12px 0}@media(min-width:600px){.ux-pillars{grid-template-columns:1fr 1fr}}
+@media(max-width:599px){.ux-pillars{grid-template-columns:1fr 1fr;gap:8px}.ux-pillars .ux-pill{padding:10px 10px!important;gap:6px}.ux-pillars .ux-pill:first-child,.ux-pillars .ux-pill:last-child{grid-column:1/-1}.ux-pillars .ux-pillh{font-size:16px}.ux-pillars .ux-pill p{font-size:13px;line-height:1.45}.ux-pillars .ux-pill .row{gap:6px}.ux-pillars .ux-pill .row button{flex:1 1 auto;min-height:40px;padding-left:8px;padding-right:8px}}
 .ux-pill{border-top-width:6px!important;display:flex;flex-direction:column;gap:8px;padding:14px 16px!important}.ux-pill p{margin:0;flex:1}.ux-pillh{display:flex;align-items:center;gap:8px;font-size:20px}.ux-pill .row{display:flex;flex-wrap:wrap;gap:8px}
 .ux-mygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.ux-mygrid button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}.ux-mygrid small{color:var(--mut)}
 #uxPbar .pbtn{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}#uxPbar .pbtn button{min-height:52px}
@@ -14473,8 +14474,7 @@ function uxUnitVideo(id) {
     const ar = document.createElement('span'); ar.className = 'ux-arrow'; ar.textContent = '→';
     row.prepend(s0, ar);
     s0.onclick = () => { const v = b.querySelector('.ux-video'); if (!v) return; if (v.tagName === 'DETAILS') v.open = true; v.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
-    const cnt = [...order.querySelectorAll('p .note')].find(x => /済み/.test(x.textContent));
-    if (cnt) cnt.textContent = cnt.textContent.replace(/済み (\d+) \/ (\d+)/, (m, a, c) => `済み ${+a + (seen ? 1 : 0)} / ${+c + 1}`);
+    // 「済み x / y」は記録の画面の進み具合とそろえ，解説動画は数えない（動画は押しただけで記録され，学習記録 S にも入らないため）
   }
   const first = (row && [...row.querySelectorAll('button')][1]) || null, firstLabel = first ? first.textContent.replace(/^✓\s*/, '') : '';
   let box;
