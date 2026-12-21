@@ -13573,6 +13573,57 @@ const UX_WRONG_WHY = [["同じ質量の水と鉄に同じ熱量を与える．�
     q.opts.forEach(o => { if (o.ok) return; const w = m.get(q.q + '\u0000' + o.t); if (w && o.why === ok.why) { o.why = w; n++; } }); }));
   window.UX_WRONG_WHY_APPLIED = n; } catch (e) { console.error(e); } })();
 
+/* ===================== 分散復習（2026-12-21） =====================
+   「苦手を復習」の中身を強くする．新しい入口は作らない．
+   - 学習記録（S.study.sessions）の回答履歴から，問題ごとに「最後に間違えた時刻」と，その後の正答を読む．記録の形式は変えない．
+   - 間違えた問題は1日後に出し直す．その時期以降に正解すると，次は7日後，その次は30日後．30日後にも正解したら卒業．途中で間違えたら1日後からやり直し．
+   - 時刻は回答した学習の時刻（session.at）を使う．同じ日の解き直しで正解しても，予定より早ければ次の段階には進まない．
+   - 研究では，間をあけた練習と練習テストの有効性が高く評価されている（Dunlosky et al., 2013）．この仕組みで ASTRA の学習効果が上がるかは未検証．*/
+const UX_SR_STEPS = [864e5, 7 * 864e5, 30 * 864e5];
+function uxSrState() {
+  const hist = new Map();
+  studyData(S).forEach(s => { const t = Date.parse(s.at || '') || 0; (s.answers || []).forEach(a => { if (!a || a.type === 'lab' || typeof a.ok !== 'boolean' || !a.key) return; if (!hist.has(a.key)) hist.set(a.key, []); hist.get(a.key).push({ t, ok: a.ok }); }); });
+  const st = new Map();
+  hist.forEach((arr, key) => {
+    arr.sort((x, y) => x.t - y.t);
+    let due = null, stage = 0;
+    for (const x of arr) {
+      if (!x.ok) { due = x.t + UX_SR_STEPS[0]; stage = 0; continue; }
+      if (due !== null && x.t >= due) { stage++; due = stage < UX_SR_STEPS.length ? x.t + UX_SR_STEPS[stage] : null; }
+    }
+    if (due !== null) st.set(key, { due, stage });
+  });
+  return st;
+}
+function uxSrDue(limit = 10) {
+  const st = uxSrState(), now = Date.now(), byKey = new Map(allStudyQuestions().map(q => [q.key, q]));
+  const due = [...st.entries()].filter(([k, v]) => v.due <= now && byKey.has(k)).sort((a, b) => a[1].due - b[1].due);
+  const soon = [...st.entries()].filter(([k, v]) => v.due > now && byKey.has(k));
+  const within = d => soon.filter(([, v]) => v.due - now <= d * 864e5).length;
+  return { qs: due.slice(0, limit).map(([k]) => byKey.get(k)), total: due.length, tomorrow: within(1), week: within(7) };
+}
+const _uxReview = showStudyReview;
+showStudyReview = function (...a) {
+  const r = _uxReview(...a);
+  try {
+    const b = document.getElementById('studyBody'); if (!b) return r;
+    const d = uxSrDue(), box = document.createElement('section'); box.className = 'panel study-box ux-sr';
+    const more = d.total > d.qs.length ? `（多いので古いものから${d.qs.length}問）` : '';
+    box.innerHTML = `<h3>今日の復習：${d.total}問</h3><p class="note">前に間違えた問題を，1日後・7日後・30日後と，間をあけて出し直します．予定の日以降に正解すると次の段階へ進み，30日後にも正解したら卒業です．</p>`
+      + (d.total ? `<button class="go" id="uxSrStart">今日の復習をする${more}</button>` : `<p>今日の分はありません．${d.tomorrow ? `明日 ${d.tomorrow}問` : ''}${d.week ? `${d.tomorrow ? '，' : ''}7日以内に ${d.week}問` : ''}${d.tomorrow || d.week ? 'の予定があります．' : ''}</p>`)
+      + (d.total && (d.tomorrow || d.week) ? `<p class="note">このあと：明日 ${d.tomorrow}問，7日以内に ${d.week}問</p>` : '');
+    b.prepend(box);
+    const go = box.querySelector('#uxSrStart'); if (go) go.onclick = () => showStudyQuiz('今日の復習', d.qs, 'review', 'review');
+  } catch (e) { console.error(e); }
+  return r;
+};
+const _uxPortalSr = showPortal;
+showPortal = function (...a) {
+  const r = _uxPortalSr(...a);
+  try { const n = uxSrDue().total; if (n) { const btn = [...document.querySelectorAll('#app .nx-aux button')].find(x => x.textContent.trim() === '苦手を復習'); if (btn) btn.textContent = `苦手を復習（今日 ${n}問）`; } } catch (e) { console.error(e); }
+  return r;
+};
+
 /* ===================== 起動 ===================== */
 novaInit();
 document.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn||btn.disabled)return;audioInit();if(btn.closest('.study-shell')&&!btn.matches('[data-opt],#studyNum button[type=submit],#p8Form button[type=submit]'))SFX.tap();},true);

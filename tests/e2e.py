@@ -1,0 +1,71 @@
+"""ASTRA PHYSICS の主な画面を Chromium で通しで動かす回帰テスト．
+外部への通信はすべて遮断し，サイトのアドレスには手元の index.html を返す．
+1つでも失敗したら終了コード1．"""
+import asyncio, json, pathlib, sys
+from playwright.async_api import async_playwright
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+HTML = ROOT.joinpath('index.html').read_bytes()
+SITE = 'https://saiyama1126-commits.github.io/astra-game/'
+IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1'
+RESULTS = []
+def check(name, cond, info=''):
+    RESULTS.append((bool(cond), name, info)); print(('OK  ' if cond else 'NG  ') + name + ('' if cond else f'  {info}'))
+MK = """(n) => { const units=STUDY_FAC.map(f=>f.id);
+  for(let k=0;k<n;k++){ const id=units[k%units.length]; const qs=(k%2?concepts(id):numbers(id).concat(concepts(id))).slice(0,10);
+    studySaveSession({id:'s'+k+'-'+Math.random().toString(36).slice(2,8),unit:id,activity:k%3?'concept':'test',task:'',total:qs.length,
+      answers:qs.map((q,j)=>{const opt=q.opts?q.opts[(j+k)%q.opts.length]:null; const ok=opt?!!opt.ok:j%3>0; return {key:q.key,type:q.type,ok,hint:false,hintCount:0,level:q.level||null,mis:!ok?opt?.mis||null:null,calc:null,answer:q.type==='mc'?String(opt?.t||''):String(j)};}),
+      at:new Date(Date.now()-k*864e5).toISOString(),complete:true}); } save(); return S.study.sessions.length; }"""
+async def page_for(pw, ua=None, w=390, h=844):
+    b = await pw.chromium.launch(args=['--no-sandbox'])
+    ctx = await b.new_context(viewport={'width': w, 'height': h}, **({'user_agent': ua} if ua else {}))
+    p = await ctx.new_page(); errs = []
+    p.on('pageerror', lambda e: errs.append(str(e)[:200]))
+    p.on('dialog', lambda d: asyncio.ensure_future(d.dismiss()))
+    async def deny(route): await route.abort()
+    async def site(route): await route.fulfill(status=200, body=HTML, headers={'content-type': 'text/html; charset=utf-8'})
+    await p.route(lambda u: u.startswith('https://') and 'github.io' not in u, deny)
+    await p.route(lambda u: 'github.io' in u, site)
+    await p.goto(SITE, wait_until='load'); await p.wait_for_timeout(700)
+    return b, p, errs
+async def main():
+    async with async_playwright() as pw:
+        b, p, errs = await page_for(pw)
+        check('トップが表示される', await p.evaluate("() => !!document.querySelector('#pStudy')"))
+        for js in ["showStudyCatalog()", "showStudyUnit('track')", "openStudyActivity('track','concept')", "showLabCatalog()", "showStudyReview()", "showRecord()", "showPortal()"]:
+            await p.evaluate(f"() => {js}"); await p.wait_for_timeout(250)
+        check('主な画面を開いてもエラーが出ない', not errs, errs[:3])
+        check('概念チェックに「問題の誤りを知らせる」がある', await p.evaluate("() => { openStudyActivity('track','concept'); return new Promise(r=>setTimeout(()=>r(!!document.querySelector('.quiz-box .ux-fix button')),200)); }"))
+        check('教材の点検：選択問題の正答がちょうど1つ', await p.evaluate("() => allStudyQuestions().filter(q=>q.opts).every(q=>q.opts.filter(o=>o.ok).length===1)"))
+        check('教材の点検：数値問題に許容差がある', await p.evaluate("() => allStudyQuestions().filter(q=>q.type==='num').every(q=>Number.isFinite(q.ans)&&Number.isFinite(q.tol))"))
+        # 提出コード
+        n = await p.evaluate(MK, 40); await p.evaluate("() => { S.name='青木'; save(); showRecord(); }")
+        await p.click('#exp'); await p.wait_for_function("() => (document.querySelector('#cd')?.value||'').length>100", timeout=10000)
+        code = await p.input_value('#cd'); before = await p.evaluate("() => JSON.stringify(S)")
+        check('提出コードが短い形式（AS2.）で作られる', code.startswith('AS2.') and len(code) < 48000, len(code))
+        await p.evaluate("() => { const snd=S.sound; S=fresh(); S.sound=snd; save(); showRecord(); }")
+        await p.click('#imp'); await p.fill('#ci', code); await p.click('#ld'); await p.wait_for_timeout(300)
+        check('提出コードを読み込むと記録が元に戻る', json.loads(before) == json.loads(await p.evaluate("() => JSON.stringify(S)")))
+        old = await p.evaluate("() => { const o=JSON.parse(JSON.stringify(S)); o.name='佐藤'; o.study.sessions=o.study.sessions.slice(0,3); return btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }")
+        # 分散復習
+        due = await p.evaluate("() => { const D=864e5, qs=concepts('track'); studySaveSession({id:'sr1',unit:'track',activity:'concept',task:'',total:1,answers:[{key:qs[0].key,type:'mc',ok:false}],at:new Date(Date.now()-2*D).toISOString(),complete:true}); save(); const v=uxSrState().get(qs[0].key); return !!v && v.due<=Date.now() && uxSrDue().total>0; }")
+        check('分散復習：2日前に間違えた問題が今日の復習に出る', due)
+        # 先生用ページ
+        await p.goto(SITE + '?teacher=1', wait_until='load'); await p.wait_for_timeout(700)
+        check('先生用ページに4つのタブがある', await p.evaluate("() => [...document.querySelectorAll('.ux-ttabs button')].map(b=>b.dataset.ttab).join()") == 'prep,collect,view,ops')
+        tsv = 'タイムスタンプ\t出席番号\t名前\tコード\n2026/12/21 13:00:00\t1\t青木\t' + code + '\n2026/12/21 13:05:00\t2\t佐藤\t' + old + '\n'
+        await p.fill('#tin', tsv); await p.click('#trun'); await p.wait_for_timeout(1000)
+        check('新旧のコードを混ぜて集計できる', await p.evaluate("() => T_DATA.length") == 2, await p.inner_text('#tmsg'))
+        check('集計後に「見る」タブへ切り替わる', await p.evaluate("() => UX_TTAB") == 'view')
+        await p.click('.ux-ttabs [data-ttab=prep]'); await p.click('#p10Add'); await p.wait_for_timeout(300)
+        check('準備タブで教材を追加しても集計が消えない', await p.evaluate("() => T_DATA.length") == 2)
+        check('先生用ページでエラーが出ない', not errs, errs[:3])
+        await b.close()
+        # iPhone の Safari を想定した案内
+        b, p, errs = await page_for(pw, ua=IPHONE)
+        await p.evaluate(MK, 6); await p.evaluate("() => showPortal()")
+        check('iPhone の Safari では記録を守る案内が出る', await p.evaluate("() => !!document.querySelector('.ux-keep')"))
+        await b.close()
+    ng = [r for r in RESULTS if not r[0]]
+    print(f'\n{len(RESULTS) - len(ng)} / {len(RESULTS)} passed')
+    sys.exit(1 if ng else 0)
+asyncio.run(main())
