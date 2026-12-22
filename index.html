@@ -16634,14 +16634,14 @@ function uxRecRead(body) {
   box?.querySelectorAll(':scope > div').forEach(d => {
     const n = d.querySelector('span')?.textContent?.trim(), bEl = d.querySelector('b'); if (!n || !bEl) return;
     const sm = bEl.querySelector('small')?.textContent?.trim() || '', txt = bEl.textContent.trim(), v = uxRecNum(txt);
-    if (v === null) { if (txt && txt !== '—') add(n, '', txt, 'cat'); return; }
+    if (v === null) { const t0 = sm ? txt.replace(sm, '').trim() : txt; if (!t0 || /^[—–-]+$/.test(t0)) add(n, sm, null, 'val'); else add(n, '', txt, 'cat'); return; }
     let u = sm; if (!u) u = txt.replace(/^[^\d−-]*[−-]?[\d.,]+(?:e[+-]?\d+)?/i, '').trim();
     add(n, u, v, 'val');
   });
   return cells;
 }
 // 近似
-const UX_REC_FITS = [['none', '近似なし'], ['prop', '比例　y = ax'], ['lin', '1次　y = ax + b'], ['sq', '2乗に比例　y = ax²'], ['inv', '反比例　y = a/x'], ['exp', '指数　y = a·e^(bx)']];
+const UX_REC_FITS = [['none', '近似なし'], ['prop', '比例　y = ax'], ['lin', '1次　y = ax + b'], ['sq', '2乗に比例　y = ax²'], ['inv', '反比例　y = a/x'], ['exp', '指数　y = a·e^(bx)'], ['pow', 'べき乗　y = a·xᵇ']];
 function uxRecFit(kind, P) {
   const pts = P.filter(p => Number.isFinite(p[0]) && Number.isFinite(p[1])); if (pts.length < 2 || kind === 'none') return null;
   const S = f => pts.reduce((s, p) => s + f(p[0], p[1]), 0); let f, txt;
@@ -16650,6 +16650,7 @@ function uxRecFit(kind, P) {
   else if (kind === 'sq') { const den = S(x => x ** 4); if (!den) return null; const a = S((x, y) => x * x * y) / den; f = x => a * x * x; txt = `y = ${uxRecF(a)} x²`; }
   else if (kind === 'inv') { if (pts.some(p => p[0] === 0)) return { err: '横軸が 0 の点があるので，反比例の近似はできません．' }; const den = S(x => 1 / (x * x)); const a = S((x, y) => y / x) / den; f = x => a / x; txt = `y = ${uxRecF(a)} / x`; }
   else if (kind === 'exp') { if (pts.some(p => p[1] <= 0)) return { err: '縦軸が 0 以下の点があるので，指数の近似はできません．' }; const n = pts.length, sx = S(x => x), sy = S((x, y) => Math.log(y)), sxx = S(x => x * x), sxy = S((x, y) => x * Math.log(y)), d = n * sxx - sx * sx; if (!d) return null; const b = (n * sxy - sx * sy) / d, a = Math.exp((sy - b * sx) / n); f = x => a * Math.exp(b * x); txt = `y = ${uxRecF(a)} e^(${uxRecF(b)} x)`; }
+  else if (kind === 'pow') { if (pts.some(p => p[0] <= 0 || p[1] <= 0)) return { err: '横軸か縦軸が 0 以下の点があるので，べき乗の近似はできません．' }; const n = pts.length, sx = S(x => Math.log(x)), sy = S((x, y) => Math.log(y)), sxx = S(x => Math.log(x) ** 2), sxy = S((x, y) => Math.log(x) * Math.log(y)), d = n * sxx - sx * sx; if (!d) return null; const b = (n * sxy - sx * sy) / d, a = Math.exp((sy - b * sx) / n); f = x => x > 0 ? a * Math.pow(x, b) : NaN; txt = `y = ${uxRecF(a)} x^(${uxRecF(b)})`; }
   else return null;
   const my = S((x, y) => y) / pts.length, tot = S((x, y) => (y - my) ** 2), res = S((x, y) => (y - f(x)) ** 2), r2 = tot > 0 ? 1 - res / tot : null;
   return { f, txt, r2 };
@@ -16757,6 +16758,295 @@ showAdvancedLab = function (id, ...rest) { const r = _uxRecAdv(id, ...rest); try
 .ux-rec-tbl th,.ux-rec-tbl td{border-bottom:1px solid #2e2a55;padding:5px 8px;text-align:right;white-space:nowrap}.ux-rec-tbl thead th{position:sticky;top:0;background:#1d1a3a;color:var(--mut);font-weight:400;text-align:center;white-space:normal;max-width:9em}
 .ux-rec-tbl .cx{background:rgba(102,212,255,.12)}.ux-rec-tbl .cy{background:rgba(143,227,192,.12)}.ux-rec-tbl tr.new td{animation:uxRecNew 1.2s ease-out}
 @keyframes uxRecNew{from{background:rgba(255,209,102,.35)}}`;
+  document.head.append(st);
+})();
+
+/* ===================== 歴史の実験（年表）（2026-12-22） =====================
+   教科書に出てくる名実験を，ASTRA のラボで再現する．探究タブの先頭から年表を開く．
+   1つの実験は「問い → 当時の装置 → ラボで再現 → 整理 → 結論」の5段階．
+   「ラボで再現」は，そのラボを条件をそろえて開き，測定ノートの横軸・縦軸を合わせ，画面の上に手順を出す．
+   記録が3点以上たまり，整理の問いに答えると「再現できた」（経験値 +30，1回だけ）．進み具合は astra-ux-v1 の hist に置く．
+   年号・人物・数値は資料で確かめたもの．出典を各実験の最後に示す．ラボはモデルなので，当時の装置との違いも書く． */
+const UX_HIST = [
+  { id: 'galileo', y: 1604, year: '1604年ごろ', who: 'ガリレイ', f: '力学', title: '斜面を転がる球', lab: 'motion',
+    q: '物体は落ちるにつれて速くなる．では，進む距離は時間とどんな関係にあるのか．落下は速すぎて，当時の道具では測れなかった．',
+    dev: 'みぞを彫った長い板を少しだけ傾け，球を転がして，ゆっくり加速させた．時間は，大きな水槽から細い管で流れ出た水の重さで測った（1638年の『新科学対話』に書かれている）．',
+    set: { '初速度': 0, '加速度': 1, '初期位置': 0 }, steps: ['観察時間を 2 s にして ▶ 再生．止まったら「いまの値を記録」．', '観察時間を 4，6，8，10 s に変えて，同じように記録．'],
+    x: '観察時間 [s]', yk: '変位 [m]', fit: 'sq',
+    check: ['時間が2倍になると，進んだ距離は何倍になった？', ['2倍', '4倍', '8倍'], 1, '距離は時間の2乗に比例するので，2² = 4 倍．「2乗に比例」の近似線がよく合う．'],
+    end: '静止から転がる球の距離は，時間の2乗に比例した（x = ½at²）．ガリレイはこれを落下にも当てはめ，落下は加速度が一定の運動だと考えた．',
+    diff: 'ラボは摩擦のない直線上で，加速度が一定の運動．実際の球は転がるので回転のエネルギーも持つが，加速度が一定であることは同じ．',
+    src: [['Two New Sciences（Wikipedia）', 'https://en.wikipedia.org/wiki/Two_New_Sciences']] },
+  { id: 'kepler', y: 1619, year: '1619年', who: 'ケプラー', f: '力学', title: '公転周期と距離の法則', lab: 'grav',
+    q: '惑星の公転周期は，太陽からの距離とどんな関係にあるのか．',
+    dev: 'ティコ・ブラーエが望遠鏡のない時代に残した精密な観測記録をもとに，計算を重ねた．1618年に「周期の2乗は平均距離の3乗に比例する」ことに気づき，1619年の『世界の調和』で発表した．',
+    set: { '初速度 / 円軌道速度': 1 }, steps: ['初期距離を 2 にして，周期を「いまの値を記録」．', '初期距離を 2.5，3，3.5，4 に変えて記録（初速度は円軌道速度の 1 倍のまま）．'],
+    x: '初期距離', yk: '周期 [h]', fit: 'pow',
+    check: ['「べき乗」の近似で，b はいくつに近い？', ['1', '1.5', '2'], 1, 'T ∝ r^1.5，つまり T² ∝ r³．周期の2乗が距離の3乗に比例する．'],
+    end: '周期の2乗は軌道の半径（平均距離）の3乗に比例する（ケプラーの第3法則）．ニュートンは1687年の『プリンキピア』で，万有引力の法則からこれを説明した．',
+    diff: 'ラボは地球のまわりを円軌道で回る衛星．太陽のまわりの惑星でも同じ関係が成り立つ．',
+    src: [['Harmonice Mundi（Wikipedia）', 'https://en.wikipedia.org/wiki/Harmonice_Mundi']] },
+  { id: 'fall', y: 1638, year: '1638年／1971年', who: 'ガリレイ／アポロ15号', f: '力学', title: '重いものほど速く落ちる？', lab: 'drop',
+    q: '昔から「重いものほど速く落ちる」と考えられてきた．空気がなければ，重さで落ち方は変わるのだろうか．',
+    dev: 'ガリレイは『新科学対話』（1638年）で，空気の抵抗がなければ重さによらず同じように落ちると論じた（ピサの斜塔の話は弟子の伝記に出てくるが，実際に行ったかは確かでない）．1971年，アポロ15号のスコット船長が月面でハンマーと羽根を同時に落とし，同時に着地するのをテレビで見せた．',
+    sel: { '空気抵抗': 'なし（真空）' }, set: { 'Aの質量': 1, '重力加速度': 1.6, '落下の高さ': 10 }, steps: ['Bの質量を 0.05 kg にして ▶ 再生．着地したら「いまの値を記録」．', 'Bの質量を 0.5，1，1.5，2 kg に変えて記録．', 'できたら，空気抵抗を「あり」にして比べてみよう．'],
+    x: 'Bの質量 [kg]', yk: 'Bの着地時刻 [s]', fit: 'none',
+    check: ['真空で Bの質量を変えると，着地時刻はどうなった？', ['重いほど早い', '変わらない', '軽いほど早い'], 1, '空気の抵抗がなければ，加速度はどれも g で同じ．着地時刻は √(2h/g) で，質量によらない．'],
+    end: '空気の抵抗がなければ，物体は質量によらず同じ加速度 g で落ちる．月面のハンマーと羽根は同時に着地した．',
+    diff: 'ラボの「空気あり」は簡単なモデル．実際の空気抵抗は，形や大きさ，速さで大きく変わる．',
+    src: [['Apollo 15 Hammer-Feather Drop（NASA）', 'https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo_15_feather_drop.html']] },
+  { id: 'boyle', y: 1662, year: '1662年', who: 'ボイル', f: '熱', title: 'J字管で空気を押し縮める', lab: 'tank',
+    q: '閉じこめた空気を押し縮めると，空気が押し返す力（圧力）はどう変わるのか．',
+    dev: '片方の端を閉じた J字形のガラス管に水銀を注ぎ，閉じた側に空気を閉じこめた．水銀を足すほど空気は縮み，左右の水銀面の高さの差から圧力を求めた．結果は1662年に発表された．同じ関係はタウンリーとパワーも先に気づいており，フランスのマリオットも独立に発表した．',
+    sel: { '変化の種類': '等温変化' }, set: { 'はじめの温度': 300, 'はじめの体積': 3, '変化後の体積': 1, '物質量': 0.1 }, steps: ['はじめ（体積 3.0 L）で「いまの値を記録」．', '「＋0.10 s」を何回か押して縮め，体積が 2.5，2.0，1.5 L くらいになるたびに記録．', '最後（1.0 L）まで進んだら，もう一度記録．'],
+    x: '体積 V [L]', yk: '圧力 p [kPa]', fit: 'inv',
+    check: ['体積を半分にすると，圧力はどうなった？', ['半分', '変わらない', '2倍'], 2, '温度が一定なら pV が一定なので，体積が 1/2 なら圧力は 2 倍．「反比例」の近似線がよく合う．'],
+    end: '温度が一定なら，圧力と体積は反比例する（pV = 一定，ボイルの法則）．',
+    diff: 'ラボは理想気体のモデル．当時の実験は室温の空気で，温度はほぼ一定と考えた．',
+    src: [["Boyle's law（Wikipedia）", 'https://en.wikipedia.org/wiki/Boyle%27s_law'], ['Full Boyle（Science History Institute）', 'https://www.sciencehistory.org/stories/magazine/full-boyle']] },
+  { id: 'collision', y: 1668, year: '1668〜1669年', who: 'ウォリス／レン／ホイヘンス', f: '力学', title: '衝突で変わらないもの', lab: 'mom',
+    q: '物体どうしがぶつかったとき，前と後で何が変わらずに保たれるのか．',
+    dev: '1668年，ロンドンの王立協会が衝突の法則を募り，ウォリス，レン，ホイヘンスが答えを寄せた．レンは，自分の理論を以前から実験で確かめていたと述べている．',
+    set: { 'Aの質量': 2, 'Bの質量': 4, 'Aの初速度': 3, 'Bの初速度': 0, '反発係数': 1 }, steps: ['衝突前（リセットした直後）に「いまの値を記録」．▶ 再生して衝突後にも記録．', '反発係数 e を 0.5，0 に変えて，同じように衝突前と衝突後を記録．'],
+    x: '反発係数 e', yk: '全運動量 [kg·m/s]', fit: 'none',
+    check: ['反発係数 e を変えると，全運動量はどうなった？', ['e が小さいほど減る', '変わらない', 'e が小さいほど増える'], 1, '外から力がはたらかなければ，運動量の和は衝突の前後で変わらない．減るのは運動エネルギーのほう（e < 1 のとき）．'],
+    end: '外から力がはたらかなければ，衝突の前後で運動量（質量 × 速度，向きも含めて）の和は保存される．運動エネルギーは，弾性衝突（e = 1）のときだけ保存される．',
+    diff: 'ラボは一直線上の衝突．',
+    src: [['Wren, Lex naturae de collisione corporum（Royal Society）', 'https://makingscience.royalsociety.org/items/clp_3i_43/paper-lex-naturae-de-collisione-corporum-the-law-of-nature-concerning-the-collision-of-bodies-by-christopher-wren']] },
+  { id: 'atwood', y: 1784, year: '1784年', who: 'アトウッド', f: '力学', title: '力と加速度を確かめる器械', lab: 'track',
+    q: 'ニュートンの運動の法則（1687年）を，実験ではっきり確かめたい．でも落下は速すぎて，時間と距離を測りにくい．',
+    dev: '軽い滑車に糸をかけ，両側におもりをつるした．左右の重さのわずかな差で動かすので加速度が小さくなり，時間と距離を測りやすくなった（1784年）．',
+    set: { '質量': 2, '初速度': 0, '静止摩擦係数': 0, '動摩擦係数': 0 }, steps: ['水平力 F を 1 N にして「いまの値を記録」（加速度はすぐに表示される）．', 'F を 2，4，6，8 N に変えて記録．', 'できたら F を一定にして，質量を変えてみよう．'],
+    x: '水平力 F [N]', yk: '加速度 [m/s²]', fit: 'prop',
+    check: ['「比例」の近似 y = ax の傾き a は，何を表している？', ['質量 m', '1/m（質量の逆数）', '力 F'], 1, 'a = F/m なので，F を横軸にした直線の傾きは 1/m．質量 2 kg なら 0.5．'],
+    end: '加速度は力に比例し，質量に反比例する（ma = F，運動方程式）．',
+    diff: 'ラボは水平な台を一定の力で引くモデル．アトウッドの器械では，左右のおもりの重さの差が力になる．',
+    src: [['Atwood machine（Wikipedia）', 'https://en.wikipedia.org/wiki/Atwood_machine']] },
+  { id: 'coulomb', y: 1785, year: '1785年', who: 'クーロン', f: '電磁気', title: 'ねじればかりと電気の力', lab: 'efield',
+    q: '電気を帯びたものどうしの力は，距離とどんな関係にあるのか．',
+    dev: '細い金属線でつるした棒の「ねじれの角度」から，ごく小さな力を測る「ねじればかり」をつくった．帯電した小球の間の距離を変え，反発する力が距離の2乗に反比例することを示した（1785年）．',
+    set: { '点電荷の電荷量': 5 }, steps: ['点電荷からの距離を 0.1 m にして「いまの値を記録」．', '距離を 0.2，0.3，0.5，0.8 m に変えて記録．'],
+    x: '点電荷からの距離 [m]', yk: '電界の大きさ [N/C]', fit: 'pow',
+    check: ['「べき乗」の近似で，b はいくつに近い？', ['−1', '−2', '−3'], 1, 'E ∝ r⁻²．距離が2倍になると電界は 1/4 になる．'],
+    end: '点電荷のまわりの電界の強さは距離の2乗に反比例する（E = kQ/r²）．電気の力 F = qE も同じ関係になる（クーロンの法則）．',
+    diff: 'ラボは1つの点電荷がつくる電界．クーロンは2つの帯電した球の間の力を測った．',
+    src: [['Coulomb Measures the Electric Force（APS）', 'https://www.aps.org/apsnews/2016/06/coulomb-measures-electric-force']] },
+  { id: 'charles', y: 1802, year: '1787年ごろ／1802年', who: 'シャルル／ゲーリュサック', f: '熱', title: '温めた気体の膨張', lab: 'tank',
+    q: '気体を温めると，どれくらい膨らむのか．気体の種類によって違うのか．',
+    dev: 'シャルルが1787年ごろに調べたが発表はしなかった．ゲーリュサックが1802年に，いろいろな気体が温度とともに同じ割合で膨張することを発表し，シャルルの先の仕事にふれた．',
+    sel: { '変化の種類': '定圧変化' }, set: { 'はじめの温度': 300, 'はじめの体積': 2, '変化後の体積': 4, '物質量': 0.1 }, steps: ['はじめ（300 K，2.0 L）で「いまの値を記録」．', '「＋0.10 s」を何回か押して温め，体積が 2.5，3.0，3.5 L くらいになるたびに記録．', '最後（600 K，4.0 L）まで進んだら，もう一度記録．'],
+    x: '温度 T [K]', yk: '体積 V [L]', fit: 'prop',
+    check: ['「比例」の直線を左へのばすと，体積が 0 になるのは何 K（何 ℃）？', ['0 K（−273 ℃）', '273 K（0 ℃）', '173 K（−100 ℃）'], 0, '圧力が一定なら V は絶対温度 T に比例する．直線は原点（0 K，およそ −273 ℃）を通る．'],
+    end: '圧力が一定なら，体積は絶対温度に比例する（シャルルの法則）．グラフをのばすと −273 ℃ 付近で体積が 0 になり，のちの絶対温度の考えにつながった．',
+    diff: 'ラボは理想気体のモデル．実際の気体は，冷やすと体積 0 になる前に液体になる．',
+    src: [["Charles's law（Wikipedia）", 'https://en.wikipedia.org/wiki/Charles%27s_law']] },
+  { id: 'young', y: 1803, year: '1801〜1803年', who: 'ヤング', f: '波', title: '光の干渉縞', lab: 'young',
+    q: '光は粒なのか，波なのか．ニュートン以来，粒だと考える人が多かった．',
+    dev: '細い光を2つに分けて重ねると，スクリーンに明暗の縞ができることを示した（1803年の講演）．縞の間隔から光の波長も求めた．',
+    set: { 'スリット間隔': 0.25, 'スクリーン距離': 2 }, steps: ['波長を 400 nm にして「いまの値を記録」．', '波長を 450，500，550，600，650，700 nm に変えて記録．'],
+    x: '波長 [nm]', yk: '縞の間隔 [mm]', fit: 'prop',
+    check: ['波長を長くすると，縞の間隔はどうなった？', ['狭くなる', '変わらない', '波長に比例して広がる'], 2, '縞の間隔は Δx = Lλ/d で，波長 λ に比例する．'],
+    end: '明暗の縞の間隔は Δx = Lλ/d．光が重なって強め合ったり弱め合ったりする「干渉」は波の性質なので，光が波であることの強い証拠になった．',
+    diff: 'ラボは2つのスリットを通る単色光のモデル．ヤングは太陽の光などを使った．',
+    src: [["Young's interference experiment（Wikipedia）", 'https://en.wikipedia.org/wiki/Young%27s_interference_experiment']] },
+  { id: 'oersted', y: 1820, year: '1820年', who: 'エルステッド／ビオとサバール', f: '電磁気', title: '電流のまわりの磁場', lab: 'mag',
+    q: '電気と磁気は関係があるのか．それまでは別のものだと考えられていた．',
+    dev: '1820年，エルステッドは電流を流した導線の近くで方位磁針が振れることに気づき，7月に発表した．その年のうちに，ビオとサバールが，まっすぐな導線のまわりの磁気の作用が導線からの距離に反比例することを測った．',
+    set: { '電流': 5 }, steps: ['導線からの距離を 1 cm にして「いまの値を記録」．', '距離を 2，3，5，8，10 cm に変えて記録．'],
+    x: '導線からの距離 [cm]', yk: '磁束密度の大きさ [μT]', fit: 'inv',
+    check: ['距離を2倍にすると，磁束密度はどうなった？', ['2倍', '1/2', '1/4'], 1, 'B = μ₀I/(2πr) なので，距離に反比例する．'],
+    end: 'まっすぐな電流のまわりの磁場は電流に比例し，距離に反比例する（B = μ₀I/(2πr)）．電気と磁気が結びついていることがわかり，電磁気学が大きく進んだ．',
+    diff: 'ラボは十分に長いまっすぐな導線のモデル．',
+    src: [["Oersted's law（Wikipedia）", 'https://en.wikipedia.org/wiki/Oersted%27s_law'], ['Biot–Savart の1820年の測定（Physics Today）', 'https://physicstoday.aip.org/news/jean-baptiste-biot']] },
+  { id: 'ohm', y: 1827, year: '1826〜1827年', who: 'オーム', f: '電磁気', title: '電流を決めるもの', lab: 'ohm',
+    q: '回路に流れる電流の大きさは，何で決まるのか．',
+    dev: '当時の電池は電流が安定しなかったので，オームは温度差で電流を生む熱電対を電源に使った（1826年）．導線の長さを変えて電流を測り，1827年に本にまとめた．',
+    sel: { '接続': '直列' }, set: { '抵抗 R₁': 6, '抵抗 R₂': 12 }, steps: ['電源電圧を 2 V にして「いまの値を記録」．', '電源電圧を 4，6，8，10，12 V に変えて記録．'],
+    x: '電源電圧 [V]', yk: '全電流 I [A]', fit: 'prop',
+    check: ['「比例」の傾き a の逆数（1/a）は，何 Ω になった？', ['6 Ω', '12 Ω', '18 Ω'], 2, 'I = V/R なので傾きは 1/R．直列の合成抵抗は 6 + 12 = 18 Ω．'],
+    end: '電流は電圧に比例する（I = V/R，オームの法則）．抵抗の単位 Ω（オーム）は彼の名前からとられた．',
+    diff: 'ラボは理想的な電源と抵抗のモデル．',
+    src: [['Die galvanische Kette（Smithsonian Libraries）', 'https://library.si.edu/digital-library/book/diegalvanischeke00ohmg']] },
+  { id: 'faraday', y: 1831, year: '1831年', who: 'ファラデー', f: '電磁気', title: '磁気から電流をつくる', lab: 'induct',
+    q: '電流が磁気をつくるなら，逆に磁気から電流をつくれないか．',
+    dev: '1831年8月29日，鉄の輪に2つのコイルを巻き，片方の電流を入れたり切ったりした瞬間だけ，もう片方に電流が流れることを見つけた．続いて，磁石をコイルに出し入れしても電流が流れることを示した．',
+    set: { '磁石の速さ': 1, 'コイルの巻数': 100 }, steps: ['実験時刻を 0 s にして「いまの値を記録」．', '実験時刻を 0.5，1，1.5，1.8，2，2.2，2.5，3，3.5，4 s に変えて記録（磁石がコイルを通り抜ける）．', '横軸を実験時刻のまま，縦軸を「1巻あたりの磁束」にも切り替えて比べよう．'],
+    x: '実験時刻', yk: '誘導起電力 [V]', fit: 'none',
+    check: ['磁石がコイルの中心を通る瞬間（実験時刻 2 s）の誘導起電力は？', ['正の最大', 'ほぼ 0', '負の最大'], 1, 'その瞬間，コイルを貫く磁束はいちばん大きいが，ほとんど変化していない．誘導起電力は磁束の「大きさ」ではなく「変化の速さ」で決まる．'],
+    end: '磁束が変化するときだけ誘導起電力が生じ，その大きさは巻数と磁束の変化の速さに比例する（V = −N ΔΦ/Δt，ファラデーの電磁誘導の法則）．近づくときと遠ざかるときで向きが逆になる．発電機や変圧器のもとになった．',
+    diff: 'ラボはコイルの中を磁石が一定の速さで通るモデル．ファラデーの最初の実験は，電流を入れたり切ったりして磁束を変えた．',
+    src: [["Faraday's induction ring（Royal Institution）", 'https://rigb.org/node/143']] },
+  { id: 'doppler', y: 1845, year: '1845年', who: 'ボイス・バロット', f: '波', title: '列車に乗った音楽家', lab: 'doppler',
+    q: '動く音源の音は高さが変わって聞こえるのか．1842年にドップラーが予言したが，疑う人も多かった．',
+    dev: 'オランダのボイス・バロットは，ユトレヒト近くの鉄道で，列車に乗った音楽家に一定の音を出させ，駅にいる耳のよい音楽家に音の高さを聞き分けさせた．',
+    set: { '音源の振動数': 500, '観測者速度': 0, '音速': 340 }, steps: ['音源速度を −40 m/s にして「いまの値を記録」．', '音源速度を −20，0，20，40 m/s に変えて記録．'],
+    x: '音源速度（観測者へ正） [m/s]', yk: '観測者側の波長 [m]', fit: 'lin',
+    check: ['音源が近づく（速度が正）と，観測者側の波長はどうなった？', ['縮む（音は高くなる）', '変わらない', '伸びる（音は低くなる）'], 0, '前方の波長は λ′ = (V − v)/f で，v について1次式．近づくと縮み，振動数 f′ = fV/(V − v) は高くなる．'],
+    end: '音源が近づくと前方の波長が縮んで音は高く，遠ざかると低く聞こえる（ドップラー効果）．観測振動数は f′ = fV/(V − v)．',
+    diff: 'ラボは音源と観測者が一直線上にあるモデル．',
+    src: [['The fall and rise of the Doppler effect（Physics Today）', 'https://physicstoday.aip.org/features/the-fall-and-rise-of-the-doppler-effect']] },
+  { id: 'balmer', y: 1885, year: '1885年', who: 'バルマー', f: '原子', title: '水素の光の規則', lab: 'spectrum',
+    q: '水素が出す光を分けると，決まった色（波長）の線だけが並ぶ．その波長に規則はあるのか．',
+    dev: 'スイスの数学教師バルマーは，オングストロームが測った水素の4本の線の波長を調べ，1885年に λ = 364.56 nm × n²/(n² − 4)（n = 3，4，5，6）で表せることを見つけた．',
+    set: { '下の準位': 2 }, steps: ['準位番号の差 Δn を 1 にして「いまの値を記録」．', 'Δn を 2，3，4 に変えて記録．'],
+    x: '上の準位', yk: '波長 [nm]', fit: 'none',
+    check: ['上の準位 n = 3 のとき，バルマーの式 364.56 × 9/5 はいくら？ 記録した波長と比べよう．', ['約 486 nm', '約 656 nm', '約 410 nm'], 1, '364.56 × 9/5 ≒ 656 nm（赤い線）．n = 4 なら 364.56 × 16/12 ≒ 486 nm．'],
+    end: 'バルマーの式は経験から見つけた式だったが，1913年にボーアが，電子のエネルギー準位の差として説明した（hc/λ = E上 − E下）．',
+    diff: 'ラボは En = −13.6/n² eV と hc = 1240 eV·nm を使う．真空中の波長なので，空気中で測った値とはわずかに違う．',
+    src: [['Johann Jakob Balmer（Wikipedia）', 'https://en.wikipedia.org/wiki/Johann_Jakob_Balmer']] },
+  { id: 'decay', y: 1902, year: '1902年', who: 'ラザフォード／ソディ', f: '原子', title: '放射能が減っていく法則', lab: 'rad',
+    q: '放射性物質の放射能は，時間とともにどのように減っていくのか．',
+    dev: 'トリウムから取り出した物質（トリウムX）の放射能が，およそ4日で半分になるように，一定の時間ごとに同じ割合で減ることを調べた．1902年，原子が別の原子に変わる（壊変する）という考えを発表した．',
+    set: { '初めの原子核の数': 400, '半減期': 4 }, steps: ['実験時刻を 0 s にして「いまの値を記録」．', '実験時刻を 2，4，6，8，12，16，20 s に変えて記録．'],
+    x: '実験時刻', yk: '未崩壊数の期待値 [個]', fit: 'exp',
+    check: ['半減期 4 s のとき，8 s 後に残っている割合は？', ['1/2', '1/4', '1/8'], 1, '8 s は半減期2回分なので (1/2)² = 1/4．「指数」の近似線がよく合う．'],
+    end: '放射性の原子核は，一定の時間（半減期）ごとに半分になる（N = N₀(1/2)^(t/T)）．減り方は指数関数になる．',
+    diff: 'ラボの「期待値」は原子核が十分多いときの平均．1回ごとの数はばらつく（ラボの「未崩壊」の値）．',
+    src: [['Frederick Soddy（Lindau Nobel Mediatheque）', 'https://www.mediatheque.lindau-nobel.org/research-profile/laureate-soddy']] },
+  { id: 'millikan', y: 1916, year: '1916年', who: 'ミリカン', f: '原子', title: '光電効果でプランク定数を測る', lab: 'photo',
+    q: 'アインシュタインは1905年，光は粒（光子）としてエネルギー hν を運ぶと考え，光電子のエネルギーの最大値は振動数とともに直線的に増えると予言した．本当だろうか．',
+    dev: '真空の中で表面を削ったばかりの金属に光を当て，光電子を止めるのに必要な電圧（阻止電圧）を，光の振動数を変えて精密に測った．ミリカン自身は，はじめ光子の考えに懐疑的だった．',
+    set: { '仕事関数': 2.5, '相対光子流束': 5 }, steps: ['光の振動数を 0.7 ×10¹⁵ Hz にして「いまの値を記録」．', '振動数を 0.9，1.1，1.3，1.5 ×10¹⁵ Hz に変えて記録．'],
+    x: '光の振動数 [×10¹⁵ Hz]', yk: '阻止電圧の大きさ [V]', fit: 'lin',
+    check: ['「1次」の近似の傾き a（V ÷ 10¹⁵ Hz）はいくつに近い？', ['約 1.6', '約 4.1', '約 6.6'], 1, '傾きは h/e ≒ 4.14×10⁻¹⁵ V·s．10¹⁵ Hz あたり約 4.1 V．e をかけると h ≒ 6.6×10⁻³⁴ J·s．'],
+    end: '阻止電圧は振動数とともに直線的に増え，傾きは h/e になった．ミリカンは h = 6.57×10⁻³⁴ J·s を得て（今の値は 6.626×10⁻³⁴ J·s），アインシュタインの式を確かめた．',
+    diff: 'ラボは仕事関数を選べるモデル．実際の金属表面では，表面の状態で値が変わる．',
+    src: [["1916: Millikan's Measurement of Planck's Constant（APS Physics）", 'https://physics.aps.org/articles/v18/12']] },
+  { id: 'davisson', y: 1927, year: '1927年', who: 'デビッソン／ジャーマー', f: '原子', title: '電子の波', lab: 'matter',
+    q: '光が粒の性質をもつなら，電子のような粒も波の性質をもつのではないか——ド・ブロイが1924年に考えた．',
+    dev: '加速した電子をニッケルの結晶に当てると，特定の向きに強く散乱された．54 V で加速した電子では 50° の向きに強い散乱が現れ，結晶の原子の間隔から求めた波長は，ド・ブロイの式の値とよく合った．',
+    set: {}, steps: ['加速電圧を 50 V にして「いまの値を記録」．', '加速電圧を 100，200，400，800 V に変えて記録．'],
+    x: '加速電圧の大きさ [V]', yk: 'ド・ブロイ波長 [nm]', fit: 'pow',
+    check: ['「べき乗」の近似で，b はいくつに近い？', ['−0.5', '−1', '−2'], 0, 'λ = h/√(2meV) なので λ ∝ V^(−0.5)．54 V なら約 0.167 nm．'],
+    end: '電子も波としてふるまい，回折する（λ = h/p）．物質波の考えが確かめられた．',
+    diff: 'ラボは電子の波長を計算するモデル．実際の実験は，結晶による回折の角度から波長を求めた．',
+    src: [['Davisson–Germer experiment（Wikipedia）', 'https://en.wikipedia.org/wiki/Davisson%E2%80%93Germer_experiment']] }
+];
+const UX_HIST_XP = 30;
+let UX_HIST_FIELD = 'すべて', UX_HIST_ON = null;
+const uxHistAll = () => { const h = uxGet().hist; return h && typeof h === 'object' && !Array.isArray(h) ? h : {}; };
+const uxHistGet = id => { const h = uxHistAll()[id]; return h && typeof h === 'object' ? h : {}; };
+function uxHistPut(id, o) { const all = uxHistAll(); all[id] = { ...uxHistGet(id), ...o }; uxSet({ hist: all }); }
+const uxHistPts = H => { const r = uxRecLoad(H.lab); return r.rows.filter(x => typeof x.c[H.x] === 'number' && typeof x.c[H.yk] === 'number').length; };
+const uxHistDone = id => !!uxHistGet(id).done;
+function uxHistCheckDone(H) {
+  const g = uxHistGet(H.id); if (g.done || !g.ans || uxHistPts(H) < 3) return false;
+  uxHistPut(H.id, { done: Date.now() }); try { metaSnap(); award('hist:' + H.id, UX_HIST_XP); save(); } catch (e) {} return true;
+}
+const uxHistThumb = H => UX_LAB_THUMB[H.lab] ? `<img src="${UX_LAB_THUMB[H.lab]}" alt="" width="320" height="200">` : '';
+// 年表
+function uxHistList() {
+  UX_TAB = 'inquiry'; UX_HIST_ON = null; VIEW = 'study'; TASK = ''; STUDY_UNIT = null;
+  UX_BACK_TO = { label: '探究へ', fn: () => uxGo('inquiry') };
+  const b = studyHead('歴史の実験｜年表', '教科書に出てくる名実験を，ASTRA のラボで再現しよう．');
+  const fs = ['すべて', ...FIELDS], list = UX_HIST.filter(H => UX_HIST_FIELD === 'すべて' || H.f === UX_HIST_FIELD).sort((a, c) => a.y - c.y), done = UX_HIST.filter(H => uxHistDone(H.id)).length;
+  b.innerHTML = `<section class="panel ux-hist-top"><p>当時の科学者が向き合った「問い」から始めて，同じ関係をラボで測って確かめよう．<b>再現できた ${done} / ${UX_HIST.length}</b></p>
+    <div class="ux-hist-chips" role="group" aria-label="分野でしぼる">${fs.map(f => `<button class="sm${f === UX_HIST_FIELD ? ' on' : ''}" aria-pressed="${f === UX_HIST_FIELD}" data-hf="${esc(f)}">${esc(f)}</button>`).join('')}</div></section>
+    <ol class="ux-hist-line">${list.map(H => `<li class="${uxHistDone(H.id) ? 'done' : ''}"><span class="ux-hist-yr">${esc(H.year)}</span><button class="ux-hist-card" data-hid="${H.id}"><span class="ux-hist-th" aria-hidden="true">${uxHistThumb(H)}</span><span class="ux-hist-tx"><small>${esc(H.f)}｜${esc(H.who)}</small><b>${esc(H.title)}</b><span class="ux-hist-q">${esc(H.q)}</span></span>${uxHistDone(H.id) ? '<span class="ux-hist-ok">再現できた ✓</span>' : ''}</button></li>`).join('')}</ol>`;
+  b.querySelectorAll('[data-hf]').forEach(x => x.onclick = () => { UX_HIST_FIELD = x.dataset.hf; uxHistList(); });
+  b.querySelectorAll('[data-hid]').forEach(x => x.onclick = () => uxHistOpen(x.dataset.hid));
+  UX_ROOT = false; try { uxNavSync(); } catch (e) {}
+}
+// 1つの実験（5段階）
+function uxHistOpen(id, step) {
+  const H = UX_HIST.find(h => h.id === id); if (!H) return uxHistList();
+  UX_TAB = 'inquiry'; UX_HIST_ON = null; VIEW = 'study'; TASK = ''; STUDY_UNIT = null;
+  UX_BACK_TO = { label: '年表へ', fn: uxHistList };
+  const justDone = uxHistCheckDone(H), g = uxHistGet(id); let k = Number.isInteger(step) ? step : Number.isInteger(g.step) ? g.step : 0; k = Math.max(0, Math.min(4, k));
+  const b = studyHead(H.title, `歴史の実験｜${H.year}｜${H.who}`);
+  const names = ['問い', '当時の装置', 'ラボで再現', '整理', '結論'];
+  const pane = () => {
+    const pts = uxHistPts(H), gg = uxHistGet(id), lab = sf(H.lab);
+    if (k === 0) return `<h3>当時の問い</h3><p class="ux-hist-big">${esc(H.q)}</p><p class="note">まずは自分の予想を考えてから，次へ進もう．</p>`;
+    if (k === 1) return `<h3>当時の装置と方法</h3><p>${esc(H.dev)}</p><div class="ux-hist-lab"><span class="ux-hist-th" aria-hidden="true">${uxHistThumb(H)}</span><p>ASTRA では「${esc(lab ? sn(lab) : H.lab)}」の実験室で，同じ関係を確かめる．</p></div>`;
+    if (k === 2) return `<h3>ラボで再現する</h3><ol class="ux-hist-steps">${H.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol><p class="note">測定ノートの横軸は「${esc(H.x)}」，縦軸は「${esc(H.yk)}」に合わせてあります．</p><div class="row"><button class="go" id="uxHistGo">ラボを開いて再現する</button></div><p class="ux-hist-pts">いまの記録：<b>${pts}</b> 点${pts >= 3 ? '　→ 整理へ進もう' : '（3点以上集めよう）'}</p>`;
+    if (k === 3) { const [qq, ch, ok, ex] = H.check, a = gg.ans; return `<h3>整理する</h3><p>${H.fit !== 'none' ? `測定ノートで近似「${esc((UX_REC_FITS.find(f => f[0] === H.fit) || ['', ''])[1])}」を選んで，記録と比べよう．` : '記録表の値を，下の問いと比べよう．'}</p><p class="ux-hist-big">${esc(qq)}</p><div class="ux-hist-ch" role="group" aria-label="答えを選ぶ">${ch.map((c, i) => `<button class="sm${a !== undefined && i === ok ? ' right' : a === i && i !== ok ? ' wrong' : ''}" data-ha="${i}">${esc(c)}</button>`).join('')}</div>${a !== undefined ? `<p class="ux-hist-ex ${a === ok ? 'good' : 'bad'}">${a === ok ? '正解．' : 'もう一度記録とグラフを見てみよう．正解は「' + esc(ch[ok]) + '」．'}${esc(ex)}</p>` : ''}${pts < 3 ? '<p class="note">まだ記録が3点そろっていません．「ラボで再現」に戻って測定しよう．</p>' : ''}`; }
+    return `<h3>わかったこと</h3><p class="ux-hist-big">${esc(H.end)}</p><h4>ASTRA のラボとの違い</h4><p>${esc(H.diff)}</p>${gg.done ? '<p class="ux-hist-ok big">再現できた ✓</p>' : `<p class="note">記録を3点以上集め，「整理」の問いに答えると「再現できた」になります（経験値 +${UX_HIST_XP}）．</p>`}<h4>出典</h4><ul class="ux-hist-src">${H.src.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>`;
+  };
+  const draw = () => {
+    uxHistPut(id, { step: k });
+    b.innerHTML = `<section class="panel ux-hist-head"><span class="ux-hist-yrbig">${esc(H.year)}</span><div><small>${esc(H.f)}</small><b>${esc(H.who)}</b></div></section>
+      <div class="ux-hist-tabs" role="tablist" aria-label="実験の手順">${names.map((n, i) => `<button role="tab" id="uxHt${i}" aria-controls="uxHistPane" aria-selected="${i === k}" class="${i === k ? 'on' : ''}${i < k ? ' past' : ''}" data-hk="${i}"><b>${i + 1}</b>${n}</button>`).join('')}</div>
+      <section class="panel ux-hist-pane" role="tabpanel" id="uxHistPane" aria-labelledby="uxHt${k}">${pane()}</section>
+      <div class="row ux-hist-nav"><button class="sm" id="uxHistPrev" ${k === 0 ? 'disabled' : ''}>前へ</button>${k < 4 ? '<button class="go" id="uxHistNext">次へ</button>' : '<button class="go" id="uxHistTop">年表へ戻る</button>'}</div>`;
+    b.querySelectorAll('[data-hk]').forEach(x => x.onclick = () => { k = Number(x.dataset.hk); draw(); });
+    b.querySelector('#uxHistPrev').onclick = () => { if (k > 0) { k--; draw(); } };
+    b.querySelector('#uxHistNext')?.addEventListener('click', () => { k++; draw(); });
+    b.querySelector('#uxHistTop')?.addEventListener('click', uxHistList);
+    b.querySelector('#uxHistGo')?.addEventListener('click', () => uxHistLab(H));
+    b.querySelectorAll('[data-ha]').forEach(x => x.onclick = () => { uxHistPut(id, { ans: Number(x.dataset.ha) }); if (uxHistCheckDone(H)) { draw(); const p = b.querySelector('.ux-hist-pane'); const m = document.createElement('div'); m.className = 'ux-hist-stamp'; m.innerHTML = `<b>再現できた！</b>${typeof metaGainHTML === 'function' ? metaGainHTML() : ''}`; p.prepend(m); try { SFX.clear(); } catch (e) {} } else draw(); });
+  };
+  draw();
+  if (justDone) { const p = b.querySelector('.ux-hist-pane'), m = document.createElement('div'); m.className = 'ux-hist-stamp'; m.innerHTML = `<b>再現できた！</b>${typeof metaGainHTML === 'function' ? metaGainHTML() : ''}`; p?.prepend(m); try { SFX.clear(); } catch (e) {} }
+}
+// ラボを条件をそろえて開く
+function uxHistLab(H) {
+  const rec = uxRecLoad(H.lab); rec.x = H.x; rec.y = H.yk; uxRecSave(H.lab, rec);
+  UX_HIST_ON = H.id; showStudyLab(H.lab, true); UX_HIST_ON = H.id;
+  const body = document.getElementById('studyBody'); if (!body) return;
+  const fire = e => { e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };
+  for (const [lab, opt] of Object.entries(H.sel || {})) { const s = [...body.querySelectorAll('select')].find(e => !e.closest('#uxRec') && ((e.getAttribute('aria-label') || e.closest('label')?.textContent || '').trim().startsWith(lab))); const o = s && [...s.options].find(o => o.textContent.trim() === opt); if (o) { s.value = o.value; fire(s); } }
+  const b2 = document.getElementById('studyBody');
+  for (const [lab, v] of Object.entries(H.set || {})) { const e = [...b2.querySelectorAll('input[type=range]')].find(x => !x.closest('#uxRec') && (x.getAttribute('aria-label') || '').startsWith(lab)); if (e) { e.value = v; fire(e); } }
+  UX_BACK_TO = { label: '歴史の実験へ', fn: () => uxHistOpen(H.id, 2) };
+  try { const bk = document.getElementById('studyBack'); if (bk) { bk.textContent = '歴史の実験へ'; bk.onclick = () => uxHistOpen(H.id, 2); } } catch (e) {}
+  const guide = document.createElement('section'); guide.className = 'panel ux-hist-guide'; guide.id = 'uxHistGuide';
+  const n = uxRecLoad(H.lab).rows.length;
+  guide.innerHTML = `<p class="study-kicker">歴史の実験｜${esc(H.year)}｜${esc(H.who)}</p><h3>${esc(H.title)}を再現しよう</h3><ol>${H.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${n ? `<p class="note">前の記録が ${n} 行残っています．混ざらないように，測定ノートの「すべて消す」で消してから始めてもよい．</p>` : ''}<div class="row"><button class="sm" id="uxHistToRec">測定ノートへ</button><button class="go" id="uxHistToSort">記録できたら「整理」へ</button></div>`;
+  body.prepend(guide);
+  guide.querySelector('#uxHistToRec').onclick = () => document.getElementById('uxRec')?.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
+  guide.querySelector('#uxHistToSort').onclick = () => uxHistOpen(H.id, 3);
+  try { const r = document.getElementById('uxRec'); if (r) { const xs = r.querySelector('#uxRecX'), ys = r.querySelector('#uxRecY'); if (xs && [...xs.options].some(o => o.textContent === H.x)) { xs.value = H.x; xs.dispatchEvent(new Event('change')); } if (ys && [...ys.options].some(o => o.textContent === H.yk)) { ys.value = H.yk; ys.dispatchEvent(new Event('change')); } } } catch (e) {}
+}
+// 探究タブの先頭に年表の入口．ラボの測定ノートにも「この実験室で再現できる歴史の実験」を出す．
+const _uxHistIq = uxInquiry;
+uxInquiry = function (...a) {
+  const r = _uxHistIq(...a);
+  try {
+    const b = document.getElementById('studyBody'); if (!b || b.querySelector('.ux-hist-entry')) return r;
+    const done = UX_HIST.filter(H => uxHistDone(H.id)).length, pick = UX_HIST.slice().sort((a, c) => a.y - c.y);
+    const box = document.createElement('section'); box.className = 'panel ux-hist-entry';
+    box.innerHTML = `<button class="ux-hist-ebtn" id="uxHistOpen"><span class="ux-hist-mini" aria-hidden="true">${pick.map(H => `<i class="${uxHistDone(H.id) ? 'd' : ''}" style="left:${((H.y - 1600) / 330 * 100).toFixed(1)}%"></i>`).join('')}<em>1600</em><em style="left:50%">1765</em><em style="left:100%">1930</em></span><span class="ux-hist-et"><b>歴史の実験｜年表</b><small>ガリレイ，ボイル，ファラデー，ミリカン…… ${UX_HIST.length} の名実験をラボで再現　再現できた ${done}</small></span></button>`;
+    const flow = b.querySelector('.ux-flow6') || b.querySelector('.ux-steps'); if (flow && flow.parentElement) flow.after(box); else b.prepend(box);
+    box.querySelector('#uxHistOpen').onclick = uxHistList;
+  } catch (e) { console.error(e); }
+  return r;
+};
+const _uxHistRec = uxRecAttach;
+uxRecAttach = function (id, ...a) {
+  const r = _uxHistRec(id, ...a);
+  try {
+    const box = document.getElementById('uxRec'), hs = UX_HIST.filter(H => H.lab === id); if (!box || !hs.length || box.querySelector('.ux-hist-link')) return r;
+    const p = document.createElement('p'); p.className = 'ux-hist-link'; p.innerHTML = `<span>この実験室で再現できる歴史の実験：</span>${hs.map(H => `<button class="sm" data-hl="${H.id}">${esc(H.who)}（${esc(H.year)}）</button>`).join('')}`;
+    box.querySelector('.ux-rec-h')?.after(p); p.querySelectorAll('[data-hl]').forEach(x => x.onclick = () => uxHistOpen(x.dataset.hl));
+  } catch (e) { console.error(e); }
+  return r;
+};
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `.ux-hist-entry{padding:0!important;overflow:hidden;margin:10px 0}.ux-hist-ebtn{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;padding:14px 16px 12px;text-align:left;background:linear-gradient(120deg,#2a2210,#161235 55%);border:0;min-height:0}
+.ux-hist-mini{position:relative;display:block;height:34px;margin:0 8px}.ux-hist-mini::before{content:'';position:absolute;left:0;right:0;top:12px;border-top:2px solid #ffd16688}.ux-hist-mini i{position:absolute;top:7px;width:10px;height:10px;margin-left:-5px;background:#161235;border:2px solid #ffd166}.ux-hist-mini i.d{background:#ffd166}.ux-hist-mini em{position:absolute;top:20px;font-style:normal;font-size:11px;color:var(--mut);transform:translateX(-50%)}.ux-hist-mini em:first-of-type{left:0;transform:none}.ux-hist-mini em:last-of-type{transform:translateX(-100%)}
+.ux-hist-et{display:flex;flex-direction:column;gap:2px}.ux-hist-et b{font-size:18px;color:#ffd166;font-weight:400}.ux-hist-et small{color:var(--ink);font-size:13px}
+.ux-hist-top,.ux-hist-head,.ux-hist-pane,.ux-hist-guide{padding:14px 16px!important}@media(max-width:599px){.ux-hist-top,.ux-hist-head,.ux-hist-pane,.ux-hist-guide{padding:12px 10px!important}}.ux-hist-top p{margin:0 0 8px}.ux-hist-top b{color:#ffd166;margin-left:6px;font-weight:400}.ux-hist-chips{display:flex;flex-wrap:wrap;gap:6px}.ux-hist-chips .on{border-color:#ffd166;color:#ffd166}
+.ux-hist-line{list-style:none;margin:12px 0;padding:0 0 0 0;position:relative}.ux-hist-line::before{content:'';position:absolute;left:112px;top:0;bottom:0;border-left:3px solid #4b4680}
+.ux-hist-line li{display:grid;grid-template-columns:100px minmax(0,1fr);gap:24px;align-items:start;margin:0 0 12px;position:relative}.ux-hist-line li::before{content:'';position:absolute;left:105px;top:16px;width:14px;height:14px;background:#161235;border:3px solid #ffd166}.ux-hist-line li.done::before{background:#ffd166}
+.ux-hist-yr{text-align:right;color:#ffd166;font-size:15px;padding-top:12px;line-height:1.3}
+.ux-hist-card{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:start;width:100%;padding:8px;text-align:left;background:var(--p1);border:3px solid var(--ln);box-shadow:0 4px 0 var(--sh);position:relative;min-height:0}.ux-hist-card:hover{border-color:#ffd166}
+.ux-hist-th{display:block;aspect-ratio:16/10;overflow:hidden;border:2px solid var(--ln);background:#0a0820}.ux-hist-th img{display:block;width:100%;height:100%;object-fit:cover}
+.ux-hist-tx{display:flex;flex-direction:column;gap:3px;min-width:0}.ux-hist-tx small{color:var(--mut);font-size:12px}.ux-hist-tx b{font-weight:400;font-size:17px}.ux-hist-q{font-size:13px;color:var(--mut);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ux-hist-ok{position:absolute;right:8px;top:8px;font-size:12px;padding:1px 6px;border:1px solid var(--ac);color:var(--ac);background:rgba(10,8,32,.85)}.ux-hist-ok.big{position:static;display:inline-block;font-size:16px;padding:4px 10px}
+@media(max-width:599px){.ux-hist-line::before{left:6px}.ux-hist-line li{grid-template-columns:minmax(0,1fr);gap:4px;padding-left:24px}.ux-hist-line li::before{left:-1px;top:4px}.ux-hist-yr{text-align:left;padding-top:0}.ux-hist-card{grid-template-columns:88px minmax(0,1fr)}}
+.ux-hist-head{display:flex;align-items:center;gap:14px}.ux-hist-yrbig{font-size:26px;padding:6px 14px;background:#ffd166;color:#2a2100;box-shadow:0 4px 0 #8a6a1a;white-space:nowrap}.ux-hist-head small{display:block;color:var(--mut)}.ux-hist-head b{font-weight:400;font-size:18px}
+.ux-hist-tabs{display:flex;gap:6px;margin:12px 0;padding:0}.ux-hist-tabs button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;font-size:13px;min-height:52px}.ux-hist-tabs button b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:2px solid var(--ln);font-size:13px}.ux-hist-tabs button.on{border-color:#ffd166;color:#ffd166}.ux-hist-tabs button.on b{background:#ffd166;color:#2a2100;border-color:#ffd166}.ux-hist-tabs button.past b{background:#2b2650}
+.ux-hist-pane h3{margin-top:0}.ux-hist-big{font-size:18px;line-height:1.8}.ux-hist-lab{display:grid;grid-template-columns:160px minmax(0,1fr);gap:12px;align-items:center;margin-top:10px}@media(max-width:599px){.ux-hist-lab{grid-template-columns:minmax(0,1fr)}.ux-hist-tabs button{font-size:11px;padding:4px 2px}.ux-hist-big{font-size:16px}}
+.ux-hist-steps li{margin:4px 0;line-height:1.7}.ux-hist-pts b{color:#ffd166;font-weight:400;font-size:20px}
+.ux-hist-ch{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.ux-hist-ch .right{border-color:var(--ac);color:var(--ac)}.ux-hist-ch .wrong{border-color:#ff9a7a;color:#ff9a7a}
+.ux-hist-ex{padding:8px 10px;border-left:4px solid var(--ac);background:var(--p2);line-height:1.7}.ux-hist-ex.bad{border-left-color:#ff9a7a}
+.ux-hist-src{padding-left:1.2em}.ux-hist-src a{color:var(--cy)}
+.ux-hist-nav{display:flex;justify-content:space-between;margin-top:10px}
+.ux-hist-stamp{margin:0 0 12px;padding:10px 12px;border:3px solid #ffd166;background:rgba(255,209,102,.12);text-align:center}.ux-hist-stamp b{font-size:22px;color:#ffd166;font-weight:400}
+.ux-hist-guide{border-color:#ffd166!important;margin-bottom:12px}.ux-hist-guide h3{margin:2px 0 6px}.ux-hist-guide ol{margin:4px 0 8px;padding-left:1.4em}.ux-hist-guide li{line-height:1.7}
+.ux-hist-link{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0;font-size:13px;color:var(--mut)}.ux-hist-link .sm{border-color:#ffd166;color:#ffd166}`;
   document.head.append(st);
 })();
 
