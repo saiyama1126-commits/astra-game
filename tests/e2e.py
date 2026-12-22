@@ -245,7 +245,11 @@ async def main():
             const f = document.getElementById('uxRecFit'); f.value = 'inv'; f.dispatchEvent(new Event('change')); const out = document.getElementById('uxRecFitOut').textContent;
             uxHistList(); const kinds = [...document.querySelectorAll('.ux-hist-kind')].length;
             if (keep === null) localStorage.removeItem('astra-ux-v1'); else localStorage.setItem('astra-ux-v1', keep);
-            return (/y = 340 \/ x/.test(out) && kinds === 3) || [out, kinds].join(' / '); }""") is True)
+            return (/y = 340 [/] x/.test(out) && kinds === 3) || [out, kinds].join(' / '); }""") is True)
+        check('歴史の実験：28件すべてに装置のドット絵があり，年表のカード・実験の見出し・探究タブの入口に出る', await p.evaluate("""() => { const miss = UX_HIST.filter(H => !/^data:image[/]png/.test(uxHistPix(H) || '')).map(H => H.id); if (miss.length) return 'miss ' + miss.join(',');
+            uxHistList(); const cards = document.querySelectorAll('.ux-hist-card .ux-hist-px img').length; uxHistOpen('aston', 0); const head = document.querySelector('.ux-hist-head .ux-hist-hpx');
+            uxGo('inquiry'); const strip = document.querySelectorAll('#uxHistOpen .ux-hist-strip img').length;
+            return (cards === 28 && head && head.naturalWidth === 64 && /ドット絵/.test(head.alt) && strip === 5) || [cards, !!head, strip].join(' / '); }""") is True)
         check('ノヴァ：クラス用リンクがない生徒には「教材の解説・ヒントから答えます」と出し，開発者用の欄を見せない', await p.evaluate("""() => { try { sessionStorage.removeItem('astraDev'); } catch (e) {} novaStatus();
             return document.getElementById('novaMode').textContent === '教材の解説・ヒントから答えます' && getComputedStyle(document.getElementById('novaSettings')).display === 'none'; }"""))
         check('ノヴァ：登録済みの解説がない質問には，生成AIの話をせず「この質問を先生・クラスに聞く」でラウンジを開ける', await p.evaluate("""async () => { openStudyActivity('energy', 'concept'); novaShow(); await novaAsk('ズンドコ星の住人の好きな食べ物は？');
