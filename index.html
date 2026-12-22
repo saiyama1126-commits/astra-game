@@ -16605,6 +16605,161 @@ capsuleScene = function () {
   document.head.append(st);
 })();
 
+/* ===================== ラボの「測定ノート」（2026-12-22） =====================
+   どのラボでも，いまの条件（スライダー）と表示値を「いまの値を記録」で1行ずつ記録表にためる．
+   横軸・縦軸を選んで散布図にし，近似線（比例・1次・2乗に比例・反比例・指数）と決定係数 R² を示す．
+   記録の前に「予想を描く」で，グラフに予想の線を指でなぞって描いておける（記録と重ねて比べる）．
+   記録はラボごとに，この端末の astra-ux-v1 の rec に最大40行まで残す（S と提出コードには入れない）．CSV で保存できる．
+   ラボの計算・表示は変えない．値は画面の表示（スライダーの値と，表示値の欄）から読み取る． */
+const UX_REC_MAX = 40, UX_REC_SKIP = /グラフの測定位置|乱数の種|試行番号/;
+let UX_REC_ID = null;
+const UX_REC_PRED = {};
+function uxRecAll() { const u = uxGet(); return u.rec && typeof u.rec === 'object' && !Array.isArray(u.rec) ? u.rec : {}; }
+function uxRecLoad(id) { const r = uxRecAll()[id]; return r && Array.isArray(r.rows) ? { rows: r.rows.filter(x => x && x.c && typeof x.c === 'object'), x: r.x || '', y: r.y || '', fit: r.fit || 'none' } : { rows: [], x: '', y: '', fit: 'none' }; }
+function uxRecSave(id, rec) { const all = uxRecAll(); delete all[id]; all[id] = { rows: rec.rows.slice(-UX_REC_MAX), x: rec.x, y: rec.y, fit: rec.fit }; const ks = Object.keys(all); while (ks.length > 16) delete all[ks.shift()]; uxSet({ rec: all }); }
+const uxRecNum = s => { const m = String(s || '').replace(/[−–]/g, '-').replace(/,/g, '').match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/i); return m ? Number(m[0]) : null; };
+function uxRecName(label) { const t = String(label || '').replace(/\s+/g, ' ').trim(), m = t.match(/^(.*?)\s*\(([^()]*)\)\s*(?:（.*）)?$/); return m ? { n: m[1].trim(), u: m[2].trim() } : { n: t.replace(/（.*）/, '').trim(), u: '' }; }
+// いまの条件と表示値を読む
+function uxRecRead(body) {
+  const cells = [], seen = new Set(), add = (n, u, v, kind) => { const key = u ? `${n} [${u}]` : n; if (!n || seen.has(key)) return; seen.add(key); cells.push({ key, n, u, v, kind }); };
+  body.querySelectorAll('input[type=range]').forEach(e => {
+    if (e.closest('#uxRec,#labNote,.ux-rec')) return; const lab = e.getAttribute('aria-label') || e.closest('label')?.querySelector('span')?.textContent || ''; if (!lab || UX_REC_SKIP.test(lab)) return;
+    const { n, u } = uxRecName(lab); add(n, u, Number(e.value), 'cond');
+  });
+  body.querySelectorAll('select').forEach(e => {
+    if (e.closest('#uxRec,#labNote,.ux-rec') || /Speed|Graph/i.test(e.id)) return; const lab = (e.getAttribute('aria-label') || e.closest('label')?.childNodes[0]?.textContent || '').trim(); if (!lab || /グラフ|速さ|再生/.test(lab)) return;
+    add(lab.replace(/\s+/g, ' '), '', e.selectedOptions[0]?.textContent?.trim() || e.value, 'cat');
+  });
+  const box = body.querySelector('#alValues') || body.querySelector('#fmValues');
+  box?.querySelectorAll(':scope > div').forEach(d => {
+    const n = d.querySelector('span')?.textContent?.trim(), bEl = d.querySelector('b'); if (!n || !bEl) return;
+    const sm = bEl.querySelector('small')?.textContent?.trim() || '', txt = bEl.textContent.trim(), v = uxRecNum(txt);
+    if (v === null) { if (txt && txt !== '—') add(n, '', txt, 'cat'); return; }
+    let u = sm; if (!u) u = txt.replace(/^[^\d−-]*[−-]?[\d.,]+(?:e[+-]?\d+)?/i, '').trim();
+    add(n, u, v, 'val');
+  });
+  return cells;
+}
+// 近似
+const UX_REC_FITS = [['none', '近似なし'], ['prop', '比例　y = ax'], ['lin', '1次　y = ax + b'], ['sq', '2乗に比例　y = ax²'], ['inv', '反比例　y = a/x'], ['exp', '指数　y = a·e^(bx)']];
+function uxRecFit(kind, P) {
+  const pts = P.filter(p => Number.isFinite(p[0]) && Number.isFinite(p[1])); if (pts.length < 2 || kind === 'none') return null;
+  const S = f => pts.reduce((s, p) => s + f(p[0], p[1]), 0); let f, txt;
+  if (kind === 'prop') { const den = S(x => x * x); if (!den) return null; const a = S((x, y) => x * y) / den; f = x => a * x; txt = `y = ${uxRecF(a)} x`; }
+  else if (kind === 'lin') { const n = pts.length, sx = S(x => x), sy = S((x, y) => y), sxx = S(x => x * x), sxy = S((x, y) => x * y), d = n * sxx - sx * sx; if (!d) return null; const a = (n * sxy - sx * sy) / d, b = (sy - a * sx) / n; f = x => a * x + b; txt = `y = ${uxRecF(a)} x ${b < 0 ? '−' : '+'} ${uxRecF(Math.abs(b))}`; }
+  else if (kind === 'sq') { const den = S(x => x ** 4); if (!den) return null; const a = S((x, y) => x * x * y) / den; f = x => a * x * x; txt = `y = ${uxRecF(a)} x²`; }
+  else if (kind === 'inv') { if (pts.some(p => p[0] === 0)) return { err: '横軸が 0 の点があるので，反比例の近似はできません．' }; const den = S(x => 1 / (x * x)); const a = S((x, y) => y / x) / den; f = x => a / x; txt = `y = ${uxRecF(a)} / x`; }
+  else if (kind === 'exp') { if (pts.some(p => p[1] <= 0)) return { err: '縦軸が 0 以下の点があるので，指数の近似はできません．' }; const n = pts.length, sx = S(x => x), sy = S((x, y) => Math.log(y)), sxx = S(x => x * x), sxy = S((x, y) => x * Math.log(y)), d = n * sxx - sx * sx; if (!d) return null; const b = (n * sxy - sx * sy) / d, a = Math.exp((sy - b * sx) / n); f = x => a * Math.exp(b * x); txt = `y = ${uxRecF(a)} e^(${uxRecF(b)} x)`; }
+  else return null;
+  const my = S((x, y) => y) / pts.length, tot = S((x, y) => (y - my) ** 2), res = S((x, y) => (y - f(x)) ** 2), r2 = tot > 0 ? 1 - res / tot : null;
+  return { f, txt, r2 };
+}
+const uxRecF = v => { if (!Number.isFinite(v)) return '—'; const a = Math.abs(v); if (a !== 0 && (a >= 1e5 || a < 1e-3)) return v.toExponential(2).replace('e', '×10^'); return String(Number(v.toPrecision(3))); };
+function uxRecAttach(id) {
+  const body = document.getElementById('studyBody'); if (!body || document.getElementById('uxRec')) return;
+  if (uxRecRead(body).filter(c => c.kind !== 'cat').length < 2) return;
+  UX_REC_ID = id; const rec = uxRecLoad(id);
+  const box = document.createElement('section'); box.className = 'panel ux-rec'; box.id = 'uxRec';
+  box.innerHTML = `<div class="ux-rec-h"><h3>測定ノート</h3><p class="note">条件を変えて「いまの値を記録」．グラフで関係を確かめよう．</p></div>
+    <div class="row ux-rec-btns"><button class="go" id="uxRecAdd">いまの値を記録</button><button class="sm" id="uxRecUndo">最後の1行を消す</button><button class="sm" id="uxRecClear">すべて消す</button><button class="sm" id="uxRecCsv">CSV で保存</button><span class="note" id="uxRecMsg" aria-live="polite"></span></div>
+    <div class="ux-rec-grid"><div class="ux-rec-plot"><div class="ux-rec-axes"><label>横軸<select id="uxRecX"></select></label><label>縦軸<select id="uxRecY"></select></label><label>近似<select id="uxRecFit">${UX_REC_FITS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label></div>
+      <canvas id="uxRecCv" width="560" height="300" role="img" aria-label="測定ノートのグラフ"></canvas>
+      <div class="row"><button class="sm" id="uxRecPred" aria-pressed="false">予想を描く</button><button class="sm" id="uxRecPredClr">予想を消す</button></div>
+      <p class="ux-rec-fit" id="uxRecFitOut" aria-live="polite"></p></div>
+      <div class="ux-rec-tbl" tabindex="0" role="region" aria-label="記録表"><table id="uxRecTbl"></table></div></div>`;
+  const note = document.getElementById('labNote'); if (note && note.parentElement === body) body.insertBefore(box, note); else body.append(box);
+  const $r = s => box.querySelector(s), cv = $r('#uxRecCv'), msg = t => { $r('#uxRecMsg').textContent = t; };
+  let drawing = false, predOn = false, view = null, frozen = null;
+  const cols = () => { const ks = [], info = {}; for (const r of rec.rows) for (const k of Object.keys(r.c)) if (!info[k]) { info[k] = r.k?.[k] || 'val'; ks.push(k); } const live = uxRecRead(body); for (const c of live) if (!info[c.key]) { info[c.key] = c.kind; ks.push(c.key); } return { ks, info }; };
+  const numCols = () => { const { ks, info } = cols(); return ks.filter(k => info[k] !== 'cat'); };
+  const fillAxes = () => {
+    const ks = numCols(), { info } = cols(); if (!ks.includes(rec.x)) rec.x = ks.find(k => info[k] === 'cond') || ks[0] || ''; if (!ks.includes(rec.y)) rec.y = ks.find(k => info[k] === 'val') || ks[1] || ks[0] || '';
+    for (const [sel, v] of [['#uxRecX', rec.x], ['#uxRecY', rec.y]]) { const s = $r(sel); s.innerHTML = ks.map(k => `<option${k === v ? ' selected' : ''}>${esc(k)}</option>`).join(''); }
+    $r('#uxRecFit').value = UX_REC_FITS.some(f => f[0] === rec.fit) ? rec.fit : 'none';
+  };
+  const table = () => {
+    let { ks } = cols(); const t = $r('#uxRecTbl');
+    if (!rec.rows.length) { t.innerHTML = `<caption>まだ記録がありません．</caption>`; return; }
+    const same = rec.rows.length >= 2 ? ks.filter(k => k !== rec.x && k !== rec.y && rec.rows.every(r => r.c[k] === rec.rows[0].c[k]) && (r0 => r0 !== undefined && r0 !== null)(rec.rows[0].c[k]) && (rec.rows[0].k?.[k] === 'cond' || rec.rows[0].k?.[k] === 'cat')) : [];
+    const fixedTxt = same.length ? `<caption>変えていない条件：${same.map(k => esc(k.replace(/ \[(.*)\]$/, '')) + ' = ' + esc(typeof rec.rows[0].c[k] === 'number' ? uxRecF(rec.rows[0].c[k]) : rec.rows[0].c[k]) + (/ \[(.*)\]$/.test(k) ? ' ' + esc(k.match(/ \[(.*)\]$/)[1]) : '')).join('，')}</caption>` : `<caption class="ux-sr">記録表（${rec.rows.length} 行）</caption>`;
+    ks = ks.filter(k => !same.includes(k));
+    t.innerHTML = `${fixedTxt}<thead><tr><th scope="col">#</th>${ks.map(k => `<th scope="col" class="${k === rec.x ? 'cx' : k === rec.y ? 'cy' : ''}">${esc(k)}</th>`).join('')}</tr></thead><tbody>${rec.rows.map((r, i) => `<tr><th scope="row">${i + 1}</th>${ks.map(k => { const v = r.c[k]; return `<td class="${k === rec.x ? 'cx' : k === rec.y ? 'cy' : ''}">${v === undefined || v === null ? '—' : typeof v === 'number' ? uxRecF(v) : esc(v)}</td>`; }).join('')}</tr>`).join('')}</tbody>`;
+  };
+  const pts = () => rec.rows.map(r => [r.c[rec.x], r.c[rec.y]]).filter(p => typeof p[0] === 'number' && typeof p[1] === 'number' && Number.isFinite(p[0]) && Number.isFinite(p[1]));
+  const nice = (lo, hi) => { const span = hi - lo, raw = span / 5, mag = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 2.5, 5, 10].map(k => k * mag).find(k => span / k <= 6) || 10 * mag; return { lo: Math.floor(lo / st + 1e-9) * st, hi: Math.ceil(hi / st - 1e-9) * st, st }; };
+  const rangeOf = () => {
+    const P = pts(), pred = UX_REC_PRED[id + '|' + rec.x + '|' + rec.y] || [], xs = [...P.map(p => p[0]), ...pred.map(p => p[0])], ys = [...P.map(p => p[1]), ...pred.map(p => p[1])];
+    const slider = [...body.querySelectorAll('input[type=range]')].find(e => { const l = e.getAttribute('aria-label') || ''; const { n, u } = uxRecName(l); return (u ? `${n} [${u}]` : n) === rec.x; });
+    let x0, x1, y0, y1;
+    if (xs.length) { x0 = Math.min(0, ...xs); x1 = Math.max(0, ...xs); } else if (slider) { x0 = Math.min(0, Number(slider.min)); x1 = Math.max(0, Number(slider.max)); } else { x0 = 0; x1 = 1; }
+    if (ys.length) { y0 = Math.min(0, ...ys); y1 = Math.max(0, ...ys); } else { const live = uxRecRead(body).find(c => c.key === rec.y); const v = live && typeof live.v === 'number' && live.v !== 0 ? live.v : 1; y0 = Math.min(0, v * 2); y1 = Math.max(0, v * 2); }
+    if (x1 === x0) x1 = x0 + 1; if (y1 === y0) y1 = y0 + 1;
+    if (xs.length > 1) { const pad = (x1 - x0) * .06; if (x0 < 0) x0 -= pad; x1 += pad; }
+    const pady = (y1 - y0) * .08; if (y0 < 0) y0 -= pady; y1 += pady;
+    const nx = nice(x0, x1), ny = nice(y0, y1); return { x0: nx.lo, x1: nx.hi, xs: nx.st, y0: ny.lo, y1: ny.hi, ys: ny.st };
+  };
+  const plot = () => {
+    const c = cv.getContext('2d'), W = cv.width, H = cv.height, L = 58, R = 14, T = 14, B = 40; view = frozen || rangeOf(); const v = view;
+    const X = x => L + (x - v.x0) / (v.x1 - v.x0) * (W - L - R), Y = y => H - B - (y - v.y0) / (v.y1 - v.y0) * (H - T - B);
+    c.fillStyle = '#10152d'; c.fillRect(0, 0, W, H); c.strokeStyle = '#2e2a55'; c.lineWidth = 1; c.font = '12px system-ui,sans-serif'; c.fillStyle = '#b9b3e6';
+    for (let gx = v.x0; gx <= v.x1 + v.xs * 1e-6; gx += v.xs) { c.beginPath(); c.moveTo(X(gx), T); c.lineTo(X(gx), H - B); c.stroke(); c.textAlign = 'center'; c.fillText(uxRecF(Math.abs(gx) < v.xs * 1e-6 ? 0 : gx), X(gx), H - B + 15); }
+    for (let gy = v.y0; gy <= v.y1 + v.ys * 1e-6; gy += v.ys) { c.beginPath(); c.moveTo(L, Y(gy)); c.lineTo(W - R, Y(gy)); c.stroke(); c.textAlign = 'right'; c.fillText(uxRecF(Math.abs(gy) < v.ys * 1e-6 ? 0 : gy), L - 5, Y(gy) + 4); }
+    c.strokeStyle = '#9a95c8'; c.beginPath(); c.moveTo(L, T); c.lineTo(L, H - B); c.lineTo(W - R, H - B); c.stroke(); if (v.y0 < 0 && v.y1 > 0) { c.beginPath(); c.moveTo(L, Y(0)); c.lineTo(W - R, Y(0)); c.stroke(); } if (v.x0 < 0 && v.x1 > 0) { c.beginPath(); c.moveTo(X(0), T); c.lineTo(X(0), H - B); c.stroke(); }
+    c.textAlign = 'center'; c.fillStyle = '#f3f1ff'; c.fillText(rec.x || '横軸', L + (W - L - R) / 2, H - 6); c.save(); c.translate(13, T + (H - T - B) / 2); c.rotate(-Math.PI / 2); c.fillText(rec.y || '縦軸', 0, 0); c.restore(); c.textAlign = 'left';
+    c.save(); c.beginPath(); c.rect(L, T, W - L - R, H - T - B); c.clip();
+    const pred = UX_REC_PRED[id + '|' + rec.x + '|' + rec.y]; if (pred && pred.length > 1) { c.strokeStyle = '#ffd166'; c.lineWidth = 2; c.setLineDash([7, 5]); c.beginPath(); pred.forEach((p, i) => i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1]))); c.stroke(); c.setLineDash([]); }
+    const P = pts(), fit = uxRecFit(rec.fit, P), out = $r('#uxRecFitOut');
+    if (fit && fit.f) { c.strokeStyle = '#8fe3c0'; c.lineWidth = 2; c.beginPath(); let st = false; for (let i = 0; i <= 300; i++) { const x = v.x0 + (v.x1 - v.x0) * i / 300; if (rec.fit === 'inv' && Math.abs(x) < (v.x1 - v.x0) / 600) { st = false; continue; } const y = fit.f(x); if (!Number.isFinite(y) || Math.abs(Y(y)) > 1e5) { st = false; continue; } if (!st) { c.moveTo(X(x), Y(y)); st = true; } else c.lineTo(X(x), Y(y)); } c.stroke(); }
+    for (const p of P) { c.fillStyle = '#66d4ff'; c.fillRect(X(p[0]) - 4, Y(p[1]) - 4, 8, 8); c.strokeStyle = '#0a0820'; c.lineWidth = 1; c.strokeRect(X(p[0]) - 4, Y(p[1]) - 4, 8, 8); }
+    c.restore(); if (pred && pred.length > 1) { const q = pred[pred.length - 1]; c.fillStyle = '#ffd166'; c.fillText('予想', Math.min(W - R - 30, X(q[0]) + 4), Math.max(T + 12, Math.min(H - B - 4, Y(q[1])))); }
+    out.textContent = rec.fit === 'none' ? (P.length ? `${P.length} 点．近似を選ぶと，近似線と式が出ます．` : '') : fit?.err ? fit.err : fit ? `近似：${fit.txt}（x：${rec.x}，y：${rec.y}）　決定係数 R² = ${fit.r2 === null ? '—' : fit.r2.toFixed(3)}．近似線は関係を考える手がかり．理論の式と比べよう．` : '近似には，2点以上の記録が必要です．';
+    if (!P.length && !predOn && !(pred && pred.length)) { c.fillStyle = '#b9b3e6'; c.textAlign = 'center'; c.fillText('「いまの値を記録」を押すと，ここに点が増えていく', W / 2, (H - B) / 2 + 6); c.textAlign = 'left'; }
+    if (predOn) { c.fillStyle = '#ffd166'; c.textAlign = 'center'; c.fillText('グラフの上を指やマウスでなぞって，予想の線を描こう', W / 2, T + 16); c.textAlign = 'left'; }
+    cv.setAttribute('aria-label', `測定ノートのグラフ．横軸 ${rec.x}，縦軸 ${rec.y}，${P.length} 点${fit && fit.txt ? '，近似 ' + fit.txt : ''}`);
+  };
+  const redraw = () => { fillAxes(); table(); plot(); };
+  $r('#uxRecAdd').onclick = () => {
+    const live = uxRecRead(body), c = {}, k = {}; for (const x of live) { c[x.key] = x.v; k[x.key] = x.kind; }
+    if (rec.rows.length >= UX_REC_MAX) rec.rows.shift(); rec.rows.push({ c, k, at: Date.now() }); uxRecSave(id, rec); try { SFX.blip(); } catch (e) {}
+    msg(`${rec.rows.length} 行目を記録しました．`); redraw();
+    const last = box.querySelector('#uxRecTbl tbody tr:last-child'); if (last) last.classList.add('new');
+  };
+  $r('#uxRecUndo').onclick = () => { if (!rec.rows.length) return; rec.rows.pop(); uxRecSave(id, rec); msg('最後の1行を消しました．'); redraw(); };
+  $r('#uxRecClear').onclick = () => { if (!rec.rows.length) return; if (!confirm('この実験の記録表をすべて消しますか？')) return; rec.rows = []; uxRecSave(id, rec); msg('記録を消しました．'); redraw(); };
+  $r('#uxRecCsv').onclick = () => { if (!rec.rows.length) { msg('まだ記録がありません．'); return; } const { ks } = cols(); studyCsv([['#', ...ks], ...rec.rows.map((r, i) => [i + 1, ...ks.map(k => r.c[k] ?? '')])], `astra-lab-${id}-records.csv`); };
+  $r('#uxRecX').onchange = e => { rec.x = e.target.value; uxRecSave(id, rec); table(); plot(); };
+  $r('#uxRecY').onchange = e => { rec.y = e.target.value; uxRecSave(id, rec); table(); plot(); };
+  $r('#uxRecFit').onchange = e => { rec.fit = e.target.value; uxRecSave(id, rec); plot(); };
+  // 予想を描く
+  const pb = $r('#uxRecPred');
+  pb.onclick = () => { predOn = !predOn; pb.setAttribute('aria-pressed', String(predOn)); pb.textContent = predOn ? '描き終わる' : '予想を描く'; cv.classList.toggle('drawing', predOn); plot(); };
+  $r('#uxRecPredClr').onclick = () => { delete UX_REC_PRED[id + '|' + rec.x + '|' + rec.y]; plot(); };
+  const toData = e => { const b = cv.getBoundingClientRect(), W = cv.width, H = cv.height, L = 58, R = 14, T = 14, B = 40, px = (e.clientX - b.left) * W / b.width, py = (e.clientY - b.top) * H / b.height, v = view; return [v.x0 + (px - L) / (W - L - R) * (v.x1 - v.x0), v.y0 + (H - B - py) / (H - T - B) * (v.y1 - v.y0)]; };
+  cv.addEventListener('pointerdown', e => { if (!predOn) return; e.preventDefault(); drawing = true; try { cv.setPointerCapture(e.pointerId); } catch (e2) {} const key = id + '|' + rec.x + '|' + rec.y; delete UX_REC_PRED[key]; frozen = rangeOf(); UX_REC_PRED[key] = [toData(e)]; plot(); });
+  cv.addEventListener('pointermove', e => { if (!drawing) return; e.preventDefault(); const key = id + '|' + rec.x + '|' + rec.y, a = UX_REC_PRED[key] || (UX_REC_PRED[key] = []), p = toData(e); if (!a.length || Math.abs(p[0] - a[a.length - 1][0]) > (view.x1 - view.x0) / 200) { a.push(p); a.sort((m, n) => m[0] - n[0]); } plot(); });
+  const end = () => { if (!drawing) return; drawing = false; frozen = null; plot(); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  redraw();
+}
+const _uxRecLab = showStudyLab;
+showStudyLab = function (id, ...rest) { const r = _uxRecLab(id, ...rest); try { uxRecAttach(id); } catch (e) { console.error(e); } return r; };
+const _uxRecAdv = showAdvancedLab;
+showAdvancedLab = function (id, ...rest) { const r = _uxRecAdv(id, ...rest); try { uxRecAttach(id); } catch (e) { console.error(e); } return r; };
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `.ux-rec{margin-top:14px;padding:14px 16px!important}@media(max-width:599px){.ux-rec{padding:12px 10px!important}}.ux-rec-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.ux-rec-h h3{margin:0}.ux-rec-h p{margin:0}
+.ux-rec-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.ux-rec-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}@media(max-width:820px){.ux-rec-grid{grid-template-columns:minmax(0,1fr)}}
+.ux-rec-axes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}.ux-rec-axes label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mut);flex:1 1 150px;min-width:0}.ux-rec-axes select{font:inherit;font-size:14px;color:var(--ink);background:#0e0b24;border:2px solid var(--ln);padding:6px;min-height:40px;width:100%}
+#uxRecCv{display:block;width:100%;height:auto;border:2px solid var(--ln);touch-action:auto}#uxRecCv.drawing{touch-action:none;cursor:crosshair;border-color:#ffd166}
+.ux-rec-fit{margin:6px 0 0;font-size:14px;color:var(--ac);line-height:1.6}
+.ux-rec-tbl{overflow:auto;max-height:360px;border:2px solid var(--ln)}.ux-rec-tbl table{border-collapse:collapse;width:max-content;min-width:100%;font-size:13px}.ux-rec-tbl caption{padding:10px;color:var(--mut);text-align:left}
+.ux-rec-tbl th,.ux-rec-tbl td{border-bottom:1px solid #2e2a55;padding:5px 8px;text-align:right;white-space:nowrap}.ux-rec-tbl thead th{position:sticky;top:0;background:#1d1a3a;color:var(--mut);font-weight:400;text-align:center;white-space:normal;max-width:9em}
+.ux-rec-tbl .cx{background:rgba(102,212,255,.12)}.ux-rec-tbl .cy{background:rgba(143,227,192,.12)}.ux-rec-tbl tr.new td{animation:uxRecNew 1.2s ease-out}
+@keyframes uxRecNew{from{background:rgba(255,209,102,.35)}}`;
+  document.head.append(st);
+})();
+
 /* ===================== 起動 ===================== */
 novaInit();
 document.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn||btn.disabled)return;audioInit();if(btn.closest('.study-shell')&&!btn.matches('[data-opt],#studyNum button[type=submit],#p8Form button[type=submit]'))SFX.tap();},true);

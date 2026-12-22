@@ -216,6 +216,15 @@ async def main():
             const sumOk = /NEW|★ ×/.test(ov.querySelector('.ux-gx-sum').innerText) && ov.querySelectorAll('.ux-gx-card').length === 10; document.getElementById('uxGxOk').click(); await wait(300);
             const listed = document.querySelectorAll('#res .it').length === 10 && !document.querySelector('.ux-gx');
             const k = JSON.parse(keep); Object.assign(S, k); save(); showPortal(); return sumOk && listed; }""") is True)
+        check('測定ノート：32のラボすべてに付き，記録すると表とグラフに入り，比例の近似で F と a の関係（a = F/m）が出る', await p.evaluate("""async () => { const ids = Object.keys(UX_LAB_THUMB); let miss = [];
+            for (const id of ids) { showStudyLab(id, true); if (!document.getElementById('uxRec')) miss.push(id); } if (miss.length) return 'missing ' + miss.join(',');
+            const keep = localStorage.getItem('astra-ux-v1'); showStudyLab('track', true); document.getElementById('uxRecClear'); const rec = uxRecLoad('track'); rec.rows = []; uxRecSave('track', rec); showStudyLab('track', true);
+            const set = (lab, v) => { const e = [...document.querySelectorAll('#studyBody input[type=range]')].find(x => (x.getAttribute('aria-label') || '').startsWith(lab)); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };
+            set('質量', 2); for (const F of [2, 4, 6]) { set('水平力', F); await new Promise(r => setTimeout(r, 30)); document.getElementById('uxRecAdd').click(); }
+            const x = document.getElementById('uxRecX'), y = document.getElementById('uxRecY'), f = document.getElementById('uxRecFit'); x.value = '水平力 F [N]'; x.dispatchEvent(new Event('change')); y.value = '加速度 [m/s²]'; y.dispatchEvent(new Event('change')); f.value = 'prop'; f.dispatchEvent(new Event('change'));
+            const out = document.getElementById('uxRecFitOut').textContent, rows = document.querySelectorAll('#uxRecTbl tbody tr').length, fixed = /変えていない条件：質量 m = 2 kg/.test(document.getElementById('uxRecTbl').innerText);
+            if (keep === null) localStorage.removeItem('astra-ux-v1'); else localStorage.setItem('astra-ux-v1', keep);
+            return /y = 0[.]5 x/.test(out) && /R² = 1[.]000/.test(out) && rows === 3 && fixed || [out, rows, fixed].join(' / '); }""") is True)
         check('ノヴァ：クラス用リンクがない生徒には「教材の解説・ヒントから答えます」と出し，開発者用の欄を見せない', await p.evaluate("""() => { try { sessionStorage.removeItem('astraDev'); } catch (e) {} novaStatus();
             return document.getElementById('novaMode').textContent === '教材の解説・ヒントから答えます' && getComputedStyle(document.getElementById('novaSettings')).display === 'none'; }"""))
         check('ノヴァ：登録済みの解説がない質問には，生成AIの話をせず「この質問を先生・クラスに聞く」でラウンジを開ける', await p.evaluate("""async () => { openStudyActivity('energy', 'concept'); novaShow(); await novaAsk('ズンドコ星の住人の好きな食べ物は？');
