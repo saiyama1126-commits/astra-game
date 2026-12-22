@@ -264,6 +264,17 @@ async def main():
             const keep = uxVoyFinalOpen; uxVoyFinalOpen = () => true; uxGo('story'); const fin = document.querySelector('.ux-voyfin'); const finOk = !!(fin && fin.querySelector('.ux-vfinal') && !fin.querySelector('.ux-vsites')); uxVoyFinalOpen = keep; uxGo('story');
             showHub(); const hub = !document.getElementById('gxHubMap'); showRoom(); const room = ![...app.children].some(x => /艦内マップへ/.test(x.textContent || '')); showRecord(); const rec = !document.getElementById('gxRecordMap') && !/航海章/.test(document.getElementById('app').innerText);
             uxGo('home'); return (none && finOk && hub && room && rec) || [none, finOk, hub, room, rec].join(','); }""") is True)
+        check('艦内の復旧：マイページとストーリーに入口があり，艦内図に区画・部屋・アーカイブ（全件）が出て，新しく修了した部屋が光り，部屋から開いた教材は艦内図へ戻れる', await p.evaluate("""async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), keepUx = localStorage.getItem('astra-ux-v1'), keepSt = JSON.stringify(S.stages);
+            uxGo('story'); const story = !!document.querySelector('.ux-map .ux-shipcard'); uxGo('my'); const card = document.querySelector('[data-uxship]'); if (!card || !story) return 'no entry';
+            const d = uxShipData(); uxSet({ ship: { lit: d.lit.map(f => f.id), arch: d.arch.map(H => H.id) } });
+            const f = d.all.find(x => !stageDone(x.id)); if (!f) return 'all done?'; S.stages[f.id] = Object.assign({}, S.stages[f.id] || {}, { cleared: true });
+            card.click(); await wait(100); const room = document.querySelector('[data-uxroom="' + f.id + '"]');
+            const ok1 = !!room && room.classList.contains('lit') && room.classList.contains('ux-new') && /明かりがついた/.test(document.querySelector('.ux-shipnews')?.innerText || '');
+            const ok2 = document.querySelectorAll('.ux-room').length === d.all.length && document.querySelectorAll('.ux-arch-it').length === UX_HIST.length && document.querySelectorAll('.ux-deck:not(.ux-bridge)').length === d.secs.length;
+            room.click(); await wait(80); const shelf = !!document.querySelector('.ux-sheet .ux-shelf'); const lab = document.querySelector('.ux-sheet [data-ux="lab"]'); let back = 'no lab';
+            if (lab) { lab.click(); await wait(80); back = document.getElementById('studyBack')?.innerText || ''; }
+            S.stages = JSON.parse(keepSt); save(); if (keepUx === null) localStorage.removeItem('astra-ux-v1'); else localStorage.setItem('astra-ux-v1', keepUx); uxGo('home');
+            return (ok1 && ok2 && shelf && (back === 'no lab' || /艦内図へ/.test(back))) || [ok1, ok2, shelf, back].join(' / '); }""") is True)
         check('ノヴァ：クラス用リンクがない生徒には「教材の解説・ヒントから答えます」と出し，開発者用の欄を見せない', await p.evaluate("""() => { try { sessionStorage.removeItem('astraDev'); } catch (e) {} novaStatus();
             return document.getElementById('novaMode').textContent === '教材の解説・ヒントから答えます' && getComputedStyle(document.getElementById('novaSettings')).display === 'none'; }"""))
         check('ノヴァ：登録済みの解説がない質問には，生成AIの話をせず「この質問を先生・クラスに聞く」でラウンジを開ける', await p.evaluate("""async () => { openStudyActivity('energy', 'concept'); novaShow(); await novaAsk('ズンドコ星の住人の好きな食べ物は？');

@@ -17320,9 +17320,10 @@ const UX_PIX = {
     L(22, 20, 40, 18, K.cy); L(40, 18, 58, 10, K.gd); L(22, 20, 41, 20, K.cy); L(41, 20, 58, 16, K.co); L(22, 21, 42, 22, K.cy); L(42, 22, 58, 22, K.ac); R(58, 4, 3, 30, K.ink); R(58, 10, 3, 1, K.bg); R(58, 16, 3, 1, K.bg); R(58, 22, 3, 1, K.bg); }
 };
 const UX_PIX_CACHE = {};
-function uxPixMake(id) {
+function uxPixMake(id, sil) {
   const cv = document.createElement('canvas'); cv.width = 64; cv.height = 40; const x = cv.getContext('2d'); if (!x) return '';
-  const R = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(Math.round(a), Math.round(b), w, h); }, P = (a, b, c) => R(a, b, 1, 1, c);
+  let shade = false; const lum = c => { const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c); return m ? .299 * parseInt(m[1], 16) + .587 * parseInt(m[2], 16) + .114 * parseInt(m[3], 16) : 255; };
+  const R = (a, b, w, h, c) => { x.fillStyle = shade ? (lum(c) < 60 ? '#100d2e' : '#3d3870') : c; x.fillRect(Math.round(a), Math.round(b), w, h); }, P = (a, b, c) => R(a, b, 1, 1, c);
   const L = (x0, y0, x1, y1, c) => { x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1); const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy, n = 0;
     while (n++ < 400) { P(x0, y0, c); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } } };
   const D = (x0, y0, x1, y1, c, gap = 2) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for (let i = 0; i <= n; i++) if (Math.floor(i / gap) % 2 === 0) P(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, c); };
@@ -17331,10 +17332,11 @@ function uxPixMake(id) {
   const O = (cx, cy, r, c, gap = 0) => A(cx, cy, r, 0, 360, c, gap);
   const E = (cx, cy, rx, ry, c, gap = 0) => { const n = Math.round((rx + ry) * 3); for (let i = 0; i < n; i++) { if (gap && Math.floor(i / gap) % 2) continue; const t = i / n * 2 * Math.PI; P(cx + rx * Math.cos(t), cy + ry * Math.sin(t), c); } };
   R(0, 0, 64, 40, UX_PIX_K.bg); let h = 7; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; for (let i = 0; i < 10; i++) { h = (h * 1103515245 + 12345) >>> 0; P(h % 64, (h >>> 8) % 30, i % 3 ? UX_PIX_K.st : UX_PIX_K.gy2); }
-  try { (UX_PIX[id] || (() => {}))({ R, P, L, D, C, A, O, E, K: UX_PIX_K }); } catch (e) {}
+  shade = !!sil; try { (UX_PIX[id] || (() => {}))({ R, P, L, D, C, A, O, E, K: UX_PIX_K }); } catch (e) {}
   try { return cv.toDataURL('image/png'); } catch (e) { return ''; }
 }
 const uxHistPix = H => { if (!(H.id in UX_PIX_CACHE)) UX_PIX_CACHE[H.id] = UX_PIX[H.id] ? uxPixMake(H.id) : ''; return UX_PIX_CACHE[H.id]; };
+const uxHistSil = H => { const k = H.id + ':sil'; if (!(k in UX_PIX_CACHE)) UX_PIX_CACHE[k] = UX_PIX[H.id] ? uxPixMake(H.id, true) : ''; return UX_PIX_CACHE[k]; };
 const uxHistPixImg = (H, cls = '') => { const u = uxHistPix(H); return u ? `<img${cls ? ` class="${cls}"` : ''} src="${u}" alt="" width="64" height="40">` : uxHistThumb(H); };
 (() => { const st = document.createElement('style');
   st.textContent = `.ux-hist-px img,.ux-hist-hpx,.ux-hist-strip img{image-rendering:-webkit-optimize-contrast;image-rendering:crisp-edges;image-rendering:pixelated}
@@ -17363,6 +17365,127 @@ const _uxHideRoom = showRoom;
 showRoom = function (...a) { const r = _uxHideRoom(...a); try { [...app.children].filter(x => x.tagName === 'BUTTON' && /艦内マップへ/.test(x.textContent)).forEach(x => x.remove()); } catch (e) {} return r; };
 const _uxHideRec = showRecord;
 showRecord = function (...a) { const r = _uxHideRec(...a); try { document.getElementById('gxRecordMap')?.closest('.panel')?.remove(); } catch (e) {} return r; };
+
+/* ===================== アストラ号の艦内図：部屋の復旧と科学史アーカイブ室（2026-12-22） =====================
+   コースの章を艦内の区画，ステージを部屋として並べる．ステージを修了すると部屋に明かりがつき，修了試験で区画の主電源が入る．
+   各部屋の展示棚には，その単元の「歴史の実験」の装置のドット絵が並ぶ（再現するとカラー，未再現は影）．艦橋のアーカイブ室には全件が年代順に並ぶ．
+   新しく点灯した部屋・新しく展示された装置は，前回見たときとの差（astra-ux-v1 の ship）で光らせる．学習データ S の形は変えない． */
+const uxShipUnit = H => (CL_LABS[H.lab] && CL_LABS[H.lab].unit) || (H.lab === 'pend' ? 'shm' : H.lab);
+const uxShipHist = id => UX_HIST.filter(H => uxShipUnit(H) === id).sort((a, b) => a.y - b.y);
+function uxShipData(c = trCourse()) {
+  const path = trPath(c);
+  const secs = FIELDS.map((field, i) => {
+    const a = path.filter(f => f.field === field); if (!a.length) return null;
+    const bosses = a.filter(f => f.isBoss), rooms = a.filter(f => !f.isBoss);
+    const area = bosses.length ? trLabel(bosses[0]).replace(/\s*修了試験.*$/, '') : field;
+    return { field, i, bosses, rooms, area, power: bosses.length > 0 && bosses.every(f => stageDone(f.id)) };
+  }).filter(Boolean);
+  const all = secs.flatMap(s => s.rooms);
+  return { c, secs, all, lit: all.filter(f => stageDone(f.id)), arch: UX_HIST.filter(H => uxHistDone(H.id)) };
+}
+function uxShipMini(d) {
+  return `<span class="ux-shipmini" aria-hidden="true"><i class="ux-smnose"></i>${d.secs.map(s => `<span class="ux-smdeck${s.power ? ' pw' : ''}" style="--wc:${UX_SPR[s.field] ? UX_SPR[s.field].c : 'var(--cy)'}">${s.rooms.map(f => `<i class="${stageDone(f.id) ? 'on' : ''}"></i>`).join('')}</span>`).join('')}<i class="ux-smeng"></i></span>`;
+}
+function uxShipCard(from) {
+  const d = uxShipData();
+  return `<button type="button" class="ux-shipcard" data-uxship="${from}">${uxShipMini(d)}<span class="ux-shiptx"><b>アストラ号｜艦内の復旧</b><small>明かりがついた部屋 ${d.lit.length} / ${d.all.length}　・　アーカイブの展示 ${d.arch.length} / ${UX_HIST.length}</small><small class="note">ステージを修了すると部屋に明かりがつき，歴史の実験を再現すると展示が増える．</small></span></button>`;
+}
+function uxShipItem(H, fresh) {
+  const d = uxHistDone(H.id);
+  return `<button type="button" class="ux-arch-it${d ? ' on' : ''}${fresh && fresh.has(H.id) ? ' ux-new' : ''}" data-uxhist="${H.id}">${d || !uxHistSil(H) ? uxHistPixImg(H) : `<img src="${uxHistSil(H)}" alt="" width="64" height="40">`}<small>${esc(H.year)}</small><span>${d ? esc(H.title) : '？？？'}</span><span class="ux-sr">${d ? '（展示中）' : '（まだ再現していない実験）'}</span></button>`;
+}
+function uxShipView(from = 'my') {
+  const back = from === 'story' ? { label: 'ストーリーへ', fn: () => uxGo('story') } : { label: 'マイページへ', fn: () => uxGo('my') };
+  UX_TAB = from === 'story' ? 'story' : 'my'; VIEW = 'study'; TASK = ''; STUDY_UNIT = null; UX_BACK_TO = back; uxSheetClose();
+  const d = uxShipData(), n = trNext(d.c), prev = uxGet().ship || null, first = !prev;
+  const seenL = new Set((prev && prev.lit) || []), seenA = new Set((prev && prev.arch) || []);
+  const newL = new Set(first ? [] : d.lit.map(f => f.id).filter(id => !seenL.has(id))), newA = new Set(first ? [] : d.arch.map(H => H.id).filter(id => !seenA.has(id)));
+  uxSet({ ship: { lit: [...new Set([...seenL, ...d.lit.map(f => f.id)])], arch: [...new Set([...seenA, ...d.arch.map(H => H.id)])] } });
+  const cname = (COURSES.find(x => x.id === d.c) || {}).name || '';
+  const b = studyHead('アストラ号｜艦内の復旧', 'ステージを修了すると，その部屋に明かりがつく．部屋の展示棚には，その物理を切りひらいた実験の装置が並ぶ．');
+  const room = f => {
+    const lit = stageDone(f.id), st = uxNodeState(f, n), hs = uxShipHist(f.id), shown = hs.filter(H => uxHistDone(H.id)).length, art = hs[0] ? uxHistPixImg(hs[0]) : uxSprite(f.field, 40, 'ux-rspr');
+    const tag = lit ? '✓ 明かりがついた' : st === 'next' ? '次の目的地' : st === 'lock' ? '停電中（まだ開かない）' : '停電中';
+    return `<button type="button" class="ux-room${lit ? ' lit' : ''}${st === 'next' ? ' next' : ''}${newL.has(f.id) ? ' ux-new' : ''}" data-uxroom="${f.id}"><span class="ux-rart" aria-hidden="true">${art}</span><b>${esc(f.name)}</b><small>${esc(trLabel(f))}</small><em>${tag}</em>${hs.length ? `<span class="ux-rshelf" aria-hidden="true">${hs.map(H => `<i class="${uxHistDone(H.id) ? 'on' : ''}"></i>`).join('')}<small>展示 ${shown}/${hs.length}</small></span>` : ''}</button>`;
+  };
+  const sec = s => {
+    const col = UX_SPR[s.field] ? UX_SPR[s.field].c : 'var(--cy)';
+    const bosses = s.bosses.map(f => { const ok = stageDone(f.id); return `<button type="button" class="sm ux-pwbtn${ok ? ' on' : ''}" data-uxroom="${f.id}">${ok ? '主電源 ON ✓' : '主電源 OFF'}<small>${esc(trLabel(f))}${ok ? '' : 'で復旧'}</small></button>`; }).join('');
+    return `<section class="ux-deck${s.power ? ' pw' : ''}" style="--wc:${col}"><div class="ux-dh">${uxSprite(s.field, 28, 'ux-dicon')}<span class="ux-dtx"><b>CH.${s.i + 1} ${esc(s.field)}｜${esc(s.area)}</b><small>明かり ${s.rooms.filter(f => stageDone(f.id)).length} / ${s.rooms.length}</small></span><span class="ux-pws">${bosses}</span></div><div class="ux-rooms">${s.rooms.map(room).join('')}</div></section>`;
+  };
+  const all = d.secs.every(s => s.power) && d.lit.length === d.all.length;
+  const hs = UX_HIST.slice().sort((a, c) => a.y - c.y);
+  b.innerHTML = `${newL.size || newA.size ? `<section class="panel ux-shipnews" role="status"><b>${newL.size ? '部屋に明かりがついた！' : '新しい展示が届いた！'}</b><span>${[...[...newL].map(id => esc((FAC.find(f => f.id === id) || {}).name || id)), ...[...newA].map(id => '展示：' + esc((UX_HIST.find(H => H.id === id) || {}).title || id))].join('　')}</span></section>` : ''}
+    <section class="panel ux-shiptop">${uxShipMini(d)}<div class="ux-shipstat"><p><b>明かりがついた部屋 ${d.lit.length} / ${d.all.length}</b><span class="ux-sbar"><i style="width:${d.all.length ? 100 * d.lit.length / d.all.length : 0}%"></i></span></p><p><b>アーカイブの展示 ${d.arch.length} / ${UX_HIST.length}</b><span class="ux-sbar ar"><i style="width:${100 * d.arch.length / UX_HIST.length}%"></i></span></p><p class="note">表示中のコース：${esc(cname)}．コースを変えると部屋の並びが変わる（記録は共通）．</p>${all ? '<p class="ux-allok">アストラ号 完全復旧！</p>' : ''}</div></section>
+    <div class="ux-hull"><div class="ux-hullcap" aria-hidden="true"><i></i></div>
+      <section class="ux-deck ux-bridge"><div class="ux-dh"><span class="ux-dtx"><b>艦橋｜科学史アーカイブ室</b><small>歴史の実験を再現すると，その装置がここに展示される．押すとその実験へ．</small></span><span class="ux-pws"><button type="button" class="sm" id="uxShipHist">年表を開く</button></span></div><details class="ux-archbox"${innerWidth >= 600 || newA.size ? ' open' : ''}><summary>展示を見る（${d.arch.length} / ${UX_HIST.length}）</summary><div class="ux-arch">${hs.map(H => uxShipItem(H, newA)).join('')}</div></details></section>
+      ${d.secs.map(sec).join('')}
+      <div class="ux-hulleng" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
+  b.querySelectorAll('[data-uxroom]').forEach(x => x.onclick = () => { try { SFX.tap(); } catch (e) {} uxShipRoom(x.dataset.uxroom, from); });
+  b.querySelectorAll('[data-uxhist]').forEach(x => x.onclick = () => { try { SFX.tap(); } catch (e) {} uxHistOpen(x.dataset.uxhist); });
+  b.querySelector('#uxShipHist').onclick = () => uxHistList();
+  if (newL.size || newA.size) { try { SFX.clear(); } catch (e) {} }
+  UX_ROOT = false; try { uxNavSync(); } catch (e) {}
+}
+// 部屋を押す：学習マップと同じ入口（挑戦・ラボ・探究・トレーニング・実地任務）に，その部屋の展示棚を足す
+function uxShipRoom(id, from) {
+  uxNodeSheet(id);
+  const box = document.querySelector('.ux-sheet'); if (!box) return;
+  const f = FAC.find(x => x.id === id), hs = f && !f.isBoss ? uxShipHist(id) : [];
+  if (f && !f.isBoss) {
+    const el = document.createElement('div'); el.className = 'ux-shelf';
+    el.innerHTML = `<p class="note">${esc(f.name)}の展示棚${hs.length ? '（歴史の実験を再現すると展示される）' : '：この部屋に展示する実験は，まだありません．'}</p>${hs.length ? `<div class="ux-arch">${hs.map(H => uxShipItem(H)).join('')}</div>` : ''}`;
+    el.querySelectorAll('[data-uxhist]').forEach(x => x.onclick = () => { uxSheetClose(); uxHistOpen(x.dataset.uxhist); });
+    box.append(el);
+  }
+  // 部屋から入った教材の「戻る」は艦内図へ
+  const back = { label: '艦内図へ', fn: () => uxShipView(from) };
+  const go = { lab: () => showStudyLab(id), iq: () => iqOpen(id), train: () => showStudyUnit(id) };
+  box.querySelectorAll('[data-ux="lab"],[data-ux="iq"],[data-ux="train"]').forEach(x => { const nb = x.cloneNode(true); x.replaceWith(nb); nb.onclick = () => { uxSheetClose(); UX_BACK_TO = back; go[nb.dataset.ux](); }; });
+}
+// 入口：マイページ（小さな艦内図）とストーリーの学習マップの下
+const _uxShipMy = uxMyPage;
+uxMyPage = function (...a) {
+  const r = _uxShipMy(...a);
+  try { const b = document.getElementById('studyBody'), bar = b && b.querySelector('#uxPbar'); if (b && !b.querySelector('.ux-shipcard')) { (bar || b.firstChild).insertAdjacentHTML(bar ? 'afterend' : 'beforebegin', uxShipCard('my')); b.querySelector('[data-uxship]').onclick = () => uxShipView('my'); } } catch (e) { console.error(e); }
+  return r;
+};
+const _uxShipStory = uxStoryMap;
+uxStoryMap = function (...a) {
+  const r = _uxShipStory(...a);
+  try { const m = document.querySelector('.ux-map'); if (m && !m.querySelector('.ux-shipcard')) { m.insertAdjacentHTML('beforeend', uxShipCard('story')); m.querySelector('[data-uxship]').onclick = () => uxShipView('story'); } } catch (e) { console.error(e); }
+  return r;
+};
+// 年表の上にも，展示室への入口を出す
+const _uxShipHl = uxHistList;
+uxHistList = function (...a) {
+  const r = _uxShipHl(...a);
+  try { const top = document.querySelector('.ux-hist-top'); if (top && !top.querySelector('#uxHistShip')) { top.insertAdjacentHTML('beforeend', '<div class="row"><button type="button" class="sm" id="uxHistShip">艦橋のアーカイブ室で見る</button></div>'); top.querySelector('#uxHistShip').onclick = () => uxShipView('my'); } } catch (e) { console.error(e); }
+  return r;
+};
+(() => { const st = document.createElement('style');
+  st.textContent = `.ux-shipcard{display:flex;align-items:center;gap:14px;width:100%;margin:10px 0;padding:12px 14px;text-align:left;background:linear-gradient(120deg,#1b2a4a,#1e1a42 60%);border:3px solid var(--ln);box-shadow:0 4px 0 var(--sh);min-height:0}.ux-shipcard:hover{border-color:#ffd166}
+.ux-shiptx{display:flex;flex-direction:column;gap:2px;min-width:0}.ux-shiptx b{font-weight:400;font-size:18px;color:#ffd166}.ux-shiptx small{font-size:13px;color:var(--ink)}.ux-shiptx .note{color:var(--mut);margin:0}
+.ux-shipmini{display:flex;flex-direction:column;align-items:center;gap:2px;flex:0 0 auto;width:64px}.ux-smnose{display:block;width:30px;height:12px;background:#5b54a8;clip-path:polygon(50% 0,100% 100%,0 100%)}.ux-smdeck{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;width:64px;padding:2px;background:#14112e;border:2px solid #5b54a8}.ux-smdeck.pw{border-color:var(--wc)}.ux-smdeck i{display:block;width:8px;height:6px;background:#2c2958}.ux-smdeck i.on{background:var(--wc);box-shadow:0 0 4px var(--wc)}.ux-smeng{display:block;width:40px;height:8px;background:linear-gradient(90deg,#ff9f43 0 25%,transparent 25% 37%,#ffd166 37% 63%,transparent 63% 75%,#ff9f43 75%)}
+.ux-shipnews{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:10px 14px!important;border-color:#ffd166!important;background:rgba(255,209,102,.1)!important}.ux-shipnews b{color:#ffd166;font-weight:400;font-size:18px}
+.ux-shiptop{display:flex;gap:16px;align-items:center;padding:12px 14px!important}.ux-shipstat{flex:1 1 auto;min-width:0}.ux-shipstat p{margin:0 0 6px}.ux-shipstat b{font-weight:400}.ux-sbar{display:block;height:10px;margin-top:3px;background:#14112e;border:2px solid #5b54a8}.ux-sbar i{display:block;height:100%;background:#ffd166}.ux-sbar.ar i{background:#cfa8ff}.ux-allok{color:#ffd166;font-size:20px}
+.ux-hull{margin:12px 0 18px}.ux-hullcap{position:relative;height:56px;margin:0 6%;background:#2a2459;clip-path:polygon(50% 0,58% 14%,58% 14%,66% 28%,74% 43%,82% 57%,90% 72%,100% 100%,0 100%,10% 72%,18% 57%,26% 43%,34% 28%,42% 14%)}.ux-hullcap i{position:absolute;left:calc(50% - 14px);top:30px;width:28px;height:12px;background:#66d4ff;box-shadow:0 0 8px #66d4ff}
+.ux-deck{position:relative;margin:0;padding:10px 12px 12px;background:#1e1a42;border:4px solid #5b54a8;border-top-width:0}.ux-hull .ux-bridge{border-top-width:4px}.ux-deck.pw{background:linear-gradient(180deg,rgba(255,209,102,.06),#1e1a42 50%);border-left-color:var(--wc);border-right-color:var(--wc)}
+.ux-dh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.ux-dicon{image-rendering:pixelated;flex:none}.ux-dtx{display:flex;flex-direction:column;flex:1 1 200px;min-width:0}.ux-dtx b{font-weight:400;font-size:17px;color:var(--wc,#ffd166)}.ux-bridge .ux-dtx b{color:#cfa8ff}.ux-dtx small{color:var(--mut);font-size:13px}.ux-pws{display:flex;flex-wrap:wrap;gap:6px}
+.ux-pwbtn{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:0;padding:4px 8px;color:var(--mut)}.ux-pwbtn small{font-size:11px;color:var(--mut)}.ux-pwbtn.on{color:#ffd166;border-color:#ffd166}
+.ux-rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ux-room{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:6px 6px 8px;text-align:left;background:#120f2a;border:3px solid #2c2958;min-height:0;color:var(--mut)}.ux-room:hover{border-color:var(--wc)}
+.ux-rart{display:block;aspect-ratio:16/10;overflow:hidden;background:#0d0b26;border:2px solid #2c2958;margin-bottom:2px}.ux-rart img,.ux-rart svg{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;filter:grayscale(1) brightness(.35)}.ux-room b{font-weight:400;font-size:15px;color:var(--mut)}.ux-room small{font-size:12px;line-height:1.4}.ux-room em{font-style:normal;font-size:12px;color:#b3afe0}
+.ux-room.lit{background:linear-gradient(180deg,#2a2650,#1e1a42);border-color:var(--wc);box-shadow:0 0 0 1px rgba(255,209,102,.2),0 0 14px rgba(255,209,102,.18);color:var(--ink)}.ux-room.lit .ux-rart img,.ux-room.lit .ux-rart svg{filter:none}.ux-room.lit b{color:var(--ink)}.ux-room.lit em{color:#ffd166}.ux-room.next{border-style:dashed;border-color:#ffd166}.ux-room.next em{color:#ffd166}
+.ux-rshelf{display:flex;align-items:center;gap:3px;margin-top:2px}.ux-rshelf i{display:block;width:8px;height:8px;border:1px solid #cfa8ff}.ux-rshelf i.on{background:#cfa8ff}.ux-rshelf small{margin-left:4px;font-size:11px;color:#cfa8ff}
+.ux-arch{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}.ux-arch-it{display:flex;flex-direction:column;gap:1px;padding:4px;text-align:left;background:#120f2a;border:2px solid #2c2958;min-height:0;color:var(--mut)}.ux-arch-it img{display:block;width:100%;height:auto;aspect-ratio:16/10;image-rendering:pixelated;background:#0d0b26}.ux-arch-it small{font-size:11px;color:#ffd166}.ux-arch-it span{font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ux-arch-it.on{border-color:#cfa8ff;color:var(--ink)}.ux-arch-it.on img{filter:none}.ux-arch-it:hover{border-color:#ffd166}
+.ux-hulleng{display:flex;justify-content:center;gap:12%;margin:0 14%;height:30px}.ux-hulleng i{display:block;width:16%;height:100%;background:linear-gradient(180deg,#4b4680 0 30%,#ff9f43 30% 60%,#ffd166 60%);clip-path:polygon(0 0,100% 0,80% 100%,20% 100%)}
+.ux-shelf{margin-top:10px;padding-top:8px;border-top:2px dashed #4b4680}.ux-archbox>summary{cursor:pointer;color:#cfa8ff;margin:0 0 8px;padding:4px 0}
+.ux-new{animation:uxShipGlow 1.6s ease-out 3}@keyframes uxShipGlow{0%{box-shadow:0 0 0 0 rgba(255,209,102,.9)}60%{box-shadow:0 0 0 10px rgba(255,209,102,0)}100%{box-shadow:0 0 0 0 rgba(255,209,102,0)}}
+@media (prefers-reduced-motion:reduce){.ux-new{animation:none;outline:3px solid #ffd166}}
+@media(max-width:599px){.ux-rooms{grid-template-columns:repeat(2,minmax(0,1fr))}.ux-arch{grid-template-columns:repeat(3,minmax(0,1fr))}.ux-shiptop{flex-direction:column;align-items:stretch}.ux-shiptop .ux-shipmini{align-self:center}.ux-deck{padding:8px 8px 10px}}`;
+  document.head.appendChild(st); })();
 
 /* ===================== 起動 ===================== */
 novaInit();
