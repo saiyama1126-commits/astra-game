@@ -10279,7 +10279,7 @@ function openStudyActivity(id,act) {VIEW='study'; if(act==='exam'){STUDY_UNIT=nu
 function answerText(q){return q.type==='mc'?(q.opts.find(o=>o.ok)?.t||''):`${Number(q.ans.toPrecision(5))} ${q.unit}`;}
 function conceptWhy(q){return q.opts.find(o=>o.ok)?.why || q.explanation || '正答と条件を確認し，必要に応じて既存の訓練や実験室で理由を確かめよう．';}
 function showStudyQuiz(title,qs,unit,activity,resume=null){VIEW='study';const b=studyHead(title,'初回の回答を記録します．ヒントや解説も活用して理解を深めましょう．',sf(unit)?'unit':'catalog');if(!qs.length){b.textContent='この教材は準備中です．';return;}const session=resume ? {...resume,answers:resume.answers.slice()} : {id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),unit,activity,task:TASK,total:qs.length,answers:[],at:new Date().toISOString(),complete:false}; let i=session.answers.length;const render=()=>{if(i>=qs.length){session.complete=true;studySaveSession(session);const right=session.answers.filter(a=>a.ok).length; b.innerHTML=`<div class="panel study-box"><h3>演習完了</h3><p class="study-score">${right} / ${qs.length} 問 正解</p><p>初回回答の正答数（ヒント利用を含む）．理解度の確定評価ではありません．</p><p class="note">ヒント利用：${session.answers.filter(a=>a.hint).length}問．${session.task?' 課題ID：'+esc(session.task)+'．':''} この端末に記録しました．</p><div class="row"><button class="go" id="studyRetry">${p7IsActivity(activity)&&!session.task?'数値を変えてもう一度':'もう一度解く'}</button><button id="studyRecord">学習記録・提出</button></div></div>`;$('#studyRetry').onclick=()=>showStudyQuiz(title,p7IsActivity(activity)&&!session.task?p7NextSet(qs):qs,unit,activity);$('#studyRecord').onclick=showRecord;return;}
- const q=qs[i];novaQ(q);let hinted=false,hintCount=0; b.innerHTML=`<div class="panel study-box quiz-box"><div class="study-progress"><span>${i+1} / ${qs.length} 問${q.level?`・Lv.${q.level} ${P7_LEVELS[q.level]}`:''}</span><progress value="${i}" max="${qs.length}"></progress>${TASK?`<span class="note">課題：${esc(TASK)}</span>`:''}</div>${q.context?`<p class="q">${esc(q.context)}</p>`:''}<h3>${esc(q.q)}</h3><div id="studyInput"></div><div id="studyFeedback" aria-live="polite"></div></div>`;const input=$('#studyInput');const commit=(ok,selected)=>{if(session.answers.length!==i)return;audioInit();if(ok)SFX.ok();else SFX.ng();const opt=q.type==='mc'?q.opts[selected]:null;const diag=q.type==='num'?(q.diag||[]).find(d=>Math.abs(selected-d.v)<=Math.abs(d.v)*.03+.001):null;session.answers.push({key:q.key,type:q.type,ok:!!ok,hint:hinted||novaHelp(),hintCount,level:q.level||null,mis:!ok?opt?.mis||null:null,calc:!ok?diag?.calc||null:null,answer:q.type==='mc'?String(opt?.t||''):String(selected)});session.at=new Date().toISOString();session.complete=session.answers.length===session.total;studySaveSession(session);input.querySelectorAll('button,input').forEach(x=>x.disabled=true);if(q.type==='mc')input.querySelectorAll('[data-opt]').forEach(x=>{const j=+x.dataset.opt;if(q.opts[j].ok)x.classList.add('right');else if(j===selected)x.classList.add('wrong');});const text=q.type==='mc'?conceptWhy(q):q.sol;const extra=!ok?(opt?.why||diag?.msg||(q.type==='num'?'条件，立式，単位と符号を確認しましょう．':'')) : '';$('#studyFeedback').innerHTML=`<div class="fb ${ok?'good':'bad'}"><b>${ok?'正解':'不正解'}</b><p>正答：${esc(answerText(q))}</p>${extra?`<p>${esc(extra)}</p>`:''}<p>${esc(text||'')}</p><button class="go" id="studyNext">${i+1===qs.length?'結果を見る':'次の問題'}</button></div>`;$('#studyNext').onclick=()=>{i++;render();};};
+ const q=qs[i];novaQ(q);let hinted=false,hintCount=0; b.innerHTML=`<div class="panel study-box quiz-box"><div class="study-progress"><span>${i+1} / ${qs.length} 問${q.level?`・Lv.${q.level} ${P7_LEVELS[q.level]}`:''}</span><progress value="${i}" max="${qs.length}"></progress>${TASK?`<span class="note">課題：${esc(TASK)}</span>`:''}</div>${q.context?`<p class="q">${esc(q.context)}</p>`:''}${q.data&&typeof dqHTML==='function'?dqHTML(q.data):''}<h3>${esc(q.q)}</h3><div id="studyInput"></div><div id="studyFeedback" aria-live="polite"></div></div>`;const input=$('#studyInput');const commit=(ok,selected)=>{if(session.answers.length!==i)return;audioInit();if(ok)SFX.ok();else SFX.ng();const opt=q.type==='mc'?q.opts[selected]:null;const diag=q.type==='num'?(q.diag||[]).find(d=>Math.abs(selected-d.v)<=Math.abs(d.v)*.03+.001):null;session.answers.push({key:q.key,type:q.type,ok:!!ok,hint:hinted||novaHelp(),hintCount,level:q.level||null,mis:!ok?opt?.mis||null:null,calc:!ok?diag?.calc||null:null,answer:q.type==='mc'?String(opt?.t||''):String(selected)});session.at=new Date().toISOString();session.complete=session.answers.length===session.total;studySaveSession(session);input.querySelectorAll('button,input').forEach(x=>x.disabled=true);if(q.type==='mc')input.querySelectorAll('[data-opt]').forEach(x=>{const j=+x.dataset.opt;if(q.opts[j].ok)x.classList.add('right');else if(j===selected)x.classList.add('wrong');});const text=q.type==='mc'?conceptWhy(q):q.sol;const extra=!ok?(opt?.why||diag?.msg||(q.type==='num'?'条件，立式，単位と符号を確認しましょう．':'')) : '';$('#studyFeedback').innerHTML=`<div class="fb ${ok?'good':'bad'}"><b>${ok?'正解':'不正解'}</b><p>正答：${esc(answerText(q))}</p>${extra?`<p>${esc(extra)}</p>`:''}<p>${esc(text||'')}</p><button class="go" id="studyNext">${i+1===qs.length?'結果を見る':'次の問題'}</button></div>`;$('#studyNext').onclick=()=>{i++;render();};};
  if(q.type==='mc'){input.innerHTML=shuffledOrder(q.opts.length).map((j,k)=>`<button class="opt" data-opt="${j}"><span class="k">${String.fromCharCode(65+k)}</span><span>${esc(q.opts[j].t)}</span></button>`).join('');input.querySelectorAll('[data-opt]').forEach(x=>x.onclick=()=>commit(!!q.opts[+x.dataset.opt].ok,+x.dataset.opt));}else{input.innerHTML=`<form id="studyNum"><label class="study-label">答え（${esc(q.unit)}）<input id="studyValue" type="text" inputmode="decimal" autocomplete="off" placeholder="数値を入力"></label><div class="row"><button class="go" type="submit">回答する</button>${q.hints?.length?'<button type="button" id="studyHint">ヒントを見る</button>':''}</div><p class="note" id="studyHintText" aria-live="polite"></p></form>`;$('#studyNum').onsubmit=e=>{e.preventDefault();const str=$('#studyValue').value.trim().normalize('NFKC').replace(/−/g,'-');if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(str)||!Number.isFinite(+str)){$('#studyHintText').textContent='数値を入力してください（例：-3.0，7.56e3）．';return;}commit(Math.abs(+str-q.ans)<=q.tol,+str);};if($('#studyHint'))$('#studyHint').onclick=()=>{hinted=true;hintCount=Math.min(hintCount+1,q.hints.length);$('#studyHintText').textContent=q.hints.slice(0,hintCount).join(' ／ ');$('#studyHint').textContent=hintCount<q.hints.length?'次のヒント':'ヒント表示済み';$('#studyHint').disabled=hintCount===q.hints.length;};}
  };render();}
 function allStudyQuestions(){return STUDY_FAC.flatMap(f=>[...concepts(f.id),...numbers(f.id)]).concat(EXAM_ALL.flatMap(l=>examQuestions(l.id)),Object.entries(P7_BANK).flatMap(([id,fs])=>fs.flatMap((_,i)=>Array.from({length:P7_VARIANTS},(_,j)=>p7Question(id,i,j)))));}
@@ -20799,6 +20799,173 @@ soraTeacher = function () {
   };
 };
 
+/* ===================== 修了試験の範囲を，追加したステージに合わせる =====================
+   追加した13ステージの内容から，各分野の修了試験に1〜3問ずつ足す．説明文の「全N問」は実際の問題数から数え直す． */
+BOSS_Q.push(
+  { course: 'kiso', field: '力学', type: 'num', q: '水平な床の上で，物体に水平から 60° 上向きに 20 N の力を加えながら，物体を水平に 5.0 m 動かした．この力がした仕事は何 J？', unit: 'J', ans: 50, tol: .5,
+    sol: 'W = Fx cos θ = 20 × 5.0 × cos 60° = 20 × 5.0 × 0.50 = 50 J．', hints: ['力の，移動の向きの成分 F cos θ だけが仕事をする．'],
+    diag: [{ v: 100, calc: 'other', msg: 'cos 60° をかけ忘れている．仕事をするのは移動の向きの成分 F cos θ だ．' }, { v: 86.6, calc: 'other', msg: 'sin と cos を取り違えている．移動の向き（水平）の成分は F cos 60°．' }] },
+  { course: 'kiso', field: '電磁気', type: 'mc', q: 'ティッシュペーパーでこすったストローが，負に帯電した．このとき起きたことは？', opts: [
+    { t: 'ティッシュペーパーからストローへ電子が移った', ok: true, why: '正しい．電子が移動しただけで，電気量の合計は変わらない．ティッシュペーパーは正に帯電する．' },
+    { t: 'こすった摩擦で，ストローが電子を新しくつくり出した', why: '電気はつくられない．移動するだけだ（電気量保存）．' },
+    { t: 'ストローから，正の電気をもつ陽子がティッシュペーパーへ移った', why: '陽子は原子核の中にあり，こすっても移動しない．移るのは電子だ．' }] },
+  { course: 'butsuri', field: '力学', type: 'num', q: '静水での速さ 4.0 m/s のボートが，流れの速さ 3.0 m/s の川で，船首を岸に垂直に向けて進む．岸から見たボートの速さは何 m/s？', unit: 'm/s', ans: 5, tol: .05,
+    sol: 'ボートの速度（岸に垂直，4.0 m/s）と流れの速度（岸に平行，3.0 m/s）を合成する．√(4.0² + 3.0²) = 5.0 m/s．', hints: ['岸から見た速度 = ボートの速度 + 流れの速度（ベクトルの和）．', '2つの速度は直角なので，三平方の定理．'],
+    diag: [{ v: 7, calc: 'other', msg: '速さを足しているだけだ．直角な2つの速度は，ベクトルとして合成する．' }, { v: 1, calc: 'other', msg: '引き算ではない．直角な2つの速度は三平方の定理で合成する．' }] },
+  { course: 'butsuri', field: '力学', type: 'mc', q: '上向きに大きさ a の加速度で加速しているエレベーターの中で，質量 m の人が体重計にのっている．体重計が人をおす力の大きさは？（重力加速度の大きさ g）', opts: [
+    { t: 'm(g + a)', ok: true, why: '正しい．上向きを正として ma = N − mg より N = m(g + a)．エレベーターの中から見ると，下向きの慣性力 ma が加わったように見える．' },
+    { t: 'mg', why: '加速しているので，垂直抗力は重力とつり合わない．' },
+    { t: 'm(g − a)', why: 'それは下向きに加速しているとき（または上向きに減速しているとき）．' }] },
+  { course: 'butsuri', field: '熱', type: 'num', q: '圧力を一定に保ったまま，27 °C で 3.0 L の気体の温度を 127 °C にした．体積は何 L になる？', unit: 'L', ans: 4, tol: .04,
+    sol: '圧力一定では V/T が一定（シャルルの法則）．絶対温度で V₂ = 3.0 × 400/300 = 4.0 L．', hints: ['温度は絶対温度（K）に直す．27 °C = 300 K，127 °C = 400 K．'],
+    diag: [{ v: 14.1, calc: 'other', msg: 'セルシウス温度のまま比をとっている．絶対温度に直そう．' }] },
+  { course: 'butsuri', field: '熱', type: 'num', q: '気体を A(1.0×10⁵ Pa，2.0×10⁻³ m³) → B(3.0×10⁵ Pa，2.0×10⁻³ m³) → C(3.0×10⁵ Pa，4.0×10⁻³ m³) → D(1.0×10⁵ Pa，4.0×10⁻³ m³) → A と変化させた．1サイクルで気体がした正味の仕事は何 J？', unit: 'J', ans: 400, tol: 4,
+    sol: 'B→C で気体がした仕事 3.0×10⁵ × 2.0×10⁻³ = 600 J，D→A で気体がした仕事 −1.0×10⁵ × 2.0×10⁻³ = −200 J．A→B，C→D は体積が変わらないので 0．合計 400 J（p-V グラフの長方形の面積）．', hints: ['体積が変わらない変化では，気体は仕事をしない．', '膨張で +pΔV，圧縮で −pΔV．正味の仕事は p-V グラフで囲まれた面積．'],
+    diag: [{ v: 600, calc: 'other', msg: '膨張したときの仕事だけだ．D→A の圧縮では，気体がした仕事は負になる．' }, { v: 800, calc: 'other', msg: '圧縮の仕事を足している．D→A で気体がした仕事は −200 J だ．' }] },
+  { course: 'butsuri', field: '波', type: 'num', q: 'y = 0.20 sin 2π(t/0.50 − x/4.0)（単位は m と s）で表される波の速さは何 m/s？', unit: 'm/s', ans: 8, tol: .08,
+    sol: 'y = A sin 2π(t/T − x/λ) と比べて T = 0.50 s，λ = 4.0 m．v = λ/T = 8.0 m/s．', hints: ['y = A sin 2π(t/T − x/λ) と見比べる．'],
+    diag: [{ v: .125, calc: 'inverse', msg: 'T ÷ λ になっている．v = λ ÷ T．' }, { v: 2, calc: 'other', msg: 'λ × T になっている．v = λ ÷ T．' }] },
+  { course: 'butsuri', field: '波', type: 'num', q: '焦点距離 20 cm の凸レンズの前方 30 cm に物体を置いた．像はレンズの後方何 cm にできる？', unit: 'cm', ans: 60, tol: .6,
+    sol: '1/a + 1/b = 1/f より 1/b = 1/20 − 1/30 = 1/60．b = 60 cm（倒立の実像，倍率 2）．', hints: ['レンズの式 1/a + 1/b = 1/f．'],
+    diag: [{ v: 12, calc: 'other', msg: '1/20 + 1/30 になっている．1/b = 1/f − 1/a だ．' }, { v: 10, calc: 'other', msg: '距離の差ではない．レンズの式を使おう．' }] },
+  { course: 'butsuri', field: '電磁気', type: 'num', q: '起電力 9.0 V，内部抵抗 1.0 Ω の電池に 8.0 Ω の抵抗をつないだ．電池の端子電圧は何 V？', unit: 'V', ans: 8, tol: .08,
+    sol: 'I = 9.0 ÷ (8.0 + 1.0) = 1.0 A．V = E − rI = 9.0 − 1.0 × 1.0 = 8.0 V．', hints: ['まず電流 I = E/(R + r)．', '端子電圧 V = E − rI．'],
+    diag: [{ v: 9, calc: 'other', msg: '起電力そのままだ．内部抵抗での電圧降下 rI を引こう．' }, { v: 1, calc: 'other', msg: 'それは電流（A）だ．' }] },
+  { course: 'butsuri', field: '電磁気', type: 'mc', q: 'コイルに流れる電流を変化させたとき，コイル自身に生じる誘導起電力（自己誘導）について正しいものは？', opts: [
+    { t: '電流の変化が速いほど大きい', ok: true, why: '正しい．大きさは L × ΔI/Δt で，電流の変化の速さに比例する．' },
+    { t: '電流が大きいほど大きく，電流が一定でも生じる', why: '電流が変化しなければ，自己誘導は起こらない．' },
+    { t: '電流の変化を強める向きに生じる', why: '電流の変化を妨げる向きに生じる（レンツの法則）．' }] },
+  { course: 'butsuri', field: '電磁気', type: 'num', q: '実効値 100 V，周波数 50 Hz の交流電源に，電気容量 20 μF のコンデンサーをつないだ．流れる電流の実効値は何 A？（π = 3.14）', unit: 'A', ans: .628, tol: .007,
+    sol: 'X_C = 1/(2πfC) = 1 ÷ (2 × 3.14 × 50 × 20×10⁻⁶) ≈ 159 Ω．Iₑ = 100 ÷ 159 ≈ 0.63 A．', hints: ['リアクタンス X_C = 1/(ωC)，ω = 2πf．', 'Iₑ = Vₑ ÷ X_C．'],
+    diag: [{ v: 159, calc: 'other', msg: 'それはリアクタンス（Ω）だ．電流は Vₑ ÷ X_C．' }, { v: .1, calc: 'two_pi', msg: '2π を忘れている．ω = 2πf．' }] },
+  { course: 'butsuri', field: '原子', type: 'num', q: '静止した電子を 2.0×10³ V で加速した．電子が得た運動エネルギーは何 ×10⁻¹⁶ J？（電気素量 1.6×10⁻¹⁹ C）', unit: '×10⁻¹⁶ J', ans: 3.2, tol: .03,
+    sol: 'K = eV = 1.6×10⁻¹⁹ × 2.0×10³ = 3.2×10⁻¹⁶ J（= 2000 eV）．', hints: ['電界がした仕事 eV が運動エネルギーになる．', '数の部分と 10 の指数を分けて計算する．'],
+    diag: [{ v: 2000, calc: 'other', msg: 'それは eV 単位の値だ．J に直すには 1.6×10⁻¹⁹ をかける．' }] },
+  { course: 'butsuri', field: '原子', type: 'mc', q: 'X線管の加速電圧を2倍にした．出てくるX線について正しいものは？', opts: [
+    { t: '連続X線の最短波長は半分になり，特性X線の波長は変わらない', ok: true, why: '正しい．最短波長 λ₀ = hc/(eV) は電圧に反比例．特性X線の波長はターゲットの金属で決まる．' },
+    { t: '連続X線の最短波長も，特性X線の波長も半分になる', why: '特性X線の波長は，原子のエネルギー準位の差で決まり，電圧によらない．' },
+    { t: '連続X線の最短波長は2倍になる', why: '電子のエネルギーが大きくなるので，光子のエネルギーも大きく，波長は短くなる．' }] }
+);
+for (const f of FAC) {
+  if (!f.isBoss || !/全\d+問/.test(f.desc || '')) continue;
+  const m = typeof BOSS_META === 'object' && BOSS_META[f.id]; if (!m) continue;
+  const c = (f.courses || [])[0], n = bossPool(c === 'all' ? 'all' : c, m.field).length;
+  if (n) f.desc = f.desc.replace(/全\d+問/, `全${n}問`);
+}
+
+/* ===================== 実験データ問題（共通テスト型：実験の結果から考える） =====================
+   各単元に，実験の測定データ（表とグラフ）から考える小問セットを置く．データは物理法則に測定のばらつきを少し加えた値．
+   答えは最小二乗の直線（または2点）から求めた値で，許容幅はグラフの読み取りの差を見込む．ASTRA の自由実験室で同じ実験を再現できる． */
+const DQ_SETS = {
+  motion: [{ title: '斜面を下る台車の速さ', note: '自由実験室では，初速度と加速度を変えて v-t グラフの傾きと切片を確かめられる．', intro: '斜面の上で台車を軽く押し出し，速度センサーで速さを測った．台車は斜面を下りながら一直線上を運動した．',
+    data: { cols: ['時刻 t (s)', '速さ v (m/s)'], rows: [[0, .30], [.2, .71], [.4, 1.09], [.6, 1.52], [.8, 1.90], [1.0, 2.31]] },
+    qs: [
+      { type: 'num', q: 'v-t グラフの傾きから，台車の加速度を求めよ．', unit: 'm/s²', ans: 2.0, tol: .1, sol: 'データはほぼ直線にのる．たとえば (0, 0.30) と (1.0, 2.31) から 傾き = (2.31 − 0.30) ÷ 1.0 ≈ 2.0 m/s²．', hints: ['加速度 = v-t グラフの傾き．', '離れた2点を使うと誤差が小さい．'], diag: [{ v: 2.31, calc: 'other', msg: '最後の速さそのものだ．傾き（速さの変化 ÷ 時間）を求めよう．' }] },
+      { type: 'num', q: 'グラフを t = 0 までのばしたときの v の値から，台車を押し出したときの速さ（初速度）を求めよ．', unit: 'm/s', ans: .30, tol: .04, sol: '直線と v 軸の交点は約 0.30 m/s．', hints: ['t = 0 での v の値（縦軸との交点）．'] },
+      { type: 'mc', q: '斜面の傾きを大きくして同じ実験をすると，v-t グラフはどう変わる？（摩擦は無視できる）', opts: [{ t: '傾きが大きくなる', ok: true, why: '斜面方向の重力の成分 mg sin θ が大きくなり，加速度 g sin θ が大きくなる．' }, { t: '傾きは変わらず，上に平行移動する', why: '上に平行移動するのは，初速度を大きくしたとき．' }, { t: '傾きが小さくなる', why: '斜面が急なほど加速しやすい．' }] }] }],
+  track: [{ title: '引く力と加速度', note: '自由実験室では，質量と力を変えて加速度の変わり方を確かめられる．', intro: '水平でなめらかな台の上の台車を，ばねばかりで一定の力 F で引き，加速度 a を測った．台車の質量は変えていない．',
+    data: { cols: ['引く力 F (N)', '加速度 a (m/s²)'], rows: [[.2, .41], [.4, .79], [.6, 1.22], [.8, 1.58], [1.0, 2.02]] },
+    qs: [
+      { type: 'mc', q: 'a-F グラフが原点を通る直線になった．このことからわかることは？', opts: [{ t: '加速度は，引く力に比例する', ok: true, why: '原点を通る直線は比例を表す．運動方程式 ma = F と同じ形．' }, { t: '加速度は，引く力に反比例する', why: '反比例なら，力を大きくすると加速度は小さくなる．' }, { t: '力を加えないときも，加速度がある', why: '原点を通るので，F = 0 のとき a = 0．' }] },
+      { type: 'num', q: 'グラフの傾きから，台車の質量を求めよ．', unit: 'kg', ans: .50, tol: .03, sol: '傾き a/F ≈ 2.0 (m/s²)/N．ma = F より a = F/m なので，傾き = 1/m．m ≈ 1 ÷ 2.0 = 0.50 kg．', hints: ['運動方程式 ma = F を a = (1/m)F と書きかえる．', '傾き = 1/m．'], diag: [{ v: 2, calc: 'inverse', msg: 'それは傾き（1/m）だ．質量は傾きの逆数．' }] },
+      { type: 'mc', q: '台車におもりをのせて質量を2倍にし，同じ実験をすると，a-F グラフの傾きは？', opts: [{ t: '半分になる', ok: true, why: '傾き = 1/m なので，質量が2倍なら半分．' }, { t: '2倍になる', why: '質量が大きいほど加速しにくい．' }, { t: '変わらない', why: '傾きは質量で決まる．' }] }] }],
+  gaslaw: [{ title: '気体の体積と温度', note: '自由実験室では，温度・体積・物質量を変えて気体の圧力を確かめられる．', intro: '一定量の空気を，なめらかに動くピストンつきの容器に閉じこめ，圧力を一定に保ったまま温度 t を変えて体積 V を測った．',
+    data: { cols: ['温度 t (°C)', '体積 V (cm³)'], rows: [[0, 100.1], [20, 107.4], [40, 114.5], [60, 122.1], [80, 129.3]], xmin: -300, xmax: 100, ymin: 0 },
+    qs: [
+      { type: 'num', q: 'V-t グラフの直線をのばし，体積が 0 になる温度を求めよ．', unit: '°C', ans: -273, tol: 8, sol: '傾きは約 0.366 cm³/°C，t = 0 での体積は約 100 cm³．V = 0 となるのは t ≈ −100 ÷ 0.366 ≈ −273 °C．', hints: ['傾きと，t = 0 での V（切片）を求める．', 'V = 切片 + 傾き × t = 0 を解く．'], diag: [{ v: 273, calc: 'sign', msg: '符号を確かめよう．体積が 0 になるのは 0 °C より低い温度．' }] },
+      { type: 'mc', q: 'この結果から考えられることは？', opts: [{ t: '圧力が一定なら，体積は絶対温度に比例する', ok: true, why: '−273 °C を 0 とする絶対温度 T で表すと V ∝ T（シャルルの法則）．' }, { t: '圧力が一定なら，体積はセルシウス温度に比例する', why: '0 °C でも体積は 0 にならない．比例するのは絶対温度．' }, { t: '温度を上げると，体積は減る', why: 'データでは，温度が上がると体積は増えている．' }] },
+      { type: 'mc', q: '閉じこめる空気の量を2倍にして同じ実験をすると，体積が 0 になる温度は？', opts: [{ t: '変わらない（約 −273 °C）', ok: true, why: '直線の傾きと切片はどちらも2倍になるので，V = 0 になる温度は同じ．' }, { t: '2倍になる', why: '体積は2倍になるが，V = 0 になる温度は変わらない．' }, { t: '0 °C に近づく', why: '気体の量によらず，同じ温度に向かう．' }] }] }],
+  temp: [{ title: '水の温度上昇と比熱', note: '', intro: '質量 200 g の水を，電力 60 W の電熱器で温め，温度 T を測った．電熱器の熱はすべて水に入るものとする．',
+    data: { cols: ['時間 (s)', '水温 T (°C)'], rows: [[0, 20.0], [60, 24.3], [120, 28.5], [180, 32.8], [240, 37.1]] },
+    qs: [
+      { type: 'num', q: 'グラフの傾きを使って，水の比熱を求めよ．', unit: 'J/(g·K)', ans: 4.2, tol: .15, sol: '傾きは約 0.0712 °C/s．1秒に 60 J の熱が入るので 60 = 200 × c × 0.0712，c ≈ 4.2 J/(g·K)．', hints: ['1秒あたりの熱 = 電力 60 J/s．', 'Q = mcΔT を1秒分で考える．'], diag: [{ v: .0712, calc: 'other', msg: 'それはグラフの傾き（°C/s）だ．Q = mcΔT を使おう．' }] },
+      { type: 'mc', q: '実際には，容器や空気へ熱が少しずつ逃げていた．この実験で求めた比熱は，本当の値と比べてどうなる？', opts: [{ t: '大きく求まる', ok: true, why: '水に入る熱が少ないので温度上昇が小さくなり，60 J がすべて水に入ったとして計算すると比熱は大きく出る．' }, { t: '小さく求まる', why: '温度上昇が小さいほど，計算した比熱は大きくなる．' }, { t: '変わらない', why: '逃げた熱の分だけ温度上昇が小さくなるので，結果に影響する．' }] },
+      { type: 'num', q: 'このまま加熱を続けると，加熱を始めてから 600 s 後の水温は何 °C と予想できるか．（沸騰はしないとする）', unit: '°C', ans: 62.7, tol: 1.5, sol: '20.0 + 0.0712 × 600 ≈ 62.7 °C．', hints: ['直線をのばして考える．'] }] }],
+  sound: [{ title: '気柱の共鳴と音速', note: '自由実験室では，片側閉管の節と腹の位置を確かめられる．', intro: '水位を変えられるガラス管の口の近くで，振動数 500 Hz のおんさを鳴らし，水面を下げていった．管口から水面までの長さが次の値のとき，音が大きくなった（共鳴した）．',
+    data: { cols: ['共鳴の順番', '管口から水面まで (cm)'], rows: [[1, 16.2], [2, 50.2], [3, 84.3]], noplot: true },
+    qs: [
+      { type: 'num', q: '音の波長を求めよ．', unit: 'cm', ans: 68, tol: .7, sol: '隣り合う共鳴の位置の差は半波長．λ/2 = 50.2 − 16.2 = 34.0 cm より λ = 68.0 cm．', hints: ['隣り合う共鳴の位置の差は，半波長．'], diag: [{ v: 34, calc: 'other', msg: 'それは半波長だ．2倍しよう．' }, { v: 64.8, calc: 'other', msg: '16.2 cm を λ/4 として計算している．管口には開口端補正があるので，位置の差を使おう．' }] },
+      { type: 'num', q: 'このときの音速を求めよ．', unit: 'm/s', ans: 340, tol: 4, sol: 'v = fλ = 500 × 0.680 = 340 m/s．', hints: ['v = fλ．λ は m に直す．'] },
+      { type: 'num', q: '開口端補正（腹の位置が管口から外に出ている長さ）を求めよ．', unit: 'cm', ans: .8, tol: .15, sol: '1回目の共鳴では，管口の少し外の腹から水面までが λ/4 = 17.0 cm．補正 = 17.0 − 16.2 = 0.8 cm．', hints: ['1回目の共鳴：（管口から水面）＋ 補正 = λ/4．'] }] }],
+  young: [{ title: '光の波長と明線の間隔', note: '自由実験室では，波長・スリット間隔・スクリーン距離を変えて縞の間隔を確かめられる．', intro: 'ダブルスリット（間隔 d）に，波長 λ を変えた単色光を当て，1.00 m 離れたスクリーンで明線の間隔 Δx を測った．',
+    data: { cols: ['波長 λ (nm)', '明線の間隔 Δx (mm)'], rows: [[450, 2.27], [500, 2.49], [550, 2.76], [600, 3.01], [650, 3.24]], xmin: 0, ymin: 0 },
+    qs: [
+      { type: 'num', q: 'Δx = Lλ/d を使い，グラフの傾きからスリット間隔 d を求めよ．', unit: 'mm', ans: .20, tol: .012, sol: 'm に直すと，傾き Δx/λ ≈ (3.24 − 2.27)×10⁻³ m ÷ (650 − 450)×10⁻⁹ m ≈ 4.9×10³．Δx = (L/d)λ より 傾き = L/d なので，d = 1.00 m ÷ 4.9×10³ ≈ 2.0×10⁻⁴ m = 0.20 mm．', hints: ['傾き = L/d．', '単位をそろえる：mm と nm を m に直す．'], diag: [{ v: 200, calc: 'other', msg: '単位を確かめよう．答えは mm で．' }] },
+      { type: 'mc', q: 'スクリーンをスリットから遠ざけて同じ実験をすると，Δx は？', opts: [{ t: '大きくなる', ok: true, why: 'Δx = Lλ/d は L に比例する．' }, { t: '小さくなる', why: 'L が大きいほど広がる．' }, { t: '変わらない', why: 'Δx は L に比例する．' }] },
+      { type: 'mc', q: '赤い光と青い光で，明線の間隔が広いのは？', opts: [{ t: '赤い光', ok: true, why: '赤い光のほうが波長が長く，Δx は λ に比例する．' }, { t: '青い光', why: '青い光のほうが波長が短い．' }, { t: '同じ', why: 'Δx は波長で変わる．' }] }] }],
+  ohm: [{ title: 'ニクロム線の長さと抵抗', note: '', intro: '断面積の同じニクロム線を，長さを変えて切り出し，それぞれの抵抗を測った．',
+    data: { cols: ['長さ L (cm)', '抵抗 R (Ω)'], rows: [[20, 1.1], [40, 2.1], [60, 3.2], [80, 4.1], [100, 5.2]], xmin: 0, ymin: 0 },
+    qs: [
+      { type: 'mc', q: 'グラフがほぼ原点を通る直線になった．このことからわかることは？', opts: [{ t: '抵抗は長さに比例する', ok: true, why: '原点を通る直線は比例を表す．R = ρL/S．' }, { t: '抵抗は長さに反比例する', why: '長いほど抵抗は大きい．' }, { t: '抵抗は長さによらない', why: 'データでは長さとともに増えている．' }] },
+      { type: 'num', q: '同じニクロム線を 150 cm にしたときの抵抗を予想せよ．', unit: 'Ω', ans: 7.7, tol: .35, sol: '傾きは約 0.051 Ω/cm．0.051 × 150 ≈ 7.7 Ω．', hints: ['傾き（1 cm あたりの抵抗）を求める．'] },
+      { type: 'mc', q: '断面積が2倍のニクロム線で同じ実験をすると，グラフの傾きは？', opts: [{ t: '半分になる', ok: true, why: 'R = ρL/S なので，断面積が2倍なら同じ長さの抵抗は半分．' }, { t: '2倍になる', why: '太いほど電流が流れやすく，抵抗は小さい．' }, { t: '変わらない', why: '抵抗は断面積で変わる．' }] }] }],
+  dccirc: [{ title: '電池の端子電圧と電流', note: '自由実験室では，起電力と内部抵抗を変えて端子電圧を確かめられる．', intro: '乾電池に可変抵抗をつなぎ，抵抗の値を変えながら，流れる電流 I と電池の端子電圧 V を測った．',
+    data: { cols: ['電流 I (A)', '端子電圧 V (V)'], rows: [[.10, 1.45], [.20, 1.40], [.30, 1.34], [.40, 1.31], [.50, 1.25]], xmin: 0, ymin: 1.0 },
+    qs: [
+      { type: 'num', q: 'V-I グラフを I = 0 までのばしたときの V の値から，電池の起電力を求めよ．', unit: 'V', ans: 1.50, tol: .03, sol: 'V = E − rI なので，I = 0 のときの V が起電力．直線をのばすと約 1.50 V．', hints: ['V = E − rI．', 'I = 0 のときの V（縦軸との交点）．'] },
+      { type: 'num', q: 'グラフの傾きから，電池の内部抵抗を求めよ．', unit: 'Ω', ans: .50, tol: .06, sol: '傾きは約 (1.25 − 1.45) ÷ (0.50 − 0.10) = −0.50 V/A．V = E − rI より r ≈ 0.50 Ω．', hints: ['傾き = −r．'], diag: [{ v: -.5, calc: 'sign', msg: '内部抵抗は正の値．傾きが −r だ．' }] },
+      { type: 'mc', q: '電池が古くなり，内部抵抗が大きくなった．同じ電流を流すときの端子電圧は？', opts: [{ t: '小さくなる', ok: true, why: 'V = E − rI で，r が大きいほど電圧降下 rI が大きい．' }, { t: '大きくなる', why: '内部抵抗での電圧降下が増える．' }, { t: '変わらない', why: '内部抵抗が変わると，端子電圧も変わる．' }] }] }],
+  induct: [{ title: '通過する磁石とコイルの電圧', note: '自由実験室では，磁石の位置と誘導起電力の符号を確かめられる．', intro: '台車に棒磁石を固定し，一直線上に 0.20 m 間隔で並べた3つのコイルの横を通過させた．オシロスコープで各コイルの誘導起電力を測ると，それぞれのコイルで電圧が最初に正の山になった時刻は次のとおりだった．',
+    data: { cols: ['コイル', '電圧の山の時刻 (s)'], rows: [[1, .12], [2, .32], [3, .52]], noplot: true },
+    qs: [
+      { type: 'num', q: '台車の速さを求めよ．（台車は等速で動いたとする）', unit: 'm/s', ans: 1.0, tol: .03, sol: 'コイルの間隔 0.20 m を 0.20 s で進んでいる．v = 0.20 ÷ 0.20 = 1.0 m/s．', hints: ['隣り合うコイルの時刻の差と，コイルの間隔を使う．'], diag: [{ v: 1.67, calc: 'other', msg: '時刻そのもので割っている．時刻の差を使おう．' }] },
+      { type: 'mc', q: '台車をもっと速く動かすと，各コイルに生じる電圧の山の高さは？', opts: [{ t: '高くなる', ok: true, why: 'コイルを貫く磁束の変化が速くなり，誘導起電力 ΔΦ/Δt が大きくなる．' }, { t: '低くなる', why: '磁束の変化が速いほど，誘導起電力は大きい．' }, { t: '変わらない', why: '誘導起電力は磁束の変化の速さで決まる．' }] },
+      { type: 'mc', q: '1つのコイルで，磁石が近づくときと遠ざかるときの電圧の向きは？', opts: [{ t: '逆向きになる', ok: true, why: '近づくときは磁束が増え，遠ざかるときは減る．変化を妨げる向き（レンツの法則）が逆になる．' }, { t: '同じ向きになる', why: '磁束の増減が逆なので，向きも逆．' }, { t: '近づくときだけ電圧が生じる', why: '遠ざかるときも磁束が変化するので，電圧が生じる．' }] }] }],
+  photo: [{ title: '光電効果とプランク定数', note: '自由実験室では，振動数と仕事関数を変えて光電子のエネルギーを確かめられる．', intro: 'ある金属に振動数 ν の光を当て，飛び出した光電子を止めるのに必要な電圧（阻止電圧）V₀ を測った．',
+    data: { cols: ['振動数 ν (×10¹⁴ Hz)', '阻止電圧 V₀ (V)'], rows: [[6.0, .40], [7.0, .81], [8.0, 1.23], [9.0, 1.64], [10.0, 2.06]], dp: [1, 2], xmin: 0, ymin: 0 },
+    qs: [
+      { type: 'num', q: 'eV₀ = hν − W の関係から，グラフの傾きを使ってプランク定数 h を求めよ．（電気素量 e = 1.6×10⁻¹⁹ C）', unit: '×10⁻³⁴ J·s', ans: 6.6, tol: .2, sol: '傾き ΔV₀/Δν ≈ (2.06 − 0.40) V ÷ 4.0×10¹⁴ Hz ≈ 4.15×10⁻¹⁵ V·s．V₀ = (h/e)ν − W/e より h = e × 傾き ≈ 1.6×10⁻¹⁹ × 4.15×10⁻¹⁵ ≈ 6.6×10⁻³⁴ J·s．', hints: ['V₀ = (h/e)ν − W/e なので，傾き = h/e．', '振動数の単位 ×10¹⁴ Hz に注意．'], diag: [{ v: 4.15, calc: 'other', msg: 'それは傾き（×10⁻¹⁵ V·s）だ．h = e × 傾き．' }] },
+      { type: 'num', q: '光電子が飛び出し始める振動数（限界振動数）を求めよ．', unit: '×10¹⁴ Hz', ans: 5.0, tol: .15, sol: '直線をのばして V₀ = 0 となる ν を読む．約 5.0×10¹⁴ Hz．', hints: ['V₀ = 0 となる振動数（横軸との交点）．'] },
+      { type: 'mc', q: '仕事関数の大きい金属に変えて同じ実験をすると，グラフは？', opts: [{ t: '傾きは同じで，右へずれる', ok: true, why: '傾き h/e は金属によらない．仕事関数が大きいほど限界振動数が大きくなる．' }, { t: '傾きが大きくなる', why: '傾きはプランク定数で決まり，金属によらない．' }, { t: '左へずれる', why: '仕事関数が大きいと，より大きな振動数が必要になる．' }] }] }],
+  rad: [{ title: '計数率の減り方と半減期', note: '自由実験室では，多数の原子核の半減期を確かめられる．', intro: '放射性物質から出る放射線をGMカウンターで数え，1秒あたりの計数（計数率）を2分ごとに記録した．自然放射線の分は差し引いてある．',
+    data: { cols: ['時間 (分)', '計数率 (cps)'], rows: [[0, 800], [2, 571], [4, 405], [6, 287], [8, 203]], xmin: 0, ymin: 0 },
+    qs: [
+      { type: 'num', q: 'この放射性物質の半減期を求めよ．', unit: '分', ans: 4.0, tol: .3, sol: '計数率が 800 から半分の 400 くらいになるのは約 4 分後．4 分後から 8 分後でも 405 → 203 とほぼ半分．半減期は約 4.0 分．', hints: ['計数率が半分になるまでの時間．'] },
+      { type: 'num', q: '測定を始めてから 16 分後の計数率を予想せよ．', unit: 'cps', ans: 50, tol: 6, sol: '16 分は半減期の4倍．800 × (1/2)⁴ = 50 cps．', hints: ['16 分は半減期の何倍？'], diag: [{ v: 0, calc: 'other', msg: '直線的には減らない．半減期ごとに半分になる．' }, { v: 200, calc: 'other', msg: '8 分後の値だ．さらに2回半分にしよう．' }] },
+      { type: 'mc', q: '同じ放射性物質の量を2倍にして測ると，半減期は？', opts: [{ t: '変わらない', ok: true, why: '半減期は原子核の種類で決まり，量によらない．' }, { t: '2倍になる', why: '量が多くても，半分になるまでの時間は同じ．' }, { t: '半分になる', why: '半減期は量によらない．' }] }] }]
+};
+function dqHTML(d) {
+  if (!d) return '';
+  const dp = d.dp || d.cols.map((_, j) => Math.max(...d.rows.map(r => ((String(r[j]).split('.')[1]) || '').length))), fmt = (v, j) => typeof v === 'number' ? v.toFixed(dp[j]) : String(v);
+  const tbl = `<div class="tscroll"><table class="ttab dq-tab"><thead><tr>${d.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${d.rows.map(r => `<tr>${r.map((v, j) => `<td>${esc(fmt(v, j))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  if (d.noplot) return `<div class="dq-box">${tbl}</div>`;
+  const xs = d.rows.map(r => r[0]), ys = d.rows.map(r => r[1]);
+  const xa = Math.min(...xs), xb = Math.max(...xs), ya = Math.min(...ys), yb = Math.max(...ys), x0 = d.xmin ?? xa - (xb - xa) * .08, x1 = d.xmax ?? xb + (xb - (d.xmin ?? xa)) * .08, y0 = d.ymin ?? ya - (yb - ya) * .15, y1 = d.ymax ?? yb + (yb - (d.ymin ?? ya)) * .12;
+  const W = 420, H = 260, L = 56, B = 40, T = 14, Rr = 16, sx = x => L + (x - x0) / (x1 - x0 || 1) * (W - L - Rr), sy = y => H - B - (y - y0) / (y1 - y0 || 1) * (H - B - T);
+  const tk = (a, b) => { const span = b - a, st = Math.pow(10, Math.floor(Math.log10(span / 4 || 1))), m = [1, 2, 5, 10].find(k => span / (st * k) <= 6) * st; const out = []; for (let v = Math.ceil(a / m) * m; v <= b + 1e-9; v += m) out.push(+v.toPrecision(6)); return out; };
+  const grid = tk(x0, x1).map(v => `<line x1="${sx(v)}" y1="${T}" x2="${sx(v)}" y2="${H - B}" stroke="#2c2958"/><text x="${sx(v)}" y="${H - B + 16}" fill="#c9c4f0" font-size="12" text-anchor="middle">${v}</text>`).join('') + tk(y0, y1).map(v => `<line x1="${L}" y1="${sy(v)}" x2="${W - Rr}" y2="${sy(v)}" stroke="#2c2958"/><text x="${L - 6}" y="${sy(v) + 4}" fill="#c9c4f0" font-size="12" text-anchor="end">${v}</text>`).join('');
+  const svg = `<svg class="dq-plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(d.cols[1])} と ${esc(d.cols[0])} のグラフ（点は表の測定値）">${grid}<line x1="${L}" y1="${H - B}" x2="${W - Rr}" y2="${H - B}" stroke="#9fd8ff"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H - B}" stroke="#9fd8ff"/>${d.rows.map(r => `<circle cx="${sx(r[0])}" cy="${sy(r[1])}" r="5" fill="#ffd166"/>`).join('')}<text x="${(L + W - Rr) / 2}" y="${H - 4}" fill="#f3f1ff" font-size="12" text-anchor="middle">${esc(d.cols[0])}</text><text x="12" y="${T + 2}" fill="#f3f1ff" font-size="12">${esc(d.cols[1])}</text></svg>`;
+  return `<div class="dq-box">${tbl}${svg}</div>`;
+}
+(() => { const s = document.createElement('style'); s.textContent = '.dq-box{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;margin:6px 0}.dq-box .tscroll{flex:0 1 auto;max-width:100%}.ttab.dq-tab{width:auto;min-width:0}.ttab.dq-tab td,.ttab.dq-tab th{text-align:center;padding:4px 10px}.ttab.dq-tab th{white-space:normal;min-width:5.5em;max-width:11em}.dq-plot{width:min(100%,440px);height:auto;background:#100d28;border:1px solid var(--ln)}'; document.head.appendChild(s); })();
+function dataQuestions(id) {
+  const sets = DQ_SETS[id] || []; let n = 0;
+  return sets.flatMap(st => st.qs.map(q => ({ ...q, key: `${id}:dq${++n}`, unitId: id, context: `【${st.title}】${st.intro}${st.note ? '（' + st.note.replace(/．$/, '') + '．）' : ''}`, data: st.data, hints: q.hints || [], diag: q.diag || [], opts: q.opts ? q.opts.map(o => ({ ...o })) : undefined })));
+}
+const _dqActs = activities;
+activities = function (f) {
+  const a = _dqActs(f);
+  const ex = a.find(x => x.id === 'explain'); if (ex) ex.desc = `${SORA_EX.filter(t => t.unit === f.id).length}題．公式の導出やまちがいの理由を説明し，友だちと見せ合って書き直す．`;
+  if (DQ_SETS[f.id]) { const i = a.findIndex(x => x.id === 'guided'); a.splice(i < 0 ? a.length : i, 0, { id: 'casedata', k: 'DATA', title: '実験データ問題', desc: `${dataQuestions(f.id).length}問．実験の測定データ（表とグラフ）から考える．共通テストの実験問題の練習．` }); }
+  return a;
+};
+const _dqOpen = openStudyActivity;
+openStudyActivity = function (id, act, ...rest) { if (act === 'casedata' && DQ_SETS[id]) { VIEW = 'study'; STUDY_UNIT = id; return showStudyQuiz(`${sn(sf(id))}｜実験データ問題`, dataQuestions(id), id, 'casedata'); } return _dqOpen(id, act, ...rest); };
+const _dqP10Options = p10Options;
+p10Options = function (id) { const a = _dqP10Options(id); if (DQ_SETS[id] && sf(id) && !a.some(x => x[0] === 'casedata')) a.push(['casedata', '実験データ問題']); return a; };
+const _dqP10Expected = p10Expected;
+p10Expected = function (p, i) { const [id, a] = p.steps[i]; return a === 'casedata' ? dataQuestions(id).length : _dqP10Expected(p, i); };
+
+const _dqUnit = showStudyUnit;
+showStudyUnit = function (id, ...rest) {
+  const r = _dqUnit(id, ...rest);
+  try {
+    const b = document.querySelector('.nx-study-unit'), btn = b && b.querySelector('[data-act="casedata"]'), card = btn && btn.closest('.card');
+    const s1 = b && [...b.querySelectorAll(':scope > section.nx-section')].find(x => /トレーニング|理解する・問題を解く/.test((x.querySelector('h3') || {}).textContent || ''));
+    if (card && s1) { const g = s1.querySelector('.grid'), prev = [...g.querySelectorAll('[data-act]')].filter(x => ['case', 'practice'].includes(x.dataset.act)).pop(); const old = card.parentElement; prev ? prev.closest('.card').after(card) : g.append(card); const sec = old && old.closest('section.nx-section'); if (sec && sec !== s1 && !sec.querySelector('.card')) sec.remove(); }
+  } catch (e) { console.error(e); }
+  return r;
+};
 /* ===================== 起動 ===================== */
 novaInit();
 document.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn||btn.disabled)return;audioInit();if(btn.closest('.study-shell')&&!btn.matches('[data-opt],#studyNum button[type=submit],#p8Form button[type=submit]'))SFX.tap();},true);
