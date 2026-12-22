@@ -220,7 +220,7 @@ async def main():
             for (const id of ids) { showStudyLab(id, true); if (!document.getElementById('uxRec')) miss.push(id); } if (miss.length) return 'missing ' + miss.join(',');
             const keep = localStorage.getItem('astra-ux-v1'); showStudyLab('track', true); document.getElementById('uxRecClear'); const rec = uxRecLoad('track'); rec.rows = []; uxRecSave('track', rec); showStudyLab('track', true);
             const set = (lab, v) => { const e = [...document.querySelectorAll('#studyBody input[type=range]')].find(x => (x.getAttribute('aria-label') || '').startsWith(lab)); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };
-            set('質量', 2); for (const F of [2, 4, 6]) { set('水平力', F); await new Promise(r => setTimeout(r, 30)); document.getElementById('uxRecAdd').click(); }
+            set('質量', 2); await new Promise(r => setTimeout(r, 150)); for (const F of [2, 4, 6]) { set('水平力', F); await new Promise(r => setTimeout(r, 200)); document.getElementById('uxRecAdd').click(); }
             const x = document.getElementById('uxRecX'), y = document.getElementById('uxRecY'), f = document.getElementById('uxRecFit'); x.value = '水平力 F [N]'; x.dispatchEvent(new Event('change')); y.value = '加速度 [m/s²]'; y.dispatchEvent(new Event('change')); f.value = 'prop'; f.dispatchEvent(new Event('change'));
             const out = document.getElementById('uxRecFitOut').textContent, rows = document.querySelectorAll('#uxRecTbl tbody tr').length, fixed = /変えていない条件：質量 m = 2 kg/.test(document.getElementById('uxRecTbl').innerText);
             if (keep === null) localStorage.removeItem('astra-ux-v1'); else localStorage.setItem('astra-ux-v1', keep);
