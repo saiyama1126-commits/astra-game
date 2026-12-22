@@ -15752,6 +15752,553 @@ stuTeacherPanel = function (...a) {
 };
 (function () { const st = document.createElement('style'); st.textContent = '.ux-asklounge{margin:6px 0 2px;align-self:flex-start}.ux-aioff>summary{cursor:pointer;font-size:17px}'; document.head.append(st); })();
 
+/* ===================== 実地任務を「計算して導く」形に（2026-12-22） =====================
+   スライダーで結果を見ながら合わせると，計算しなくても成功できてしまう．そこで次のようにする．
+   - 数値は計算して入力し，「任務を実行」を押すまで結果は見えない．
+   - 条件（距離・電力など）は挑戦ごとに変わる．失敗しても成功するまでは同じ条件のまま（★を取り直すための引き直しはできない）．
+   - 評価は実行の回数で決める：1回目で成功 ★★★，2回目 ★★，3回目以降 ★．失敗するたびにヒントを1段ずつ出す（式 → 代入 → 解き方）．
+   - 報酬：はじめての成功で経験値 +50，1回目で成功 +30，観測所の復旧 +100，最終任務 +300（いずれも1回だけ．経験値10ごとにチップ1）．
+   記録は従来の gzData().log[id] と gxData().missions[id]（best・attempts）に，cur（今回の条件）と last を加えるだけ． */
+const vqPick = a => a[Math.floor(Math.random() * a.length)];
+// 有効数字3桁で表し，末尾の0は2桁まで落とす（6 → 6.0，16.0 → 16，0.900 → 0.90）．負の数は「−」で書く．
+const vqN = v => { if (!Number.isFinite(v)) return '—'; if (v === 0) return '0'; let s = Math.abs(v) >= 1000 ? String(Math.round(Math.abs(v))) : Math.abs(v).toPrecision(3); if (/e/.test(s)) s = String(Math.round(Math.abs(v))); const sig = t => t.replace('.', '').replace(/^0+/, '').length; while (s.includes('.') && s.endsWith('0') && sig(s) > 2) s = s.slice(0, -1); if (s.endsWith('.')) s = s.slice(0, -1); return (v < 0 ? '−' : '') + s; };
+const vqClamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function vqD(cv) {
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const D = {
+    c, W, H,
+    rect: (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); },
+    txt: (s, x, y, col = '#f3f1ff', size = 16, al = 'left') => { c.fillStyle = col; c.font = `${size}px system-ui,sans-serif`; c.textAlign = al; c.fillText(String(s), x, y); c.textAlign = 'left'; },
+    line: (pts, col = '#66d4ff', w = 3, dash) => { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); c.setLineDash([]); },
+    circ: (x, y, r, col, fill, w = 2) => { c.beginPath(); c.arc(x, y, Math.max(0, r), 0, 2 * Math.PI); if (fill) { c.fillStyle = col; c.fill(); } else { c.strokeStyle = col; c.lineWidth = w; c.stroke(); } },
+    arrow: (x1, y1, x2, y2, col = '#ffd166', w = 3) => { D.line([[x1, y1], [x2, y2]], col, w); const a = Math.atan2(y2 - y1, x2 - x1), s = 9; c.fillStyle = col; c.beginPath(); c.moveTo(x2, y2); c.lineTo(x2 - s * Math.cos(a - .5), y2 - s * Math.sin(a - .5)); c.lineTo(x2 - s * Math.cos(a + .5), y2 - s * Math.sin(a + .5)); c.closePath(); c.fill(); },
+    // 横向きのメーター：frac は 0〜1（目盛りの最大に対する割合），tf は目標の位置
+    meter: (x, y, w, frac, tf, label, val, ok) => {
+      D.txt(label, x, y - 6, '#b9b3e6', 13); D.rect(x, y, w, 12, '#1d1a3a'); c.strokeStyle = '#4b4680'; c.lineWidth = 1; c.strokeRect(x + .5, y + .5, w - 1, 11);
+      if (frac !== null) D.rect(x + 1, y + 1, Math.max(0, Math.min(w - 2, (w - 2) * frac)), 10, ok === undefined ? '#66d4ff' : ok ? '#8fe3c0' : '#ff9a7a');
+      if (tf !== null) { D.rect(x + w * vqClamp(tf, 0, 1) - 1, y - 4, 3, 20, '#ffd166'); }
+      if (val) D.txt(val, x + w, y - 6, '#f3f1ff', 13, 'right');
+    },
+    wave: (x0, x1, y, amp, lam, col = '#66d4ff', shift = 0) => { if (x1 <= x0) return; const pts = []; for (let x = x0; x <= x1; x += 3) pts.push([x, y - amp * Math.sin(2 * Math.PI * (x - x0) / lam - shift)]); D.line(pts, col, 3); },
+    bg: () => { D.rect(0, 0, W, H, '#0a0820'); for (let i = 0; i < 70; i++) D.rect((i * 137 + 19) % W, (i * 53 + 11) % H, 2, 2, '#494567'); }
+  };
+  return D;
+}
+const UX_VQ = {
+  /* ---------------- 月面基地（波・電気） ---------------- */
+  'gz:relay': {
+    model: '真空中の電波の速さ 3.0×10⁸ m/s．波の基本式 v = fλ．',
+    ask: [{ k: 'f', label: '発信振動数', unit: '×10⁸ Hz', ph: '例：2.5' }],
+    gen: () => ({ lam: vqPick(['0.40', '0.50', '0.60', '0.75', '1.0', '1.5']) }),
+    goal: g => `灯台の受信アンテナは，波長 ${g.lam} m の電波に合わせてある．電波の速さは 3.0×10⁸ m/s．発信機の振動数を何 Hz にすればよいか．`,
+    ans: g => ({ f: 3 / +g.lam }),
+    rows: (g, x) => [{ name: '届いた電波の波長', v: 3 / x.f, u: 'm', t: +g.lam, tt: `アンテナは ${g.lam} m` }],
+    h1: () => '波の基本式 v = fλ より，f = v / λ．',
+    h2: g => `f = (3.0×10⁸ m/s) ÷ (${g.lam} m) を計算する．入力するのは「×10⁸ Hz」の前の数．`,
+    sol: g => `f = 3.0×10⁸ ÷ ${g.lam} = ${vqN(3 / +g.lam)}×10⁸ Hz`,
+    draw: (D, g, x, ph) => {
+      const L = 96; D.rect(40, 150, 14, 120, '#69658e'); D.rect(30, 140, 34, 12, '#9a95c8'); D.rect(560, 210, 50, 60, '#35315a'); D.line([[585, 210], [585, 130]], '#9a95c8', 4); D.line([[585 - L / 2, 130], [585 + L / 2, 130]], '#8fe3c0', 5);
+      D.txt('発信機', 22, 292, '#b9b3e6', 13); D.txt('受信アンテナ', 548, 292, '#b9b3e6', 13);
+      if (x) { const lp = vqClamp(L * (3 / x.f) / +g.lam, 10, 900); D.wave(70, 70 + 470 * ph, 175, 26, lp, '#66d4ff', ph * 6); if (ph >= 1) { D.meter(150, 300, 300, Math.min(1, lp / (2 * L)), .5, '届いた波長（中央の目盛りがアンテナの波長）', '', Math.abs(lp / L - 1) <= .02); } }
+      else D.txt('？ Hz の電波を送る', 220, 180, '#ffd166', 18);
+    }
+  },
+  'gz:lamp': {
+    model: '充電器の電力 P = VI．そのうち 80 % が電池に蓄えられる（残りは熱になる）．電池ははじめ空．',
+    ask: [{ k: 't', label: '充電時間', unit: 'h', ph: '例：3.5' }],
+    gen: () => { for (;;) { const V = vqPick([12, 24]), I = vqPick(['2.5', '5.0']), E = vqPick([120, 240, 360, 480]), t = E / (.8 * V * +I); if (t >= 1 && t <= 10) return { V, I, E }; } },
+    goal: g => `灯台の電池に ${g.E} Wh の電気エネルギーを蓄える．充電器は電圧 ${g.V} V で電流 ${g.I} A を流し，そのうち 80 % が電池に蓄えられる．何時間充電すればよいか．`,
+    ans: g => ({ t: g.E / (.8 * g.V * +g.I) }),
+    rows: (g, x) => [{ name: '蓄えた電気エネルギー', v: .8 * g.V * +g.I * x.t, u: 'Wh', t: g.E, tt: `目標 ${g.E} Wh` }],
+    h1: () => '電力 P = VI．蓄えるエネルギーは「0.80 × 電力 × 時間」．',
+    h2: g => `P = ${g.V} V × ${g.I} A．t = ${g.E} Wh ÷ (0.80 × P) を計算する（単位は h）．`,
+    sol: g => { const P = g.V * +g.I; return `P = ${g.V} × ${g.I} = ${vqN(P)} W．蓄える割合は 0.80 × ${vqN(P)} = ${vqN(.8 * P)} W．t = ${g.E} ÷ ${vqN(.8 * P)} = ${vqN(g.E / (.8 * P))} h`; },
+    draw: (D, g, x, ph) => {
+      const bx = 250, by = 70, bw = 140, bh = 200, cap = 1.25; D.rect(bx + 45, by - 14, 50, 14, '#9a95c8'); D.c.strokeStyle = '#9a95c8'; D.c.lineWidth = 4; D.c.strokeRect(bx, by, bw, bh);
+      const ty = by + bh - bh / cap; D.line([[bx - 10, ty], [bx + bw + 10, ty]], '#ffd166', 2, [6, 4]); D.txt(`目標 ${g.E} Wh`, bx + bw + 16, ty + 5, '#ffd166', 14);
+      D.rect(60, 150, 90, 60, '#35315a'); D.txt('充電器', 75, 185, '#f3f1ff', 15); D.line([[150, 180], [bx, 180]], '#66d4ff', 3);
+      if (x) { const s = .8 * g.V * +g.I * x.t * ph, h = Math.min(bh - 4, (bh / cap) * s / g.E); D.rect(bx + 2, by + bh - 2 - h, bw - 4, h, Math.abs(x.t / (g.E / (.8 * g.V * +g.I)) - 1) <= .02 || ph < 1 ? '#8fe3c0' : '#ff9a7a'); D.txt(`${vqN(s)} Wh`, bx + bw / 2, by + bh + 26, '#f3f1ff', 16, 'center'); D.txt(`経過 ${vqN(x.t * ph)} h`, 60, 240, '#b9b3e6', 14); }
+      else D.txt('？ h', bx + bw / 2, by + bh / 2, '#ffd166', 22, 'center');
+    }
+  },
+  /* ---------------- 小惑星帯（力学） ---------------- */
+  'gz:orbit': {
+    model: '天体は球対称で，万有引力定数と天体の質量の積 GM を使う．採掘艇は天体に比べて十分軽い．接線方向に速さを与える．',
+    ask: [{ k: 'v', label: '接線方向の速さ', unit: 'm/s', ph: '例：12' }],
+    gen: () => { for (;;) { const v = vqPick([6, 8, 10, 12, 14, 16, 18, 20, 25]), r = vqPick([400, 500, 800, 1000, 1600, 2000, 2500]), GM = v * v * r, e = Math.floor(Math.log10(GM)), mt = GM / 10 ** e; if (Math.abs(Number(mt.toPrecision(3)) - mt) < 1e-9) return { v, r, GM, GMs: `${vqN(mt)}×10${String(e).replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c])}` }; } },
+    goal: g => `天体のまわりで，採掘艇を半径 ${g.r} m の円軌道に乗せる．天体の GM = ${g.GMs} m³/s²．軌道の接線方向に何 m/s の速さを与えればよいか．`,
+    ans: g => ({ v: g.v }),
+    rows: (g, x) => { const GM = g.GM, a = 1 / (2 / g.r - x.v * x.v / GM), r2 = 2 * a - g.r; return [{ name: '軌道の反対側での天体からの距離', v: a > 0 ? r2 : null, u: 'm', t: g.r, tt: a > 0 ? `円軌道なら ${g.r} m` : '天体から離れていく' }]; },
+    h1: () => '万有引力が向心力になる：mv²/r = GMm/r² より v = √(GM/r)．',
+    h2: g => `v = √(${g.GMs} ÷ ${g.r}) を計算する．`,
+    sol: g => `GM/r = ${g.GMs} ÷ ${g.r} = ${g.v * g.v} より v = ${g.v} m/s`,
+    draw: (D, g, x, ph) => {
+      const cx = 320, cy = 175, s = 100 / g.r; D.circ(cx, cy, 26, '#b4a484', true); D.circ(cx, cy, 100, '#716b98', false, 2); D.txt('目標の円軌道', cx + 70, cy - 95, '#b9b3e6', 13);
+      if (x) {
+        const GM = g.GM, a = 1 / (2 / g.r - x.v * x.v / GM);
+        if (a > 0) { const r2 = 2 * a - g.r, A = (g.r + r2) / 2 * s, B = Math.sqrt(g.r * r2) * s, ox = cx + 100 - A; D.c.save(); D.c.beginPath(); D.c.ellipse(ox, cy, A, B, 0, 0, 2 * Math.PI); D.c.strokeStyle = '#66d4ff'; D.c.lineWidth = 2; D.c.setLineDash([6, 5]); D.c.stroke(); D.c.setLineDash([]); D.c.restore(); const th = -2 * Math.PI * ph; D.rect(ox + A * Math.cos(th) - 6, cy + B * Math.sin(th) - 6, 12, 12, '#ffd166'); }
+        else { D.line([[cx + 100, cy], [cx + 100 + 60, cy - 220]], '#ff9a7a', 2, [6, 5]); D.rect(cx + 100 + 60 * ph - 6, cy - 220 * ph - 6, 12, 12, '#ffd166'); }
+      } else { D.rect(cx + 94, cy - 6, 12, 12, '#ffd166'); D.arrow(cx + 100, cy, cx + 100, cy - 60); D.txt('？ m/s', cx + 110, cy - 50, '#ffd166', 16); }
+      D.txt('模式図（大きさの比は実際と異なる）', 20, 315, '#b9b3e6', 12);
+    }
+  },
+  'gz:cargo': {
+    model: '床はなめらか（摩擦なし）．制動力は進む向きと逆向きで一定．止まったら制動をやめる．',
+    ask: [{ k: 'F', label: '制動力の大きさ', unit: 'N', ph: '例：120' }],
+    gen: () => { for (;;) { const m = vqPick([50, 80, 100, 200]), v = vqPick(['2.0', '3.0', '4.0', '5.0', '6.0']), d = vqPick(['2.0', '4.0', '5.0', '8.0', '10']), F = m * v * v / (2 * d); if (F >= 20 && F <= 2000 && Math.abs(F - Math.round(F * 10) / 10) < 1e-9) return { m, v, d }; } },
+    goal: g => `質量 ${g.m} kg の貨物が，なめらかな床の上を速さ ${g.v} m/s で進んでいる．一定の制動力をかけて，ちょうど ${g.d} m 進んだ所で止めたい．制動力の大きさは何 N か．`,
+    ans: g => ({ F: g.m * g.v * g.v / (2 * g.d) }),
+    rows: (g, x) => [{ name: '止まるまでに進んだ距離', v: g.m * g.v * g.v / (2 * x.F), u: 'm', t: +g.d, tt: `停止線は ${g.d} m 先` }],
+    h1: () => '制動力がした仕事（−F × 距離）が，運動エネルギーの変化（0 − ½mv²）に等しい．',
+    h2: g => `F × ${g.d} = ½ × ${g.m} × ${g.v}² を F について解く．`,
+    sol: g => { const K = .5 * g.m * g.v * g.v; return `½mv² = ${vqN(K)} J．F = ${vqN(K)} ÷ ${g.d} = ${vqN(K / g.d)} N`; },
+    draw: (D, g, x, ph) => {
+      const s = 380 / +g.d, x0 = 60; D.rect(30, 230, 590, 10, '#69658e'); D.rect(x0 + s * g.d - 3, 150, 6, 80, '#8fe3c0'); D.txt(`停止線 ${g.d} m`, x0 + s * g.d - 30, 140, '#8fe3c0', 14);
+      let pos = 0; if (x) { const stop = g.m * g.v * g.v / (2 * x.F); pos = stop * (1 - (1 - ph) * (1 - ph)); }
+      const px = Math.min(x0 + s * pos, 600); D.rect(px - 40, 192, 44, 38, '#ffd166'); D.txt(`${g.m} kg`, px - 38, 216, '#2a2100', 13);
+      if (x) { D.arrow(px - 44, 210, px - 90, 210, '#ff9a7a'); D.txt(`変位 ${vqN(pos)} m`, 40, 280, '#f3f1ff', 15); if (x0 + s * pos > 600) D.txt('→ 停止線を大きく越えた', 380, 280, '#ff9a7a', 15); }
+      else D.txt(`→ ${g.v} m/s　制動力 ？ N`, x0 + 10, 180, '#ffd166', 16);
+    }
+  },
+  /* ---------------- 火の観測所（熱） ---------------- */
+  'gz:cool': {
+    model: '装置全体の熱容量は一定．発熱と除熱はどちらも一定の割合（1 s あたりの熱量 = W）．外部との熱のやりとりはほかにない．',
+    ask: [{ k: 'P', label: '冷却装置が取り去る熱（1 s あたり）', unit: 'W', ph: '例：800' }],
+    gen: () => ({ C: vqPick([2000, 4000, 5000]), Pg: vqPick([200, 300, 500]), T0: 70, Tt: vqPick([40, 45, 50]), t: vqPick([100, 200]) }),
+    goal: g => `装置（熱容量 ${g.C} J/K）は 1 s あたり ${g.Pg} J の熱を出し続けている．いま ${g.T0} ℃．冷却装置で一定の割合で熱を取り去り，${g.t} s 後にちょうど ${g.Tt} ℃ にしたい．冷却装置は 1 s あたり何 J（何 W）の熱を取り去ればよいか．`,
+    ans: g => ({ P: g.Pg + g.C * (g.T0 - g.Tt) / g.t }),
+    rows: (g, x) => [{ name: `${g.t} s 後の温度`, v: g.T0 + (g.Pg - x.P) * g.t / g.C, u: '℃', t: g.Tt, tt: `目標 ${g.Tt} ℃` }],
+    h1: () => '温度変化 ΔT = Q/C．Q は「発熱 − 除熱」で決まる正味の熱量．',
+    h2: g => `正味の熱量 Q = ${g.C} × (${g.Tt} − ${g.T0}) J．これを ${g.t} s で割ると「発熱 − 除熱」が分かる．`,
+    sol: g => { const Q = g.C * (g.T0 - g.Tt), q = Q / g.t; return `正味の熱量 = ${g.C} × (${g.Tt} − ${g.T0}) = −${Q} J（${Q} J 減らす）．1 s あたり ${vqN(q)} W 減らすので，除熱 − 発熱 = ${vqN(q)} W．除熱 = ${g.Pg} + ${vqN(q)} = ${vqN(g.Pg + q)} W`; },
+    draw: (D, g, x, ph) => {
+      const bx = 120, by = 60, bh = 200, lo = 20, hi = 80, Y = T => by + bh - (vqClamp(T, lo, hi) - lo) / (hi - lo) * bh;
+      D.rect(bx, by, 30, bh, '#110e28'); D.circ(bx + 15, by + bh + 16, 20, '#ff9a7a', true); D.line([[bx - 12, Y(g.Tt)], [bx + 44, Y(g.Tt)]], '#ffd166', 2, [6, 4]); D.txt(`目標 ${g.Tt} ℃`, bx + 52, Y(g.Tt) + 5, '#ffd166', 14);
+      for (const T of [30, 50, 70]) D.txt(`${T}`, bx - 32, Y(T) + 5, '#b9b3e6', 12);
+      const T = x ? g.T0 + (g.Pg - x.P) * g.t * ph / g.C : g.T0; D.rect(bx + 6, Y(T), 18, by + bh - Y(T), '#ff9a7a');
+      D.txt(`${vqN(T)} ℃`, 300, 120, '#f3f1ff', 24); D.txt(`時刻 ${vqN(g.t * (x ? ph : 0))} s`, 300, 160, '#b9b3e6', 15); D.txt(`発熱 ${g.Pg} W`, 300, 200, '#ff9a7a', 15); D.txt(`除熱 ${x ? vqN(x.P) : '？'} W`, 300, 230, '#66d4ff', 15);
+    }
+  },
+  'gz:engine': {
+    model: '熱機関は1サイクルでもとの状態に戻る（ΔU = 0）．熱効率 e = W/Q（Q は高温の熱源から吸収した熱量）．',
+    ask: [{ k: 'Q', label: '吸収する熱量', unit: 'kJ', ph: '例：6.0' }],
+    gen: () => ({ e: vqPick([20, 25, 40, 50]), W: vqPick(['1.0', '2.0', '3.0', '5.0']) }),
+    goal: g => `基地の熱機関の熱効率は ${g.e} %．1サイクルで ${g.W} kJ の仕事を取り出したい．高温の熱源から何 kJ の熱を吸収させればよいか．`,
+    ans: g => ({ Q: +g.W / (g.e / 100) }),
+    rows: (g, x) => [{ name: '取り出せる仕事', v: x.Q * g.e / 100, u: 'kJ', t: +g.W, tt: `目標 ${g.W} kJ` }],
+    h1: () => '熱効率 e = W/Q より Q = W/e（e は小数で）．',
+    h2: g => `Q = ${g.W} kJ ÷ ${g.e / 100} を計算する．`,
+    sol: g => { const Q = +g.W / (g.e / 100); return `Q = ${g.W} ÷ ${g.e / 100} = ${vqN(Q)} kJ．残りの ${vqN(Q - g.W)} kJ は低温の熱源へ出ていく（1サイクルで ΔU = 0 なので，吸収 − 放出 = W）．`; },
+    draw: (D, g, x, ph) => {
+      D.rect(200, 40, 240, 46, '#6b2a2a'); D.txt('高温の熱源', 320, 70, '#ffd1c4', 15, 'center'); D.rect(200, 254, 240, 46, '#20305a'); D.txt('低温の熱源', 320, 284, '#cfe0ff', 15, 'center');
+      D.circ(320, 170, 38, '#35315a', true); D.txt('熱機関', 320, 175, '#f3f1ff', 14, 'center');
+      const Q = x ? x.Q * ph : 0, Wt = +g.W, sc = 40 / Math.max(Wt / (g.e / 100), 1);
+      if (x) { const w = x.Q * g.e / 100 * ph; D.line([[320, 86], [320, 132]], '#ff9a7a', Math.max(2, Q * sc)); D.line([[320, 208], [320, 254]], '#66d4ff', Math.max(2, (Q - w) * sc)); D.arrow(358, 170, 520, 170, '#8fe3c0', Math.max(2, w * sc)); D.txt(`吸収 ${vqN(Q)} kJ`, 340, 115, '#ff9a7a', 14); D.txt(`仕事 ${vqN(w)} kJ`, 450, 150, '#8fe3c0', 15); D.txt(`放出 ${vqN(Q - w)} kJ`, 340, 240, '#66d4ff', 14); }
+      else { D.txt('吸収 ？ kJ', 340, 115, '#ffd166', 15); D.txt(`ほしい仕事 ${g.W} kJ`, 440, 150, '#8fe3c0', 15); }
+      D.txt(`熱効率 ${g.e} %`, 20, 175, '#ffd166', 16);
+    }
+  },
+  /* ---------------- こだまの観測所（波・音） ---------------- */
+  'gz:dop': {
+    model: '空気（媒質）は静止，音速 340 m/s．音源は観測者を結ぶ直線上を一定の速さで動き，観測者（受信器）は静止．',
+    ask: [{ k: 'f', label: '受信器の振動数', unit: 'Hz', ph: '例：540' }],
+    gen: () => ({ f: vqPick([400, 500, 680]), v: vqPick([17, 34, 68]), near: Math.random() < .6 }),
+    goal: g => `音源が ${g.f} Hz の音を出しながら，静止した受信器に${g.near ? '向かって' : 'から遠ざかる向きに'}速さ ${g.v} m/s で動いている．音速は 340 m/s．受信器を何 Hz に合わせればよいか．`,
+    ans: g => ({ f: g.f * 340 / (340 + (g.near ? -g.v : g.v)) }),
+    tol: .01,
+    rows: (g, x) => [{ name: '受信器の設定', v: x.f, u: 'Hz', t: g.f * 340 / (340 + (g.near ? -g.v : g.v)), tt: '届いた音に合わせる', hide: true }],
+    h1: g => `音源が${g.near ? '近づく' : '遠ざかる'}ので，届く音は ${g.f} Hz より${g.near ? '高く' : '低く'}なる．f′ = fV/(V ${g.near ? '−' : '+'} v)．`,
+    h2: g => `f′ = ${g.f} × 340 ÷ (340 ${g.near ? '−' : '+'} ${g.v}) を計算する．`,
+    sol: g => { const d = 340 + (g.near ? -g.v : g.v); return `f′ = ${g.f} × 340 ÷ ${d} = ${(g.f * 340 / d).toFixed(1)} Hz`; },
+    draw: (D, g, x, ph) => {
+      const rx = 590, dirS = g.near ? 1 : -1, vs = g.v / 340, t = 1 + 2 * (x ? ph : .4), sx0 = g.near ? 120 : 380, scale = 95, sx = sx0 + dirS * vs * t * scale;
+      for (let k = 0; k <= 8; k++) { const te = k * .25; if (te > t) break; const cx = sx0 + dirS * vs * te * scale; D.circ(cx, 170, (t - te) * scale, '#4b4680', false, 2); }
+      D.rect(sx - 14, 156, 28, 28, '#ffd166'); D.arrow(sx, 196, sx + dirS * 40, 196, '#ffd166', 2); D.rect(rx - 10, 145, 20, 50, '#9a95c8'); D.txt('受信器', rx - 26, 220, '#b9b3e6', 13);
+      D.txt(`受信器の設定 ${x ? vqN(x.f) : '？'} Hz`, 20, 300, '#f3f1ff', 15);
+      if (x && ph >= 1) { const fp = g.f * 340 / (340 + (g.near ? -g.v : g.v)), ok = Math.abs(x.f / fp - 1) <= .01; D.txt(ok ? '同調 ✓ 信号を受信した' : '雑音しか聞こえない', 330, 300, ok ? '#8fe3c0' : '#ff9a7a', 16); }
+    }
+  },
+  'gz:interf': {
+    model: '2つの波源は同じ振幅・同じ振動数で同位相に振動する．波の減衰は無視．波長 λ = v/f．',
+    ask: [{ k: 'd', label: '経路差', unit: 'cm', ph: '例：3.0' }],
+    gen: () => ({ v: vqPick([12, 18, 24]), f: vqPick(['3.0', '6.0']), weak: Math.random() < .5, n: vqPick([1, 2, 3]) }),
+    goal: g => `水面の2つの波源が同位相で振動している（波の速さ ${g.v} cm/s，振動数 ${g.f} Hz）．中央の線（経路差 0）から数えて ${g.n} 本目の${g.weak ? '弱め合い' : '強め合い'}の線の上に観測装置を置く．2つの波源からの距離の差（経路差）は何 cm か．`,
+    ans: g => { const l = g.v / +g.f; return { d: g.weak ? (g.n - .5) * l : g.n * l }; },
+    rows: (g, x) => { const l = g.v / +g.f; return [{ name: '観測点の振幅（最大を 1）', v: Math.abs(Math.cos(Math.PI * x.d / l)), u: '', t: g.weak ? 0 : 1, tt: g.weak ? '弱め合いなら 0' : '強め合いなら 1' }, { name: '経路差', v: x.d, u: 'cm', t: g.weak ? (g.n - .5) * l : g.n * l, tt: '', hide: true, dir: true }]; },
+    h1: () => '強め合い：経路差 = mλ，弱め合い：経路差 = (m − ½)λ（m = 1, 2, 3…は中央から数えた本数）．λ = v/f．',
+    h2: g => `λ = ${g.v} ÷ ${g.f} cm を求め，${g.weak ? `(${g.n} − ½)` : g.n} 倍する．`,
+    sol: g => { const l = g.v / +g.f, d = g.weak ? (g.n - .5) * l : g.n * l; return `λ = ${g.v} ÷ ${g.f} = ${vqN(l)} cm．経路差 = ${g.weak ? `(${g.n} − ½)` : g.n} × ${vqN(l)} = ${vqN(d)} cm`; },
+    draw: (D, g, x, ph) => {
+      const l = g.v / +g.f, s = 9, ax = 250, bx = 390, y0 = 60; for (let k = 1; k <= 14; k++) { D.circ(ax, y0, k * l * s, '#2e2a55', false, 1); D.circ(bx, y0, k * l * s, '#2e2a55', false, 1); }
+      D.circ(ax, y0, 7, '#ffd166', true); D.circ(bx, y0, 7, '#ffd166', true); D.txt('波源', ax - 50, y0 + 5, '#b9b3e6', 13);
+      if (x) { const A = Math.abs(Math.cos(Math.PI * x.d / l)), y = 240 + 28 * A * Math.sin(ph * 10 * Math.PI); D.line([[500, 240], [600, 240]], '#4b4680', 1); D.circ(550, y, 9, '#66d4ff', true); D.txt('観測装置の揺れ', 505, 290, '#b9b3e6', 13); if (ph >= 1) D.meter(60, 300, 300, A, g.weak ? 0 : 1, '観測点の振幅', A.toFixed(2), Math.abs((x.d / g.v * +g.f) - (g.weak ? g.n - .5 : g.n)) <= .02 * (g.weak ? g.n - .5 : g.n)); }
+      else D.txt(`${g.n} 本目の${g.weak ? '弱め合い' : '強め合い'}の線：経路差 ？ cm`, 60, 300, '#ffd166', 15);
+    }
+  },
+  'gz:pipe': {
+    model: '音速 340 m/s．閉じた端は振動の節，開いた端は腹．開口端補正は考えない．',
+    ask: [{ k: 'L', label: '管の長さ', unit: 'm', ph: '例：0.30' }],
+    gen: () => ({ f: vqPick([170, 200, 250, 340, 425, 500]), closed: Math.random() < .55 }),
+    goal: g => `${g.f} Hz の信号音を，${g.closed ? '閉管（片方の端を閉じた管）' : '開管（両端が開いた管）'}の基本振動で共鳴させて拾う．音速は 340 m/s．開口端補正は考えない．管の長さを何 m にすればよいか．`,
+    ans: g => ({ L: 340 / ((g.closed ? 4 : 2) * g.f) }),
+    rows: (g, x) => [{ name: '管の基本振動数', v: 340 / ((g.closed ? 4 : 2) * x.L), u: 'Hz', t: g.f, tt: `信号音 ${g.f} Hz` }],
+    h1: g => g.closed ? '閉管の基本振動：閉じた端が節，開いた端が腹．管の長さ L = λ/4．' : '開管の基本振動：両端が腹，中央が節．管の長さ L = λ/2．',
+    h2: g => `λ = 340 ÷ ${g.f} m．その ${g.closed ? '1/4' : '1/2'} が管の長さ．`,
+    sol: g => { const l = 340 / g.f; return `λ = 340 ÷ ${g.f} = ${vqN(l)} m．L = ${vqN(l)} × ${g.closed ? '1/4' : '1/2'} = ${vqN(l / (g.closed ? 4 : 2))} m`; },
+    draw: (D, g, x, ph) => {
+      const s = 420, x0 = 80, y = 160, L = x ? Math.min(x.L * s, 540) : 200; D.line([[x0, y - 30], [x0 + L, y - 30]], '#9a95c8', 4); D.line([[x0, y + 30], [x0 + L, y + 30]], '#9a95c8', 4); if (g.closed) D.rect(x0 - 6, y - 32, 6, 64, '#9a95c8');
+      if (x) { const fp = 340 / ((g.closed ? 4 : 2) * x.L), q = Math.exp(-Math.pow((fp / g.f - 1) / .03, 2)), A = 24 * q * Math.cos(ph * 12 * Math.PI); const pts1 = [], pts2 = []; for (let i = 0; i <= 60; i++) { const u = i / 60, e = g.closed ? Math.sin(Math.PI * u / 2) : Math.abs(Math.cos(Math.PI * u)); pts1.push([x0 + L * u, y - A * e]); pts2.push([x0 + L * u, y + A * e]); } D.line(pts1, '#66d4ff', 2); D.line(pts2, '#66d4ff', 2); D.txt(`L = ${vqN(x.L)} m`, x0, y + 60, '#f3f1ff', 15); if (ph >= 1) D.meter(80, 290, 300, q, 1, '共鳴の強さ', q > .6 ? '強く共鳴' : q > .1 ? '少し鳴る' : 'ほとんど鳴らない', Math.abs(x.L / (340 / ((g.closed ? 4 : 2) * g.f)) - 1) <= .02); }
+      else D.txt('L = ？ m', x0 + 60, y + 6, '#ffd166', 18);
+      D.txt(`信号音 ${g.f} Hz →`, 440, 70, '#ffd166', 15);
+    }
+  },
+  /* ---------------- 電光の観測所（電気・磁気） ---------------- */
+  'gz:circuit': {
+    model: '電池の内部抵抗は無視．抵抗はオームの法則に従い，導線の抵抗は無視する．',
+    ask: [{ k: 'R', label: '直列に加える抵抗', unit: 'Ω', ph: '例：4.0' }],
+    gen: () => { for (;;) { const E = vqPick(['6.0', '9.0', '12', '24']), R0 = vqPick(['2.0', '4.0', '6.0', '10']), I = vqPick(['0.50', '1.0', '1.5', '2.0']), R = +E / +I - +R0; if (R >= 1 && R <= 60 && Math.abs(R * 100 - Math.round(R * 100)) < 1e-6) return { E, R0, I }; } },
+    goal: g => `診断端末（抵抗 ${g.R0} Ω）を ${g.E} V の電池につなぐと，電流が大きすぎる．抵抗を直列に加えて，端末に流れる電流をちょうど ${g.I} A にしたい．何 Ω の抵抗を加えればよいか．`,
+    ans: g => ({ R: +g.E / +g.I - +g.R0 }),
+    rows: (g, x) => [{ name: '端末に流れる電流', v: +g.E / (+g.R0 + x.R), u: 'A', t: +g.I, tt: `目標 ${g.I} A` }],
+    h1: () => '直列の合成抵抗は R₀ + R．オームの法則 I = E/(R₀ + R)．',
+    h2: g => `必要な合成抵抗は ${g.E} V ÷ ${g.I} A．そこから端末の ${g.R0} Ω を引く．`,
+    sol: g => `合成抵抗 = ${g.E} ÷ ${g.I} = ${vqN(+g.E / +g.I)} Ω．加える抵抗 = ${vqN(+g.E / +g.I)} − ${g.R0} = ${vqN(+g.E / +g.I - +g.R0)} Ω`,
+    draw: (D, g, x, ph) => {
+      D.line([[120, 80], [520, 80], [520, 260], [120, 260], [120, 80]], '#9a95c8', 3); D.rect(104, 150, 32, 40, '#0a0820'); D.line([[108, 160], [132, 160]], '#f3f1ff', 3); D.line([[114, 178], [126, 178]], '#f3f1ff', 5); D.txt(`${g.E} V`, 60, 176, '#f3f1ff', 14);
+      D.rect(240, 66, 90, 28, '#35315a'); D.txt(`端末 ${g.R0} Ω`, 247, 86, '#f3f1ff', 13); D.rect(500, 140, 40, 70, '#4a3d12'); D.txt(`${x ? vqN(x.R) : '？'} Ω`, 548, 180, '#ffd166', 15);
+      const cx = 320, cy = 260, I = x ? +g.E / (+g.R0 + x.R) * ph : 0, mx = 2 * +g.I; D.circ(cx, cy, 34, '#1d1a3a', true); D.circ(cx, cy, 34, '#9a95c8', false, 2); const ang = Math.PI + Math.PI * vqClamp(I / mx, 0, 1), ta = Math.PI * 1.5; D.line([[cx, cy], [cx + 30 * Math.cos(ang), cy + 30 * Math.sin(ang)]], '#ff9a7a', 3); D.line([[cx + 26 * Math.cos(ta), cy + 26 * Math.sin(ta)], [cx + 36 * Math.cos(ta), cy + 36 * Math.sin(ta)]], '#ffd166', 3);
+      D.txt(`電流 ${x ? vqN(I) : '—'} A（黄の目盛りが ${g.I} A）`, 200, 318, '#f3f1ff', 14);
+    }
+  },
+  'gz:grid': {
+    model: '直流で送電すると考える．送電電流 I = P/V（P は送電端の電力，V は送電電圧）．送電線（往復）の抵抗で失われる電力 = RI²．',
+    ask: [{ k: 'V', label: '送電電圧', unit: 'kV', ph: '例：8.0' }],
+    gen: () => { const [R, L] = vqPick([[10, '1.0'], [5, '2.0'], [4, '1.6'], [8, '0.80'], [2, '5.0']]); return { P: vqPick([50, 100, 200]), R, L }; },
+    goal: g => `発電所から ${g.P} kW の電力を送る．送電線（往復）の抵抗は ${g.R} Ω．送電線で失われる電力を ${g.L} kW 以下にしたい．ちょうど ${g.L} kW になる送電電圧（必要な最も低い電圧）は何 kV か．`,
+    ans: g => ({ V: g.P * Math.sqrt(g.R / (+g.L * 1000)) }),
+    rows: (g, x) => [{ name: '送電線で失われる電力', v: g.R * Math.pow(g.P / x.V, 2) / 1000, u: 'kW', t: +g.L, tt: `目標 ${g.L} kW` }],
+    h1: () => '送電電流 I = P/V．送電線で失われる電力 = RI²．',
+    h2: g => `${+g.L * 1000} W = ${g.R} Ω × I² から I を求め，V = ${g.P * 1000} W ÷ I を計算する．`,
+    sol: g => { const I = Math.sqrt(+g.L * 1000 / g.R), V = g.P * 1000 / I; return `I² = ${+g.L * 1000} ÷ ${g.R} = ${vqN(I * I)} より I = ${vqN(I)} A．V = ${g.P * 1000} ÷ ${vqN(I)} = ${vqN(V)} V = ${vqN(V / 1000)} kV`; },
+    draw: (D, g, x, ph) => {
+      D.rect(40, 130, 80, 80, '#35315a'); D.txt('発電所', 52, 230, '#b9b3e6', 13); D.rect(520, 140, 26, 70, '#4b4680'); D.rect(552, 120, 26, 90, '#4b4680'); D.rect(584, 155, 26, 55, '#4b4680'); D.txt('街', 560, 230, '#b9b3e6', 13);
+      const loss = x ? g.R * Math.pow(g.P / x.V, 2) / 1000 : 0, glow = vqClamp(loss / (+g.L * 3), 0, 1); D.line([[120, 160], [520, 160]], x ? `rgba(255,${Math.round(209 - 120 * glow)},${Math.round(102 - 60 * glow)},1)` : '#9a95c8', 4); D.line([[120, 190], [520, 190]], '#9a95c8', 3);
+      if (x) { for (let k = 0; k < 6; k++) { const px = 120 + ((ph * 400 + k * 70) % 400); D.rect(px, 154, 10, 10, '#ffd166'); } if (ph >= 1) D.meter(150, 290, 340, loss / (+g.L * 2), .5, '送電線で失われる電力（中央の目盛りが目標）', `${vqN(loss)} kW`, Math.abs(x.V / (g.P * Math.sqrt(g.R / (+g.L * 1000))) - 1) <= .02); D.txt(`送電電圧 ${vqN(x.V)} kV`, 230, 130, '#f3f1ff', 15); }
+      else D.txt('送電電圧 ？ kV', 250, 130, '#ffd166', 16);
+    }
+  },
+  'gz:emf': {
+    model: 'ファラデーの電磁誘導の法則．磁束は一定の割合で変化させる．コイルの抵抗と自己誘導は無視．',
+    ask: [{ k: 'dt', label: '磁束を変化させる時間', unit: 's', ph: '例：0.40' }],
+    gen: () => { for (;;) { const N = vqPick([50, 100, 200]), P = vqPick(['1.0', '2.0', '3.0', '6.0']), V = vqPick(['2.0', '3.0', '4.0', '6.0', '12']), t = N * P / 100 / +V; if (t >= .05 && t <= 3) return { N, P, V }; } },
+    goal: g => `巻数 ${g.N} 回のコイルを貫く磁束を，0 から ${g.P}×10⁻² Wb まで一定の割合で増やす．誘導起電力の大きさを ${g.V} V にしたい．何秒かけて増やせばよいか．`,
+    ans: g => ({ dt: g.N * +g.P / 100 / +g.V }),
+    rows: (g, x) => [{ name: '誘導起電力の大きさ', v: g.N * +g.P / 100 / x.dt, u: 'V', t: +g.V, tt: `目標 ${g.V} V` }],
+    h1: () => 'ファラデーの電磁誘導の法則：V = N ΔΦ/Δt．',
+    h2: g => `Δt = ${g.N} × ${g.P}×10⁻² Wb ÷ ${g.V} V を計算する．`,
+    sol: g => `NΔΦ = ${g.N} × ${g.P}×10⁻² = ${vqN(g.N * +g.P / 100)} Wb．Δt = ${vqN(g.N * +g.P / 100)} ÷ ${g.V} = ${vqN(g.N * +g.P / 100 / +g.V)} s`,
+    draw: (D, g, x, ph) => {
+      for (let k = 0; k < 7; k++) D.c.strokeStyle = '#ffd166', D.c.lineWidth = 3, D.c.beginPath(), D.c.ellipse(330 + k * 18, 170, 10, 46, 0, 0, 2 * Math.PI), D.c.stroke();
+      const mx = 100 + 120 * (x ? ph : 0); D.rect(mx, 155, 60, 30, '#ff6b6b'); D.rect(mx + 60, 155, 60, 30, '#6b9bff'); D.txt('N', mx + 22, 176, '#fff', 15); D.txt('S', mx + 82, 176, '#fff', 15);
+      const cx = 540, cy = 260, V = x ? g.N * +g.P / 100 / x.dt : 0, ok = x && Math.abs(x.dt / (g.N * +g.P / 100 / +g.V) - 1) <= .02; D.circ(cx, cy, 40, '#1d1a3a', true); D.circ(cx, cy, 40, '#9a95c8', false, 2); const ang = Math.PI + Math.PI * vqClamp((x ? V * ph : 0) / (2 * +g.V), 0, 1); D.line([[cx, cy], [cx + 34 * Math.cos(ang), cy + 34 * Math.sin(ang)]], ok ? '#8fe3c0' : '#ff9a7a', 3); D.line([[cx, cy - 32], [cx, cy - 44]], '#ffd166', 3);
+      D.txt(`電圧計 ${x ? vqN(V) : '—'} V（真上が ${g.V} V）`, 360, 318, '#f3f1ff', 14); D.txt(`かける時間 ${x ? vqN(x.dt) : '？'} s`, 40, 300, '#f3f1ff', 15);
+    }
+  },
+  /* ---------------- 量子の観測所（原子） ---------------- */
+  'gz:photo': {
+    model: '光子1個のエネルギー hν が，電子1個に与えられる（光電効果）．K = hν − W．h = 4.14×10⁻¹⁵ eV·s とする．',
+    ask: [{ k: 'f', label: '光の振動数', unit: '×10¹⁴ Hz', ph: '例：6.5' }],
+    gen: () => ({ W: vqPick(['1.9', '2.3', '2.5']), K: vqPick(['0.50', '1.0', '1.2', '1.5']) }),
+    goal: g => `仕事関数 ${g.W} eV の金属板に光を当てる．飛び出す光電子の運動エネルギーの最大値を ${g.K} eV にしたい．プランク定数 h = 4.14×10⁻¹⁵ eV·s．光の振動数を何 Hz にすればよいか．`,
+    ans: g => ({ f: (+g.W + +g.K) / .414 }),
+    rows: (g, x) => { const K = .414 * x.f - g.W; return [{ name: '光電子の運動エネルギーの最大値', v: K >= 0 ? K : null, u: 'eV', t: +g.K, tt: K >= 0 ? `目標 ${g.K} eV` : '光電子は飛び出さない' }]; },
+    h1: () => '光電効果の式 K = hν − W（W は仕事関数）．',
+    h2: g => `hν = ${g.K} + ${g.W} eV．これを h = 4.14×10⁻¹⁵ eV·s で割る（入力するのは「×10¹⁴ Hz」の前の数）．`,
+    sol: g => `hν = ${g.K} + ${g.W} = ${vqN(+g.W + +g.K)} eV．ν = ${vqN(+g.W + +g.K)} ÷ (4.14×10⁻¹⁵) = ${vqN((+g.W + +g.K) / .414)}×10¹⁴ Hz`,
+    draw: (D, g, x, ph) => {
+      D.rect(380, 70, 22, 200, '#9a95c8'); D.txt('金属板', 372, 296, '#b9b3e6', 13); D.rect(40, 150, 50, 40, '#35315a'); D.txt('光源', 48, 210, '#b9b3e6', 13);
+      if (x) { const K = .414 * x.f - g.W, col = x.f < 4 ? '#ff6b6b' : x.f < 5.2 ? '#ffd166' : x.f < 6.7 ? '#66d4ff' : '#b18cff'; D.line([[90, 170], [90 + 290 * Math.min(1, ph * 2), 170]], col, 6); if (K > 0 && ph > .5) { const r = Math.sqrt(K) * 140 * (ph - .5) * 2; for (const dy of [-40, 0, 40]) D.circ(410 + r, 170 + dy * (r / 140), 6, '#8fe3c0', true); } if (K <= 0 && ph >= 1) D.txt('電子が飛び出さない', 420, 175, '#ff9a7a', 16); if (ph >= 1) D.meter(420, 300, 200, K > 0 ? K / (2 * +g.K) : 0, .5, '飛び出す電子の運動エネルギー（中央が目標）', K > 0 ? `${vqN(K)} eV` : '0', Math.abs(x.f / ((+g.W + +g.K) / .414) - 1) <= .02); }
+      else D.txt('振動数 ？ の光', 120, 160, '#ffd166', 16);
+    }
+  },
+  'gz:spec': {
+    model: '水素原子のエネルギー準位 En = −13.6/n² eV．放出される光子1個のエネルギーは2つの準位の差．hc = 1240 eV·nm とする．',
+    ask: [{ k: 'l', label: '分光器の波長', unit: 'nm', ph: '例：500' }],
+    gen: () => { const [u, l] = vqPick([[3, 2], [4, 2], [5, 2], [2, 1], [3, 1], [4, 3]]); return { u, l }; },
+    goal: g => `水素原子の電子が n = ${g.u} の状態から n = ${g.l} の状態へ移るときに出す光を観測したい．エネルギー準位は En = −13.6/n² eV，hc = 1240 eV·nm．分光器を何 nm に合わせればよいか．`,
+    ans: g => ({ l: 1240 / (13.6 * (1 / (g.l * g.l) - 1 / (g.u * g.u))) }),
+    tol: .01,
+    rows: (g, x) => [{ name: '分光器の設定', v: x.l, u: 'nm', t: 1240 / (13.6 * (1 / (g.l * g.l) - 1 / (g.u * g.u))), tt: '放出される光', hide: true }],
+    h1: () => '光子のエネルギー = 上の準位のエネルギー − 下の準位のエネルギー．波長 λ = hc ÷ (そのエネルギー)．',
+    h2: g => `E${g.u} − E${g.l} = −13.6/${g.u * g.u} − (−13.6/${g.l * g.l}) eV を計算し，1240 をその値で割る．`,
+    sol: g => { const E = 13.6 * (1 / (g.l * g.l) - 1 / (g.u * g.u)); return `E${g.u} − E${g.l} = ${E.toFixed(3)} eV．λ = 1240 ÷ ${E.toFixed(3)} = ${vqN(1240 / E)} nm`; },
+    draw: (D, g, x, ph) => {
+      const Y = n => 270 - 210 * (1 - 1 / (n * n)) / (1 - 1 / 25); for (let n = 1; n <= 5; n++) { D.line([[50, Y(n)], [220, Y(n)]], n === g.u || n === g.l ? '#ffd166' : '#4b4680', 2); D.txt(`n=${n}`, 228, Y(n) + 5, '#b9b3e6', 12); }
+      D.arrow(135, Y(g.u), 135, Y(g.l), '#66d4ff', 3);
+      const X = l => 290 + 320 * Math.log(vqClamp(l, 50, 2500) / 50) / Math.log(50); D.rect(290, 150, 320, 30, '#1d1a3a'); for (const t of [100, 400, 700, 1000, 2000]) { D.rect(X(t), 180, 1, 8, '#9a95c8'); D.txt(t, X(t) - 12, 202, '#b9b3e6', 11); } D.rect(X(400), 150, X(700) - X(400), 30, '#2b2650'); D.txt('可視光', X(400) + 4, 145, '#b9b3e6', 11); D.txt('波長 [nm]', 540, 222, '#b9b3e6', 11);
+      if (x) { D.rect(X(x.l) - 2, 140, 4, 50, '#ff9a7a'); D.txt('分光器', X(x.l) - 20, 132, '#ff9a7a', 12); if (ph >= 1) { const lt = 1240 / (13.6 * (1 / (g.l * g.l) - 1 / (g.u * g.u))); D.rect(X(lt) - 2, 150, 4, 30, '#8fe3c0'); D.txt(Math.abs(x.l / lt - 1) <= .01 ? '輝線をとらえた ✓' : '輝線が見つからない', 300, 260, Math.abs(x.l / lt - 1) <= .01 ? '#8fe3c0' : '#ff9a7a', 16); } }
+      else D.txt('分光器 ？ nm', 300, 260, '#ffd166', 16);
+    }
+  },
+  'gz:halflife': {
+    model: '原子核が十分に多いときの平均的な減り方．放射能は未崩壊の原子核の数に比例し，半減期 T ごとに半分になる．',
+    ask: [{ k: 't', label: '待ち時間', unit: '日', ph: '例：20' }],
+    gen: () => ({ T: vqPick(['5.0', '8.0', '12', '30']), k: vqPick([2, 3, 4]) }),
+    goal: g => `半減期 ${g.T} 日の放射性物質がある．放射能が最初の 1/${2 ** g.k} になってから作業を始める．何日待てばよいか．`,
+    ans: g => ({ t: g.k * +g.T }),
+    rows: (g, x) => [{ name: '残っている放射能の割合', v: 100 * Math.pow(.5, x.t / +g.T), u: '%', t: 100 / 2 ** g.k, tt: `目標 ${vqN(100 / 2 ** g.k)} %` }],
+    h1: () => '半減期 T ごとに半分になる：N = N₀(1/2)^(t/T)．',
+    h2: g => `1/${2 ** g.k} は 1/2 を何回かけた数か考え，半減期 ${g.T} 日をその回数倍する．`,
+    sol: g => `1/${2 ** g.k} = (1/2)^${g.k}．t = ${g.k} × ${g.T} = ${vqN(g.k * +g.T)} 日`,
+    draw: (D, g, x, ph) => {
+      const T = +g.T, tm = Math.max(5 * T, x ? x.t * 1.15 : 0), X = t => 70 + 520 * t / tm, Y = r => 270 - 210 * r; D.line([[70, 60], [70, 270], [600, 270]], '#9a95c8', 2); const pts = []; for (let i = 0; i <= 100; i++) { const t = tm * i / 100; pts.push([X(t), Y(Math.pow(.5, t / T))]); } D.line(pts, '#4b4680', 2);
+      D.line([[70, Y(1 / 2 ** g.k)], [600, Y(1 / 2 ** g.k)]], '#ffd166', 2, [6, 4]); D.txt(`1/${2 ** g.k}`, 30, Y(1 / 2 ** g.k) + 5, '#ffd166', 13); D.txt('1', 50, Y(1) + 5, '#b9b3e6', 12); D.txt('日', 590, 292, '#b9b3e6', 12);
+      for (let k = 1; k * T <= tm; k++) D.txt(vqN(k * T), X(k * T) - 8, 288, '#b9b3e6', 11);
+      if (x) { const t = x.t * ph, r = Math.pow(.5, t / T); D.line([[X(t), 270], [X(t), Y(r)]], '#66d4ff', 2); D.circ(X(t), Y(r), 6, '#66d4ff', true); D.txt(`${vqN(t)} 日：${vqN(100 * r)} %`, Math.min(X(t) + 10, 480), Y(r) - 10, '#f3f1ff', 14); }
+      else D.txt('待ち時間 ？ 日', 300, 100, '#ffd166', 16);
+    }
+  },
+  'gz:tankp': {
+    model: '理想気体．タンクの容積と気体の物質量は一定（定積変化）．状態方程式 pV = nRT より p/T が一定（T は絶対温度）．',
+    ask: [{ k: 'T', label: '加熱後の温度', unit: 'K', ph: '例：400' }],
+    gen: () => ({ c: vqPick([27, 7, -23, 47]), p: vqPick([100, 120, 150]), r: vqPick(['1.2', '1.5', '2.0']) }),
+    goal: g => `容積が一定のタンクに気体が入っている．いま ${g.c} ℃，${g.p} kPa．加熱して圧力を ${vqN(g.p * +g.r)} kPa にしたい．何 K まで加熱すればよいか．`,
+    ans: g => ({ T: (g.c + 273) * +g.r }),
+    tol: .01,
+    rows: (g, x) => [{ name: 'タンクの圧力', v: g.p * x.T / (g.c + 273), u: 'kPa', t: g.p * +g.r, tt: `目標 ${vqN(g.p * +g.r)} kPa` }],
+    h1: () => '容積と物質量が一定なら p/T が一定．T は絶対温度（K）で考える．',
+    h2: g => `${g.c} ℃ = ${g.c + 273} K．T₂ = ${g.c + 273} × ${vqN(g.p * +g.r)} ÷ ${g.p} を計算する．`,
+    sol: g => `T₁ = ${g.c} + 273 = ${g.c + 273} K．T₂ = ${g.c + 273} × ${vqN(g.p * +g.r)}/${g.p} = ${vqN((g.c + 273) * +g.r)} K`,
+    draw: (D, g, x, ph) => {
+      const T1 = g.c + 273, T = x ? T1 + (x.T - T1) * ph : T1; D.c.strokeStyle = '#9a95c8'; D.c.lineWidth = 4; D.c.strokeRect(100, 80, 220, 180);
+      const sp = Math.sqrt(Math.max(T, 1) / 300), tt = (x ? ph : 0) * 4 + .3; for (let i = 0; i < 26; i++) { const a = (i * 97) % 200 + 10, b = (i * 61) % 160 + 10; const px = 100 + (a + 180 * Math.abs(Math.sin(tt * sp * (1 + i % 5) * .9 + i))) % 210, py = 80 + (b + 150 * Math.abs(Math.cos(tt * sp * (1 + i % 3) * .8 + i * 2))) % 170; D.rect(px, py, 6, 6, '#66d4ff'); }
+      if (x) D.rect(110, 270, 200 * ph, 10, '#ff9a7a'); D.txt(x ? `加熱中 → ${vqN(x.T)} K` : '加熱後の温度 ？ K', 110, 304, x ? '#ff9a7a' : '#ffd166', 14);
+      const cx = 470, cy = 170, p = g.p * T / T1, pt = g.p * +g.r, mx = pt * 1.6; D.circ(cx, cy, 70, '#1d1a3a', true); D.circ(cx, cy, 70, '#9a95c8', false, 2); const A = v => Math.PI * .75 + Math.PI * 1.5 * vqClamp(v / mx, 0, 1); D.line([[cx + 58 * Math.cos(A(pt)), cy + 58 * Math.sin(A(pt))], [cx + 72 * Math.cos(A(pt)), cy + 72 * Math.sin(A(pt))]], '#ffd166', 4); D.line([[cx, cy], [cx + 60 * Math.cos(A(p)), cy + 60 * Math.sin(A(p))]], '#ff9a7a', 3); D.txt(`${vqN(p)} kPa`, cx, cy + 40, '#f3f1ff', 15, 'center'); D.txt(`黄：目標 ${vqN(pt)} kPa`, cx - 60, cy + 100, '#ffd166', 13);
+    }
+  },
+  /* ---------------- 最終任務 ---------------- */
+  'gz:rescue': {
+    model: '冷却ポンプの成績係数 = くみ出す熱 ÷ ポンプの電力．直流送電：送電電流 I = P/V，送電線の損失 = RI²，受電電力 = 送電端の電力 − 損失．通信は真空中の電波（3.0×10⁸ m/s）．',
+    ask: [{ k: 'p', label: '冷却ポンプの電力', unit: 'kW', ph: '例：1.5' }, { k: 'V', label: '送電電圧', unit: 'V', ph: '例：900' }, { k: 'f', label: '通信の振動数', unit: 'MHz', ph: '例：120' }],
+    gen: () => { const c = vqPick([{ E: '6.0', H: '4.0', C: 4, R: 10, Ps: '8.0' }, { E: '5.0', H: '2.0', C: 4, R: 5, Ps: '6.0' }, { E: '9.0', H: '4.0', C: 4, R: 5, Ps: '12' }, { E: '4.0', H: '3.0', C: 3, R: 10, Ps: '5.25' }]); return { ...c, lam: vqPick(['1.5', '2.0', '3.0']) }; },
+    goal: g => `救難船アステリオンを復旧する．① 船内の熱 ${g.H} kW を，成績係数 ${g.C} の冷却ポンプで船外へくみ出す．② 船の機器 ${g.E} kW と冷却ポンプを動かす電力を，送電端の電力 ${g.Ps} kW，送電線の抵抗 ${g.R} Ω で送る（受電電力がちょうど必要な電力になるように）．③ 通信には波長 ${g.lam} m の電波を使う．3つの値を求めよう．`,
+    ans: g => { const p = +g.H / g.C, need = (+g.E + p) * 1000, loss = +g.Ps * 1000 - need, I = Math.sqrt(loss / g.R); return { p, V: +g.Ps * 1000 / I, f: 300 / +g.lam }; },
+    rows: (g, x) => { const a = UX_VQ['gz:rescue'].ans(g), need = +g.E + a.p, recv = +g.Ps - g.R * Math.pow(+g.Ps * 1000 / x.V, 2) / 1000; return [{ name: '冷却ポンプがくみ出せる熱', v: g.C * x.p, u: 'kW', t: +g.H, tt: `必要 ${g.H} kW` }, { name: '受電電力', v: recv, u: 'kW', t: need, tt: `必要 ${vqN(need)} kW` }, { name: '通信の波長', v: 300 / x.f, u: 'm', t: +g.lam, tt: `指定 ${g.lam} m` }]; },
+    say: (g, x) => { const a = UX_VQ['gz:rescue'].ans(g); return [['① 冷却', 'p'], ['② 電力', 'V'], ['③ 通信', 'f']].filter(([, k]) => Math.abs(x[k] / a[k] - 1) > .02).map(([n]) => n).join('・') + ' がうまくいかなかった．'; },
+    h1: () => '① ポンプの電力 = くみ出す熱 ÷ 成績係数．② 損失 = 送電端の電力 − 必要な受電電力 = RI²，V = P/I．③ f = c/λ．',
+    h2: g => `必要な受電電力 = ${g.E} + ポンプの電力 [kW]．損失 = ${g.Ps} − 必要な受電電力 [kW]．I = √(損失[W] ÷ ${g.R})，V = ${+g.Ps * 1000} ÷ I．f = 3.0×10⁸ ÷ ${g.lam}．`,
+    sol: g => { const a = UX_VQ['gz:rescue'].ans(g), need = +g.E + a.p, loss = +g.Ps - need, I = Math.sqrt(loss * 1000 / g.R); return `① ${g.H} ÷ ${g.C} = ${vqN(a.p)} kW．② 必要 ${vqN(need)} kW，損失 ${vqN(loss)} kW = ${vqN(loss * 1000)} W，I = √(${vqN(loss * 1000)} ÷ ${g.R}) = ${vqN(I)} A，V = ${+g.Ps * 1000} ÷ ${vqN(I)} = ${vqN(a.V)} V．③ f = 3.0×10⁸ ÷ ${g.lam} = ${vqN(a.f)}×10⁶ Hz = ${vqN(a.f)} MHz`; },
+    draw: (D, g, x, ph) => {
+      const a = UX_VQ['gz:rescue'].ans(g), ok = k => x && Math.abs(x[k] / a[k] - 1) <= .02; const box = (i, name, k) => { const bx = 30 + i * 205; D.rect(bx, 80, 185, 150, '#1d1a3a'); D.c.strokeStyle = '#4b4680'; D.c.lineWidth = 2; D.c.strokeRect(bx, 80, 185, 150); D.txt(name, bx + 12, 108, '#f3f1ff', 15); const lit = x && ph >= (i + 1) / 3; D.circ(bx + 92, 165, 26, lit ? (ok(k) ? '#8fe3c0' : '#ff9a7a') : '#35315a', true); D.txt(lit ? (ok(k) ? '復旧' : '不調') : '待機', bx + 92, 215, '#b9b3e6', 13, 'center'); };
+      box(0, '① 冷却', 'p'); box(1, '② 電力', 'V'); box(2, '③ 通信', 'f'); D.txt('救難船アステリオン', 30, 62, '#ffd166', 16);
+    }
+  },
+  /* ---------------- 船内の任務（力学） ---------------- */
+  'gx:land': {
+    model: '鉛直方向の一次元運動．重力加速度 1.6 m/s²（小惑星表面付近で一定）．推力は上向きで一定，探査機の質量の変化と空気抵抗は無視する．',
+    ask: [{ k: 'F', label: '上向きの推力', unit: 'N', ph: '例：900' }],
+    gen: () => { for (;;) { const m = vqPick([200, 500, 800]), h = vqPick([10, 16, 20, 25]), v = vqPick(['2.0', '4.0', '5.0', '8.0']), F = m * (1.6 + v * v / (2 * h)); if (Math.abs(F - Math.round(F)) < 1e-6) return { m, h, v }; } },
+    goal: g => `探査機（質量 ${g.m} kg）が，小惑星の地表から高さ ${g.h} m の所を下向きに ${g.v} m/s で降下している．ここから一定の推力で減速し，地表でちょうど止まるようにしたい．重力加速度は 1.6 m/s²．上向きの推力を何 N にすればよいか．`,
+    ans: g => ({ F: g.m * (1.6 + g.v * g.v / (2 * g.h)) }),
+    rows: (g, x) => { const a = x.F / g.m - 1.6, q = g.v * g.v - 2 * a * g.h; return q >= 0 ? [{ name: '地表に着いたときの速さ', v: Math.sqrt(q), u: 'm/s', t: 0, tt: '目標 ほぼ 0 m/s（ゆっくり着地）' }] : [{ name: '止まった高さ（その後は上昇）', v: g.h - g.v * g.v / (2 * a), u: 'm', t: 0, tt: '目標 地表（0 m）' }]; },
+    say: (g, x) => { const a = x.F / g.m - 1.6; return g.v * g.v - 2 * a * g.h >= 0 ? '推力が小さく，減速しきれずに地表にぶつかった．' : '推力が大きすぎて，地表に着く前に止まり，上昇してしまった．'; },
+    h1: () => '等加速度運動 v² − v₀² = 2ax で必要な加速度を求め，運動方程式 ma = F − mg（上向きを正）で推力を求める．',
+    h2: g => `上向きを正として 0² − (−${g.v})² = 2 × a × (−${g.h}) から a を求め，F = ${g.m} × (a + 1.6) を計算する．`,
+    sol: g => { const a = g.v * g.v / (2 * g.h); return `a = ${g.v}² ÷ (2 × ${g.h}) = ${vqN(a)} m/s²（上向き）．F = ${g.m} × (${vqN(a)} + 1.6) = ${vqN(g.m * (a + 1.6))} N`; },
+    draw: (D, g, x, ph) => {
+      const gy = 280, s = 210 / g.h, cx = 320; D.rect(0, gy, 640, 50, '#3a3352'); D.rect(cx - 40, gy - 4, 80, 4, '#8fe3c0');
+      let y = g.h, fl = false; if (x) { const a = x.F / g.m - 1.6, q = g.v * g.v - 2 * a * g.h; const tEnd = Math.abs(a) < 1e-9 ? g.h / g.v : q >= 0 ? (g.v - Math.sqrt(q)) / a : 2 * g.v / a; const t = tEnd * ph; y = Math.max(0, g.h - g.v * t + .5 * a * t * t); fl = true; }
+      const py = gy - y * s; D.rect(cx - 18, py - 30, 36, 26, '#cfd3ff'); D.rect(cx - 26, py - 6, 10, 6, '#9a95c8'); D.rect(cx + 16, py - 6, 10, 6, '#9a95c8'); if (fl) { D.rect(cx - 6, py, 12, 14 + 8 * Math.sin(ph * 40), '#ff9a7a'); } D.txt(`高さ ${vqN(y)} m`, 40, 60, '#f3f1ff', 15); D.txt(`推力 ${x ? vqN(x.F) : '？'} N`, 40, 90, x ? '#ff9a7a' : '#ffd166', 15);
+    }
+  },
+  'gx:dock': {
+    model: '水平方向の一次元運動．逆噴射の力は一定で，ほかの力ははたらかない．補助艇が止まったら逆噴射をやめる．',
+    ask: [{ k: 'F', label: '逆噴射の力', unit: 'N', ph: '例：150' }],
+    gen: () => ({ m: vqPick([200, 400, 500]), v: vqPick(['2.0', '3.0', '4.0', '6.0']), t: vqPick(['4.0', '5.0', '8.0', '10']) }),
+    goal: g => `補助艇（質量 ${g.m} kg）が速さ ${g.v} m/s で接岸位置へ近づいている．いまから一定の逆噴射を ${g.t} s 続けて，ちょうど止めたい（そのとき，止まるまでに ${vqN(g.v * g.t / 2)} m 進んで接岸位置に着く）．逆噴射の力を何 N にすればよいか．`,
+    ans: g => ({ F: g.m * g.v / g.t }),
+    rows: (g, x) => { const a = x.F / g.m, d = g.v * g.t / 2, q = g.v * g.v - 2 * a * d; return q > 1e-12 ? [{ name: '接岸位置での速さ', v: Math.sqrt(q), u: 'm/s', t: 0, tt: '目標 0 m/s' }] : [{ name: '止まった位置', v: g.v * g.v / (2 * a), u: 'm', t: d, tt: `接岸位置は ${vqN(d)} m 先` }]; },
+    say: (g, x) => { const a = x.F / g.m, d = g.v * g.t / 2; return g.v * g.v - 2 * a * d > 1e-12 ? '逆噴射が弱く，速さが残ったまま接岸位置にぶつかった．' : '逆噴射が強すぎて，接岸位置の手前で止まってしまった．'; },
+    h1: () => '加速度 a = Δv/Δt（速度の変化 ÷ かかった時間）．運動方程式 F = ma．',
+    h2: g => `a = ${g.v} m/s ÷ ${g.t} s を求め，F = ${g.m} × a を計算する．`,
+    sol: g => `a = ${g.v} ÷ ${g.t} = ${vqN(g.v / g.t)} m/s²．F = ${g.m} × ${vqN(g.v / g.t)} = ${vqN(g.m * g.v / g.t)} N`,
+    draw: (D, g, x, ph) => {
+      const d = g.v * g.t / 2, s = 420 / d, x0 = 60; D.rect(x0 + d * s, 120, 40, 120, '#4b4680'); D.txt('接岸位置', x0 + d * s - 20, 110, '#8fe3c0', 13); D.line([[30, 240], [610, 240]], '#35315a', 2);
+      let pos = 0; if (x) { const a = x.F / g.m, ts = g.v / a, q = g.v * g.v - 2 * a * d; if (q > 1e-12) { const tc = (g.v - Math.sqrt(q)) / a, t = tc * ph; pos = g.v * t - .5 * a * t * t; } else { const t = ts * ph; pos = g.v * t - .5 * a * t * t; } }
+      const px = x0 + pos * s; D.rect(px - 60, 160, 60, 34, '#cfd3ff'); D.rect(px - 70, 168, 10, 18, '#9a95c8'); if (x && ph < 1) D.rect(px, 170, 14, 14, '#ff9a7a'); D.txt(`進んだ距離 ${vqN(pos)} m`, 40, 290, '#f3f1ff', 15); D.txt(`逆噴射 ${x ? vqN(x.F) : '？'} N を ${g.t} s`, 330, 290, x ? '#ff9a7a' : '#ffd166', 15);
+    }
+  },
+  'gx:cargo': {
+    model: '発射点と着地点は同じ高さ．重力加速度は一定，空気抵抗は無視する．',
+    ask: [{ k: 'v', label: '初速度の大きさ', unit: 'm/s', ph: '例：12' }],
+    gen: () => { const v = vqPick([8, 10, 12, 14, 16, 20]), gg = vqPick(['1.6', '4.0']); return { v, g: gg, R: String(Number((v * v / +gg).toFixed(1))) }; },
+    goal: g => `補給ポッドを，発射台と同じ高さにある ${g.R} m 先の基地へ，仰角 45° で打ち出す．重力加速度は ${g.g} m/s²．空気抵抗は考えない．初速度の大きさを何 m/s にすればよいか．`,
+    ans: g => ({ v: g.v }),
+    rows: (g, x) => [{ name: '着地点までの水平距離', v: x.v * x.v / +g.g, u: 'm', t: +g.R, tt: `基地は ${g.R} m 先` }],
+    h1: () => '45° で打ち出すと，水平距離 R = v₀² sin 90° / g = v₀²/g．（水平方向 v₀cos45°，鉛直方向 v₀sin45° に分けて求めてもよい．）',
+    h2: g => `v₀² = ${g.R} × ${g.g} を計算し，その平方根を求める．`,
+    sol: g => `v₀² = ${g.R} × ${g.g} = ${g.v * g.v} より v₀ = ${g.v} m/s`,
+    draw: (D, g, x, ph) => {
+      const R = +g.R, Rx = x ? x.v * x.v / +g.g : 0, sc = 480 / (Math.max(R, Rx) * 1.08), x0 = 60, gy = 270; D.rect(0, gy, 640, 60, '#3a3352'); D.rect(x0 + R * sc - 20, gy - 30, 40, 30, '#4b4680'); D.txt('基地', x0 + R * sc - 14, gy - 36, '#8fe3c0', 13); D.rect(x0 - 12, gy - 14, 24, 14, '#9a95c8');
+      if (x) { const tf = 2 * x.v * Math.SQRT1_2 / +g.g, pts = []; for (let i = 0; i <= 60 * ph; i++) { const t = tf * i / 60; pts.push([x0 + x.v * Math.SQRT1_2 * t * sc, gy - (x.v * Math.SQRT1_2 * t - .5 * +g.g * t * t) * sc]); } if (pts.length > 1) { D.line(pts, '#66d4ff', 2, [5, 4]); const [px, py] = pts[pts.length - 1]; D.circ(px, py, 7, '#ffd166', true); } }
+      else { D.arrow(x0, gy - 8, x0 + 50, gy - 58); D.txt('45°　初速度 ？ m/s', x0 + 50, gy - 66, '#ffd166', 15); }
+    }
+  },
+  'gx:crane': {
+    model: '長さ 8.0 m の一様な棒を中央で支える（棒の重さは支点にかかるので，支点のまわりに棒を回さない）．物資とおもりは棒に固定された質点とみなす．',
+    ask: [{ k: 'r', label: 'おもりの位置（支点から左へ）', unit: 'm', ph: '例：2.4' }],
+    gen: () => { for (;;) { const m1 = vqPick([40, 60, 80, 120]), r1 = vqPick(['1.5', '2.0', '3.0']), m2 = vqPick([60, 80, 100, 120, 150, 160, 200]), r = m1 * r1 / m2; if (r >= .5 && r <= 3.8 && m2 !== m1 && Math.abs(r * 100 - Math.round(r * 100)) < 1e-6) return { m1, r1, m2 }; } },
+    goal: g => `長さ 8.0 m の一様な棒を中央で支えたクレーン．支点から右へ ${g.r1} m の所に ${g.m1} kg の物資がある．左側に ${g.m2} kg のおもりを付けて，棒を水平につり合わせたい．おもりを支点から何 m の所に付ければよいか．`,
+    ans: g => ({ r: g.m1 * g.r1 / g.m2 }),
+    rows: (g, x) => [{ name: 'おもりの「質量 × 距離」', v: g.m2 * x.r, u: 'kg·m', t: g.m1 * g.r1, tt: `物資は ${vqN(g.m1 * g.r1)} kg·m` }],
+    say: (g, x) => g.m2 * x.r > g.m1 * g.r1 ? '左回りのモーメントが大きく，棒が左に傾いた．' : '右回りのモーメントが大きく，棒が右に傾いた．',
+    h1: () => '支点のまわりの力のモーメントのつり合い：m₁g × r₁ = m₂g × r₂（g は両辺で消える）．',
+    h2: g => `r₂ = ${g.m1} × ${g.r1} ÷ ${g.m2} を計算する．`,
+    sol: g => `r₂ = ${g.m1} × ${g.r1} ÷ ${g.m2} = ${vqN(g.m1 * g.r1 / g.m2)} m`,
+    draw: (D, g, x, ph) => {
+      const cx = 320, cy = 190, s = 60; let th = 0; if (x) { const d = (g.m1 * g.r1 - g.m2 * x.r) / (g.m1 * g.r1); th = vqClamp(d, -1, 1) * .22 * ph * (Math.abs(d) <= .02 ? 0 : 1); }
+      D.c.save(); D.c.translate(cx, cy); D.c.rotate(th); D.rect(-4 * s, -6, 8 * s, 12, '#9a95c8'); D.rect(g.r1 * s - 22, 6, 44, 34, '#ffd166'); D.txt(`${g.m1} kg`, g.r1 * s, 28, '#2a2100', 12, 'center');
+      if (x) { const r = Math.min(x.r, 4); D.rect(-r * s - 20, 6, 40, 30, '#ff9a7a'); D.txt(`${g.m2} kg`, -r * s, 26, '#2a0a00', 12, 'center'); } else D.txt(`${g.m2} kg を ？ m`, -3 * s, 34, '#ffd166', 14); D.c.restore();
+      D.c.fillStyle = '#4b4680'; D.c.beginPath(); D.c.moveTo(cx, cy + 6); D.c.lineTo(cx - 24, cy + 70); D.c.lineTo(cx + 24, cy + 70); D.c.closePath(); D.c.fill(); D.txt(`右へ ${g.r1} m`, cx + g.r1 * s / 2 - 20, cy - 20, '#b9b3e6', 13);
+      if (x && ph >= 1) D.txt(Math.abs(th) < 1e-9 ? '水平につり合った ✓' : th > 0 ? '右に傾いた' : '左に傾いた', 40, 300, Math.abs(th) < 1e-9 ? '#8fe3c0' : '#ff9a7a', 16);
+    }
+  },
+  'gx:spin': {
+    model: '水平面内の等速円運動．重力と床からの垂直抗力はつり合い，拘束装置の張力だけが向心力になる．',
+    ask: [{ k: 'v', label: '貨物の速さ', unit: 'm/s', ph: '例：7.0' }],
+    gen: () => { for (;;) { const m = vqPick([20, 50]), r = vqPick(['5.0', '8.0', '10']), v = vqPick([4, 5, 6, 8, 10]), F = m * v * v / r; if (Math.abs(F - Math.round(F)) < 1e-9) return { m, r, v }; } },
+    goal: g => `貨物（質量 ${g.m} kg）を，半径 ${g.r} m の水平な円軌道で等速円運動させる．拘束装置の張力がちょうど ${vqN(g.m * g.v * g.v / g.r)} N になるように運転したい．貨物の速さを何 m/s にすればよいか．`,
+    ans: g => ({ v: g.v }),
+    rows: (g, x) => [{ name: '拘束装置の張力', v: g.m * x.v * x.v / g.r, u: 'N', t: g.m * g.v * g.v / g.r, tt: `目標 ${vqN(g.m * g.v * g.v / g.r)} N` }],
+    h1: () => '等速円運動の向心力 F = mv²/r．',
+    h2: g => `v² = ${vqN(g.m * g.v * g.v / g.r)} × ${g.r} ÷ ${g.m} を計算し，その平方根を求める．`,
+    sol: g => `v² = ${vqN(g.m * g.v * g.v / g.r)} × ${g.r} ÷ ${g.m} = ${g.v * g.v} より v = ${g.v} m/s`,
+    draw: (D, g, x, ph) => {
+      const cx = 250, cy = 170, R = 110; D.circ(cx, cy, R, '#4b4680', false, 2); D.circ(cx, cy, 8, '#9a95c8', true); const th = x ? ph * 2 * Math.PI * Math.min(3, x.v / g.v) : 0, px = cx + R * Math.cos(th), py = cy + R * Math.sin(th); D.line([[cx, cy], [px, py]], '#ffd166', 2); D.rect(px - 10, py - 10, 20, 20, '#ffd166');
+      const F = x ? g.m * x.v * x.v / g.r : null, Ft = g.m * g.v * g.v / g.r; D.meter(410, 170, 200, F === null ? null : F / (2 * Ft), .5, '張力（中央が目標）', F === null ? '？' : `${vqN(F)} N`, x ? Math.abs(x.v / g.v - 1) <= .02 : undefined); D.txt(`速さ ${x ? vqN(x.v) : '？'} m/s`, 410, 230, x ? '#f3f1ff' : '#ffd166', 15);
+    }
+  }
+};
+// 「この任務で使う物理」も，求め方に合わせて見直す
+Object.assign(UX_VOY_PHYS, {
+  'gz:lamp': '電力 P = VI，電力量 = 電力 × 時間', 'gz:engine': '熱効率　e = W/Q', 'gz:interf': '強め合い：経路差 = mλ，弱め合い：(m − ½)λ',
+  'gz:rescue': '成績係数・送電損失 RI²・電磁波 v = fλ の総合', 'gx:land': '等加速度運動 v² − v₀² = 2ax と 運動方程式 ma = F − mg',
+  'gx:dock': '加速度 a = Δv/Δt と 運動方程式 F = ma', 'gx:cargo': '斜方投射　R = v₀² sin2θ / g', 'gx:crane': '力のモーメントのつり合い　m₁r₁ = m₂r₂', 'gx:spin': '等速円運動の向心力　F = mv²/r'
+});
+const UX_VQ_XP = { clear: 50, first: 30, site: 100, final: 300 };
+function uxVqRec(kind, id) {
+  if (kind === 'gz') { const d = gzData(); return { get: () => d.log[id] || {}, put: r => { d.log[id] = r; } }; }
+  const root = gxData(); if (!root.missions || typeof root.missions !== 'object') root.missions = {};
+  return { get: () => root.missions[id] || {}, put: r => { root.missions[id] = r; } };
+}
+function uxVqParse(s) { const t = String(s || '').normalize('NFKC').replace(/[\s,，]/g, '').replace(/[−ー―‐]/g, '-'); if (!/^-?\d*\.?\d+(e-?\d+)?$/i.test(t)) return NaN; return Number(t); }
+function uxVqAward(kind, id, stars) {
+  award(`voy:${kind}:${id}:clear`, id === 'rescue' ? UX_VQ_XP.final : UX_VQ_XP.clear);
+  if (stars >= 3) award(`voy:${kind}:${id}:first`, UX_VQ_XP.first);
+  try { for (const x of uxVoySites()) if (uxVoyRestored(x)) award('voy:site:' + x.ch.id, UX_VQ_XP.site); } catch (e) {}
+}
+// すでに成功している任務の分も，経験値に加える（記録から決まるので何度呼んでも増えない）
+const _uxVqExtras = extrasSync;
+extrasSync = function (...a) {
+  const r = _uxVqExtras(...a);
+  try { for (const t of [...uxVoyList(), { kind: 'gz', id: 'rescue' }]) if (uxVoyBest(t) > 0) award(`voy:${t.kind}:${t.id}:clear`, t.id === 'rescue' ? UX_VQ_XP.final : UX_VQ_XP.clear); for (const x of uxVoySites()) if (uxVoyRestored(x)) award('voy:site:' + x.ch.id, UX_VQ_XP.site); } catch (e) {}
+  return r;
+};
+
+function uxVoyRun(kind, id) {
+  const key = kind + ':' + id, Q = UX_VQ[key];
+  const m = kind === 'gz' ? GZ_TASKS.find(x => x.id === id) : GX_MISS.find(x => x.id === id);
+  if (!Q || !m || !uxVoyUnlocked(kind, id)) return uxGo('story');
+  UX_BACK_TO = uxVoyBack();
+  const fin = id === 'rescue', ch = kind === 'gz' ? GZ_CHAPTERS.find(c => c.id === m.site) : null, gs = kind === 'gz' ? GY_SITES.find(s => s.id === m.site) : null;
+  const b = studyHead(m.title, fin ? '星の航海｜最終任務' : kind === 'gz' ? `${gs ? gs.name : ''}｜実地任務` : 'アストラ号｜船内の実地任務'); VIEW = 'game'; TASK = ''; STUDY_UNIT = null;
+  const tok = FLOW, rec = uxVqRec(kind, id); let R = rec.get();
+  if (!R.cur || R.cur.v !== 2 || !R.cur.g) { R = { ...R, cur: { v: 2, g: Q.gen(), runs: 0, no: (Number(R.cur?.no) || Number(R.lastNo) || 0) + 1 } }; rec.put(R); save(); }
+  const g = R.cur.g, unit = fin ? '' : m.unit, color = ch?.color || '#66d4ff', tol = Q.tol || .02;
+  const best = () => uxVoyBest({ kind, id });
+  const nudge = () => { const n = rec.get().cur?.runs || 0; return n === 0 ? '計算して1回目で成功すると ★★★ ＋ ボーナス経験値' : n === 1 ? '2回目で成功すると ★★' : '成功すると ★'; };
+  b.innerHTML = `<section class="panel ux-vt-top" style="--vc:${color}">
+      <div class="ux-vt-site">${uxShip(28)}<div><small>${esc(fin ? '救難船アステリオン' : kind === 'gz' ? (gs ? gs.name : '') : 'アストラ号')}</small><b>${esc(fin ? '星の航海　最終任務' : kind === 'gz' ? (ch ? ch.title : '') : '船内の任務')}</b></div><span class="ux-vt-best" id="uxVtBest" aria-label="最高評価">${gzStar(best())}</span></div>
+      ${fin || !ch ? (kind === 'gx' && m.brief ? `<p class="ux-vt-story">${esc(m.brief)}</p>` : '') : `<p class="ux-vt-story">${esc(ch.intro)}</p>`}
+      <div class="ux-vt-phys"><small>この任務で使う物理</small><b>${esc(UX_VOY_PHYS[key] || '')}</b></div>
+      <div class="ux-vq-goal"><small>今回の条件（No.${R.cur.no}）</small><p>${esc(Q.goal(g))}</p></div>
+      <ol class="ux-vq-steps"><li><b>1</b>計算する</li><li><b>2</b>答えを入れる</li><li><b>3</b>実行する</li></ol>
+      <p class="ux-vq-nudge" id="uxVqNudge">${esc(nudge())}</p>
+    </section>
+    <div class="ux-vt-area">
+      <section class="panel ux-vt-view"><canvas class="gz-canvas" id="uxVtCv" width="640" height="330" role="img" aria-label="${esc(m.title)}の装置の模式図"></canvas>
+        <div class="gx-result" id="uxVtRes" aria-live="polite">紙やノートで計算して，答えを入れてから「任務を実行」を押そう．</div></section>
+      <section class="panel ux-vt-ctl">
+        <form id="uxVqForm" novalidate>${Q.ask.map(a => `<label class="ux-vq-in" for="uxvq_${a.k}"><span>${esc(a.label)}</span><span class="ux-vq-row"><input id="uxvq_${a.k}" type="text" inputmode="decimal" autocomplete="off" placeholder="${esc(a.ph || '')}"><b>${esc(a.unit)}</b></span></label>`).join('')}
+        <button class="go" id="uxVtRun" type="submit">任務を実行</button></form>
+        <div id="uxVqHint" class="ux-vq-hint" aria-live="polite"></div>
+        <div class="row">${unit && sf(unit) ? `<button class="sm" id="uxVtUnit">単元で確かめる</button>` : ''}<button class="sm" id="uxVtMap">学習マップへ</button></div>
+        <details class="ux-vt-more"><summary>モデル・近似の条件</summary><p class="note">${esc(Q.model)}</p></details>
+        <p class="note" id="uxVqCount"></p>
+      </section></div>`;
+  const cv = b.querySelector('#uxVtCv'), box = b.querySelector('#uxVtRes'), hint = b.querySelector('#uxVqHint'); let anim = 0, playing = false;
+  const draw = (x, ph) => { try { const D = vqD(cv); D.bg(); D.txt(m.title, 20, 32, color, 20); Q.draw(D, g, x, ph); } catch (e) { console.error(e); } };
+  const count = () => { const r = rec.get(); b.querySelector('#uxVqCount').textContent = (r.cur ? `この条件での実行 ${r.cur.runs || 0} 回 ／ ` : '') + `これまでの実行 ${Number(r.attempts) || 0} 回`; };
+  const showHints = n => { const hs = [Q.h1(g), n >= 2 ? Q.h2(g) : '', n >= 3 ? '解き方：' + Q.sol(g) : ''].filter(Boolean); hint.innerHTML = n ? `<b>ヒント ${hs.length}/3</b>${hs.map(h => `<p>${esc(h)}</p>`).join('')}${n < 3 ? '<p class="note">失敗するたびに，次のヒントが出ます．</p>' : ''}` : ''; };
+  b.querySelector('#uxVtMap').onclick = () => uxGo('story');
+  b.querySelector('#uxVtUnit')?.addEventListener('click', () => uxVoyUnitBtn(kind, id, unit));
+  showHints(R.cur.runs || 0); count(); draw(null, 0);
+  const sitesBefore = uxVoySites().filter(uxVoyRestored).length;
+  b.querySelector('#uxVqForm').onsubmit = e => {
+    e.preventDefault(); if (playing) return;
+    const x = {}; for (const a of Q.ask) { const v = uxVqParse(b.querySelector('#uxvq_' + a.k).value); if (!Number.isFinite(v) || v <= 0) { box.className = 'gx-result bad'; box.textContent = `「${a.label}」に，0 より大きい数を半角または全角の数字で入れよう（単位は ${a.unit}）．`; b.querySelector('#uxvq_' + a.k).focus(); return; } x[a.k] = v; }
+    const A = Q.ans(g), ok = Q.ask.every(a => Math.abs(x[a.k] / A[a.k] - 1) <= tol + 1e-9);
+    playing = true; b.querySelector('#uxVtRun').disabled = true; box.className = 'gx-result'; box.textContent = '装置を動かしています…';
+    const finish = () => {
+      if (tok !== FLOW) return; playing = false; b.querySelector('#uxVtRun').disabled = false; draw(x, 1);
+      setTimeout(() => { try { if (matchMedia('(max-width:599px)').matches) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e4) {} }, 30);
+      try { metaSnap(); } catch (e2) {}
+      const r = rec.get(), runs = (r.cur?.runs || 0) + 1, stars = ok ? (runs === 1 ? 3 : runs === 2 ? 2 : 1) : 0, prev = Math.max(0, Math.min(3, Math.floor(Number(r.best) || 0)));
+      const nr = { ...r, best: Math.max(prev, stars), attempts: (Number(r.attempts) || 0) + 1, last: { stars, at: new Date().toISOString(), ok }, cur: ok ? null : { ...r.cur, runs } };
+      if (ok) { nr.cleared = (Number(r.cleared) || 0) + 1; delete nr.cur; nr.lastNo = r.cur?.no || 1; }
+      rec.put(nr); if (ok) uxVqAward(kind, id, stars); save();
+      b.querySelector('#uxVtBest').textContent = gzStar(best()); count();
+      const rows = Q.rows(g, x), dr = rows.find(w => w.dir) || rows.find(w => w.v !== null && typeof w.t === 'number') || rows[0];
+      const rowHTML = rows.filter(w => !w.dir).map(w => `<div class="gz-metric"><b>${esc(w.name)}</b><span class="${ok ? 'gz-pass' : 'gz-fail'}">${w.v === null ? '—' : vqN(w.v) + (w.u ? ' ' + esc(w.u) : '')}</span><small>${w.hide ? '' : esc(w.tt || '')}</small></div>`).join('');
+      if (ok) {
+        hint.innerHTML = '';
+        const sites = uxVoySites(), restoredNow = sites.filter(uxVoyRestored).length, site = kind === 'gz' ? sites.find(s => s.ch.id === m.site) : null;
+        const story = fin ? '<div class="gz-ending">救難船の冷却・電力・通信を復旧した！ 全員無事に帰還．<br>星の航海 COMPLETE</div>'
+          : site && uxVoyRestored(site) && restoredNow > sitesBefore ? `<p class="ux-vt-restore">${esc(site.site ? site.site.name : '')}を復旧した！　${esc(site.ch.end || '')}</p>${uxVoyFinalOpen() ? '<p class="ux-vt-restore">すべての観測所を復旧した．学習マップの最後に，最終任務が届いている．</p>' : ''}` : '';
+        box.className = 'gx-result good';
+        box.innerHTML = `<h3>任務成功 ${gzStar(stars)}</h3><p class="ux-vq-why">${runs === 1 ? '1回目で成功！ 計算どおりに装置が動いた．' : runs === 2 ? '2回目で成功．' : runs + '回目で成功．次は1回目での成功をめざそう．'}</p>${rowHTML}<p>${esc(Q.sol(g))}</p>${typeof metaGainHTML === 'function' ? metaGainHTML() : ''}${story}<div class="row"><button class="go" id="uxVqNew">新しい条件で挑戦</button><button class="sm" id="uxVqMap2">学習マップへ</button></div>`;
+        box.querySelector('#uxVqNew').onclick = () => uxVoyRun(kind, id); box.querySelector('#uxVqMap2').onclick = () => uxGo('story');
+        b.querySelector('#uxVtRun').disabled = true; b.querySelector('#uxVqNudge').textContent = 'この条件はクリア．「新しい条件で挑戦」で，別の数値でも練習できる．';
+        try { SFX.clear(); } catch (e3) {}
+        try { metaCheckPromotion(); } catch (e3) {}
+      } else {
+        const msg = Q.say ? Q.say(g, x) : dr && dr.v !== null && typeof dr.t === 'number' ? `${dr.name}が，目標より${dr.v > dr.t ? '大きい' : '小さい'}．` : '目標に届かなかった．';
+        box.className = 'gx-result bad';
+        box.innerHTML = `<h3>うまくいかなかった</h3><p>${esc(msg)}</p>${rowHTML}<p class="note">条件は同じまま．計算を見直して，もう一度入れてみよう．</p>`;
+        showHints(runs); b.querySelector('#uxVqNudge').textContent = nudge();
+      }
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
+    const a = ++anim, t0 = performance.now();
+    const frame = t => { if (tok !== FLOW || a !== anim) return; const v = Math.min(1, (t - t0) / 1300); draw(x, v); if (v >= 1) finish(); else requestAnimationFrame(frame); };
+    requestAnimationFrame(frame);
+  };
+  setTimeout(() => { try { if (tok === FLOW && matchMedia('(pointer:fine)').matches) b.querySelector('#uxvq_' + Q.ask[0].k)?.focus({ preventScroll: true }); } catch (e) {} }, 50);
+}
+// 学習マップ・任務カードからは新しい画面を開く（古い画面の関数は残す）
+uxVoyOpen = function (kind, id) { return UX_VQ[kind + ':' + id] ? uxVoyRun(kind, id) : kind === 'gx' ? uxVoyGx(id) : uxVoyGz(id); };
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `.ux-vq-goal{margin:10px 0 0;padding:10px 12px;border:2px solid #ffd166;background:rgba(255,209,102,.07)}.ux-vq-goal small{display:block;color:#ffd166;font-size:12px;margin-bottom:2px}.ux-vq-goal p{margin:0;line-height:1.7}
+.ux-vq-steps{list-style:none;display:flex;gap:6px;margin:10px 0 0;padding:0}.ux-vq-steps li{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 6px;background:var(--p2);border:2px solid var(--ln);font-size:13px;white-space:nowrap}.ux-vq-steps li b{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;background:var(--ac);color:#0c0a24;font-size:12px}
+.ux-vq-nudge{margin:8px 0 0;color:#ffd166;font-size:14px}.ux-vq-nudge::before{content:'★ '}
+.ux-vq-in{display:grid;gap:4px;margin:0 0 10px}.ux-vq-in>span:first-child{font-size:14px;color:var(--mut)}.ux-vq-row{display:flex;align-items:center;gap:8px}.ux-vq-row input{flex:1;min-width:0;font:inherit;font-size:20px;padding:8px 10px;background:#0e0b24;color:var(--ink);border:2px solid var(--ln);user-select:text;min-height:46px}.ux-vq-row input:focus{border-color:#ffd166;outline:none}.ux-vq-row b{font-weight:400;white-space:nowrap}
+.ux-vq-hint:not(:empty){margin:10px 0;padding:8px 10px;border-left:4px solid #ffd166;background:var(--p2)}.ux-vq-hint b{color:#ffd166;font-size:13px}.ux-vq-hint p{margin:4px 0 0;line-height:1.6}
+.ux-vq-why{font-weight:bold;color:var(--ac)}
+@media(max-width:599px){.ux-vq-steps li{font-size:12px;padding:4px 3px}.ux-vq-row input{font-size:18px}.ux-vt-area .ux-vt-ctl{order:-1}}`;
+  document.head.append(st);
+})();
+
 /* ===================== 起動 ===================== */
 novaInit();
 document.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn||btn.disabled)return;audioInit();if(btn.closest('.study-shell')&&!btn.matches('[data-opt],#studyNum button[type=submit],#p8Form button[type=submit]'))SFX.tap();},true);

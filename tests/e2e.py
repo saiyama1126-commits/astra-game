@@ -175,12 +175,35 @@ async def main():
             const chip = document.querySelector('.ux-map [data-uxv="gz:cargo"]'); if (!chip || !/NEW/.test(chip.innerText)) return 'no chip';
             chip.click(); await wait(100);
             const ok1 = /仕事と運動エネルギー/.test(document.querySelector('.ux-vt-phys')?.innerText || '') && document.getElementById('studyBack').innerText === '学習マップへ';
-            const r = document.getElementById('uxvr_F'); r.value = 160; r.dispatchEvent(new Event('input')); document.getElementById('uxVtRun').click(); await wait(1300);
-            const ok2 = /任務成功/.test(document.getElementById('uxVtRes').innerText) && gzBest('cargo') === 3;
+            const A = UX_VQ['gz:cargo'].ans(gzData().log.cargo.cur.g); document.getElementById('uxvq_F').value = String(A.F); document.getElementById('uxVtRun').click(); await wait(1600);
+            const ok2 = /任務成功/.test(document.getElementById('uxVtRes').innerText) && gzBest('cargo') === 3 && 'voy:gz:cargo:first' in S.xp && /経験値 [+]/.test(document.getElementById('uxVtRes').innerText);
             document.getElementById('uxVtMap').click(); await wait(100);
             const ok3 = /★★★/.test(document.querySelector('[data-uxv="gz:cargo"]')?.innerText || '') && !!document.querySelector('.ux-voyfin');
             const k = JSON.parse(keep); S.course = k.c; S.stages = k.st; if (k.ex) S.expedition = k.ex; else delete S.expedition; save();
             return ok1 && ok2 && ok3; }"""))
+        check('実地任務：全22任務で，正しい答えなら目標どおり，±3 % ずれると失敗し，問題文・ヒント・解き方に欠けがない', await p.evaluate("""() => { if (Object.keys(UX_VQ).length !== 22) return 'n=' + Object.keys(UX_VQ).length;
+            for (const [key, Q] of Object.entries(UX_VQ)) for (let i = 0; i < 60; i++) { const g = Q.gen(), A = Q.ans(g), tol = Q.tol || .02, ok = x => Object.keys(A).every(k => Math.abs(x[k] / A[k] - 1) <= tol + 1e-9);
+              const up = {}, dn = {}; for (const k in A) { up[k] = A[k] * (1 + tol + .01); dn[k] = A[k] * (1 - tol - .01); }
+              if (!ok(A) || ok(up) || ok(dn)) return key + ' tol';
+              for (const r of Q.rows(g, A)) if (typeof r.t === 'number' && (r.v === null || (r.t === 0 ? Math.abs(r.v) : Math.abs(r.v / r.t - 1)) > 1e-6)) return key + ' row ' + r.name;
+              if (/undefined|NaN|Infinity/.test(Q.goal(g) + Q.h1(g) + Q.h2(g) + Q.sol(g))) return key + ' text'; }
+            return true; }""") is True)
+        check('実地任務：失敗すると条件はそのままでヒントが出て，開き直しても条件は変わらず，2回目の成功は ★★', await p.evaluate("""async () => {
+            const keep = JSON.stringify({ c: S.course, st: S.stages, ex: S.expedition || null, xp: S.xp }), wait = ms => new Promise(r => setTimeout(r, ms));
+            S.course = 'kiso'; S.stages.temp = Object.assign(S.stages.temp || {}, { cleared: true }); delete gzData().log.cool; save();
+            uxVoyRun('gz', 'cool'); const g = JSON.stringify(gzData().log.cool.cur.g), A = UX_VQ['gz:cool'].ans(gzData().log.cool.cur.g);
+            document.getElementById('uxvq_P').value = String(A.P * 1.2); document.getElementById('uxVtRun').click(); await wait(1600);
+            const ok1 = /うまくいかなかった/.test(document.getElementById('uxVtRes').innerText) && /ヒント 1\\/3/.test(document.getElementById('uxVqHint').innerText) && /2回目で成功すると/.test(document.getElementById('uxVqNudge').innerText);
+            uxGo('story'); uxVoyRun('gz', 'cool'); const same = JSON.stringify(gzData().log.cool.cur.g) === g && gzData().log.cool.cur.runs === 1 && /ヒント 1\\/3/.test(document.getElementById('uxVqHint').innerText);
+            document.getElementById('uxvq_P').value = 'x'; document.getElementById('uxVtRun').click(); await wait(50); const bad = /0 より大きい数/.test(document.getElementById('uxVtRes').innerText) && gzData().log.cool.cur.runs === 1;
+            document.getElementById('uxvq_P').value = String(A.P).replace(/\\d/g, c => '０１２３４５６７８９'[c]); document.getElementById('uxVtRun').click(); await wait(1600);
+            const ok2 = /任務成功 ★★☆/.test(document.getElementById('uxVtRes').innerText) && gzBest('cool') === 2 && !gzData().log.cool.cur && 'voy:gz:cool:clear' in S.xp && !('voy:gz:cool:first' in S.xp);
+            document.getElementById('uxVqNew').click(); const fresh = gzData().log.cool.cur && gzData().log.cool.cur.runs === 0 && gzData().log.cool.cur.no === 2;
+            const k = JSON.parse(keep); S.course = k.c; S.stages = k.st; S.xp = k.xp; if (k.ex) S.expedition = k.ex; else delete S.expedition; save();
+            return ok1 && same && bad && ok2 && fresh; }"""))
+        check('実地任務：前から成功していた任務の分も，経験値にさかのぼって入る', await p.evaluate("""() => { const keep = JSON.stringify({ ex: S.expedition || null, xp: S.xp });
+            gzData().log.engine = { best: 3, attempts: 2 }; delete S.xp['voy:gz:engine:clear']; extrasSync(); const ok = S.xp['voy:gz:engine:clear'] === 50;
+            const k = JSON.parse(keep); S.xp = k.xp; if (k.ex) S.expedition = k.ex; else delete S.expedition; save(); return ok; }"""))
         check('ノヴァ：クラス用リンクがない生徒には「教材の解説・ヒントから答えます」と出し，開発者用の欄を見せない', await p.evaluate("""() => { try { sessionStorage.removeItem('astraDev'); } catch (e) {} novaStatus();
             return document.getElementById('novaMode').textContent === '教材の解説・ヒントから答えます' && getComputedStyle(document.getElementById('novaSettings')).display === 'none'; }"""))
         check('ノヴァ：登録済みの解説がない質問には，生成AIの話をせず「この質問を先生・クラスに聞く」でラウンジを開ける', await p.evaluate("""async () => { openStudyActivity('energy', 'concept'); novaShow(); await novaAsk('ズンドコ星の住人の好きな食べ物は？');
@@ -190,9 +213,9 @@ async def main():
             qlShell = () => { d = document.getElementById('qlDialog') || document.body.appendChild(document.createElement('dialog')); d.id = 'qlDialog'; d.innerHTML = '<input placeholder="なぜ…？"><textarea placeholder="何が分からないか，自分の考えを書いてください．"></textarea>'; };
             try { uxAskLounge('なぜ斜面で加速するの？'); await new Promise(r => setTimeout(r, 100)); d = document.getElementById('qlDialog');
               return d.querySelector('textarea').value === 'なぜ斜面で加速するの？' && d.querySelector('input').value === 'なぜ斜面で加速するの？'; } finally { qlShell = real; document.getElementById('qlDialog')?.remove(); } }"""))
-        check('ホーム：4つの入口すべてに絵の帯があり，ストーリーの帯に「次の目的地」が出て，帯を押すと開く', await p.evaluate("""() => { showPortal(); const bs = [...document.querySelectorAll('.ux-pillars .ux-pban')];
-            if (bs.length !== 4 || !document.querySelector('.ux-pban-story .ux-sn.st-next')) return false; const imgs = [...document.querySelectorAll('.ux-pillars .ux-pban img')];
-            if (!imgs.length || imgs.some(i => !i.complete || !i.naturalWidth)) return false; document.querySelector('.ux-pban-lab').click(); return UX_TAB === 'lab'; }"""))
+        check('ホーム：4つの入口すべてに絵の帯があり，ストーリーの帯に「次の目的地」が出て，帯を押すと開く', await p.evaluate("""async () => { showPortal(); const bs = [...document.querySelectorAll('.ux-pillars .ux-pban')];
+            if (bs.length !== 4) return 'bans ' + bs.length; if (!document.querySelector('.ux-pban-story .ux-sn.st-next')) return 'no next'; const imgs = [...document.querySelectorAll('.ux-pillars .ux-pban img')];
+            if (!imgs.length) return 'no img'; for (const i of imgs) { try { await i.decode(); } catch (e) { return 'decode'; } if (!i.naturalWidth) return 'w0'; } document.querySelector('.ux-pban-lab').click(); return UX_TAB === 'lab' || 'tab ' + UX_TAB; }""") is True)
         # 先生の課題を今日のメニューの先頭に
         plan = {"v": 1, "id": "e2e-hw", "title": "E2E 課題", "steps": [["motion", "concept"], ["motion", "lab"]]}
         await p.goto(SITE + '?plan=' + urllib.parse.quote(json.dumps(plan, ensure_ascii=False)), wait_until='load'); await p.wait_for_timeout(700)
