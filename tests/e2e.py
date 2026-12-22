@@ -297,6 +297,17 @@ async def main():
             await wait(13200); const ok = document.getElementById('uxOpGo').textContent === 'はじめる' && !document.getElementById('uxOpAgain').hidden && /エンジニア訓練/.test(el.querySelector('.ux-opcap').textContent);
             document.getElementById('uxOpAgain').click(); await wait(300); const re = document.getElementById('uxOpGo').textContent === 'とばす' && /物理バグ/.test(el.querySelector('.ux-opcap').textContent);
             document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await wait(50); uxGo('home'); return (ok && re && !document.querySelector('.ux-opening')) || [ok, re].join(); }""") is True)
+        check('ラボの手本：「▶ 手本を見る」で再生→グラフ→比較用に保存まで進み，最後に「やってみよう」で変える条件を光らせて止まる．手本の操作は学習記録に残さない', await p.evaluate("""async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), res = [];
+            for (const [id, key] of [['cap', 'cl-R'], ['ohm', 'cl-kind'], ['shm', 'al-m']]) { showStudyLab(id, true); await wait(120); const n0 = (S.study?.sessions || []).length;
+              document.querySelector('.ux-demobtn').click(); const t0 = Date.now(); while (Date.now() - t0 < 20000 && document.getElementById('uxDemoStop')?.textContent !== '閉じる') await wait(200);
+              const on = document.querySelector('.ux-demo-on'), txt = document.querySelector('.ux-demotxt').textContent, leg = document.getElementById('clLegend')?.textContent || document.querySelector('#studyBody .fm-legend')?.textContent || '';
+              const ok = !!on && on.contains(document.getElementById(key)) && txt.includes(UX_TRY[id]) && (S.study?.sessions || []).length === n0 && /比較/.test(leg);
+              document.getElementById('uxDemoStop').click(); res.push(ok || id + ':' + [!!on, txt.slice(0, 20), (S.study?.sessions || []).length - n0, leg.slice(0, 30)].join('/')); }
+            return res.every(x => x === true) || res.join(' | '); }""") is True)
+        check('ラボの手本：途中で画面にふれると止まり，別の画面に移ると手本の帯が消える', await p.evaluate("""async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); showStudyLab('cap', true); await wait(100); document.querySelector('.ux-demobtn').click(); await wait(400);
+            const running = !!UX_DEMO; uxDemoStop(); const stopped = !UX_DEMO && !document.querySelector('.ux-demobar') && !document.querySelector('.ux-demo-on');
+            document.querySelector('.ux-demobtn').click(); await wait(300); uxGo('home'); await wait(900); const gone = !UX_DEMO || !document.querySelector('.ux-demobar'); await wait(1500);
+            return (running && stopped && gone && !document.querySelector('.ux-demobar')) || [running, stopped, gone].join(); }""") is True)
         check('ノヴァ：クラス用リンクがない生徒には「教材の解説・ヒントから答えます」と出し，開発者用の欄を見せない', await p.evaluate("""() => { try { sessionStorage.removeItem('astraDev'); } catch (e) {} novaStatus();
             return document.getElementById('novaMode').textContent === '教材の解説・ヒントから答えます' && getComputedStyle(document.getElementById('novaSettings')).display === 'none'; }"""))
         check('ノヴァ：登録済みの解説がない質問には，生成AIの話をせず「この質問を先生・クラスに聞く」でラウンジを開ける', await p.evaluate("""async () => { openStudyActivity('energy', 'concept'); novaShow(); await novaAsk('ズンドコ星の住人の好きな食べ物は？');

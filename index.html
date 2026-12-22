@@ -17782,6 +17782,110 @@ uxMyPage = function (...a) {
 @media (prefers-reduced-motion:reduce){.ux-opcap.on{animation:none}}`;
   document.head.appendChild(st); })();
 
+/* ===================== ラボの手本再生（2026-12-22） =====================
+   ラボの「やってみよう」に「▶ 手本を見る」を置く．約15秒で，再生 → グラフ → 比較用に保存 の操作を実際の実験で見せ，
+   最後に「やってみよう」で変える条件を光らせて，生徒に予想と操作をわたす（答えになる操作はしない）．
+   手本の操作は学習記録に残さない．生徒が画面にふれるか，別の画面に移ると止まる．動きを減らす設定ではスクロールを即時にする． */
+const UX_DEMO_T = {
+  motion: 'a', balance: 'F', track: '#fmZero', drop: 'mB', energy: 'res', proj: 'v', rigid: 'xB', mom: 'e', circ: 'v', shm: 'm', grav: 'r',
+  tank: 'V1', cycle: 'proc', ripple: 'canvas', wform: 'lam', sound: 'kind', ohm: 'kind', cap: 'R', induct: 'play', photo: 'int', rad: '#clNext',
+  temp: 'c1', engine: 'Th', doppler: 'vs', fiber: 'angle', young: 'd', gen: 'V', efield: 'r', mag: 'r', matter: 'V', spectrum: 'n', nucleus: 'iso', joule: 'm'
+};
+let UX_DEMO = null;
+function uxDemoParts(root) {
+  const P = ['cl', 'al', 'xl', 'fm'].find(p => root.querySelector('#' + p + 'Compare')); if (!P) return null;
+  const q = s => root.querySelector(s);
+  const graphSel = q('#clGraph') || q('#alGraphChoice') || q('#xlGraph') || q('#fmGraphChoice');
+  return { P, play: q('#' + P + 'Play'), reset: q('#clResetTime') || q('#' + P + 'Reset'), compare: q('#' + P + 'Compare'), measure: q('#clMeasure'),
+    canvas: q('#clLab canvas, .fm-main canvas, canvas'), values: q('.fm-values') || q('#alValues'), graph: graphSel ? (graphSel.closest('details, .panel') || graphSel) : null };
+}
+function uxDemoTarget(root, id, parts) {
+  const k = UX_DEMO_T[id]; if (!k) return null;
+  if (k === 'play') return { el: parts.play, name: '▶ 再生' };
+  if (k === 'canvas') return { el: parts.canvas, name: '実験台（タップで観測点 P を動かす）' };
+  if (k[0] === '#') { const b = root.querySelector(k); return b ? { el: b, name: b.textContent.trim() } : null; }
+  const inp = root.querySelector('#' + parts.P + '-' + k); if (!inp) return null;
+  const lab = inp.closest('label'); const name = (inp.getAttribute('aria-label') || (lab && lab.querySelector('span') ? lab.querySelector('span').childNodes[0].textContent : '') || '').trim();
+  return { el: lab || inp, name };
+}
+function uxDemoStop(keepBar) {
+  const D = UX_DEMO; if (!D) return; UX_DEMO = null; D.stop = true;
+  document.querySelectorAll('.ux-demo-on').forEach(e => e.classList.remove('ux-demo-on'));
+  document.removeEventListener('pointerdown', D.touch, true); document.removeEventListener('keydown', D.key, true);
+  if (!keepBar) D.bar.remove();
+}
+async function uxDemo(id) {
+  uxDemoStop(); const root = document.getElementById('studyBody'), parts = root && uxDemoParts(root);
+  if (!parts) return;
+  const tgt = uxDemoTarget(root, id, parts), stat = !parts.play, tok = FLOW;
+  const bar = document.createElement('div'); bar.className = 'ux-demobar panel'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', '手本の再生');
+  bar.innerHTML = `<div class="ux-demohd"><span class="study-kicker">手本</span><span class="ux-demodots" aria-hidden="true"><i></i><i></i><i></i><i></i></span><button class="sm" id="uxDemoStop">止める</button></div><p class="ux-demotxt" aria-live="polite"></p>`;
+  document.body.append(bar);
+  const nav = document.getElementById('uxTabs'); bar.style.bottom = ((nav && !nav.hidden ? nav.getBoundingClientRect().height : 0) + 10) + 'px';
+  const D = UX_DEMO = { bar, stop: false };
+  D.touch = e => { if (e.isTrusted && !bar.contains(e.target)) uxDemoStop(); };
+  D.key = e => { if (e.key === 'Escape') { e.preventDefault(); uxDemoStop(); } };
+  document.addEventListener('pointerdown', D.touch, true); document.addEventListener('keydown', D.key, true);
+  bar.querySelector('#uxDemoStop').onclick = () => uxDemoStop();
+  const txt = bar.querySelector('.ux-demotxt'), dots = [...bar.querySelectorAll('.ux-demodots i')];
+  const alive = () => UX_DEMO === D && tok === FLOW && document.body.contains(root), quit = () => { if (UX_DEMO === D) uxDemoStop(); };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const show = (i, s, el) => { dots.forEach((d, j) => d.classList.toggle('on', j <= i)); txt.textContent = s; document.querySelectorAll('.ux-demo-on').forEach(e => e.classList.remove('ux-demo-on'));
+    if (el) { for (let d = el.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true; el.classList.add('ux-demo-on'); try { el.scrollIntoView({ block: 'center', behavior: REDUCED ? 'auto' : 'smooth' }); } catch (e) {} } };
+  const playing = () => parts.play && /停止/.test(parts.play.textContent);
+  try {
+    if (stat) { show(0, 'いまの条件の測定値は，ここに出る．条件を変えると，すぐに値が変わる．', parts.values || parts.canvas); await wait(3000); }
+    else {
+      show(0, 'まず，いまの条件で ▶ 再生．実験台の動きを見よう．', parts.canvas); await wait(900); if (!alive()) return quit();
+      if (playing()) parts.play.click(); parts.reset?.click(); await wait(150); if (!alive()) return quit();
+      parts.play.click(); const t0 = Date.now(); while (alive() && playing() && Date.now() - t0 < 6000) await wait(150);
+      if (!alive()) return quit(); if (playing()) parts.play.click(); await wait(500);
+    }
+    if (!alive()) return quit();
+    if (parts.graph) { show(1, 'グラフでも，同じ結果を数値で確かめられる．', parts.graph); await wait(2600); if (!alive()) return quit(); }
+    show(2, '「比較用に保存」を押すと，いまの結果がグラフに残る．条件を変えたあとで重ねて比べられる．', parts.compare); await wait(1300); if (!alive()) return quit();
+    parts.compare.click(); await wait(1800); if (!alive()) return quit();
+    const ask = UX_TRY[id] || '条件を1つだけ変えて，結果を比べよう．';
+    uxDemoStop(true); // ここから先は生徒の番（記録も通常どおり残る）
+    show(3, (tgt && tgt.name ? `次は自分で：「${tgt.name}」から始めよう．` : '次は自分で：') + ask + '　予想を立ててから試そう．', tgt ? tgt.el : null);
+    const unlit = () => { document.querySelectorAll('.ux-demo-on').forEach(e => e.classList.remove('ux-demo-on')); document.removeEventListener('pointerdown', endTouch, true); };
+    const endTouch = e => { if (e.isTrusted && !bar.contains(e.target)) unlit(); }; document.addEventListener('pointerdown', endTouch, true);
+    bar.querySelector('#uxDemoStop').textContent = '閉じる'; bar.querySelector('#uxDemoStop').onclick = () => { unlit(); bar.remove(); };
+    const again = document.createElement('button'); again.className = 'sm'; again.textContent = 'もう一度'; again.onclick = () => { unlit(); bar.remove(); uxDemo(id); };
+    bar.querySelector('.ux-demohd').append(again);
+    const off = () => { if (!document.body.contains(root) || tok !== FLOW || !document.body.contains(bar)) { unlit(); bar.remove(); clearInterval(iv); } }, iv = setInterval(off, 800);
+  } catch (e) { console.error(e); uxDemoStop(); }
+}
+// 手本の操作は学習記録に残さない
+const _uxDemoSave = studySaveSession;
+studySaveSession = function (s, ...a) { if (UX_DEMO && s && s.activity === 'lab') return; return _uxDemoSave(s, ...a); };
+// 「やってみよう」の枠にボタンを置く
+const _uxDemoLab = showStudyLab;
+showStudyLab = function (id, ...rest) {
+  uxDemoStop(); document.querySelector('.ux-demobar')?.remove();
+  const r = _uxDemoLab(id, ...rest);
+  try {
+    const m = document.querySelector('#studyBody .ux-mission'), root = document.getElementById('studyBody');
+    if (m && UX_DEMO_T[id] && root && uxDemoParts(root) && !m.querySelector('.ux-demobtn')) {
+      const row = document.createElement('div'); row.className = 'ux-demorow';
+      row.innerHTML = '<button class="sm ux-demobtn">▶ 手本を見る</button><small>操作の流れを約15秒で見せます．答えは見せません．</small>';
+      row.querySelector('button').onclick = () => { try { SFX.tap(); } catch (e) {} uxDemo(id); };
+      m.append(row);
+    }
+  } catch (e) { console.error(e); }
+  return r;
+};
+(() => { const st = document.createElement('style');
+  st.textContent = `.ux-demorow{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:8px}.ux-demorow small{color:#b3afe0}
+.ux-demobar{position:fixed;left:50%;transform:translateX(-50%);width:min(680px,calc(100% - 20px));z-index:45;padding:10px 14px!important;border-color:#ffd166!important;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.ux-demohd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ux-demohd .sm{margin-left:auto}.ux-demohd .sm + .sm{margin-left:0}
+.ux-demodots{display:flex;gap:4px}.ux-demodots i{width:10px;height:10px;background:#3b3566}.ux-demodots i.on{background:#ffd166}
+.ux-demotxt{margin:6px 0 0;font-size:16px;line-height:1.6}
+.ux-demo-on{outline:3px solid #ffd166!important;outline-offset:3px;animation:uxDemoPulse 1s ease-in-out infinite}
+@keyframes uxDemoPulse{50%{outline-color:#fff3c4}}
+@media (prefers-reduced-motion:reduce){.ux-demo-on{animation:none}}`;
+  document.head.appendChild(st); })();
+
 /* ===================== 起動 ===================== */
 novaInit();
 document.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn||btn.disabled)return;audioInit();if(btn.closest('.study-shell')&&!btn.matches('[data-opt],#studyNum button[type=submit],#p8Form button[type=submit]'))SFX.tap();},true);
