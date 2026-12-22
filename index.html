@@ -20585,6 +20585,220 @@ gear = function (ri = rankIdx()) { return { hearts: 3 + (ri >= rkAt('二等技�
 const _rkBar = rankBar;
 rankBar = function () { const b = _rkBar(); b.pct = Math.max(0, Math.min(100, b.pct)); return b; };
 
+/* ===================== ソラに説明する：授業の説明活動（書く → 見せ合う → 書き直す → 見比べる）に作り替え =====================
+   2種類の題：導出を説明する（DX_TASKS，新設．ソラ「覚えたけど，なんでこうなるの？」）／まちがいを説明する（SORA_EX の既存33題）．
+   フィードバックは生徒どうし（相手がいないときは自分）が観点と質問カードで返す．先生は提出コードで1回目と2回目を集めて読む．
+   台本のソラの返事（キーワードで要点を拾う方式）は，正誤を判定できないので，この流れでは使わない（関数は残す）．
+   記録は S.explain.log（形は互換．mode:'peer'，type，peer を追加）． */
+const DX_TASKS = [
+  { id: 'dx_motion_v', unit: 'motion', formula: 'v = v₀ + at', claim: 'v = v₀ + at って覚えたけど，なんでこうなるの？', cond: '一直線上の運動で，加速度 a が一定（等加速度直線運動）', start: '加速度の定義 a = Δv/Δt から出発しよう．',
+    steps: [{ s: '加速度は，速度の変化を，かかった時間で割ったもの．時刻 0 から t までなら a = (v − v₀)/(t − 0)', why: '加速度の定義．加速度が一定なので，どの時間で割っても同じ a になる' }, { s: '両辺に t をかけて v − v₀ = at', why: '式変形' }, { s: 'v₀ を移項して v = v₀ + at', why: '式変形' }],
+    qs: ['ある時間の平均の加速度と，その瞬間の加速度が同じだと言えるのはなぜ？', '加速度が変わる運動でも，この式を使っていいの？'] },
+  { id: 'dx_motion_x', unit: 'motion', formula: 'x = v₀t + ½at²', claim: 'x = v₀t + ½at² って，どこから出てくるの？', cond: '等加速度直線運動．時刻 0 の位置を原点とし，x は変位', start: 'v-t グラフの面積が変位を表すことを使おう．',
+    steps: [{ s: 'v-t グラフは，v = v₀ + at の直線になる', why: '速度の式（等加速度）' }, { s: '時刻 0 から t までの変位 x は，v-t グラフと t 軸の間の面積で表される', why: '短い時間ごとの「速度 × 時間」を足し合わせると，グラフの面積になる' }, { s: 'その形は台形なので x = (v₀ + v)/2 × t', why: '台形の面積' }, { s: 'v = v₀ + at を代入して x = v₀t + ½at²', why: '式変形' }],
+    qs: ['なんで v-t グラフの面積が変位になるの？', 'x は，進んだ道のりと同じなの？'] },
+  { id: 'dx_motion_v2', unit: 'motion', formula: 'v² − v₀² = 2ax', claim: 'v² − v₀² = 2ax には時間 t が入ってないけど，どうやって出すの？', cond: '等加速度直線運動（a ≠ 0 として導く）', start: 'v = v₀ + at と x = v₀t + ½at² から t を消そう．',
+    steps: [{ s: 'v = v₀ + at を t について解くと t = (v − v₀)/a', why: '式変形（a ≠ 0）' }, { s: 'x = v₀t + ½at² に代入：x = v₀(v − v₀)/a + (v − v₀)²/(2a)', why: '代入' }, { s: '両辺に 2a をかけて展開：2ax = 2v₀v − 2v₀² + v² − 2v₀v + v₀² = v² − v₀²', why: '式変形' }],
+    qs: ['t を消すと，どんな問題で便利になるの？', 'a = 0 のとき，この式はどうなる？'] },
+  { id: 'dx_vthrow_h', unit: 'vthrow', formula: 'H = v₀²/(2g)', claim: '真上に投げたときの最高点の高さ H = v₀²/(2g) って，どうやって出すの？', cond: '空気抵抗なし．鉛直上向きを正，重力加速度の大きさ g', start: '最高点での速度と，v² − v₀² = 2ax を使おう．',
+    steps: [{ s: '鉛直上向きを正にとると，加速度は −g で一定', why: '重力だけがはたらく' }, { s: '最高点では速度が 0', why: '上向きの運動から下向きの運動に変わる瞬間' }, { s: 'v² − v₀² = 2ax に v = 0，a = −g，x = H を入れて 0 − v₀² = −2gH', why: '等加速度直線運動の式' }, { s: 'H = v₀²/(2g)', why: '式変形' }],
+    qs: ['どうして最高点で速度が 0 になるの？', '重いボールを同じ速さで投げたら，H は変わる？'] },
+  { id: 'dx_work_ke', unit: 'work', formula: '½mv² − ½mv₀² = W', claim: '「物体がされた仕事 = 運動エネルギーの変化」って，どうしてそう言えるの？', cond: '一直線上で，一定の合力 F が運動の向きにはたらく場合で考える', start: '運動方程式 ma = F と v² − v₀² = 2ax を組み合わせよう．',
+    steps: [{ s: 'ma = F より a = F/m', why: '運動方程式（F は合力）' }, { s: '力が一定なので加速度も一定．v² − v₀² = 2ax に代入して v² − v₀² = 2(F/m)x', why: '等加速度直線運動の式' }, { s: '両辺に m/2 をかけて ½mv² − ½mv₀² = Fx', why: '式変形' }, { s: 'Fx は合力がした仕事 W なので，運動エネルギーの変化 = された仕事', why: '仕事の定義 W = Fx' }],
+    qs: ['なんで最後に m/2 をかけるの？', '力が一定でないときも成り立つの？'] },
+  { id: 'dx_energy_cons', unit: 'energy', formula: '½mv² + mgh = 一定', claim: '重力だけが仕事をするとき，力学的エネルギーが保存されるのはなんで？', cond: '重力以外の力は仕事をしない（摩擦・空気抵抗なし）', start: '仕事と運動エネルギーの関係と，重力がする仕事を使おう．',
+    steps: [{ s: '高さ h₀ から h まで動く間に重力がする仕事は mg(h₀ − h)', why: '下向きの重力 mg × 下向きの移動 h₀ − h．道すじによらない' }, { s: '重力以外は仕事をしないので ½mv² − ½mv₀² = mg(h₀ − h)', why: '仕事と運動エネルギーの関係' }, { s: '移項して ½mv² + mgh = ½mv₀² + mgh₀', why: '式変形．左辺と右辺が同じ形なので「一定」' }],
+    qs: ['斜面にそって動くときも，重力の仕事は mg(h₀ − h) なの？', '摩擦があるとどこが変わる？'] },
+  { id: 'dx_mom', unit: 'mom', formula: 'm₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′', claim: '衝突の前後で運動量の和が変わらないのは，なんで？', cond: '一直線上の衝突で，外力の力積は無視できる', start: '作用・反作用の法則と，力積と運動量の関係を使おう．',
+    steps: [{ s: '衝突中，A が B から受ける力と B が A から受ける力は，大きさが等しく逆向き', why: '作用・反作用の法則' }, { s: '力がはたらく時間も同じなので，受ける力積も大きさが等しく逆向き', why: '力積 = 力 × 時間' }, { s: 'A，B それぞれで「運動量の変化 = 受けた力積」：m₁v₁′ − m₁v₁ = −(m₂v₂′ − m₂v₂)', why: '力積と運動量の関係' }, { s: '移項して m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′', why: '式変形' }],
+    qs: ['重いほうと軽いほうで，受ける力は本当に同じなの？', '外から力がはたらいているときは？'] },
+  { id: 'dx_circ_a', unit: 'circ', formula: 'a = v²/r（中心向き）', claim: '等速円運動の加速度が v²/r で中心向きになるのは，なんで？', cond: '半径 r，速さ v の等速円運動', start: '短い時間 Δt の間の，速度の変化 Δv を考えよう．',
+    steps: [{ s: '短い時間 Δt に，物体は中心角 Δθ = vΔt/r だけ回る', why: '弧の長さ rΔθ = 進んだ距離 vΔt' }, { s: '速度の向きも Δθ だけ回るので，速度の変化の大きさは Δv ≈ vΔθ', why: '長さ v の矢印が小さな角 Δθ だけ回るとき，先端が動く距離' }, { s: 'a = Δv/Δt = vΔθ/Δt = v·v/r = v²/r', why: '加速度の定義' }, { s: 'Δt が小さいとき，Δv は速度に垂直，つまり中心向き', why: '回る矢印の先端は，矢印に垂直に動く' }],
+    qs: ['速さが変わらないのに，加速度があるのはなんで？', 'Δv ≈ vΔθ と言えるのはなぜ？'] },
+  { id: 'dx_shm_t', unit: 'shm', formula: 'T = 2π√(m/k)', claim: 'ばね振り子の周期が 2π√(m/k) になるのは，なんで？', cond: 'なめらかな水平面．ばね定数 k，おもりの質量 m', start: '運動方程式と，単振動の加速度 a = −ω²x を比べよう．',
+    steps: [{ s: 'つり合いの位置からの変位が x のとき，ばねの力は −kx', why: 'フックの法則（変位と逆向き）' }, { s: '運動方程式 ma = −kx より a = −(k/m)x', why: '運動方程式' }, { s: '単振動では a = −ω²x なので，ω² = k/m，ω = √(k/m)', why: '単振動の加速度の式と比べる' }, { s: 'T = 2π/ω = 2π√(m/k)', why: '1周期で位相が 2π 進む' }],
+    qs: ['振幅を大きくすると，周期は変わる？', 'a = −ω²x と比べていいのはなぜ？'] },
+  { id: 'dx_kepler', unit: 'grav', formula: 'T² = (4π²/GM) r³', claim: 'ケプラーの第3法則（T² が r³ に比例）って，万有引力から出せるの？', cond: '質量 M の太陽のまわりを，惑星が半径 r の等速円運動をするとみなす', start: '万有引力が向心力になることを使おう．',
+    steps: [{ s: '惑星にはたらく万有引力 GMm/r² が，円運動の向心力になる', why: '円運動に必要な中心向きの力' }, { s: '運動方程式：m·v²/r = GMm/r²', why: '向心加速度 v²/r' }, { s: '1周 2πr を周期 T で進むので v = 2πr/T を代入：m(2πr/T)²/r = GMm/r²', why: '速さの定義' }, { s: '整理すると T² = (4π²/GM) r³．惑星の質量 m は消える', why: '式変形' }],
+    qs: ['なんで惑星の質量 m が消えるの？', 'だ円軌道でも成り立つの？'] },
+  { id: 'dx_work_pv', unit: 'cycle', formula: 'W = pΔV', claim: '気体がする仕事が pΔV になるのは，なんで？', cond: '圧力 p が一定．ピストンの断面積 S', start: '仕事の定義 W = Fx と，圧力の定義 p = F/S を使おう．',
+    steps: [{ s: '気体がピストンをおす力は F = pS', why: '圧力の定義 p = F/S' }, { s: 'ピストンが Δx 動くと，気体がした仕事は W = FΔx = pSΔx', why: '仕事の定義（力と移動が同じ向き）' }, { s: 'SΔx は体積の増加 ΔV なので W = pΔV', why: '円柱の体積' }, { s: '圧力が変わるときは，細かく分けて足すので，p-V グラフの面積が仕事になる', why: '短い区間ごとに pΔV を足し合わせる' }],
+    qs: ['体積が減るとき，W はどうなるの？', '圧力が一定でないときは，どう考える？'] },
+  { id: 'dx_kinetic', unit: 'tank', formula: 'pV = ⅓Nm⟨v²⟩', claim: '気体の圧力を，分子の運動から出すにはどうするの？', cond: '一辺 L の立方体の容器に N 個の分子（質量 m）．分子は壁と弾性衝突し，分子どうしの衝突は考えない．⟨v²⟩ は v² の平均', start: '1個の分子が壁に当たるときの運動量の変化から始めよう．',
+    steps: [{ s: '速度の x 成分が vₓ の分子が壁に弾性衝突すると，運動量の変化の大きさは 2mvₓ．壁が受ける力積も 2mvₓ', why: '速度が vₓ から −vₓ に変わる．作用・反作用' }, { s: 'この分子は 2L/vₓ ごとに同じ壁に当たるので，壁が受ける平均の力は 2mvₓ ÷ (2L/vₓ) = mvₓ²/L', why: '力積 = 平均の力 × 時間' }, { s: 'N 個の合計は F = Nm⟨vₓ²⟩/L', why: '平均をとって N 倍' }, { s: '向きにかたよりがないので ⟨vₓ²⟩ = ⟨v²⟩/3', why: '⟨v²⟩ = ⟨vₓ²⟩ + ⟨vᵧ²⟩ + ⟨v_z²⟩ で，3つは等しい' }, { s: 'p = F/L² = Nm⟨v²⟩/(3L³)．L³ = V なので pV = ⅓Nm⟨v²⟩', why: '圧力の定義' }],
+    qs: ['なんで運動量の変化が 2mvₓ なの？', 'なんで 1/3 が出てくるの？'] },
+  { id: 'dx_vflambda', unit: 'wform', formula: 'v = fλ', claim: '波の速さが v = fλ になるのは，なんで？', cond: '一定の速さで進む正弦波', start: '波源が1回振動する間に，波がどれだけ進むかを考えよう．',
+    steps: [{ s: '波源が1回振動する時間（周期 T）の間に，波はちょうど1波長 λ 進む', why: '1回の振動で，波形1つ分がつくられて送り出される' }, { s: '速さ = 距離 ÷ 時間 なので v = λ/T', why: '速さの定義' }, { s: '振動数 f = 1/T なので v = fλ', why: '振動数は1秒あたりの振動の回数' }],
+    qs: ['なんで1周期でちょうど1波長進むの？', '振動数を2倍にしたら，速さも2倍になるの？'] },
+  { id: 'dx_string', unit: 'sound', formula: 'f = nv/(2L)', claim: '両端を固定した弦の固有振動数が nv/(2L) になるのは，なんで？', cond: '弦の長さ L，弦を伝わる波の速さ v，n = 1, 2, 3, …', start: '両端が定常波のどこになるかを考えよう．',
+    steps: [{ s: '両端は固定されているので，定常波の節になる', why: '固定端は動けない' }, { s: '隣り合う節の間隔は λ/2 なので，L は λ/2 の整数倍：L = n·λ/2', why: '定常波の節の間隔は半波長' }, { s: 'λ = 2L/n を v = fλ に代入して f = nv/(2L)', why: 'v = fλ' }],
+    qs: ['なんで両端が節になるの？', 'n = 1 のとき，腹はいくつある？'] },
+  { id: 'dx_doppler', unit: 'doppler', formula: 'f′ = Vf/(V − v)', claim: '音源が近づくと高く聞こえる式 f′ = Vf/(V − v) は，どうやって出すの？', cond: '音速 V．音源が速さ v で，静止した観測者に向かってまっすぐ近づく．風はない', start: '音源の前方で，1秒間に出た波が並ぶ長さを考えよう．',
+    steps: [{ s: '音源は1秒間に f 個の波を出す．その1秒間に，最初の波は V 進み，音源は v 進む', why: '音の速さは，音源の速さによらない' }, { s: '音源の前方では，f 個の波が長さ V − v の中に並ぶので，波長は λ′ = (V − v)/f', why: '波が押し縮められる' }, { s: '観測者に届く音の速さは V のままなので，f′ = V/λ′ = Vf/(V − v)', why: 'v = fλ' }],
+    qs: ['音源が動いても，音の速さが変わらないのはなぜ？', '音源が遠ざかるときは，式のどこが変わる？'] },
+  { id: 'dx_young', unit: 'young', formula: '明線：dx/L = mλ', claim: 'ヤングの実験で，明線の位置が dx/L = mλ になるのは，なんで？', cond: 'スリットの間隔 d，スクリーンまでの距離 L（L は d や x よりずっと大きい），m = 0, 1, 2, …', start: '2つのスリットからスクリーン上の点までの経路差を考えよう．',
+    steps: [{ s: '2つのスリットからは，同じ位相の光が出る', why: '1つの光源の光を2つに分けている' }, { s: 'スクリーン上の点までの経路差は，およそ d sin θ', why: 'L が十分大きいので，2つの光はほぼ平行に進む' }, { s: 'θ が小さいので sin θ ≈ tan θ = x/L，経路差 ≈ dx/L', why: '小さい角の近似' }, { s: '経路差が波長の整数倍なら強め合うので，明線は dx/L = mλ', why: '同位相の2つの波の干渉の条件' }],
+    qs: ['sin θ を x/L でおきかえていいのはなぜ？', '暗線はどんな条件になる？'] },
+  { id: 'dx_current', unit: 'charge', formula: 'I = envS', claim: '電流 I = envS って，なんでこうなるの？', cond: '断面積 S の導線．自由電子（電気量の大きさ e）の数密度 n，平均の速さ v', start: '時間 Δt の間に，ある断面を通りぬける電子の数を数えよう．',
+    steps: [{ s: '時間 Δt の間に断面を通りぬけるのは，断面から長さ vΔt の円柱の中にあった電子', why: '電子は Δt の間に vΔt 進む' }, { s: 'その数は n × SvΔt 個，電気量は enSvΔt', why: '数密度 × 体積' }, { s: '電流は1秒あたりに通る電気量なので I = enSvΔt/Δt = envS', why: '電流の定義 I = Δq/Δt' }],
+    qs: ['なんで長さ vΔt の円柱を考えるの？', '電流が大きいとき，電子はとても速く動いているの？'] },
+  { id: 'dx_series', unit: 'ohm', formula: 'R = R₁ + R₂（直列）', claim: '抵抗を直列につなぐと，合成抵抗が R₁ + R₂ になるのはなんで？', cond: '2つの抵抗を直列につなぎ，両端に電圧 V をかける', start: '直列で「共通なもの」と「足し合わせるもの」を考えよう．',
+    steps: [{ s: '直列では，どちらの抵抗にも同じ電流 I が流れる', why: '枝分かれがなく，電流は途中で減らない' }, { s: 'それぞれの電圧は V₁ = R₁I，V₂ = R₂I', why: 'オームの法則' }, { s: '全体の電圧は V = V₁ + V₂ = (R₁ + R₂)I', why: '直列の部分の電圧の和' }, { s: 'V = RI と比べて R = R₁ + R₂', why: '合成抵抗の意味（全体を1つの抵抗とみる）' }],
+    qs: ['なんで同じ電流が流れるって言えるの？', '並列だとどうなる？'] },
+  { id: 'dx_cap', unit: 'cap', formula: 'C = εS/d', claim: '平行板コンデンサーの電気容量が εS/d になるのは，なんで？', cond: '極板の面積 S，間隔 d，極板の間は誘電率 ε の物質．極板の端の効果は無視する', start: '電気量 Q の極板から出る電気力線の本数から始めよう．',
+    steps: [{ s: '電気量 Q の極板からは Q/ε 本の電気力線が出る', why: 'ガウスの法則（電気力線の本数）' }, { s: '電気力線は極板の間に一様に広がるので，電界の強さは E = Q/(εS)', why: '電界の強さ = 単位面積あたりの電気力線の本数' }, { s: '一様な電界なので，極板間の電位差は V = Ed = Qd/(εS)', why: 'V = Ed' }, { s: 'C = Q/V = εS/d', why: '電気容量の定義 Q = CV' }],
+    qs: ['極板の間の電界が一様だと言えるのはなぜ？', '極板の間隔を2倍にすると，C はどうなる？'] },
+  { id: 'dx_vbl', unit: 'induct', formula: 'V = vBl', claim: '磁界の中で導体棒を動かすと，V = vBl の起電力が生じるのはなんで？', cond: '磁束密度 B の一様な磁界に垂直に置いたレールの上を，長さ l の導体棒が磁界に垂直な向きに速さ v で動く', start: '回路を貫く磁束の変化を考えよう．',
+    steps: [{ s: '時間 Δt に棒は vΔt 動き，回路の面積は lvΔt 増える', why: '長方形の面積' }, { s: '回路を貫く磁束の変化は ΔΦ = BlvΔt', why: '磁束 Φ = BS' }, { s: 'ファラデーの電磁誘導の法則より，起電力の大きさは V = ΔΦ/Δt = vBl', why: '誘導起電力の大きさは，磁束の変化の速さ' }, { s: '（別の見方）棒の中の電子は evB のローレンツ力を受けて片側に集まり，同じ結果になる', why: 'ローレンツ力と電界のつり合い' }],
+    qs: ['なんで回路の面積の変化を考えるの？', '棒を逆向きに動かすと，何が変わる？'] },
+  { id: 'dx_debroglie', unit: 'matter', formula: 'λ = h/√(2meV)', claim: '電圧 V で加速した電子の波長が h/√(2meV) になるのは，なんで？', cond: '静止した電子（質量 m，電気量の大きさ e）を電圧 V で加速する．速さは光速よりずっと小さい', start: '加速で得たエネルギーと，運動量の関係を使おう．',
+    steps: [{ s: '電界がした仕事 eV が運動エネルギーになる：½mv² = eV', why: '仕事と運動エネルギーの関係' }, { s: '運動量 p = mv なので p² = 2m·(½mv²) = 2meV，p = √(2meV)', why: '運動エネルギーを運動量で表す' }, { s: 'ド・ブロイ波長 λ = h/p = h/√(2meV)', why: '物質波の波長の式' }],
+    qs: ['なんで p = √(2meV) になるの？', '電圧を4倍にすると，波長はどうなる？'] }
+];
+const DX_GEN_Q = ['いちばん最初は，何から出発したの？', 'その式は，どんなときでも成り立つの？', 'そこの式変形，もう少しくわしく教えて．'];
+const SX_CHECK = { dx: ['出発点（定義・法則）がはっきりしている', '一歩ごとに「なぜそう言えるか」が書いてある', '成り立つ条件が書いてある', '結論の式までつながっている'], mis: ['使っている法則・考え方が正しい', '理由がつながっている（「なぜなら」がある）', 'ソラのまちがいにはっきり答えている'] };
+const SX_MARKS = ['できている', 'もう少し', 'わからない'], SX_MARK1 = ['○', '△', '？'];
+const DX_SELF = ['定義や法則から出発した', '一歩ごとに理由を書いた', '成り立つ条件を書いた', '質問に答えられた'];
+for (const t of DX_TASKS) if (!SORA_EX.some(x => x.id === t.id)) SORA_EX.push(Object.assign({ type: 'dx', mis: '', scene: t.cond, points: t.steps.map((s, i) => ({ id: 's' + (i + 1), label: s.s, re: /$^/ })), asks: {}, challenge: '', model: t.steps.map(s => s.s).join(' → ') }, t));
+const sxTitle = t => t ? (t.type === 'dx' ? '導出：' + t.formula : 'まちがい：' + (MIS[t.mis] || t.id)) : '';
+(() => { const s = document.createElement('style'); s.textContent = `
+.sx-steps{display:flex;gap:6px;list-style:none;padding:0;margin:0;flex-wrap:wrap}.sx-steps li{padding:3px 8px;border:1px solid var(--ln);font-size:13px;opacity:.55}.sx-steps li.on{opacity:1;border-color:#8fe3c0;color:#8fe3c0}.sx-steps li.done{opacity:.85}
+.sx-formula{font-size:22px;font-weight:700;color:#ffd166;margin:4px 0;overflow-wrap:anywhere}
+.sx-show{background:#100d28;border:2px solid var(--ln);padding:10px 12px}.sx-big{font-size:20px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.sx-small p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.sx-peer{border:2px dashed #7a74b0;padding:10px;display:flex;flex-direction:column;gap:8px}
+.sx-check{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}.sx-check>span{flex:1 1 220px}
+.sx-seg{display:flex;gap:4px;flex-wrap:wrap}.sx-seg button,.sx-card{min-height:40px}
+.sx-seg button[aria-pressed="true"]{background:#2f6b57;border-color:#8fe3c0;color:#fff}
+.sx-cards{display:flex;flex-direction:column;gap:6px}.sx-card{text-align:left;line-height:1.5}.sx-card[aria-pressed="true"]{border-color:#ffd166;background:#3a3420}
+.sx-fb{background:#1b2a36;border-left:4px solid #8fe3c0;padding:6px 10px}.sx-fb ul{margin:4px 0;padding-left:18px}
+.sx-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}.sx-two>div{background:#100d28;border:1px solid var(--ln);padding:8px}.sx-two p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.sx-model{padding-left:24px;margin:0;display:flex;flex-direction:column;gap:6px}.sx-model small{display:block;color:#c9c4f0}
+.sx-h{margin:12px 0 6px}.sx-cell{white-space:pre-wrap;min-width:180px;max-width:360px}
+.sx-proj{position:fixed;inset:0;background:#0a0820f5;z-index:9999;overflow:auto;padding:16px}.sx-proj-in{max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.sx-proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}.sx-proj-card{background:#1b1640;border:2px solid var(--ln);padding:12px;font-size:20px;line-height:1.7}.sx-proj-card p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
+`; document.head.appendChild(s); })();
+
+soraMenu = function (unit) {
+  const f = sf(unit), all = SORA_EX.filter(t => t.unit === unit); soraFix();
+  const dx = all.filter(t => t.type === 'dx'), mis = all.filter(t => t.type !== 'dx');
+  const b = studyHead(`${sn(f)}｜ソラに説明する`, '説明を書いて，友だちと見せ合い，書き直そう．', 'unit');
+  const prev = t => { const past = S.explain.log.filter(l => l.id === t.id), last = past[past.length - 1]; return last ? `前回：${String(last.at || '').slice(0, 10)}（これまで ${past.length} 回）` : 'まだ説明していません'; };
+  const card = t => t.type === 'dx'
+    ? `<div class="card sora-card"><span class="study-kicker">導出を説明する</span><h4 class="sx-formula">${esc(t.formula)}</h4><p class="sora-claim">ソラ「${esc(t.claim)}」</p><p class="note">${esc(prev(t))}</p><button class="go" data-sx="${t.id}">説明する</button></div>`
+    : `<div class="card sora-card"><span class="study-kicker">まちがいを説明する</span><h4>${esc(MIS[t.mis] || 'ソラの考え')}</h4><p class="note">${esc(t.scene)}</p><p class="sora-claim">ソラ「${esc(t.claim)}」</p><p class="note">${esc(prev(t))}</p><button class="go" data-sx="${t.id}">説明する</button></div>`;
+  b.innerHTML = `${dx.length ? `<h3 class="sx-h">導出を説明する</h3><div class="grid">${dx.map(card).join('')}</div>` : ''}${mis.length ? `<h3 class="sx-h">まちがいを説明する</h3><div class="grid">${mis.map(card).join('')}</div>` : ''}
+    <p class="note study-foot">「書く → 友だちと見せ合う → 書き直す → ノヴァの説明と見比べる」の順に進みます．説明の文章はこの端末に記録され，提出コードにも含まれます．名前などの個人情報は書かないでください．</p>`;
+  b.querySelectorAll('[data-sx]').forEach(x => x.onclick = () => soraRun(SORA_EX.find(t => t.id === x.dataset.sx)));
+};
+
+soraRun = function (task) {
+  if (!task) return; soraFix();
+  const f = sf(task.unit), dx = task.type === 'dx', st = { step: 0, texts: [], peer: { by: '', checks: [], asked: [], comment: '' }, started: new Date().toISOString() };
+  const b = studyHead(`ソラに説明する｜${sn(f)}`, dx ? '式がなぜ成り立つのかを，定義や法則から順に説明しよう．' : 'ソラの考えのどこがちがうのかを，理由をつけて説明しよう．', 'unit');
+  const STEPS = ['書く', '見せ合う', '書き直す', '見比べる'];
+  const frame = dx ? '① 使う定義・法則：\n② 当てはめる（式を立てる）：\n③ 結論：' : 'ソラの考えのちがうところ：\n本当は：\nなぜなら：';
+  const frameRe = /① 使う定義・法則：|② 当てはめる（式を立てる）：|③ 結論：|ソラの考えのちがうところ：|本当は：|なぜなら：/g;
+  const checks = dx ? SX_CHECK.dx : SX_CHECK.mis, cards = dx ? [...(task.qs || []), ...DX_GEN_Q] : [...Object.values(task.asks || {}), task.challenge].filter(Boolean);
+  const head = () => `<ol class="sx-steps" aria-label="進み方">${STEPS.map((s, i) => `<li class="${i === st.step ? 'on' : i < st.step ? 'done' : ''}"${i === st.step ? ' aria-current="step"' : ''}>${i + 1}. ${s}</li>`).join('')}</ol>` + (dx
+    ? `<p class="study-kicker">ソラの質問</p><p class="sora-claim">ソラ「${esc(task.claim)}」</p><p class="sx-formula">${esc(task.formula)}</p><p class="note">条件：${esc(task.cond)}</p>`
+    : `<p class="study-kicker">状況</p><p class="q">${esc(task.scene)}</p><p class="sora-claim">ソラ「${esc(task.claim)}」</p>`);
+  const box = h => { b.innerHTML = `<div class="panel study-box sora-box sx-box">${head()}${h}</div>`; try { b.scrollIntoView({ block: 'start' }); } catch (e) {} };
+  const write = () => {
+    st.step = 0;
+    box(`<label class="study-label" for="sxIn">あなたの説明（1回目．名前などの個人情報は書かない）</label>
+      <textarea id="sxIn" maxlength="600" rows="7" placeholder="${dx ? '例：加速度の定義から…．だから…．よって…．' : '例：ソラの考えだと〜になるけど，実際は〜．なぜなら〜だから．'}"></textarea>
+      <div class="row"><button class="sm" id="sxFrame">流れのわくを使う</button>${dx && task.start ? '<button class="sm" id="sxStart">出発点のヒント</button>' : ''}</div>
+      <p class="note" id="sxHint" aria-live="polite"></p><p class="note" id="sxMsg" aria-live="polite"></p>
+      <div class="row"><button class="go" id="sxNext">書けた</button></div>`);
+    $('#sxFrame').onclick = () => { const i = $('#sxIn'); i.value = i.value.trim() ? i.value + '\n' + frame : frame; i.focus(); };
+    if ($('#sxStart')) $('#sxStart').onclick = () => { $('#sxHint').textContent = 'ヒント：' + task.start; };
+    $('#sxNext').onclick = () => { const t = $('#sxIn').value.trim().slice(0, 600); if (soraNorm(t.replace(frameRe, '')).length < 10) { $('#sxMsg').textContent = 'もう少しくわしく書いてみよう（理由も入れてみよう）．'; $('#sxIn').focus(); return; } st.texts = [t]; show(); };
+  };
+  const show = () => {
+    st.step = 1; const picked = new Set();
+    box(`<div class="sx-show"><p class="study-kicker">説明（1回目）</p><p class="sx-big">${esc(st.texts[0])}</p></div>
+      <div class="row"><button class="sm" id="sxCopy">説明をコピー</button><span class="note" id="sxCopied" aria-live="polite">ロイロノートや Google Classroom などに貼れます．</span></div>
+      <div class="sx-peer"><p class="study-kicker">読む人へ：観点ごとに選んでね（相手がいないときは，自分で読み直して選ぶ）</p>
+        ${checks.map((c, i) => `<div class="sx-check"><span>${esc(c)}</span><div class="sx-seg" role="group" aria-label="${esc(c)}">${SX_MARKS.map((m, j) => `<button type="button" data-c="${i}" data-v="${j}" aria-pressed="false">${m}</button>`).join('')}</div></div>`).join('')}
+        <p class="study-kicker">ソラの質問カード（1枚選んで，説明した人に聞いてみよう）</p>
+        <div class="sx-cards">${cards.map((q, i) => `<button type="button" class="sx-card" data-q="${i}" aria-pressed="false">${esc(q)}</button>`).join('')}</div>
+        <label class="study-label" for="sxCom">ひとこと（よかったところ・わかりにくかったところ．任意）</label><textarea id="sxCom" maxlength="200" rows="2"></textarea></div>
+      <div class="row"><button class="go" id="sxPeer">友だちに見てもらった</button><button id="sxSelf">ひとりで点検した</button></div>`);
+    $('#sxCopy').onclick = async () => { const t = st.texts[0]; let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { try { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); ok = document.execCommand('copy'); a.remove(); } catch (e2) {} } $('#sxCopied').textContent = ok ? 'コピーしました．' : 'コピーできませんでした．説明を長押しして選んでください．'; };
+    b.querySelectorAll('[data-c]').forEach(x => x.onclick = () => { const i = +x.dataset.c, v = +x.dataset.v; st.peer.checks[i] = v; b.querySelectorAll(`[data-c="${i}"]`).forEach(y => y.setAttribute('aria-pressed', String(+y.dataset.v === v))); });
+    b.querySelectorAll('[data-q]').forEach(x => x.onclick = () => { const i = +x.dataset.q; if (picked.has(i)) picked.delete(i); else picked.add(i); x.setAttribute('aria-pressed', String(picked.has(i))); });
+    const next = by => { st.peer.by = by; st.peer.comment = ($('#sxCom').value || '').trim().slice(0, 200); st.peer.asked = [...picked].sort((a, c) => a - c).map(i => cards[i]); rewrite(); };
+    $('#sxPeer').onclick = () => next('pair'); $('#sxSelf').onclick = () => next('self');
+  };
+  const rewrite = () => {
+    st.step = 2;
+    const fb = checks.map((c, i) => `<li><b>${st.peer.checks[i] == null ? '－' : SX_MARKS[st.peer.checks[i]]}</b>　${esc(c)}</li>`).join('');
+    box(`<div class="sx-show sx-small"><p class="study-kicker">1回目の説明</p><p>${esc(st.texts[0])}</p></div>
+      <div class="sx-fb"><p class="study-kicker">${st.peer.by === 'pair' ? '友だちから' : '自分で点検した'}フィードバック</p><ul>${fb}</ul>${st.peer.asked.length ? `<p>質問：${st.peer.asked.map(esc).join('／')}</p>` : ''}${st.peer.comment ? `<p>ひとこと：${esc(st.peer.comment)}</p>` : ''}</div>
+      <label class="study-label" for="sxIn2">書き直した説明（2回目）</label><textarea id="sxIn2" maxlength="600" rows="7"></textarea>
+      <div class="row"><button class="go" id="sxDone">書き直した</button><button id="sxKeep">このままでよい</button></div>`);
+    $('#sxIn2').value = st.texts[0];
+    $('#sxDone').onclick = () => { const t = $('#sxIn2').value.trim().slice(0, 600); st.texts = t && t !== st.texts[0] ? [st.texts[0], t] : [st.texts[0]]; compare(); };
+    $('#sxKeep').onclick = () => { st.texts = [st.texts[0]]; compare(); };
+  };
+  const compare = () => {
+    st.step = 3; const items = dx ? task.steps.map(s => s.s) : task.points.map(p => p.label), ids = dx ? task.steps.map((_, i) => 's' + (i + 1)) : task.points.map(p => p.id);
+    box(`<div class="sx-two"><div><p class="study-kicker">1回目</p><p>${esc(st.texts[0])}</p></div>${st.texts[1] ? `<div><p class="study-kicker">2回目</p><p>${esc(st.texts[1])}</p></div>` : ''}</div>
+      <div class="sora-wrap"><p class="study-kicker">${dx ? 'ノヴァの導出（説明の一例）' : 'ノヴァのまとめ（説明の一例）'}</p>
+        ${dx ? `<ol class="sx-model">${task.steps.map(s => `<li><span>${esc(s.s)}</span><small>なぜ：${esc(s.why)}</small></li>`).join('')}</ol>` : `<p>${esc(task.model)}</p>`}
+        <p class="study-kicker">自分の説明に入っていたものに印をつけよう</p>
+        <div class="sora-self">${items.map((t, i) => `<label><input type="checkbox" data-pt="${i}"> ${esc(t)}</label>`).join('')}</div>
+        <p class="study-kicker">ふり返り</p><div class="sora-self">${(dx ? DX_SELF : SORA_SELF).map((t, i) => `<label><input type="checkbox" data-self="${i}"> ${esc(t)}</label>`).join('')}</div>
+        <label class="study-label" for="soraNote">気づいたこと（任意）</label><textarea id="soraNote" maxlength="200" rows="2"></textarea>
+        <div class="row"><button class="go" id="soraSave">記録して終わる</button><button id="soraAgain">もう一度説明する</button></div><p class="note" id="soraSaved" aria-live="polite"></p></div>`);
+    const rec = () => ({ id: task.id, unit: task.unit, mis: task.mis || '', type: dx ? 'dx' : 'mis', mode: 'peer', at: new Date().toISOString(), started: st.started, rounds: st.texts.length, convinced: false, ai: false,
+      covered: [...b.querySelectorAll('[data-pt]')].filter(x => x.checked).map(x => ids[+x.dataset.pt]), kw: [], self: [...b.querySelectorAll('[data-self]')].filter(x => x.checked).map(x => +x.dataset.self),
+      note: ($('#soraNote')?.value || '').trim().slice(0, 200), texts: st.texts.map(t => t.slice(0, 600)), peer: { by: st.peer.by, checks: checks.map((_, i) => st.peer.checks[i] ?? null), asked: st.peer.asked, comment: st.peer.comment }, task: TASK || '' });
+    let saved = false;
+    const save1 = () => { soraFix(); const r = rec(); if (saved) S.explain.log[S.explain.log.length - 1] = r; else S.explain.log.push(r); S.explain.log = S.explain.log.slice(-60); saved = true; save(); };
+    save1(); if (typeof p10Banner === 'function') p10Banner();
+    $('#soraSave').onclick = () => { save1(); $('#soraSaved').textContent = '記録しました．学習記録の提出コードに含まれます．'; setTimeout(() => soraMenu(task.unit), 700); };
+    $('#soraAgain').onclick = () => { save1(); soraRun(task); };
+  };
+  write();
+};
+
+function sxProject(rows) {
+  const ids = [...new Set(rows.map(r => r.l.id))]; let cur = ids[0];
+  const ov = document.createElement('div'); ov.className = 'sx-proj'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '説明を名前なしで映す'); ov.tabIndex = -1;
+  const render = () => {
+    const rs = rows.filter(r => r.l.id === cur).map(r => r).sort(() => Math.random() - .5), t = rs[0] && rs[0].t;
+    ov.innerHTML = `<div class="sx-proj-in"><div class="row"><label>題 <select id="sxPsel">${ids.map(id => { const r = rows.find(x => x.l.id === id); return `<option value="${esc(id)}"${id === cur ? ' selected' : ''}>${esc(sxTitle(r.t) || id)}</option>`; }).join('')}</select></label><button class="sm" id="sxPclose">閉じる</button></div>
+      ${t ? (t.type === 'dx' ? `<p class="sora-claim">ソラ「${esc(t.claim)}」</p><p class="sx-formula">${esc(t.formula)}</p>` : `<p class="sora-claim">ソラ「${esc(t.claim)}」</p>`) : ''}
+      <div class="sx-proj-grid">${rs.map((r, i) => { const tx = r.l.texts || []; return `<div class="sx-proj-card"><b>説明 ${i + 1}</b>${tx.length > 1 ? `<p class="study-kicker">1回目</p><p>${esc(tx[0])}</p><p class="study-kicker">書き直し</p><p>${esc(tx[tx.length - 1])}</p>` : `<p>${esc(tx[0] || '')}</p>`}</div>`; }).join('')}</div></div>`;
+    ov.querySelector('#sxPsel').onchange = e => { cur = e.target.value; render(); }; ov.querySelector('#sxPclose').onclick = () => ov.remove();
+  };
+  render(); document.body.appendChild(ov); ov.addEventListener('keydown', e => { if (e.key === 'Escape') ov.remove(); }); ov.focus();
+}
+soraTeacher = function () {
+  const out = $('#tout'); if (!out || !T_DATA.length) return;
+  const rows = T_DATA.flatMap(x => ((x.d && x.d.explain && Array.isArray(x.d.explain.log)) ? x.d.explain.log : []).filter(l => l && typeof l.id === 'string').map(l => ({ name: x.name, l, t: SORA_EX.find(t => t.id === l.id) })));
+  const how = l => l.mode === 'peer' ? (l.peer && l.peer.by === 'pair' ? '友だち' : 'ひとり') : (l.ai ? '生成AI' : '台本');
+  const marks = l => l.mode === 'peer' && l.peer ? (l.peer.checks || []).map(v => v == null ? '－' : SX_MARK1[v]).join(' ') : '－';
+  const box = document.createElement('details'); box.className = 'panel sora-teacher'; box.open = true;
+  const by = new Map(); rows.forEach(r => { const v = by.get(r.l.id) || { r, n: 0, people: new Set(), rev: 0, ok: [] }; v.n++; v.people.add(r.name); if ((r.l.texts || []).length >= 2) v.rev++; ((r.l.peer && r.l.peer.checks) || []).forEach((c, i) => { v.ok[i] = (v.ok[i] || 0) + (c === 0 ? 1 : 0); }); by.set(r.l.id, v); });
+  box.innerHTML = `<summary>ソラに説明する（説明活動）　${rows.length}件</summary>
+    <p class="note">観点の ○（できている）△（もう少し）？（わからない）は，生徒どうし（またはひとり）の点検です．正誤の判定ではないので，説明の文章を読んで評価してください．</p>
+    ${rows.length ? `<div class="row"><button class="sm" id="sxProject">名前を隠して映す</button><button class="sm" id="soraCsv">説明の文章をCSVで保存</button></div>
+    <div class="tscroll"><table class="ttab"><thead><tr><th>題</th><th>件数（人数）</th><th>書き直した</th><th>観点で「できている」</th></tr></thead><tbody>${[...by.values()].map(v => `<tr><td>${esc(sxTitle(v.r.t) || v.r.l.id)}</td><td>${v.n}（${v.people.size}人）</td><td>${v.rev}</td><td>${v.ok.length ? v.ok.map((k, i) => `観点${i + 1}：${k || 0}`).join('　') : '－'}</td></tr>`).join('')}</tbody></table></div>
+    <div class="tscroll"><table class="ttab"><thead><tr><th>生徒</th><th>題</th><th>日時</th><th>点検</th><th>観点</th><th>1回目</th><th>最後の説明</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(sxTitle(r.t) || r.l.id)}</td><td>${esc(String(r.l.at || '').slice(0, 16).replace('T', ' '))}</td><td>${how(r.l)}</td><td>${marks(r.l)}</td><td class="sx-cell">${esc((r.l.texts || [])[0] || '')}</td><td class="sx-cell">${esc((r.l.texts || []).slice(-1)[0] || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p>提出されたコードに，説明活動の記録はありません．</p>'}`;
+  out.append(box);
+  if (!rows.length) return;
+  $('#sxProject').onclick = () => sxProject(rows);
+  $('#soraCsv').onclick = () => {
+    const cell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const head = ['生徒', '種類', '題', '日時', '点検', '観点1', '観点2', '観点3', '観点4', '質問カード', 'ひとこと', '印をつけた要点', 'ふり返り', '気づき', '説明1', '説明2', '説明3'];
+    const lines = [head, ...rows.map(r => { const l = r.l, p = l.peer || {}, ch = (p.checks || []).map(v => v == null ? '' : SX_MARKS[v]); return [r.name, r.t ? (r.t.type === 'dx' ? '導出' : 'まちがい') : '', sxTitle(r.t) || l.id, l.at, how(l), ch[0] || '', ch[1] || '', ch[2] || '', ch[3] || '', (p.asked || []).join(' / '), p.comment || '', (l.covered || []).join(' '), (l.self || []).join(' '), l.note || '', ...(l.texts || []).slice(0, 3)]; })];
+    const blob = new Blob(['\ufeff' + lines.map(r => r.map(cell).join(',')).join('\n')], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'astra-explain.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+};
+
 /* ===================== 起動 ===================== */
 novaInit();
 document.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn||btn.disabled)return;audioInit();if(btn.closest('.study-shell')&&!btn.matches('[data-opt],#studyNum button[type=submit],#p8Form button[type=submit]'))SFX.tap();},true);
