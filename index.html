@@ -16452,6 +16452,159 @@ bossScene = function () {
   return sc;
 };
 
+/* ===================== 補給カプセルの開封演出（2026-12-22） =====================
+   機械の演出のあとに，画面いっぱいの開封演出を出す．確率・天井・記録（pullCapsules）は変えない．
+   1回：カプセルが落ちてきて揺れる → 割れて光る → アイテムが大きく出て，★が1つずつ押される．★★★は虹色の光・紙吹雪・ファンファーレ．
+        ★★★のときは，青いカプセルが途中で虹色に変わる「昇格」演出が出ることもある（結果は引いた時点で決まっている）．
+   10回：10個のカプセルが順に開く．★★は青く光り，★★★の手前では一度止めて，大きく揺れてから虹色に開く．最後に★★★を大きく見せて，まとめを出す．
+   いつでも「スキップ」で結果だけを表示できる．動きを減らす設定では，揺れ・点滅をやめて短くする． */
+const GFX = {
+  rattle: (n = 4, hi = false) => { for (let i = 0; i < n; i++) tone((hi ? 320 : 220) + Math.random() * 120, .03, 'square', .025, i * .07); },
+  open: (r = 0) => { uxBoom(.12 + r * .08, .22 + r * .15, 0, 3200); tone(900 + r * 300, .06, 'square', .04); },
+  chime: r => r >= 2 ? [1047, 1319, 1568].forEach((f, i) => tone(f, .14, 'triangle', .05, i * .05)) : r === 1 ? (tone(1175, .12, 'triangle', .05), tone(1568, .16, 'triangle', .04, .07)) : tone(880, .06, 'triangle', .03),
+  star: k => tone(784 * Math.pow(2, k * 5 / 12), .12, 'square', .045),
+  up: () => uxSweep(380, 2600, .5, 'sawtooth', .04),
+  fanfare: () => { [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, i === 7 ? .5 : .13, 'square', .05, i * .1)); uxBoom(.3, 1.1, 0, 1400); tone(65, .6, 'sine', .3); for (let i = 0; i < 8; i++) tone(2093 + i * 180, .05, 'triangle', .02, .9 + i * .06); },
+  ten: () => [659, 784, 1047].forEach((f, i) => tone(f, .1, 'square', .04, i * .08))
+};
+function uxGachaReveal(res, gold) {
+  return new Promise(done => {
+    const RM = REDUCED, one = res.length === 1, pu = pickupItem(), rn = r => RANK_N[r.it.rar];
+    const ov = document.createElement('div'); ov.className = 'ux-gx' + (one ? ' one' : ' ten'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'カプセルを開ける');
+    ov.innerHTML = `<canvas class="ux-gx-fx" aria-hidden="true"></canvas><div class="ux-gx-stage"></div><div class="ux-gx-sum" aria-live="polite"></div><div class="ux-gx-bar"><button class="sm" id="uxGxSkip">スキップ</button><button class="go" id="uxGxOk" hidden>OK</button></div>`;
+    document.body.append(ov);
+    const stage = ov.querySelector('.ux-gx-stage'), sum = ov.querySelector('.ux-gx-sum'), skipB = ov.querySelector('#uxGxSkip'), okB = ov.querySelector('#uxGxOk');
+    // 紙吹雪・光の粒（画面全体のキャンバス）
+    const cv = ov.querySelector('.ux-gx-fx'), ctx = cv.getContext('2d'); let parts = [], alive = true, rainbow = 0;
+    const fit = () => { const d = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * d; cv.height = innerHeight * d; ctx.setTransform(d, 0, 0, d, 0, 0); }; fit(); addEventListener('resize', fit);
+    const COLS = { 0: ['#cfd3ff', '#9aa3d6', '#ffffff'], 1: ['#66d4ff', '#bfe6ff', '#ffffff'], 2: ['#ff4d5e', '#ffd166', '#8fe3c0', '#66d4ff', '#cfa8ff', '#ff9f43', '#ffffff'] };
+    const burst = (x, y, r, n) => { n = RM ? Math.ceil(n / 3) : n; for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = (r >= 2 ? 520 : 320) * (.25 + Math.random()); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, g: 520, life: 1 + Math.random() * .6, max: 1.6, s: 3 + Math.random() * (r >= 2 ? 6 : 3), col: COLS[r][i % COLS[r].length], rot: Math.random() * 6, vr: (Math.random() - .5) * 12 }); } };
+    const confetti = n => { n = RM ? Math.ceil(n / 4) : n; for (let i = 0; i < n; i++) parts.push({ x: Math.random() * innerWidth, y: -10 - Math.random() * 80, vx: (Math.random() - .5) * 60, vy: 80 + Math.random() * 120, g: 40, life: 4, max: 4, s: 5 + Math.random() * 5, col: COLS[2][i % 7], rot: Math.random() * 6, vr: (Math.random() - .5) * 8, flat: true }); };
+    let last = performance.now();
+    const frame = now => {
+      if (!alive) return; const dt = Math.min(.05, (now - last) / 1000); last = now;
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      rainbow = Math.max(0, rainbow - dt * .22);
+      if (rainbow > 0 && !RM) { ctx.globalAlpha = Math.min(1, rainbow * 1.5) * (.12 + .06 * Math.sin(now / 90)); ctx.fillStyle = `hsl(${(now / 6) % 360},90%,60%)`; ctx.fillRect(0, 0, innerWidth, innerHeight); ctx.globalAlpha = 1; }
+      for (const p of parts) { p.life -= dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.max * 2)); ctx.fillStyle = p.col; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillRect(-p.s / 2, -p.s / (p.flat ? 4 : 2), p.s, p.flat ? p.s / 2 : p.s); ctx.restore(); }
+      ctx.globalAlpha = 1; parts = parts.filter(p => p.life > 0 && p.y < innerHeight + 40);
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    const wait = ms => new Promise(r => setTimeout(r, RM ? Math.min(ms, 120) : ms));
+    let skipped = false; const center = el => { const b = el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+    const capHTML = (r, cls = '') => `<span class="ux-gx-cap r${r} ${cls}"><i class="t"></i><i class="b"></i></span>`;
+    const cardHTML = (x, big) => {
+      const r = rn(x), it = x.it;
+      return `<div class="ux-gx-card r${r}${big ? ' big' : ''}">${big ? '<span class="ux-gx-rays" aria-hidden="true"></span>' : ''}<span class="ux-gx-icon"></span><b class="ux-gx-nm">${esc(it.name)}</b><span class="ux-gx-st" aria-label="${RARITY[it.rar].star}">${'<i>★</i>'.repeat(r + 1)}</span>${x.dup ? `<small>ダブり → かけら +${DUP_FRAG[it.rar]}</small>` : '<em class="ux-gx-new">NEW!</em>'}${pu && it === pu ? '<small class="pu">ピックアップ</small>' : ''}</div>`;
+    };
+    const putIcon = (card, x) => { const ic = itemIcon(x.it); card.querySelector('.ux-gx-icon').append(ic); };
+    const stamp = async (card, r, slow) => { const st = [...card.querySelectorAll('.ux-gx-st i')]; for (let k = 0; k < st.length; k++) { if (!skipped) await wait(slow ? 260 : 60); st[k].classList.add('on'); if (slow && !skipped) GFX.star(k); } };
+    const bigReveal = async x => {
+      const r = rn(x); stage.innerHTML = cardHTML(x, true); const card = stage.firstElementChild; putIcon(card, x);
+      requestAnimationFrame(() => card.classList.add('in')); const [cx, cy] = center(card);
+      burst(cx, cy, r, r >= 2 ? 90 : 40); if (r >= 2) { rainbow = 1; confetti(120); GFX.fanfare(); } else GFX.chime(r);
+      await stamp(card, r, true); card.classList.add('done');
+    };
+    const finish = () => {
+      const c = [0, 0, 0]; let nw = 0; res.forEach(x => { c[rn(x)]++; if (!x.dup) nw++; });
+      sum.innerHTML = one ? '' : `<p>${c[2] ? `<b class="sr">★★★ × ${c[2]}</b>　` : ''}${c[1] ? `★★ × ${c[1]}　` : ''}★ × ${c[0]}　${nw ? `<b class="nw">NEW × ${nw}</b>` : ''}</p>`;
+      if (one) sum.innerHTML = `<p class="ux-sr">${esc(res[0].it.name)}（${RARITY[res[0].it.rar].star}）${res[0].dup ? '．ダブり' : '．NEW'}</p>`;
+      skipB.hidden = true; okB.hidden = false; okB.focus();
+    };
+    const close = () => { if (!alive) return; alive = false; removeEventListener('resize', fit); document.removeEventListener('keydown', key); ov.remove(); done(); };
+    const key = e => { if (e.key === 'Escape') { e.preventDefault(); if (!okB.hidden) close(); else skipped = true; } };
+    document.addEventListener('keydown', key);
+    okB.onclick = () => { SFX.tap(); close(); };
+    skipB.onclick = () => { skipped = true; skipB.disabled = true; };
+    skipB.focus();
+    (async () => {
+      try {
+        if (one) {
+          const x = res[0], r = rn(x), fake = r === 2 && Math.random() < .4;
+          stage.innerHTML = `<div class="ux-gx-drop">${capHTML(fake ? 1 : r, gold ? 'gold' : '')}</div>`; const cap = stage.querySelector('.ux-gx-cap');
+          if (!skipped) { GFX.rattle(5, r >= 1); await wait(380); cap.classList.add('shake'); await wait(r >= 2 ? 900 : 600); }
+          if (fake && !skipped) { cap.classList.remove('r1'); cap.classList.add('r2', 'upgrade'); GFX.up(); const [cx, cy] = center(cap); burst(cx, cy, 2, 30); await wait(700); }
+          if (!skipped) { cap.classList.add('open'); const [cx, cy] = center(cap); burst(cx, cy, r, 30); GFX.open(r); await wait(260); }
+          await bigReveal(x);
+        } else {
+          GFX.ten();
+          stage.innerHTML = `<div class="ux-gx-grid">${res.map(x => `<div class="ux-gx-slot">${capHTML(rn(x) >= 2 ? 1 : rn(x), gold ? 'gold' : '')}</div>`).join('')}</div>`;
+          const slots = [...stage.querySelectorAll('.ux-gx-slot')];
+          for (let i = 0; i < res.length; i++) {
+            const x = res[i], r = rn(x), slot = slots[i], cap = slot.querySelector('.ux-gx-cap');
+            if (!skipped) {
+              if (r >= 2) { ov.classList.add('focus'); slot.classList.add('hot'); cap.classList.add('shake'); GFX.rattle(6, true); await wait(700); cap.classList.remove('r1'); cap.classList.add('r2', 'upgrade'); GFX.up(); await wait(600); }
+              else { cap.classList.add('pop'); await wait(110); }
+              const [cx, cy] = center(cap); burst(cx, cy, r, r >= 2 ? 60 : r ? 18 : 6); GFX.open(r); if (r) GFX.chime(r);
+              if (r >= 2) { rainbow = 1; confetti(60); GFX.fanfare(); }
+            }
+            slot.innerHTML = cardHTML(x, false); putIcon(slot.firstElementChild, x); slot.firstElementChild.classList.add('in'); slot.querySelectorAll('.ux-gx-st i').forEach(s => s.classList.add('on'));
+            if (r >= 2 && !skipped) { await wait(700); ov.classList.remove('focus'); slot.classList.remove('hot'); } else if (!skipped) await wait(90);
+          }
+          ov.classList.remove('focus'); slots.forEach(s => s.classList.remove('hot'));
+          const best = res.filter(x => rn(x) === 2);
+          if (best.length && !skipped) { await wait(500); for (const x of best) { await bigReveal(x); await wait(900); } stage.innerHTML = `<div class="ux-gx-grid">${res.map(x => `<div class="ux-gx-slot">${cardHTML(x, false)}</div>`).join('')}</div>`; [...stage.querySelectorAll('.ux-gx-slot')].forEach((s, i) => { putIcon(s.firstElementChild, res[i]); s.firstElementChild.classList.add('in'); s.querySelectorAll('.ux-gx-st i').forEach(t => t.classList.add('on')); }); }
+        }
+      } catch (e) { console.error(e); }
+      finish();
+    })();
+  });
+}
+const _uxCapScene = capsuleScene;
+capsuleScene = function () {
+  const sc = _uxCapScene(), play0 = sc.play.bind(sc);
+  sc.play = async function (res, gold = false) { await play0(res, gold); try { await uxGachaReveal(res, gold); } catch (e) { console.error(e); } };
+  return sc;
+};
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `.ux-gx{position:fixed;inset:0;z-index:9000;background:radial-gradient(circle at 50% 40%,#2b2366 0,#0a0820 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;overflow:auto}
+.ux-gx-fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.ux-gx-stage{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;min-height:300px;width:min(960px,100%)}
+.ux-gx-sum{position:relative;z-index:2;text-align:center;font-size:18px}.ux-gx-sum p{margin:0}.ux-gx-sum .sr{color:#ffd166}.ux-gx-sum .nw{color:var(--ac)}
+.ux-gx-bar{position:relative;z-index:2;display:flex;gap:10px}.ux-gx-bar .go{min-width:160px;font-size:18px}
+.ux-gx-cap{position:relative;display:inline-block;width:120px;height:120px}.ux-gx-cap i{position:absolute;left:0;right:0;height:50%;border:4px solid #0a0820;box-sizing:border-box;transition:transform .35s cubic-bezier(.2,1.6,.5,1),opacity .35s}
+.ux-gx-cap .t{top:0;border-radius:60px 60px 0 0;background:#cfd3ff;border-bottom-width:2px}.ux-gx-cap .b{bottom:0;border-radius:0 0 60px 60px;background:#5f6799;border-top-width:2px}
+.ux-gx-cap .t::after{content:'';position:absolute;left:22%;top:22%;width:22%;height:22%;background:#ffffffaa}
+.ux-gx-cap.r1 .t{background:#66d4ff}.ux-gx-cap.r1 .b{background:#2f63c7}.ux-gx-cap.r1{filter:drop-shadow(0 0 12px #66d4ffaa)}
+.ux-gx-cap.r2 .t{background:linear-gradient(90deg,#ff4d5e,#ffd166,#8fe3c0,#66d4ff,#cfa8ff)}.ux-gx-cap.r2 .b{background:#ffd166}.ux-gx-cap.r2{filter:drop-shadow(0 0 18px #ffd166)}
+.ux-gx-cap.gold .b{background:#b8913a}
+.ux-gx-cap.open .t{transform:translate(-40px,-90px) rotate(-35deg);opacity:0}.ux-gx-cap.open .b{transform:translate(40px,90px) rotate(30deg);opacity:0}
+.ux-gx-drop{animation:uxGxDrop .45s cubic-bezier(.3,1.5,.6,1) both}
+@keyframes uxGxDrop{from{transform:translateY(-60vh)}to{transform:none}}
+@keyframes uxGxShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg) translateX(-4px)}75%{transform:rotate(12deg) translateX(4px)}}
+@keyframes uxGxUp{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1.1)}}
+@keyframes uxGxIn{0%{transform:scale(.2) rotate(-8deg);opacity:0}60%{transform:scale(1.12) rotate(2deg);opacity:1}100%{transform:none;opacity:1}}
+@keyframes uxGxSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes uxGxBob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
+@keyframes uxGxStamp{0%{transform:scale(3);opacity:0}70%{transform:scale(.85);opacity:1}100%{transform:scale(1);opacity:1}}
+.ux-gx-cap.shake{animation:uxGxShake .12s linear infinite}.ux-gx-cap.r2.shake{animation-duration:.08s}
+.ux-gx-cap.upgrade{animation:uxGxUp .5s ease-out both}
+.ux-gx-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 16px;min-width:150px;background:#161235;border:3px solid #9aa3d6;box-shadow:0 6px 0 #0a0820;opacity:0}
+.ux-gx-card.in{animation:uxGxIn .45s cubic-bezier(.2,1.3,.5,1) both}
+.ux-gx-card.r1{border-color:#66d4ff;box-shadow:0 0 0 3px #66d4ff44,0 0 24px #66d4ff66,0 6px 0 #0a0820}
+.ux-gx-card.r2{border-color:#ffd166;background:linear-gradient(160deg,#3a2a10,#161235 60%);box-shadow:0 0 0 3px #ffd16666,0 0 36px #ffd166aa,0 6px 0 #0a0820}
+.ux-gx-icon canvas{display:block;width:64px;height:64px;image-rendering:pixelated}
+.ux-gx-card.big{padding:26px 34px;min-width:260px}.ux-gx-card.big .ux-gx-icon canvas{width:160px;height:160px}.ux-gx-card.big .ux-gx-nm{font-size:22px}
+.ux-gx-rays{position:absolute;left:50%;top:42%;width:560px;height:560px;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;background:repeating-conic-gradient(from 0deg,#ffffff22 0 10deg,transparent 10deg 20deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);animation:uxGxSpin 8s linear infinite}
+.ux-gx-card.big.r2 .ux-gx-rays{background:repeating-conic-gradient(from 0deg,#ffd16655 0 8deg,transparent 8deg 16deg,#ff8a9a44 16deg 24deg,transparent 24deg 32deg,#8fe3c044 32deg 40deg,transparent 40deg 48deg);animation-duration:5s}
+.ux-gx-card.big.r0 .ux-gx-rays{opacity:.4}
+.ux-gx-nm{font-weight:400;font-size:15px;text-align:center;max-width:220px}
+.ux-gx-st{display:flex;gap:2px;font-size:20px;color:#ffd166;min-height:28px}.ux-gx-st i{font-style:normal;opacity:0}.ux-gx-st i.on{animation:uxGxStamp .3s ease-out both}
+.ux-gx-card.big .ux-gx-st{font-size:40px;min-height:50px;text-shadow:0 0 12px #ffd166}
+.ux-gx-new{font-style:normal;font-weight:bold;color:#0a0820;background:var(--ac);padding:1px 8px;animation:uxGxBob .9s ease-in-out infinite}
+.ux-gx-card small{color:var(--mut)}.ux-gx-card small.pu{color:#ffd166}
+.ux-gx-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;width:100%}
+.ux-gx-slot{display:flex;align-items:center;justify-content:center;min-height:170px;transition:transform .3s,opacity .3s}.ux-gx-slot .ux-gx-cap{width:72px;height:72px}.ux-gx-slot .ux-gx-cap .t{border-radius:36px 36px 0 0}.ux-gx-slot .ux-gx-cap .b{border-radius:0 0 36px 36px}
+.ux-gx-slot .ux-gx-card{min-width:0;width:100%;padding:8px 6px}.ux-gx-slot .ux-gx-nm{font-size:12px}.ux-gx-slot .ux-gx-st{font-size:14px;min-height:18px}.ux-gx-slot .ux-gx-icon canvas{width:48px;height:48px}.ux-gx-slot .ux-gx-new{font-size:11px}.ux-gx-slot small{font-size:10px;text-align:center}
+.ux-gx-cap.pop{transform:scale(1.15)}
+.ux-gx.focus .ux-gx-slot:not(.hot){opacity:.35}.ux-gx-slot.hot{transform:scale(1.35);z-index:3}
+@media(max-width:599px){.ux-gx-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ux-gx-slot{min-height:138px}.ux-gx-card.big .ux-gx-icon canvas{width:128px;height:128px}.ux-gx-rays{width:420px;height:420px}.ux-gx-stage{min-height:240px}}
+@media(prefers-reduced-motion:reduce){.ux-gx-cap.shake,.ux-gx-rays,.ux-gx-new,.ux-gx-drop{animation:none!important}.ux-gx-card.in{animation-duration:.01s}}`;
+  document.head.append(st);
+})();
+
 /* ===================== 起動 ===================== */
 novaInit();
 document.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn||btn.disabled)return;audioInit();if(btn.closest('.study-shell')&&!btn.matches('[data-opt],#studyNum button[type=submit],#p8Form button[type=submit]'))SFX.tap();},true);

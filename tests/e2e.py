@@ -210,6 +210,12 @@ async def main():
             const t1 = performance.now(); await sc.fx('hit'); const d2 = performance.now() - t1; const reset = sc.combo === 0;
             sc.hp = 0; await wait(2200); const dead = !!sc.dead; sc.hearts = 0; await wait(200); const lose = sc.lose > 0;
             newFlow(); showPortal(); return d1 < 1600 && d2 < 1700 && combo && reset && dead && lose; }""") is True)
+        check('補給カプセル：10回引くと開封演出が出て，スキップで結果とまとめが出て，OK で閉じると一覧に10個並ぶ（確率・記録は従来どおり）', await p.evaluate("""async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); const keep = JSON.stringify({ xp: S.xp, spent: S.spent || 0, inv: S.inv, frag: S.frag || 0, pity: S.pity || 0, pulls: S.pulls || 0 });
+            S.xp.e2eGacha = 1000; save(); showDepot('cap'); await wait(100); document.getElementById('p10').click(); let ov = null; for (let i = 0; i < 60 && !ov; i++) { await wait(100); ov = document.querySelector('.ux-gx'); } if (!ov) return 'no overlay';
+            document.getElementById('uxGxSkip').click(); for (let i = 0; i < 60 && document.getElementById('uxGxOk').hidden; i++) await wait(100);
+            const sumOk = /NEW|★ ×/.test(ov.querySelector('.ux-gx-sum').innerText) && ov.querySelectorAll('.ux-gx-card').length === 10; document.getElementById('uxGxOk').click(); await wait(300);
+            const listed = document.querySelectorAll('#res .it').length === 10 && !document.querySelector('.ux-gx');
+            const k = JSON.parse(keep); Object.assign(S, k); save(); showPortal(); return sumOk && listed; }""") is True)
         check('ノヴァ：クラス用リンクがない生徒には「教材の解説・ヒントから答えます」と出し，開発者用の欄を見せない', await p.evaluate("""() => { try { sessionStorage.removeItem('astraDev'); } catch (e) {} novaStatus();
             return document.getElementById('novaMode').textContent === '教材の解説・ヒントから答えます' && getComputedStyle(document.getElementById('novaSettings')).display === 'none'; }"""))
         check('ノヴァ：登録済みの解説がない質問には，生成AIの話をせず「この質問を先生・クラスに聞く」でラウンジを開ける', await p.evaluate("""async () => { openStudyActivity('energy', 'concept'); novaShow(); await novaAsk('ズンドコ星の住人の好きな食べ物は？');
