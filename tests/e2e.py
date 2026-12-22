@@ -218,7 +218,7 @@ async def main():
             const sumOk = /NEW|★ ×/.test(ov.querySelector('.ux-gx-sum').innerText) && ov.querySelectorAll('.ux-gx-card').length === 10; document.getElementById('uxGxOk').click(); await wait(300);
             const listed = document.querySelectorAll('#res .it').length === 10 && !document.querySelector('.ux-gx');
             const k = JSON.parse(keep); Object.assign(S, k); save(); showPortal(); return sumOk && listed; }""") is True)
-        check('測定ノート：36のラボすべてに付き，記録すると表とグラフに入り，比例の近似で F と a の関係（a = F/m）が出る', await p.evaluate("""async () => { const ids = Object.keys(UX_LAB_THUMB); let miss = [];
+        check('測定ノート：39のラボすべてに付き，記録すると表とグラフに入り，比例の近似で F と a の関係（a = F/m）が出る', await p.evaluate("""async () => { const ids = Object.keys(UX_LAB_THUMB); let miss = [];
             for (const id of ids) { showStudyLab(id, true); if (!document.getElementById('uxRec')) miss.push(id); } if (miss.length) return 'missing ' + miss.join(',');
             const keep = localStorage.getItem('astra-ux-v1'); showStudyLab('track', true); document.getElementById('uxRecClear'); const rec = uxRecLoad('track'); rec.rows = []; uxRecSave('track', rec); showStudyLab('track', true);
             const set = (lab, v) => { const e = [...document.querySelectorAll('#studyBody input[type=range]')].find(x => (x.getAttribute('aria-label') || '').startsWith(lab)); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };
@@ -227,7 +227,7 @@ async def main():
             const out = document.getElementById('uxRecFitOut').textContent, rows = document.querySelectorAll('#uxRecTbl tbody tr').length, fixed = /変えていない条件：質量 m = 2 kg/.test(document.getElementById('uxRecTbl').innerText);
             if (keep === null) localStorage.removeItem('astra-ux-v1'); else localStorage.setItem('astra-ux-v1', keep);
             return /y = 0[.]5 x/.test(out) && /R² = 1[.]000/.test(out) && rows === 3 && fixed || [out, rows, fixed].join(' / '); }""") is True)
-        check('歴史の実験：探究タブに年表の入口があり，32の実験がそれぞれのラボを条件・軸をそろえて開ける', await p.evaluate("""() => { uxGo('inquiry'); if (!document.getElementById('uxHistOpen')) return 'no entry'; document.getElementById('uxHistOpen').click(); if (document.querySelectorAll('.ux-hist-card').length !== UX_HIST.length || UX_HIST.length !== 32) return 'list';
+        check('歴史の実験：探究タブに年表の入口があり，34の実験がそれぞれのラボを条件・軸をそろえて開ける', await p.evaluate("""() => { uxGo('inquiry'); if (!document.getElementById('uxHistOpen')) return 'no entry'; document.getElementById('uxHistOpen').click(); if (document.querySelectorAll('.ux-hist-card').length !== UX_HIST.length || UX_HIST.length !== 34) return 'list';
             for (const H of UX_HIST) { uxHistLab(H); const b = document.getElementById('studyBody'); if (!document.getElementById('uxHistGuide')) return 'guide ' + H.id; if (document.getElementById('uxRecX').value !== H.x || document.getElementById('uxRecY').value !== H.yk) return 'axes ' + H.id;
               for (const [k, v] of Object.entries(H.set || {})) { const e = [...b.querySelectorAll('input[type=range]')].find(x => !x.closest('#uxRec') && (x.getAttribute('aria-label') || '').startsWith(k)); if (!e || Math.abs(Number(e.value) - v) > 1e-9) return 'set ' + H.id + ' ' + k; }
               for (const [k, v] of Object.entries(H.sel || {})) { const e = [...b.querySelectorAll('select')].find(x => !x.closest('#uxRec') && [...x.options].some(o => o.textContent.trim() === v)); if (!e || e.options[e.selectedIndex].textContent.trim() !== v) return 'sel ' + H.id + ' ' + k; } }
@@ -248,10 +248,10 @@ async def main():
             uxHistList(); const kinds = [...document.querySelectorAll('.ux-hist-kind')].length;
             if (keep === null) localStorage.removeItem('astra-ux-v1'); else localStorage.setItem('astra-ux-v1', keep);
             return (/y = 340 [/] x/.test(out) && kinds === 3) || [out, kinds].join(' / '); }""") is True)
-        check('歴史の実験：32件すべてに装置のドット絵があり，年表のカード・実験の見出し・探究タブの入口に出る', await p.evaluate("""() => { const miss = UX_HIST.filter(H => !/^data:image[/]png/.test(uxHistPix(H) || '')).map(H => H.id); if (miss.length) return 'miss ' + miss.join(',');
+        check('歴史の実験：34件すべてに装置のドット絵があり，年表のカード・実験の見出し・探究タブの入口に出る', await p.evaluate("""() => { const miss = UX_HIST.filter(H => !/^data:image[/]png/.test(uxHistPix(H) || '')).map(H => H.id); if (miss.length) return 'miss ' + miss.join(',');
             uxHistList(); const cards = document.querySelectorAll('.ux-hist-card .ux-hist-px img').length; uxHistOpen('aston', 0); const head = document.querySelector('.ux-hist-head .ux-hist-hpx');
             uxGo('inquiry'); const strip = document.querySelectorAll('#uxHistOpen .ux-hist-strip img').length;
-            return (cards === 32 && head && head.naturalWidth === 64 && /ドット絵/.test(head.alt) && strip === 5) || [cards, !!head, strip].join(' / '); }""") is True)
+            return (cards === 34 && head && head.naturalWidth === 64 && /ドット絵/.test(head.alt) && strip === 5) || [cards, !!head, strip].join(' / '); }""") is True)
         check('ジュールの実験室：20 kg・1.6 m・20回・水 4 kg で W = 6272 J，仕事 ÷ 熱量 = 4.186 J/cal．記録は「熱の利用」，ラボの一覧では「熱の利用」の次に出る', await p.evaluate("""async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); showStudyLab('joule', true); await wait(80);
             const t = document.getElementById('clTime'); t.value = 80; t.dispatchEvent(new Event('input', { bubbles: true })); await wait(80); const v = document.getElementById('alValues').innerText;
             const unit = STUDY_UNIT; uxGo('lab'); document.querySelector('[data-nxfield="熱"]')?.click(); await wait(150); const ids = [...document.querySelectorAll('.ux-lcard [data-lab]')].map(x => x.dataset.lab);
@@ -322,6 +322,18 @@ async def main():
             uxGo('lab'); document.querySelector('[data-nxfield="原子"]')?.click(); await wait(120); const ids = [...document.querySelectorAll('.ux-labcat .ux-lcard [data-lab]')].map(x => x.dataset.lab), at = k => ids.indexOf(k);
             const order = at('thomson') === at('matter') + 1 && at('oildrop') === at('thomson') + 1 && at('rutherford') === at('nucleus') + 1; uxGo('home');
             return (res.every(Boolean) && tl && order) || res.join() + ' ' + tl + ' ' + ids.join(','); }""") is True)
+        check('フランク・ヘルツの実験室：逆電圧 1.5 V で陽極電流の山が約 4.9 V おき（6つ）に並び，逆電圧より十分小さい加速では電流はほぼ 0．模式図の衝突の回数は ⌊V/4.887⌋', await p.evaluate("""() => { const pk = []; let prev = 0, up = true; for (let i = 1; i <= 600; i++) { const V = i * .05, I = fhState({ V, Vr: 1.5 }).I; if (up && I < prev) { pk.push(V - .05); up = false; } if (!up && I > prev) up = true; prev = I; }
+            const sp = pk.slice(1).map((v, i) => v - pk[i]), z = fhState({ V: .5, Vr: 1.5 }).I, n = fhState({ V: 10, Vr: 1.5 }).n;
+            return (pk.length === 6 && sp.every(d => Math.abs(d - 4.887) < .1) && z < 1e-3 && n === 2 && fhState({ V: 5.6, Vr: 1.5 }).I < fhState({ V: 4.4, Vr: 1.5 }).I / 4) || JSON.stringify([pk, z, n]); }""") is True)
+        check('コンプトンの実験室：Δλ = (h/mc)(1 − cos θ)（90° で 2.426 pm）は入射X線の波長によらず，電子の運動エネルギーと向きが運動量保存（相対論）と一致する', await p.evaluate("""() => { const bad = [];
+            for (const lam of [20, 71, 120]) for (const th of [30, 90, 150, 180]) { const s = cpState({ lam, th }), t = th * Math.PI / 180, pe = [1 / lam - Math.cos(t) / s.lp, Math.sin(t) / s.lp], pc = Math.hypot(...pe) * CP_HC;
+              if (Math.abs(s.dl - CP_K * (1 - Math.cos(t))) > 1e-9 || Math.abs(s.K - (Math.sqrt(pc * pc + CP_MC2 * CP_MC2) - CP_MC2)) > 1e-6 || Math.abs(s.phi - Math.atan2(pe[1], pe[0]) * 180 / Math.PI) > 1e-6) bad.push(lam + '/' + th); }
+            return (bad.length === 0 && Math.abs(cpState({ lam: 71, th: 90 }).dl - 2.4263) < 1e-4 && Number.isNaN(cpState({ lam: 71, th: 0 }).phi)) || bad.join(); }""") is True)
+        check('フランク・ヘルツ・コンプトン：ラボの一覧で「スペクトル」「光電効果」の後ろに同じ区分のタグで出て，開くと記録は spectrum・photo の単元になり，手本ボタン・測定ノートがある', await p.evaluate("""async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); const res = [];
+            for (const [id, unit] of [['franck', 'spectrum'], ['compton', 'photo']]) { showStudyLab(id, true); await wait(60); res.push(STUDY_UNIT === unit && !!document.querySelector('.ux-demobtn') && !!UX_LAB_THUMB[id] && !!document.getElementById('uxRec') && !!document.getElementById('clMeasure')); }
+            uxGo('lab'); document.querySelector('[data-nxfield="原子"]')?.click(); await wait(120); const cards = [...document.querySelectorAll('.ux-labcat .ux-lcard [data-lab]')], ids = cards.map(x => x.dataset.lab), at = k => ids.indexOf(k), tg = k => cards[at(k)]?.querySelector('.ux-ltag')?.textContent;
+            const order = at('franck') === at('spectrum') + 1 && at('compton') === at('photo') + 1 && tg('franck') === tg('spectrum') && tg('compton') === tg('photo'); uxGo('home');
+            return (res.every(Boolean) && order) || res.join() + ' ' + ids.join(','); }""") is True)
         check('エンディング：最後の区画の復旧の場面を閉じると1回だけ流れ（2回目は出ない），全区画の復旧後はマイページから見直せる', await p.evaluate("""async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), keepUx = localStorage.getItem('astra-ux-v1'), keepSt = JSON.stringify(S.stages);
             uxSet({ ed: 0 }); const sec = uxShipData().secs[0]; uxShipScene(Object.assign({}, sec, { allDone: true })); await wait(50); document.getElementById('uxScSkip').click(); await wait(500);
             const shown = !!document.querySelector('.ux-ending canvas') && /物理バグ/.test(document.querySelector('.ux-opcap').textContent); document.getElementById('uxOpGo')?.click(); await wait(50);
