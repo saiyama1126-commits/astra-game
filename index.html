@@ -7987,7 +7987,7 @@ function roomScene() {
       // 階級のプレート
       const ri = rankIdx();
       R(ctx, '#0a0820', 232, 22, 64, 46); R(ctx, '#352e6e', 234, 24, 60, 42);
-      for (let i = 0; i < RANKS.length - 1; i++) { const on = i < ri; R(ctx, on ? '#ffd166' : '#5f6799', 242 + (i % 3) * 16, 30 + Math.floor(i / 3) * 14, 12, 3); R(ctx, on ? '#ffd166' : '#5f6799', 245 + (i % 3) * 16, 33 + Math.floor(i / 3) * 14, 6, 2); }
+      for (let i = 0; i < RANKS.length - 1; i++) { const on = i < ri, cx = 236 + (i % 5) * 11, cy = 28 + Math.floor(i / 5) * 9; R(ctx, on ? '#ffd166' : '#5f6799', cx, cy, 9, 3); R(ctx, on ? '#ffd166' : '#5f6799', cx + 2, cy + 3, 5, 2); }
       if (ri >= RANKS.length - 1) { R(ctx, '#ffd166', 256, 56, 16, 6); R(ctx, '#ff4d5e', 262, 57, 4, 4); }
       // 床
       R(ctx, '#272347', 0, 142, W, 38); R(ctx, '#3b3566', 0, 142, W, 2); for (let x = 0; x < W; x += 24) R(ctx, '#2f2a58', x, 144, 1, 36);
@@ -20561,6 +20561,29 @@ if (UX_WE_BANK.mag) UX_WE_BANK.mag.push(
     return weQ(`半径 ${r} m の1回巻きの円形コイルに ${I} A の電流を流した．中心の磁界の強さは？`, 'A/m', H, `H = I/(2r) = ${I} ÷ (2 × ${r}) = ${weF(H, 3)} A/m．`, '円形電流の中心の式を使う（直線電流の式と区別する）．', 'H = I/(2r)'); }],
   ['ソレノイドの内部の磁界 H = nI', j => { const [n, I] = wePick([[500, 2], [1000, .5], [2000, .4], [800, 1.5], [1500, 2], [400, 3], [1200, .25], [600, 5], [3000, .1], [250, 4], [900, .6], [5000, .02]], j), H = n * I;
     return weQ(`1 m あたり ${n} 回巻きの長いソレノイドに ${I} A の電流を流した．内部の磁界の強さは？`, 'A/m', H, `H = nI = ${n} × ${I} = ${weF(H, 3)} A/m．`, '内部の磁界はほぼ一様で，H = nI．', 'H = nI'); }]);
+
+/* ===================== 階級の見直し（7段階 → 15段階） =====================
+   ステージが増えて，物理のストーリーの半分ほどで艦長になっていた．経験値のもらい方（補給所で使う量）は変えず，
+   階級を細かくして，はじめは1〜2ステージごと，あとになるほど間をあけて昇進する．艦長は物理基礎＋物理のストーリーの終盤が目安．
+   装備（ライフ・ダメージ・解析スキャン）は，これまでと同じ名前の階級でもらえる．
+   すでに上がっていた階級の名前は下げない（旧い階級を新しい表の同じ名前にそろえ，S.rankMin として残す）． */
+const RK_PERK = Object.fromEntries(RANKS.map(r => [r.name, r.perk]));
+const RK_OLD_XP = RANKS.map(r => r.xp), RK_OLD_NAME = RANKS.map(r => r.name);
+// 必要経験値は 100 × n(n + 1)：次の階級までの差が 200 ずつ増える（はじめは1〜2ステージ，終盤は5〜7ステージで昇進）
+RANKS.splice(0, RANKS.length, ...['見習い', '訓練生', '技師補', '三等技師', '二等技師', '一等技師', '上級技師', '主任技師', '技師長', '機関長', '航法士', '航海長', '船務長', '副艦長', '艦長']
+  .map((name, n) => ({ name, xp: 100 * n * (n + 1), perk: RK_PERK[name] || '' })));
+const rkAt = n => RANKS.findIndex(r => r.name === n);
+const rkXpIdx = xp => { let i = 0; RANKS.forEach((r, j) => { if (xp >= r.xp) i = j; }); return i; };
+function rkMigrate() {
+  if (!S || S.rankV === 2) return;
+  const x = xpTotal(); let o = 0; RK_OLD_XP.forEach((v, j) => { if (x >= v) o = j; });
+  const m = rkAt(RK_OLD_NAME[o]); if (m > rkXpIdx(x)) S.rankMin = Math.max(S.rankMin || 0, m);
+  S.rankSeen = Math.max(S.rankSeen || 0, rkXpIdx(x), S.rankMin || 0); S.rankV = 2;   // 保存は通常の save() にまかせる（読み込み前に上書きしない）
+}
+rankIdx = function (xp) { const live = xp === undefined || xp === xpTotal(); if (live) rkMigrate(); const i = rkXpIdx(xp === undefined ? xpTotal() : xp); return live ? Math.max(i, (S && S.rankMin) || 0) : i; };
+gear = function (ri = rankIdx()) { return { hearts: 3 + (ri >= rkAt('二等技師') ? 1 : 0) + (ri >= rkAt('艦長') ? 1 : 0), dmg: ri >= rkAt('副艦長') ? 1.4 : ri >= rkAt('一等技師') ? 1.2 : 1, scan: ri >= rkAt('主任技師') ? 2 : ri >= rkAt('三等技師') ? 1 : 0 }; };
+const _rkBar = rankBar;
+rankBar = function () { const b = _rkBar(); b.pct = Math.max(0, Math.min(100, b.pct)); return b; };
 
 /* ===================== 起動 ===================== */
 novaInit();
