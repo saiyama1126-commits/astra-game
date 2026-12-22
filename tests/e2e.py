@@ -32,7 +32,9 @@ async def main():
     async with async_playwright() as pw:
         b, p, errs = await page_for(pw)
         check('トップが表示される', await p.evaluate("() => !!document.querySelector('.nx-home .ux-pillars')"))
-        check('はじめての人には場所の案内が出る', await p.evaluate("() => new Promise(r => setTimeout(() => r(!!document.querySelector('.ux-tour')), 500))"))
+        check('はじめての人にはオープニング映像が出て，その間は場所の案内を出さない', await p.evaluate("() => new Promise(r => setTimeout(() => r(!!document.querySelector('.ux-opening canvas') && !document.querySelector('.ux-tour') && /物理バグ/.test(document.querySelector('.ux-opcap').textContent)), 400))"))
+        await p.click('#uxOpGo')
+        check('オープニングを閉じると場所の案内が出て，次からはオープニングが自動では出ない', await p.evaluate("() => new Promise(r => setTimeout(() => { const t = !!document.querySelector('.ux-tour') && !document.querySelector('.ux-opening'); showPortal(); r(t && uxGet().op === 1 && !document.querySelector('.ux-opening')); }, 500))"))
         await p.evaluate("() => uxTourEnd()")
         check('下に5つのタブがあり，ホームが光っている', await p.evaluate("() => document.querySelectorAll('#uxTabs [data-uxtab]').length === 5 && document.querySelector('#uxTabs [aria-current]')?.dataset.uxtab === 'home'"))
         # 学習ホーム．このページは初期状態なので，既存の問題や記録を後続の試験に残さない．
@@ -290,6 +292,11 @@ async def main():
             if (vis !== '+120,+12') return 'count ' + vis; if (!REDUCED && sr !== '+120,+12') return 'sr ' + sr;
             const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = '<div class="panel mbox"><p class="kick">昇進</p><h3>テスト</h3></div>'; document.body.append(m); await wait(60); const ok = m.querySelector('.mbox').classList.contains('ux-promo'); m.remove();
             await wait(1600); return ok && !document.querySelector('.ux-confetti') ? true : 'promo ' + ok; }""") is True)
+        check('オープニング：マイページの「オープニング」で見直せて，最後に「はじめる」「もう一度見る」が出る（動きを減らす設定の扱いも含む）', await p.evaluate("""async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); uxGo('my'); const bt = document.querySelector('[data-uxmy="op"]'); if (!bt) return 'no btn'; bt.click(); await wait(60);
+            const el = document.querySelector('.ux-opening'); if (!el) return 'no overlay'; if (REDUCED) { const ok = document.getElementById('uxOpGo').textContent === 'はじめる'; document.getElementById('uxOpGo').click(); return ok; }
+            await wait(13200); const ok = document.getElementById('uxOpGo').textContent === 'はじめる' && !document.getElementById('uxOpAgain').hidden && /エンジニア訓練/.test(el.querySelector('.ux-opcap').textContent);
+            document.getElementById('uxOpAgain').click(); await wait(300); const re = document.getElementById('uxOpGo').textContent === 'とばす' && /物理バグ/.test(el.querySelector('.ux-opcap').textContent);
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await wait(50); uxGo('home'); return (ok && re && !document.querySelector('.ux-opening')) || [ok, re].join(); }""") is True)
         check('ノヴァ：クラス用リンクがない生徒には「教材の解説・ヒントから答えます」と出し，開発者用の欄を見せない', await p.evaluate("""() => { try { sessionStorage.removeItem('astraDev'); } catch (e) {} novaStatus();
             return document.getElementById('novaMode').textContent === '教材の解説・ヒントから答えます' && getComputedStyle(document.getElementById('novaSettings')).display === 'none'; }"""))
         check('ノヴァ：登録済みの解説がない質問には，生成AIの話をせず「この質問を先生・クラスに聞く」でラウンジを開ける', await p.evaluate("""async () => { openStudyActivity('energy', 'concept'); novaShow(); await novaAsk('ズンドコ星の住人の好きな食べ物は？');

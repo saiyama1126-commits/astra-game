@@ -17643,6 +17643,145 @@ new MutationObserver(() => {
 @media (prefers-reduced-motion:reduce){.ux-cele{animation:none}}`;
   document.head.appendChild(st); })();
 
+/* ===================== オープニング映像（2026-12-22） =====================
+   はじめて開いた人に，約12秒のドット絵の映像を1回だけ流す（とばせる．マイページの「オープニング」で見直せる）．
+   物語はプロローグ（出航まで30日・物理バグ・区画を直す）と艦内の復旧（区画に明かりがつく）に合わせる．
+   課題のURLから来た人・先生用ページ・授業モードでは自動で流さない．動きを減らす設定では最後の絵だけを出す． */
+const UX_OP_CAP = [
+  [0, '出航まで30日．宇宙船アストラ号に「物理バグ」が入り込んだ．'],
+  [3.2, '物理を正しく使える技師だけが，船の区画を直せる．'],
+  [6.6, 'すべての区画を直したら，遠い星系ルミナへ出航だ．'],
+  [9.4, 'ノヴァとソラと一緒に，エンジニア訓練をはじめよう．']
+], UX_OP_END = 12.6;
+const UX_OP_FONT = {
+  A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'], S: ['01111', '10000', '10000', '01110', '00001', '00001', '11110'],
+  T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'], R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
+  P: ['11110', '10001', '10001', '11110', '10000', '10000', '10000'], H: ['10001', '10001', '10001', '11111', '10001', '10001', '10001'],
+  Y: ['10001', '10001', '01010', '00100', '00100', '00100', '00100'], I: ['111', '010', '010', '010', '010', '010', '111'],
+  C: ['01111', '10000', '10000', '10000', '10000', '10000', '01111']
+};
+function uxOpWord(x, word, cx, y, sc, col, shade, upto = 99, drop = null) {
+  const wd = [...word].reduce((a, ch) => a + (UX_OP_FONT[ch] ? UX_OP_FONT[ch][0].length + 1 : 3), -1) * sc;
+  let px = Math.round(cx - wd / 2);
+  [...word].forEach((ch, k) => {
+    const g = UX_OP_FONT[ch]; if (!g || k >= upto) { px += ((g ? g[0].length : 2) + 1) * sc; return; }
+    const dy = drop ? drop(k) : 0;
+    g.forEach((row, j) => [...row].forEach((v, i) => { if (v === '1') { R(x, shade, px + i * sc + sc, y + dy + j * sc + sc, sc, sc); } }));
+    g.forEach((row, j) => [...row].forEach((v, i) => { if (v === '1') R(x, j < 3 ? col : col === '#ffd166' ? '#f2b33d' : col, px + i * sc, y + dy + j * sc, sc, sc); }));
+    px += (g[0].length + 1) * sc;
+  });
+  return wd;
+}
+let UX_OP_DARK = null;
+function uxOpDarkShip() { // 灯りの消えた船（船の形だけを暗くする）
+  if (UX_OP_DARK) return UX_OP_DARK; const c = sprCanvas(SPR.ship, 4), y = c.getContext('2d');
+  y.globalCompositeOperation = 'source-atop'; y.globalAlpha = .55; y.fillStyle = '#0a0820'; y.fillRect(0, 0, c.width, c.height); return (UX_OP_DARK = c);
+}
+function uxOpDraw(x, t) {
+  const now = t;
+  if (t < 3.2) { // 1．夜の宇宙港．灯りの消えた船と，警報ランプ，走り回るバグ
+    sky(x, now, 0, H); skyline(x, 140, now * 3);
+    R(x, '#272347', 0, 140, W, 40); R(x, '#3b3566', 0, 140, W, 2);
+    R(x, '#4c4690', 70, 60, 4, 80); R(x, '#4c4690', 86, 60, 4, 80); for (let y = 64; y < 140; y += 12) line(x, '#3c3778', 72, y, 88, y + 12);
+    R(x, '#6a63b8', 70, 92, 50, 3);
+    const sy = 80 + Math.round(Math.sin(t * 1.5) * 2);
+    x.drawImage(uxOpDarkShip(), 110, sy);
+    for (let k = 0; k < 4; k++) if (Math.floor(t * 3 + k) % 2) R(x, '#ff4d5e', 140 + k * 22, sy + 16, 3, 3);
+    for (let k = 0; k < 3; k++) { const bx = 120 + ((t * (26 + k * 9) + k * 40) % 110); drawBugSprite(x, bx, sy - 6 + (k % 2) * 34, 1, t + k); }
+    R(x, '#0a0820', 262, 8, 50, 22); ptext(x, '30', 272, 12, '#ffd166', 2, false);
+    if (t < .5) { x.globalAlpha = 1 - t / .5; R(x, '#000', 0, 0, W, H); x.globalAlpha = 1; }
+  } else if (t < 6.6) { // 2．船の断面．区画が一つずつ光り，バグが外へ追い出される
+    const u = t - 3.2; sky(x, now, 0, H); hullOutline(x, 20, 40, 296, 132);
+    ROOMS.forEach(([a, b, c], i) => {
+      const on = u > .5 + i * .5, k = Math.min(1, Math.max(0, (u - .5 - i * .5) / .25));
+      R(x, on ? c + '44' : '#14112e', a, 46, b - a, 80); R(x, on ? c : '#3a3f5c', a, 46, b - a, 2);
+      for (let q = 0; q < 3; q++) { disc(x, '#0a0820', a + 10 + q * 14, 86, 6); disc(x, on ? c : (Math.floor(now * 4 + q) % 2 ? '#ff4d5e' : '#a8283a'), a + 10 + q * 14, 86, 5); }
+      if (on && k < 1) { x.globalAlpha = 1 - k; R(x, '#ffffff', a, 46, b - a, 80); x.globalAlpha = 1; }
+      const fly = u - .5 - i * .5; if (fly > 0 && fly < 1.4) drawBugSprite(x, (a + b) / 2 - 6 + fly * 30, 60 - fly * 70, 1, t + i);
+      else if (fly <= 0) drawBugSprite(x, (a + b) / 2 - 6 + Math.sin(now * 5 + i) * 6, 104, 1, t + i);
+    });
+    if (u > 3) { x.globalAlpha = Math.min(1, (u - 3) / .4); R(x, '#000', 0, 0, W, H); x.globalAlpha = 1; }
+  } else if (t < 9.4) { // 3．発進．カウントダウンのあと上昇し，星が流れる
+    const u = t - 6.6, k = Math.max(0, u - 1.2), fly = u > 2;
+    if (!fly) {
+      sky(x, now, 0, H); skyline(x, 140, 0); R(x, '#272347', 0, 140, W, 40); R(x, '#3b3566', 0, 140, W, 2);
+      const y = 80 - k * k * 60, cnt = Math.max(0, 3 - Math.floor(u / .4));
+      if (cnt > 0) ptext(x, String(cnt), 154, 20, '#ffd166', 4, true);
+      if (u > .6) for (let i = 0; i < 18; i++) R(x, i % 2 ? '#ffd166' : '#ff4d5e', 160 + ((i * 37 + Math.floor(now * 40) * 13) % 60) - 10, y + 34 + ((i * 23 + Math.floor(now * 30) * 7) % (16 + k * 40)), 4, 4);
+      spr(x, SPR.ship, 110, y, 4);
+    } else {
+      const v = u - 2; R(x, '#0a0820', 0, 0, W, H);
+      for (let i = 0; i < 70; i++) { const yy = (i * 37) % H, xx = ((now * (120 + (i % 5) * 90) + i * 53) % (W + 60)) - 60; R(x, i % 4 ? '#5f6799' : '#eef0ff', xx, yy, 8 + (i % 5) * 6, 1); }
+      const vy = Math.round(78 + Math.sin(now * 2) * 3), vx = Math.round(112 - v * 40);
+      spr(x, SPR.ship, vx, vy, 3); R(x, '#ff9f43', vx + 90, vy + 12, 8 + (Math.floor(now * 12) % 2) * 6, 6); R(x, '#ffd166', vx + 90, vy + 13, 4, 4);
+    }
+    if (u < .25) { x.globalAlpha = 1 - u / .25; R(x, '#000', 0, 0, W, H); x.globalAlpha = 1; }
+    if (u > 2.5) { x.globalAlpha = Math.min(1, (u - 2.5) / .3); R(x, '#ffffff', 0, 0, W, H); x.globalAlpha = 1; }
+  } else { // 4．タイトル．文字が順に落ちてきて，光が横切る
+    const u = t - 9.4; R(x, '#0a0820', 0, 0, W, H);
+    for (const s of STARS) R(x, ((now * 1.5 + s.p * .7) % 4) < .3 ? '#ffffff' : s.p % 2 ? '#5f6799' : '#9aa3d6', s.x, s.y, 1, 1);
+    const n = Math.floor(u / .12) + 1, drop = k => { const d = u - k * .12; return d < 0 ? -99 : Math.round(-Math.max(0, .25 - d) * 120); };
+    uxOpWord(x, 'ASTRA', 160, 44, 5, '#ffd166', '#5a3a10', n, drop);
+    if (u > .9) uxOpWord(x, 'PHYSICS', 160, 92, 3, '#eef0ff', '#3b3566', Math.floor((u - .9) / .08) + 1);
+    const sw = (u - 1.6) * 260; if (sw > -40 && sw < 360) { x.globalAlpha = .55; for (let j = 0; j < 90; j++) R(x, '#ffffff', sw - j * .45, 40 + j, 6, 1); x.globalAlpha = 1; }
+    if (u > 1.8) { const bob = Math.floor(now * 3) % 2; spr(x, SPR.nova, 100, 124 - bob, 3); spr(x, SPR.sora, 172, 124 - (1 - bob), 3); }
+    if (u < .3) { x.globalAlpha = 1 - u / .3; R(x, '#ffffff', 0, 0, W, H); x.globalAlpha = 1; }
+  }
+}
+function uxOpening(after) {
+  document.querySelector('.ux-opening')?.remove();
+  const el = document.createElement('div'); el.className = 'ux-scene ux-opening'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'オープニング');
+  el.innerHTML = `<div class="ux-scbox panel"><div class="ux-scstage"><canvas width="${W}" height="${H}" aria-hidden="true"></canvas></div>
+    <p class="ux-opcap" aria-live="polite"></p>
+    <div class="row"><button class="go" id="uxOpGo">とばす</button><button class="sm" id="uxOpAgain" hidden>もう一度見る</button></div></div>`;
+  document.body.append(el);
+  const cv = el.querySelector('canvas'), x = cv.getContext('2d'), cap = el.querySelector('.ux-opcap'), go = el.querySelector('#uxOpGo'), again = el.querySelector('#uxOpAgain');
+  let t0 = performance.now(), raf = 0, closed = false, ci = -1, shot = -1;
+  const setCap = i => { if (i === ci) return; ci = i; cap.textContent = UX_OP_CAP[i][1]; cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on'); };
+  const finish = () => { go.textContent = 'はじめる'; again.hidden = false; setCap(UX_OP_CAP.length - 1); };
+  const loop = now => {
+    if (closed) return; const t = (now - t0) / 1000;
+    try { uxOpDraw(x, Math.min(t, UX_OP_END)); } catch (e) { console.error(e); }
+    let i = 0; UX_OP_CAP.forEach(([s], k) => { if (t >= s) i = k; }); setCap(i);
+    if (i !== shot) { shot = i; try { if (i) SFX.blip(); } catch (e) {} }
+    if (t >= UX_OP_END) { finish(); try { SFX.clear(); } catch (e) {} return; }
+    raf = requestAnimationFrame(loop);
+  };
+  const play = () => { cancelAnimationFrame(raf); go.textContent = 'とばす'; again.hidden = true; ci = -1; shot = -1;
+    if (REDUCED) { uxOpDraw(x, UX_OP_END); finish(); return; } t0 = performance.now(); raf = requestAnimationFrame(loop); };
+  const close = () => { if (closed) return; closed = true; cancelAnimationFrame(raf); el.remove(); document.removeEventListener('keydown', key, true); uxSet({ op: 1 }); if (after) after(); };
+  const key = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+  go.onclick = close; again.onclick = () => { SFX.tap(); play(); go.focus(); };
+  document.addEventListener('keydown', key, true);
+  play(); go.focus();
+}
+function uxOpeningAuto() {
+  if (uxGet().op || LESSON_MODE || (typeof teacherRoute === 'function' && teacherRoute()) || document.querySelector('.ux-scene')) return false;
+  try { const q = new URLSearchParams(location.search); if (q.get('plan') || q.get('task') || q.get('class')) { uxSet({ op: 1 }); return false; } } catch (e) {}
+  try { if (xpTotal() > 0 || FAC.some(f => stageDone(f.id))) { uxSet({ op: 1 }); return false; } } catch (e) {}
+  uxOpening(() => { setTimeout(() => { try { uxTour(); } catch (e) { console.error(e); } }, 200); });
+  return true;
+}
+// 案内（吹き出し）はオープニングのあとに出す
+const _uxOpTour = uxTour;
+uxTour = function (...a) { if (document.querySelector('.ux-opening')) return; return _uxOpTour(...a); };
+const _uxOpPortal = showPortal;
+showPortal = function (...a) { const r = _uxOpPortal(...a); try { uxOpeningAuto(); } catch (e) { console.error(e); } return r; };
+// マイページの「記録」に，オープニングを見直すボタンを置く
+const _uxOpMy = uxMyPage;
+uxMyPage = function (...a) {
+  const r = _uxOpMy(...a);
+  try { const g = document.querySelector('#screen [data-uxmy="rec"]')?.parentElement; if (g && !g.querySelector('[data-uxmy="op"]')) { const bt = document.createElement('button'); bt.dataset.uxmy = 'op'; bt.innerHTML = '<b>オープニング</b><small>アストラ号の物語のはじまりを見直す</small>'; bt.onclick = () => { try { SFX.tap(); audioInit(); } catch (e) {} uxOpening(); }; g.append(bt); } } catch (e) { console.error(e); }
+  return r;
+};
+(() => { const st = document.createElement('style');
+  st.textContent = `.ux-opening .ux-scbox{width:min(760px,100%)}
+.ux-opcap{min-height:3em;margin:10px 4px 6px;font-size:17px;line-height:1.6;text-align:center;color:#eef0ff}
+.ux-opcap.on{animation:uxOpCap .45s ease-out both}
+@keyframes uxOpCap{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ux-opcap.on{animation:none}}`;
+  document.head.appendChild(st); })();
+
 /* ===================== 起動 ===================== */
 novaInit();
 document.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn||btn.disabled)return;audioInit();if(btn.closest('.study-shell')&&!btn.matches('[data-opt],#studyNum button[type=submit],#p8Form button[type=submit]'))SFX.tap();},true);
