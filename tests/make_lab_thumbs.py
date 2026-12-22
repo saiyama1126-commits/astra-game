@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 INDEX = ROOT / 'index.html'
 SITE = 'https://saiyama1126-commits.github.io/astra-game/'
 # 動かしている途中のほうが様子がわかる実験室（▶ 再生してから 1.3 秒後の画面を使う）
-MID = {'motion', 'proj', 'energy', 'rigid', 'mom', 'circ', 'grav', 'cycle', 'rad', 'temp', 'cap', 'drop', 'shm', 'tank', 'ripple', 'wform', 'joule', 'oildrop', 'rutherford', 'vthrow', 'cavendish'}
+MID = {'motion', 'proj', 'energy', 'rigid', 'mom', 'circ', 'grav', 'cycle', 'rad', 'temp', 'cap', 'drop', 'shm', 'tank', 'ripple', 'wform', 'joule', 'oildrop', 'rutherford', 'vthrow', 'cavendish', 'work'}
 BIG = """() => { const cs = [...document.querySelectorAll('#studyBody canvas')].filter(c => c.offsetParent);
   cs.sort((a, b) => b.width * b.height - a.width * a.height); return cs[0] ? cs[0].toDataURL('image/png') : null; }"""
 

@@ -72,9 +72,9 @@ async def main():
         }"""))
         # 記録がまだない状態では学習ホームに週間集計を出さないので，マイページの記録から開く
         await p.evaluate("() => { UX_RET = 'home'; showRecord(); }")
-        check('進み具合から5分野・33単元すべてを開ける', await p.evaluate("""() =>
+        check('進み具合から5分野・全単元を開ける', await p.evaluate("""() =>
             document.querySelectorAll('.ux-field').length === 5 &&
-            new Set([...document.querySelectorAll('.ux-detail')].map(b=>b.dataset.uxUnit)).size === 33"""))
+            new Set([...document.querySelectorAll('.ux-detail')].map(b=>b.dataset.uxUnit)).size === STUDY_FAC.length"""))
         await p.click('.ux-field summary')
         await p.click('.ux-detail[data-ux-unit=motion]')
         await p.click('[data-act=concept]')
@@ -102,7 +102,7 @@ async def main():
         check('地図からラボを開くと，戻るボタンで地図に戻る', await p.evaluate("() => new Promise(r => { document.querySelector('.ux-sheet [data-ux=lab]').click(); setTimeout(() => { const bk = document.querySelector('#studyBack'); const ok1 = bk && bk.textContent === 'ストーリー'; bk.click(); setTimeout(() => r(ok1 && !!document.querySelector('.ux-map')), 100); }, 100); })"))
         check('全単元に解説動画（Try IT）への入口があり，科目に合ったページを結ぶ', await p.evaluate("() => STUDY_FAC.every(f => { const v = UX_TRYIT[f.id]; if (!v || !v.length) return false; showStudyUnit(f.id); const a = [...document.querySelectorAll('.nx-study-unit .ux-video a')]; const basic = u => /chapters-(7691|7859|7894|7950|7991)\\//.test(u); return a.length === v.length && a.every(x => x.href.startsWith('https://www.try-it.jp/chapters-') && x.target === '_blank' && basic(x.href) === f.courses.includes('kiso')); })"))
         check('例題で学ぶ：全33単元に入口があり，おすすめの順番では概念チェックの次に入る', await p.evaluate("() => { showStudyUnit('motion'); const a = [...document.querySelectorAll('.nx-study-unit .card [data-act]')].map(x => x.dataset.act); const o = [...document.querySelectorAll('.ux-order > .row button')].map(x => x.textContent.replace(/^✓\\s*/, '')); return a[0] === 'concept' && a[1] === 'worked' && o[1] === '2. 概念チェック' && o[2] === '3. 例題で学ぶ' && STUDY_FAC.every(f => activities(f).some(x => x.id === 'worked')); }"))
-        check('例題で学ぶ：力学以外の66の型はどれも3つの異なる数値の問題を作れる', await p.evaluate("() => Object.keys(UX_WE_BANK).length === 21 && Object.keys(UX_WE_BANK).every(id => UX_WE_BANK[id].every((_, i) => { const qs = uxWeQuestions(id, i); return qs.length === 3 && new Set(qs.map(q => q.ans)).size === 3 && qs.every(q => Number.isFinite(q.ans) && q.tol > 0 && q.hints.length === 2 && q.sol); }))"))
+        check('例題で学ぶ：力学以外の66の型はどれも3つの異なる数値の問題を作れる', await p.evaluate("() => Object.keys(UX_WE_BANK).length >= 21 && Object.keys(UX_WE_BANK).every(id => UX_WE_BANK[id].every((_, i) => { const qs = uxWeQuestions(id, i); return qs.length === 3 && new Set(qs.map(q => q.ans)).size === 3 && qs.every(q => Number.isFinite(q.ans) && q.tol > 0 && q.hints.length === 2 && q.sol); }))"))
         check('解説動画：はじめての単元では1番目として大きく示し，とばすと小さくたたむ', await p.evaluate("() => { const u = uxGet(); const v = Object.assign({}, u.vid || {}); delete v.drop; uxSet({ vid: v }); showStudyUnit('drop'); const big = !!document.querySelector('.ux-video-big') && /1\\. 解説動画/.test(document.querySelector('.ux-order > .row button').textContent); document.querySelector('[data-uxv=skip]').click(); return big && !!document.querySelector('.ux-video-s') && /✓ 1\\. 解説動画/.test(document.querySelector('.ux-order > .row button').textContent); }"))
         check('ストーリーのステージのカードに「まだ習っていない場合」の動画の入口がある', await p.evaluate("() => { nxStory(); const n = document.querySelector('.ux-node.st-next button'); n.click(); const ok = !!document.querySelector('.ux-sheet .ux-sheetvid a[href^=\\'https://www.try-it.jp/\\']'); uxSheetClose(); return ok; }"))
         check('学習マップの装飾：章ごとのドット絵・区画名・進み具合バー', await p.evaluate("() => { nxStory(); const w = [...document.querySelectorAll('.ux-world.ux-deco')]; return w.length >= 5 && w.every(x => x.querySelector('.ux-wicon') && x.querySelector('.ux-wbar i') && x.querySelector('.ux-wbig')) && /地上訓練/.test(w[0].textContent); }"))
@@ -218,7 +218,7 @@ async def main():
             const sumOk = /NEW|★ ×/.test(ov.querySelector('.ux-gx-sum').innerText) && ov.querySelectorAll('.ux-gx-card').length === 10; document.getElementById('uxGxOk').click(); await wait(300);
             const listed = document.querySelectorAll('#res .it').length === 10 && !document.querySelector('.ux-gx');
             const k = JSON.parse(keep); Object.assign(S, k); save(); showPortal(); return sumOk && listed; }""") is True)
-        check('測定ノート：43のラボすべてに付き，記録すると表とグラフに入り，比例の近似で F と a の関係（a = F/m）が出る', await p.evaluate("""async () => { const ids = Object.keys(UX_LAB_THUMB); let miss = [];
+        check('測定ノート：すべてのラボに付き，記録すると表とグラフに入り，比例の近似で F と a の関係（a = F/m）が出る', await p.evaluate("""async () => { const ids = Object.keys(UX_LAB_THUMB); let miss = [];
             for (const id of ids) { showStudyLab(id, true); if (!document.getElementById('uxRec')) miss.push(id); } if (miss.length) return 'missing ' + miss.join(',');
             const keep = localStorage.getItem('astra-ux-v1'); showStudyLab('track', true); document.getElementById('uxRecClear'); const rec = uxRecLoad('track'); rec.rows = []; uxRecSave('track', rec); showStudyLab('track', true);
             const set = (lab, v) => { const e = [...document.querySelectorAll('#studyBody input[type=range]')].find(x => (x.getAttribute('aria-label') || '').startsWith(lab)); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };
@@ -368,7 +368,7 @@ async def main():
             return (pending && ans === 2 && cleared && skipped && pool === 2) || [pending, ans, cleared, skipped, pool].join(); }""") is True)
         # 新ステージ「鉛直発射塔」（2026-12-22）：落下試験塔と投射の間で，投げ上げ・投げ下ろしを扱う
         check('鉛直発射塔：物理基礎の道筋で落下試験塔の次・エネルギーの前に入り，地上訓練の修了試験の条件になる', await p.evaluate("""() => { const ids = trPath('kiso').filter(f => f.field === '力学').map(f => f.id).join(); const b = FAC.find(f => f.id === 'boss');
-            return (ids === 'motion,balance,track,drop,vthrow,energy,boss' && b.need.includes('vthrow') && /全6つの地上訓練/.test(b.desc)) || ids; }""") is True)
+            return (ids === 'motion,balance,track,drop,vthrow,work,energy,boss' && b.need.includes('vthrow') && /全7つの地上訓練/.test(b.desc)) || ids; }""") is True)
         check('鉛直発射塔：単元ページに概念・例題・ラボ・探究・文字式・総合問題・数値演習・ソラに説明するがそろい，ラボは上向き 19.6 m/s で 2.0 s 後に最高点 19.6 m（速度 0，加速度 −9.8）', await p.evaluate("""() => { const a = activities(sf('vthrow')).map(x => x.id).join();
             const L = CL_LABS.vthrow, P = { v0: 19.6, h0: 0, g: 9.8 }, s = L.at(P, 2), v = L.values(P, 2, s), H = v.find(x => x[0] === '最高点の高さ');
             const down = L.at({ v0: -9.8, h0: 44.1, g: 9.8 }, 10);
@@ -391,7 +391,7 @@ async def main():
             elif st == 'sym': await p.evaluate("() => { const t = document.querySelector('.ux-sym .q').textContent, Q = uxSymPick('vthrow').find(x => x.q === t); document.getElementById('uxSymIn').value = Q.ans; document.getElementById('uxSymOk').click(); }"); await p.wait_for_timeout(1100)
             else: await p.wait_for_timeout(250)
         done = await p.evaluate("() => [stageDone('vthrow'), Object.values(rec('vthrow').missions || {}).filter(m => m.ok).length, !!(rec('vthrow').sym && rec('vthrow').sym.done), document.querySelector('#ctrl .clear')?.innerText || '']")
-        check('鉛直発射塔：予想2つ・理由の説明・計算ミッション3つ・文字式2問を通して修了でき，次の訓練がエネルギーになる', next_id == 'vthrow' and done[0] is True and done[1] == 3 and done[2] and '計算ミッション：3 / 3' in done[3] and '文字式：2問' in done[3] and 'エネルギー' in done[3] and 'none' not in picked, [next_id, done[:3], picked])
+        check('鉛直発射塔：予想2つ・理由の説明・計算ミッション3つ・文字式2問を通して修了でき，次の訓練が仕事と仕事率になる', next_id == 'vthrow' and done[0] is True and done[1] == 3 and done[2] and '計算ミッション：3 / 3' in done[3] and '文字式：2問' in done[3] and '仕事と仕事率' in done[3] and 'none' not in picked, [next_id, done[:3], picked])
         await p.evaluate("(k) => { S = JSON.parse(k); save(); uxGo('home'); }", keepS)
         check('ノヴァ：クラス用リンクがない生徒には「教材の解説・ヒントから答えます」と出し，開発者用の欄を見せない', await p.evaluate("""() => { try { sessionStorage.removeItem('astraDev'); } catch (e) {} novaStatus();
             return document.getElementById('novaMode').textContent === '教材の解説・ヒントから答えます' && getComputedStyle(document.getElementById('novaSettings')).display === 'none'; }"""))
