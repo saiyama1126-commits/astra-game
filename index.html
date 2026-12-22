@@ -9836,6 +9836,11 @@ async function runBoss(course = 'kiso', bossId = null, hard = false) {
       setSpeaker('nova'); const dtx = $('#dtx'); if (dtx) dtx.textContent = again ? `やり直し：第${no}問．さっきまちがえた問題だ．` : `第${no}問（全${pool.length}問）．`;
       if (Q.pre) { await talk(Q.pre); guard(tok); }
       if (Q.type === 'mc') { const r = await choose({ mode: 'quiz', q: Q.q, opts: Q.opts, aid }); guard(tok); ok = r.ok; }
+      else if (Q.type === 'sym' && typeof askSym === 'function') { // 文字式（2026-12-22）：1回の回答で採点
+        const r = await askSym(Q, { once: true, kicker: '文字式の問題' }); guard(tok); ok = r.ok;
+        if (ok) { await talk([['nova', '正解．' + Q.sol]]); guard(tok); }
+        else { await penalty(Q); await talk([['nova', '式の立て方を見直そう．' + Q.sol], ...(sc.hearts > 0 ? [['nova', 'この問題は，あとでもう一度出てくる．']] : [])]); guard(tok); }
+      }
       else {
         const v = await askNumber({ q: Q.q, unit: Q.unit, note: Q.note, help: { hints: Q.hints } }); guard(tok);
         ok = Math.abs(v - Q.ans) <= Q.tol;
@@ -18179,6 +18184,105 @@ uxMyPage = function (...a) {
   try { const g = document.querySelector('#screen [data-uxmy="op"]')?.parentElement; if (g && (uxGet().ed || uxShipAllDone()) && !g.querySelector('[data-uxmy="ed"]')) { const bt = document.createElement('button'); bt.dataset.uxmy = 'ed'; bt.innerHTML = '<b>エンディング</b><small>アストラ号の出航を見直す</small>'; bt.onclick = () => { try { SFX.tap(); audioInit(); } catch (e) {} uxEnding(); }; g.append(bt); } } catch (e) { console.error(e); }
   return r;
 };
+
+/* ===================== ストーリーの文字式（2026-12-22） =====================
+   A：各ステージの最後に，その単元の文字式を2問（Lv.1・Lv.2）．ヒント → 解き方の順に助けを出し，正しい式を入れるまで進む（誘導つき）．
+      はじめてそのステージを修了するときは，文字式まで終えると修了になる．すでに修了していたステージでは「あとで」でとばせる．
+   C：各章の修了試験（ボス戦）に，その章の単元から文字式を2問まぜる．修了試験では1回の回答で採点する．
+   採点は文字式演習と同じ p8grade（式として同じかどうか）．記録は「文字式（誘導付き）」として学習記録に残す． */
+function uxSymPick(id, n = 2, levels = [1, 2]) {
+  const b = (P8_BANK[id] || []).filter(q => !q.eq && !q.kind && !q.caseTitle && q.vars && q.vars.length && !/^(同じ|この|その|上の|前の)/.test(q.q)); // 前の問題を受ける問いは単独では出さない
+  const out = [];
+  for (const lv of levels) { const q = b.find(x => x.level === lv && !out.includes(x)); if (q) out.push(q); }
+  for (const q of b) if (out.length < n && !out.includes(q)) out.push(q);
+  return out.slice(0, n).map((q, i) => ({ ...q, key: `${id}:story-sym${i + 1}`, unitId: id, guided: true, type: 'sym' }));
+}
+// 文字式の入力（#ctrl の中）．once：1回の採点で終わる（修了試験）．skip：「あとで」を出す
+function askSym(q, { no = 1, total = 1, once = false, skip = false, kicker = '文字式の訓練' } = {}) {
+  return new Promise(res => {
+    const ctrl = $('#ctrl'); let hints = 0, wrong = 0, first = null, sawSol = false;
+    const keys = [...q.vars.map(v => [p8disp(v), v]), ['0', '0'], ['1', '1'], ['2', '2'], ['＋', '+'], ['−', '-'], ['×', '*'], ['÷', '/'], ['分数', 'frac'], ['²', '^2'], ['√', 'sqrt('], ...(q.vars.includes('theta') ? [['sin', 'sin('], ['cos', 'cos(']] : []), ['（', '('], ['）', ')'], ['削除', 'del'], ['AC', 'clear']];
+    ctrl.innerHTML = `<div class="ux-sym"><p class="ux-symk">${esc(kicker)}${total > 1 ? ` ${no} / ${total}` : ''}</p><p class="q">${esc(q.q)}</p>
+      <p class="snote">使う文字：${q.vars.map(v => esc(p8disp(v))).join('，')}．求める量の右辺だけを入れる（例：sqrt(2h/g)，v0^2/(2a)）．</p>
+      <form id="uxSymForm"><label class="ux-symlab">${esc(p8disp(q.target))} =<input class="p8input" id="uxSymIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="180" aria-label="文字式を入力"></label>
+      <div class="p8preview" id="uxSymPv" aria-hidden="true">式のプレビュー</div>
+      <div class="p8keys">${keys.map(([l, k]) => `<button type="button" data-key="${esc(k)}">${esc(l)}</button>`).join('')}</div>
+      <div class="row"><button type="submit" class="go" id="uxSymOk">決定</button><button type="button" class="sm" id="uxSymHint">ヒント</button><button type="button" class="sm" id="uxSymSol" hidden>解き方を見る</button>${skip ? '<button type="button" class="sm" id="uxSymSkip">あとで</button>' : ''}</div></form>
+      <div id="uxSymMsg" class="ux-symmsg" aria-live="polite"></div></div>`;
+    const inp = $('#uxSymIn'), pv = $('#uxSymPv'), msg = $('#uxSymMsg'), solBtn = $('#uxSymSol');
+    const refresh = () => { try { pv.innerHTML = `<math display="block">${p8math(p8parse(inp.value, q.vars, false))}</math>`; } catch { pv.textContent = inp.value ? '入力中…' : '式のプレビュー'; } };
+    inp.oninput = refresh;
+    const insert = v => { let st = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? st; const sel = inp.value.slice(st, en); let s = v, cur;
+      if (v === 'clear') { inp.value = ''; refresh(); return; } if (v === 'del') { if (st === en && st > 0) st--; s = ''; }
+      if (v === 'frac') { s = `(${sel})/()`; cur = st + (sel ? sel.length + 4 : 1); } else if (/^(sqrt|sin|cos)\($/.test(v)) { s = v + sel + ')'; cur = st + v.length + (sel ? sel.length + 1 : 0); }
+      inp.setRangeText(s, st, en, 'end'); if (cur !== undefined) inp.setSelectionRange(cur, cur); inp.focus({ preventScroll: true }); refresh(); };
+    ctrl.querySelectorAll('[data-key]').forEach(b => b.onclick = () => insert(b.dataset.key));
+    const say = (html, cls = '') => { msg.className = 'ux-symmsg ' + cls; msg.innerHTML = html; };
+    $('#uxSymHint').onclick = () => { hints = Math.min(hints + 1, q.hints.length); say(q.hints.slice(0, hints).map(h => `<p>ヒント：${esc(h)}</p>`).join('')); if (hints >= q.hints.length) { solBtn.hidden = false; $('#uxSymHint').disabled = true; } };
+    solBtn.onclick = () => { sawSol = true; say(`<p><b>解き方</b>　${esc(q.sol)}</p><div class="p8answer">${p8format(q.ans, q)}</div><p>この式を入れて「決定」を押そう．</p>`); };
+    const done = ok => { ctrl.querySelectorAll('button,input').forEach(b => b.disabled = true); res({ ok, first: first === true, hint: hints > 0 || sawSol, hints, wrong, sawSol, skipped: false }); };
+    if (skip) $('#uxSymSkip').onclick = () => res({ ok: false, first: false, hint: false, hints, wrong, sawSol, skipped: true });
+    $('#uxSymForm').onsubmit = e => {
+      e.preventDefault(); const g = p8grade(inp.value, q);
+      if (g.state === 'input') { say(`<p>${esc(g.msg || '式を読み取れなかった．')}</p>`, 'warn'); return; }
+      if (g.state === 'uncertain') { say('<p>この形の式は判定できなかった．分母に括弧を付けるなど，式を整理してもう一度入れよう．</p>', 'warn'); return; }
+      const ok = g.state === 'right'; if (first === null) first = ok && hints === 0 && !sawSol;
+      try { audioInit(); ok ? SFX.ok() : SFX.ng(); } catch (e2) {}
+      if (ok) { say(`<p><b>正解．</b>${esc(q.sol)}</p>`, 'good'); setTimeout(() => done(true), REDUCED ? 0 : 900); return; }
+      wrong++; const d = (q.wrong || []).find(([s]) => { try { return p8grade(inp.value, { ...q, ans: s }).state === 'right'; } catch { return false; } });
+      if (once) { say(`<p><b>不正解．</b>${d ? esc(d[1]) : ''}</p><p>正しい式：</p><div class="p8answer">${p8format(q.ans, q)}</div>`, 'bad'); setTimeout(() => done(false), REDUCED ? 0 : 1600); return; }
+      if (wrong >= 2) solBtn.hidden = false;
+      say(`<p><b>まだちがう．</b>${d ? esc(d[1]) : '式の立て方を見直そう．'}${wrong >= 2 ? '　「解き方を見る」も使える．' : '　「ヒント」も使える．'}</p>`, 'bad');
+    };
+    refresh(); setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 50);
+  });
+}
+const uxSymSave = (unit, activity, items) => { try { studySaveSession({ id: Date.now().toString(36) + '-ssym-' + Math.random().toString(36).slice(2, 8), unit, activity, task: '', total: items.length, answers: items.map(([q, r]) => ({ key: q.key, type: 'sym', ok: r.first, hint: r.hint, hintCount: r.hints, guided: true, level: q.level })), at: new Date().toISOString(), complete: true }); } catch (e) { console.error(e); } };
+// A：ステージの最後に文字式．はじめての修了なら，文字式まで終えて修了にする
+const UX_SYM_PRE = {};
+for (const f of FAC) { const r = f.run; if (typeof r !== 'function' || f.isBoss) continue; f.run = function (...a) { try { UX_SYM_PRE[f.id] = stageDone(f.id); } catch (e) {} return r.apply(this, a); }; }
+async function uxSymStage(f, qs, title, lines, extra) {
+  const tok = FLOW, R = rec(f.id), pre = !!UX_SYM_PRE[f.id];
+  if (!pre) { R.cleared = false; save(); }
+  try {
+    await talk([['nova', '最後は文字式の訓練だ．数値ではなく文字で表した式は，どんな条件にも使える．'], ['sora', pre ? '前に修了したステージだから，今回はとばしてもいいんだって．' : '式を文字で書くの，ちょっと苦手かも……．'], ['nova', '困ったらヒントを見よう．最後に解き方も見られる．']]); guard(tok);
+    const got = [];
+    for (let i = 0; i < qs.length; i++) {
+      const r = await askSym(qs[i], { no: i + 1, total: qs.length, skip: pre }); guard(tok);
+      if (r.skipped) { R.cleared = true; save(); if (got.length) uxSymSave(f.id, 'storySym', got); return _uxSymClear(title, lines, extra); }
+      got.push([qs[i], r]);
+    }
+    R.cleared = true; R.sym = { done: true, at: today(), first: got.filter(([, r]) => r.first).length }; save();
+    uxSymSave(f.id, 'storySym', got);
+    await talk([['nova', got.every(([, r]) => r.first) ? '文字式もヒントなしで正解だ．見事だ．' : '文字式も最後まで導けた．式の形を覚えておこう．']]); guard(tok);
+    _uxSymClear(title, [...lines, `文字式：${got.length}問（ヒントなしで正解 ${got.filter(([, r]) => r.first).length} 問）`], extra);
+  } catch (err) { if (err !== ABORT) console.error(err); }
+}
+const _uxSymClear = clearPanel;
+clearPanel = function (title, lines = [], extra = '') {
+  try {
+    const a = trActive, f = a && FAC.find(x => x.id === a.id);
+    if (VIEW === 'game' && !LESSON_MODE && a && a.flow === FLOW && f && !f.isBoss && /修了$/.test(title) && !(rec(f.id).sym && rec(f.id).sym.done)) {
+      const qs = uxSymPick(f.id); if (qs.length) { uxSymStage(f, qs, title, lines, extra); return; }
+    }
+  } catch (e) { console.error(e); }
+  return _uxSymClear(title, lines, extra);
+};
+// C：修了試験に，その章の単元から文字式を2問まぜる（ハードモードは除く）
+function uxSymBoss(course, field) {
+  try {
+    const ids = trPath(course === 'all' || !course ? trCourse() : course).filter(f => !f.isBoss && f.field === field && P8_BANK[f.id]).map(f => f.id);
+    if (!ids.length) return [];
+    const first = ids[0], last = ids[ids.length - 1], a = uxSymPick(first, 3, [2, 1, 3]), b = first === last ? a.slice(1) : uxSymPick(last, 3, [2, 1, 3]);
+    return [a[0], b[0]].filter(Boolean).map((q, k) => ({ ...q, key: `${q.unitId}:boss-sym${k + 1}`, type: 'sym', guided: false }));
+  } catch (e) { console.error(e); return []; }
+}
+const _uxSymBossPool = bossPool;
+bossPool = function (course, field = '力学') { const p = _uxSymBossPool(course, field); return p.length ? [...p, ...uxSymBoss(course, field)] : p; };
+(() => { const st = document.createElement('style');
+  st.textContent = `.ux-sym .ux-symk{margin:0 0 4px;color:#8fe3c0;font-size:14px;letter-spacing:.04em}.ux-symlab{display:flex;align-items:center;gap:8px;font-size:20px}.ux-symlab .p8input{flex:1}
+.ux-sym .p8input{font:22px/1.6 ui-monospace,monospace;background:#100d28;color:var(--ink,#f3f1ff);border:2px solid var(--ln,#5b54a8);padding:6px 10px;min-height:48px}.ux-sym .p8keys{grid-template-columns:repeat(auto-fit,minmax(52px,1fr))}.ux-symmsg{margin-top:8px}.ux-symmsg p{margin:4px 0}.ux-symmsg.good{color:#8fe3c0}.ux-symmsg.bad{color:#ffb3a3}.ux-symmsg.warn{color:#ffd166}`;
+  document.head.appendChild(st); })();
 
 /* ===================== 起動 ===================== */
 novaInit();

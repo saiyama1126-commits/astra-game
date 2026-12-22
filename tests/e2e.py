@@ -330,6 +330,17 @@ async def main():
             uxSet({ ed: 0 }); uxGo('my'); const btn = document.querySelector('[data-uxmy="ed"]'); btn?.click(); await wait(80); const replay = !!document.querySelector('.ux-ending'); document.getElementById('uxOpGo')?.click();
             S.stages = JSON.parse(keepSt); S.boss = JSON.parse(keepBoss) || undefined; save(); if (keepUx === null) localStorage.removeItem('astra-ux-v1'); else localStorage.setItem('astra-ux-v1', keepUx); uxGo('home');
             return (shown && flag && !again && noBtn && !!btn && replay) || [shown, flag, again, noBtn, !!btn, replay].join(); }""") is True)
+        check('ストーリーの文字式：はじめての修了では，最後の文字式2問（Lv.1・Lv.2）を正しく入れるまで修了にならない．前に修了したステージでは「あとで」でとばせる', await p.evaluate("""async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), keep = JSON.stringify(S.stages.drop || null), nx = async () => { for (let k = 0; k < 12 && !document.getElementById('uxSymIn'); k++) { document.getElementById('nx')?.click(); await wait(90); } };
+            VIEW = 'game'; newFlow(); stageDOM(tag('基礎', '(1)'), '落下試験塔'); trActive = { id: 'drop', flow: FLOW }; UX_SYM_PRE.drop = false; rec('drop').cleared = true; delete rec('drop').sym; save();
+            clearPanel('落下試験塔 修了', ['予想：○']); await wait(60); await nx(); const pending = !stageDone('drop') && !document.getElementById('uxSymSkip');
+            const qs = uxSymPick('drop'); let ans = 0; for (const q of qs) { await nx(); const i = document.getElementById('uxSymIn'); i.value = q.ans; document.getElementById('uxSymOk').click(); await wait(1100); ans++; }
+            for (let k = 0; k < 6 && !document.querySelector('#ctrl .clear'); k++) { document.getElementById('nx')?.click(); await wait(90); }
+            const cleared = stageDone('drop') && rec('drop').sym?.done && /文字式：2問/.test(document.querySelector('#ctrl .clear')?.innerText || '');
+            newFlow(); stageDOM(tag('基礎', '(1)'), '落下試験塔'); trActive = { id: 'drop', flow: FLOW }; UX_SYM_PRE.drop = true; delete rec('drop').sym; clearPanel('落下試験塔 修了', ['x']); await wait(60); await nx();
+            const sk = document.getElementById('uxSymSkip'); sk?.click(); await wait(80); const skipped = !!sk && stageDone('drop') && !!document.querySelector('#ctrl .clear');
+            const pool = bossPool('kiso', '力学').filter(q => q.type === 'sym').length;
+            S.stages.drop = JSON.parse(keep) || undefined; save(); uxGo('home');
+            return (pending && ans === 2 && cleared && skipped && pool === 2) || [pending, ans, cleared, skipped, pool].join(); }""") is True)
         check('ノヴァ：クラス用リンクがない生徒には「教材の解説・ヒントから答えます」と出し，開発者用の欄を見せない', await p.evaluate("""() => { try { sessionStorage.removeItem('astraDev'); } catch (e) {} novaStatus();
             return document.getElementById('novaMode').textContent === '教材の解説・ヒントから答えます' && getComputedStyle(document.getElementById('novaSettings')).display === 'none'; }"""))
         check('ノヴァ：登録済みの解説がない質問には，生成AIの話をせず「この質問を先生・クラスに聞く」でラウンジを開ける', await p.evaluate("""async () => { openStudyActivity('energy', 'concept'); novaShow(); await novaAsk('ズンドコ星の住人の好きな食べ物は？');
