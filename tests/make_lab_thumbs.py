@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 INDEX = ROOT / 'index.html'
 SITE = 'https://saiyama1126-commits.github.io/astra-game/'
 # 動かしている途中のほうが様子がわかる実験室（▶ 再生してから 1.3 秒後の画面を使う）
-MID = {'motion', 'proj', 'energy', 'rigid', 'mom', 'circ', 'grav', 'cycle', 'rad', 'temp', 'cap', 'drop', 'shm', 'tank', 'ripple', 'wform', 'joule'}
+MID = {'motion', 'proj', 'energy', 'rigid', 'mom', 'circ', 'grav', 'cycle', 'rad', 'temp', 'cap', 'drop', 'shm', 'tank', 'ripple', 'wform', 'joule', 'oildrop', 'rutherford'}
 BIG = """() => { const cs = [...document.querySelectorAll('#studyBody canvas')].filter(c => c.offsetParent);
   cs.sort((a, b) => b.width * b.height - a.width * a.height); return cs[0] ? cs[0].toDataURL('image/png') : null; }"""
 
@@ -33,6 +33,7 @@ async def main():
         await p.route(lambda u: u.startswith('https://') and 'github.io' not in u, deny)
         await p.route(lambda u: 'github.io' in u, site)
         await p.goto(SITE, wait_until='load'); await p.wait_for_timeout(700)
+        await p.evaluate("() => document.getElementById('uxOpGo')?.click()")  # はじめての人向けのオープニングを閉じる
         for lab in await p.evaluate('() => Object.keys(LABS)'):
             await p.evaluate(f"() => showStudyLab('{lab}', true)"); await p.wait_for_timeout(500)
             if lab in MID:
