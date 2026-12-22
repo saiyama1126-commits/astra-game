@@ -17361,6 +17361,8 @@ uxVoyMap = function (...a) {
 };
 const _uxHideHub = showHub;
 showHub = function (...a) { const r = _uxHideHub(...a); try { document.getElementById('gxHubMap')?.remove(); } catch (e) {} return r; };
+// 全訓練ページは「全訓練・入試チャレンジ・ハードモード」から古い showHub を直接呼ぶので，画面が変わるたびに艦内探索の入口を外す
+new MutationObserver(() => { const g = document.getElementById('gxHubMap'); if (g) g.remove(); }).observe(document.getElementById('screen'), { childList: true, subtree: true });
 const _uxHideRoom = showRoom;
 showRoom = function (...a) { const r = _uxHideRoom(...a); try { [...app.children].filter(x => x.tagName === 'BUTTON' && /艦内マップへ/.test(x.textContent)).forEach(x => x.remove()); } catch (e) {} return r; };
 const _uxHideRec = showRecord;
