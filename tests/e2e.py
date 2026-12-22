@@ -275,6 +275,14 @@ async def main():
             if (lab) { lab.click(); await wait(80); back = document.getElementById('studyBack')?.innerText || ''; }
             S.stages = JSON.parse(keepSt); save(); if (keepUx === null) localStorage.removeItem('astra-ux-v1'); else localStorage.setItem('astra-ux-v1', keepUx); uxGo('home');
             return (ok1 && ok2 && shelf && (back === 'no lab' || /艦内図へ/.test(back))) || [ok1, ok2, shelf, back].join(' / '); }""") is True)
+        check('区画の復旧の演出：部屋と主電源がそろった区画は，艦内図で場面と会話が自動で出て（2回目は出ない），「▶ 復旧の場面」で見直せる', await p.evaluate("""async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), keepUx = localStorage.getItem('astra-ux-v1'), keepSt = JSON.stringify(S.stages);
+            uxSet({ ship: { lit: [], arch: [], full: [] } }); const sec = uxShipData().secs.find(s => s.field === '原子'); for (const f of [...sec.rooms, ...sec.bosses]) S.stages[f.id] = Object.assign({}, S.stages[f.id] || {}, { cleared: true });
+            uxShipView('my'); await wait(2900); const sc = document.querySelector('.ux-scene'); const t1 = sc ? sc.querySelector('.ux-sctext').textContent : '';
+            const ok1 = t1.includes(sec.area) && /復旧/.test(sc.querySelector('.ux-sctitle').textContent); for (let i = 0; i < 4; i++) document.getElementById('uxScNext')?.click(); await wait(50);
+            const gone = !document.querySelector('.ux-scene'); uxShipView('my'); await wait(700); const again = !document.querySelector('.ux-scene');
+            const btn = document.querySelector('.ux-scbtn'); btn?.click(); await wait(50); const replay = !!document.querySelector('.ux-scene'); document.getElementById('uxScSkip')?.click();
+            S.stages = JSON.parse(keepSt); save(); if (keepUx === null) localStorage.removeItem('astra-ux-v1'); else localStorage.setItem('astra-ux-v1', keepUx); uxGo('home');
+            return (ok1 && gone && again && replay) || [t1, gone, again, replay].join(' / '); }""") is True)
         check('ノヴァ：クラス用リンクがない生徒には「教材の解説・ヒントから答えます」と出し，開発者用の欄を見せない', await p.evaluate("""() => { try { sessionStorage.removeItem('astraDev'); } catch (e) {} novaStatus();
             return document.getElementById('novaMode').textContent === '教材の解説・ヒントから答えます' && getComputedStyle(document.getElementById('novaSettings')).display === 'none'; }"""))
         check('ノヴァ：登録済みの解説がない質問には，生成AIの話をせず「この質問を先生・クラスに聞く」でラウンジを開ける', await p.evaluate("""async () => { openStudyActivity('energy', 'concept'); novaShow(); await novaAsk('ズンドコ星の住人の好きな食べ物は？');
