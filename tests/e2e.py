@@ -204,6 +204,12 @@ async def main():
         check('実地任務：前から成功していた任務の分も，経験値にさかのぼって入る', await p.evaluate("""() => { const keep = JSON.stringify({ ex: S.expedition || null, xp: S.xp });
             gzData().log.engine = { best: 3, attempts: 2 }; delete S.xp['voy:gz:engine:clear']; extrasSync(); const ok = S.xp['voy:gz:engine:clear'] === 50;
             const k = JSON.parse(keep); S.xp = k.xp; if (k.ex) S.expedition = k.ex; else delete S.expedition; save(); return ok; }"""))
+        check('ボス戦の演出：正解の攻撃・反撃が1秒ほどで終わり，連続正解で COMBO，HP 0 で撃破の大爆発，ライフ 0 で主砲が壊れる', await p.evaluate("""async () => { const wait = ms => new Promise(r => setTimeout(r, ms));
+            runBoss('kiso'); await wait(300); const sc = scene; if (!sc || !sc.burst) return 'no scene';
+            const t0 = performance.now(); await sc.fx('atk'); const d1 = performance.now() - t0; await sc.fx('atk'); const combo = sc.combo === 2;
+            const t1 = performance.now(); await sc.fx('hit'); const d2 = performance.now() - t1; const reset = sc.combo === 0;
+            sc.hp = 0; await wait(2200); const dead = !!sc.dead; sc.hearts = 0; await wait(200); const lose = sc.lose > 0;
+            newFlow(); showPortal(); return d1 < 1600 && d2 < 1700 && combo && reset && dead && lose; }""") is True)
         check('ノヴァ：クラス用リンクがない生徒には「教材の解説・ヒントから答えます」と出し，開発者用の欄を見せない', await p.evaluate("""() => { try { sessionStorage.removeItem('astraDev'); } catch (e) {} novaStatus();
             return document.getElementById('novaMode').textContent === '教材の解説・ヒントから答えます' && getComputedStyle(document.getElementById('novaSettings')).display === 'none'; }"""))
         check('ノヴァ：登録済みの解説がない質問には，生成AIの話をせず「この質問を先生・クラスに聞く」でラウンジを開ける', await p.evaluate("""async () => { openStudyActivity('energy', 'concept'); novaShow(); await novaAsk('ズンドコ星の住人の好きな食べ物は？');

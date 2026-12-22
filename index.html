@@ -16299,6 +16299,159 @@ uxVoyOpen = function (kind, id) { return UX_VQ[kind + ':' + id] ? uxVoyRun(kind,
   document.head.append(st);
 })();
 
+/* ===================== ボス戦の演出を強くする（2026-12-22） =====================
+   正解：主砲にエネルギーをためる → 太いビーム → 命中で爆発（閃光・破片・衝撃波・画面の揺れ），ボスがのけぞって白く光り，ダメージの数字が出る．
+   連続正解は「COMBO」として表示し，ビームが太く明るくなる．
+   不正解：ボスの目が赤く光って警告音 → 弾を3発撃つ → 主砲の前で爆発し，ライフのハートが割れる．
+   HP が3割を切るとボスが怒って（赤く明滅・煙・動きが速く）なる．HP が 0 になると連続爆発のあと大爆発して「撃破！」．
+   ライフがなくなると主砲が爆発して画面が暗くなる．
+   音はその場で合成する（ノイズの爆発音，周波数を動かす「ため」と発射音）．音の ON/OFF は従来の設定に従う．
+   動きを減らす設定（prefers-reduced-motion）では，画面の揺れと強い閃光をやめ，破片を減らす．
+   問題・判定・記録・ダメージの計算（runBoss）は変えない． */
+let UX_NOISE = null;
+function uxNoiseBuf() { if (UX_NOISE || !AC) return UX_NOISE; const n = Math.floor(AC.sampleRate * 1.5), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return (UX_NOISE = b); }
+function uxBoom(vol = .25, d = .6, when = 0, freq = 1000) {
+  if (!S.sound || !AC) return;
+  try { const t = AC.currentTime + when, src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); src.buffer = uxNoiseBuf(); f.type = 'lowpass'; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(60, t + d); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); src.connect(f); f.connect(g); g.connect(AC.destination); src.start(t); src.stop(t + d + .05); } catch (e) {}
+}
+function uxSweep(f0, f1, d, type = 'sawtooth', vol = .05, when = 0) {
+  if (!S.sound || !AC) return;
+  try { const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + .02); } catch (e) {}
+}
+const BFX = {
+  charge: n => uxSweep(180, 1200 + 200 * Math.min(n, 5), .3, 'sawtooth', .03),
+  beam: () => { uxSweep(1900, 260, .28, 'square', .05); tone(80, .32, 'sawtooth', .04, .02); },
+  boom: big => { uxBoom(big ? .45 : .3, big ? 1.2 : .55, 0, big ? 1500 : 1100); tone(55, big ? .6 : .28, 'sine', .3); },
+  warn: () => { tone(880, .07, 'square', .04); tone(660, .07, 'square', .04, .1); tone(880, .07, 'square', .04, .2); },
+  enemy: () => { uxSweep(700, 110, .3, 'square', .045); uxSweep(500, 90, .3, 'square', .03, .07); },
+  combo: n => [0, 1, 2].forEach(i => tone(784 * Math.pow(2, (i * 4 + Math.min(n, 6) * 2) / 12), .08, 'square', .035, i * .06)),
+  victory: () => { [0, .22, .45, .7, 1.0].forEach((w, i) => uxBoom(.28, .6, w, 1300 - i * 120)); uxBoom(.5, 1.6, 1.45, 1800); tone(45, .9, 'sine', .35, 1.45); [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .2, 'square', .05, 2.1 + i * .11)); tone(2093, .7, 'triangle', .06, 2.8); },
+  defeat: () => { uxBoom(.4, 1.1, 0, 900); uxSweep(420, 50, 1.4, 'sawtooth', .05, .15); }
+};
+Object.assign(DIG, {
+  C: ['111', '100', '100', '100', '111'], O: ['111', '101', '101', '101', '111'], M: ['10001', '11011', '10101', '10001', '10001'], B: ['110', '101', '110', '101', '110'],
+  x: ['000', '101', '010', '101', '000'], '!': ['1', '1', '1', '0', '1'], '+': ['000', '010', '111', '010', '000']
+});
+const UX_BOSS_WHITE = {};
+function uxBossWhite(kind) {
+  if (UX_BOSS_WHITE[kind]) return UX_BOSS_WHITE[kind];
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.drawImage(bossCanvas(kind), 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#ffffff'; x.fillRect(0, 0, 64, 64);
+  return (UX_BOSS_WHITE[kind] = c);
+}
+const _uxBossScene = bossScene;
+bossScene = function () {
+  const sc = _uxBossScene(), RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+  let hp = sc.hp, hearts = sc.hearts;
+  Object.assign(sc, { parts: [], pops: [], rings: [], shake: 0, flash: 0, flashCol: '#ffffff', combo: 0, shownHp: hp, lagHp: hp, lagWait: 0, kick: 0, white: 0, dying: 0, dead: 0, lose: 0, bx: 160, by: 64, nextSmoke: 0 });
+  Object.defineProperty(sc, 'hp', { configurable: true, get: () => hp, set: v => { const was = hp; hp = v; if (v < was) { sc.lagWait = .45; if (was - v > 0) sc.pop('-' + Math.round(was - v), sc.bx + 10, sc.by - 34, '#ffd166', 3); } if (was > 0 && v <= 0 && !sc.dying) sc.die(); } });
+  Object.defineProperty(sc, 'hearts', { configurable: true, get: () => hearts, set: v => { const was = hearts; hearts = v; if (v < was && was <= sc.maxHearts) sc.heartBreak(v); if (was > 0 && v <= 0) { sc.lose = .001; BFX.defeat(); sc.boomAt(160, 146, true); } } });
+  const N = n => RM ? Math.ceil(n / 3) : n;
+  sc.burst = function (x, y, n, cols, spd = 60, life = .7, grav = 60, size = 2) { for (let i = 0; i < N(n); i++) { const a = Math.random() * Math.PI * 2, v = spd * (.3 + Math.random()); this.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - spd * .2, life: life * (.5 + Math.random() * .7), max: life, col: cols[i % cols.length], s: size + (Math.random() < .3 ? 1 : 0), g: grav }); } };
+  sc.smoke = function (x, y, n = 3) { for (let i = 0; i < N(n); i++) this.parts.push({ x: x + (Math.random() - .5) * 10, y, vx: (Math.random() - .5) * 10, vy: -12 - Math.random() * 14, life: 1.2, max: 1.2, col: Math.random() < .5 ? '#5f6799' : '#3a3f5c', s: 3, g: -4, smoke: true }); };
+  sc.boomAt = function (x, y, big) {
+    this.burst(x, y, big ? 46 : 26, ['#ffffff', '#ffd166', '#ff9f43', '#ff4d5e'], big ? 120 : 80, big ? 1 : .6, 70, big ? 3 : 2);
+    this.burst(x, y, big ? 18 : 8, ['#9aa3d6', '#5f6799'], big ? 90 : 60, 1.2, 140, 2);
+    this.smoke(x, y, big ? 8 : 4); this.rings.push({ x, y, t: 0, max: big ? .7 : .4, r: big ? 70 : 34 });
+    this.shake = Math.max(this.shake, big ? 1.2 : .7); this.flash = Math.max(this.flash, RM ? .15 : big ? .9 : .45); this.flashCol = '#ffffff'; BFX.boom(big);
+  };
+  sc.pop = function (txt, x, y, col = '#ffd166', s = 2) { this.pops.push({ txt, x, y, col, s, t: 0 }); };
+  sc.heartBreak = function (i) { const x = 8 + i * 18 + 8, y = 170; this.burst(x, y, 14, ['#ff4d5e', '#ff8a9a', '#ffffff'], 50, .7, 120, 2); this.pop('-1', x - 6, y - 18, '#ff4d5e', 2); };
+  sc.die = function () { this.dying = .001; this.combo = 0; BFX.victory(); };
+  sc.fx = function (kind) {
+    return new Promise(res => {
+      this.anim = { kind, t: 0, res, fired: false, hit: false };
+      if (kind === 'atk') { this.combo++; BFX.charge(this.combo); } else { this.combo = 0; BFX.warn(); }
+    });
+  };
+  sc.draw = function (dt) {
+    const ctx = this.ctx, a = this.anim; this.t += dt; const t = this.t;
+    const angry = hp > 0 && hp <= this.maxHp * .3 && !this.dying;
+    const sp = angry ? 1.9 : 1;
+    let dx = 128 + Math.sin(t * 1.3 * sp) * 22 + Math.sin(t * .41) * 8, dy = 32 + Math.sin(t * 2.1 * sp) * 6;
+    if (a && a.kind === 'hit' && a.t < .4) dy -= Math.min(1, a.t / .3) * 8;
+    this.kick *= Math.pow(.015, dt); dx += this.kick * 16; dy -= this.kick * 8;
+    if (this.dying) { dx += (Math.random() - .5) * 6; dy += (Math.random() - .5) * 4; }
+    this.bx = dx + 32; this.by = dy + 32;
+    this.shake = Math.max(0, this.shake - dt * 2.4); this.flash = Math.max(0, this.flash - dt * 2.6); this.white = Math.max(0, this.white - dt);
+    const s = RM ? 0 : this.shake * 7;
+    ctx.save(); ctx.translate(Math.round((Math.random() - .5) * s), Math.round((Math.random() - .5) * s * .7));
+    sky(ctx, t, 0, 150);
+    R(ctx, '#211b52', 0, 150, W, 30); for (let x = 0; x < W; x += 20) R(ctx, '#2a2263', x, 150, 1, 30); for (let y = 156; y < H; y += 8) R(ctx, '#2a2263', 0, y, W, 1);
+    if (angry) { ctx.globalAlpha = .07 + .06 * Math.sin(t * 9); R(ctx, '#ff4d5e', 0, 0, W, 150); ctx.globalAlpha = 1; if (t > this.nextSmoke) { this.nextSmoke = t + .18; this.smoke(this.bx + (Math.random() - .5) * 40, this.by - 10, 1); if (Math.random() < .3) this.burst(this.bx + (Math.random() - .5) * 40, this.by, 3, ['#ffd166', '#ffffff'], 40, .3, 0, 1); } }
+    // ボスの本体
+    if (!this.dead) {
+      const body = () => { if (this.kind && typeof drawBossBody === 'function') drawBossBody(ctx, this.kind, dx, dy, t); else spr(ctx, SPR.drone, dx, dy, 4); };
+      if (this.dying) { if (Math.floor(t * 24) % 2) body(); else ctx.drawImage(uxBossWhite(this.kind || 'mech'), Math.round(dx), Math.round(dy)); }
+      else { body(); if (this.white > 0 && Math.floor(t * 30) % 2) ctx.drawImage(uxBossWhite(this.kind || 'mech'), Math.round(dx), Math.round(dy)); }
+      // 目の光（反撃のため・怒り）
+      if ((a && a.kind === 'hit' && a.t < .45) || angry) { const k = a && a.kind === 'hit' ? Math.min(1, a.t / .25) : .5 + .5 * Math.sin(t * 10); ctx.globalAlpha = .35 + .5 * k; disc(ctx, '#ff4d5e', dx + 20, dy + 32, 3 + Math.round(3 * k)); disc(ctx, '#ff4d5e', dx + 44, dy + 32, 3 + Math.round(3 * k)); ctx.globalAlpha = 1; disc(ctx, '#ffffff', dx + 20, dy + 32, 1); disc(ctx, '#ffffff', dx + 44, dy + 32, 1); }
+    }
+    // 撃破の連続爆発
+    if (this.dying && !this.dead) {
+      this.dying += dt;
+      if (Math.random() < dt * 9) { const ex = this.bx + (Math.random() - .5) * 56, ey = this.by + (Math.random() - .5) * 50; this.burst(ex, ey, 16, ['#ffffff', '#ffd166', '#ff9f43', '#ff4d5e'], 70, .5, 40, 2); this.rings.push({ x: ex, y: ey, t: 0, max: .35, r: 22 }); this.shake = Math.max(this.shake, .5); }
+      if (this.dying > 1.45) {
+        this.dead = .001; const cols = ['#9aa3d6', '#5f6799', '#6e7596', '#ff4d5e', '#ffd166', '#ffffff'];
+        this.burst(this.bx, this.by, 80, ['#ffffff', '#ffd166', '#ff9f43', '#ff4d5e'], 150, 1.2, 50, 3); this.burst(this.bx, this.by, 40, cols, 120, 1.8, 120, 3); this.smoke(this.bx, this.by, 14);
+        this.rings.push({ x: this.bx, y: this.by, t: 0, max: .9, r: 120 }, { x: this.bx, y: this.by, t: -.15, max: .9, r: 80 });
+        this.shake = 1.6; this.flash = RM ? .2 : 1; this.flashCol = '#ffffff';
+      }
+    }
+    // 主砲
+    const broken = this.lose > 0;
+    if (broken) { this.lose += dt; R(ctx, '#3a3f5c', 146, 152, 28, 6); R(ctx, '#5f6799', 150, 147, 8, 6); if (Math.random() < dt * 6) this.smoke(160, 146, 1); }
+    else { R(ctx, '#5f6799', 148, 150, 24, 8); R(ctx, '#9aa3d6', 156, 140, 8, 12); R(ctx, '#66d4ff', 158, 138, 4, 3); }
+    // 演出
+    if (a) {
+      a.t += dt;
+      const tx = 160, ty = 138, ex = this.bx, ey = this.by + 2, cw = Math.min(5, this.combo);
+      if (a.kind === 'atk') {
+        if (a.t < .32) { const k = a.t / .32; ctx.globalAlpha = .5 + .5 * k; disc(ctx, cw >= 3 ? '#ffd166' : '#66d4ff', tx, ty, Math.round(2 + 5 * k + cw)); disc(ctx, '#ffffff', tx, ty, Math.round(1 + 2 * k)); ctx.globalAlpha = 1; if (Math.random() < .8) { const ang = Math.random() * Math.PI * 2, r = 26 * (1 - k) + 6; this.parts.push({ x: tx + Math.cos(ang) * r, y: ty + Math.sin(ang) * r, vx: -Math.cos(ang) * 70, vy: -Math.sin(ang) * 70, life: .18, max: .18, col: '#bfe6ff', s: 1, g: 0 }); } }
+        if (a.t >= .3 && !a.fired) { a.fired = true; BFX.beam(); }
+        if (a.t >= .3 && a.t < .55) {
+          const w = 2 + cw + (Math.floor(a.t * 40) % 2), col = cw >= 3 ? '#ffd166' : '#66d4ff';
+          for (let o = -w; o <= w; o++) line(ctx, Math.abs(o) <= 1 ? '#ffffff' : col, tx + o, ty, ex + o * .6, ey);
+          disc(ctx, '#ffffff', tx, ty, 4 + cw);
+        }
+        if (a.t >= .4 && !a.hit) { a.hit = true; this.boomAt(ex, ey, cw >= 4); this.kick = 1; this.white = .3; if (this.combo >= 2) { this.pop(`COMBO x${this.combo}`, ex - 30, ey - 50, this.combo >= 3 ? '#ffd166' : '#8fe3c0', 2); BFX.combo(this.combo); } }
+        if (a.t > .95) { const r = a.res; this.anim = null; r(); }
+      } else {
+        if (a.t >= .38 && !a.fired) { a.fired = true; BFX.enemy(); }
+        if (a.t >= .38 && a.t < .62) for (let i = 0; i < 3; i++) { const k = vqClamp((a.t - .38 - i * .05) / .2, 0, 1); if (k <= 0 || k >= 1) continue; const sx = ex + (i - 1) * 14, sy = ey + 18, bx = sx + (tx - sx) * k, by = sy + (ty + 6 - sy) * k; R(ctx, '#ff4d5e88', bx - 4, by - 4, 9, 9); R(ctx, '#ff4d5e', bx - 2, by - 2, 5, 5); R(ctx, '#ffd166', bx - 1, by - 1, 3, 3); this.parts.push({ x: bx, y: by, vx: 0, vy: 0, life: .15, max: .15, col: '#ff9f43', s: 2, g: 0 }); }
+        if (a.t >= .6 && !a.hit) { a.hit = true; this.boomAt(tx, ty + 6, false); this.flash = RM ? .15 : .6; this.flashCol = '#ff4d5e'; this.shake = 1; }
+        if (a.t > 1.0) { const r = a.res; this.anim = null; r(); }
+      }
+    }
+    // 粒・衝撃波
+    for (const p of this.parts) { p.life -= dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.smoke) p.s = Math.min(7, p.s + dt * 4); }
+    this.parts = this.parts.filter(p => p.life > 0 && p.y < H + 10).slice(-400);
+    for (const p of this.parts) { ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.max * (p.smoke ? .6 : 1.4))); R(ctx, p.col, p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); }
+    ctx.globalAlpha = 1;
+    for (const g of this.rings) { g.t += dt; if (g.t < 0) continue; const k = g.t / g.max, r = Math.round(g.r * (1 - Math.pow(1 - k, 3))); ctx.globalAlpha = Math.max(0, 1 - k); ctx.strokeStyle = k < .3 ? '#ffffff' : '#ffd166'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(Math.round(g.x), Math.round(g.y), Math.max(1, r), 0, Math.PI * 2); ctx.stroke(); }
+    ctx.globalAlpha = 1; this.rings = this.rings.filter(g => g.t < g.max);
+    ctx.restore();
+    // 画面全体の閃光（揺らさない）
+    if (this.flash > 0) { ctx.globalAlpha = Math.min(RM ? .25 : .85, this.flash); R(ctx, this.flashCol, 0, 0, W, H); ctx.globalAlpha = 1; }
+    if (this.lose > 0) { ctx.globalAlpha = Math.min(.55, this.lose * .5); R(ctx, '#0a0820', 0, 0, W, H); ctx.globalAlpha = 1; }
+    // 数字・COMBO の浮き上がり
+    for (const q of this.pops) { q.t += dt; const k = q.t / 1.1, sc2 = q.t < .12 ? q.s + 1 : q.s; ctx.globalAlpha = Math.max(0, 1 - Math.max(0, k - .6) / .4); ptext(ctx, q.txt, q.x, q.y - 18 * k, q.col, sc2); }
+    ctx.globalAlpha = 1; this.pops = this.pops.filter(q => q.t < 1.1);
+    // HP バー（減った分は白く残ってから縮む）
+    const goal = Math.max(0, hp); this.shownHp += (goal - this.shownHp) * Math.min(1, dt * 14); this.lagWait = Math.max(0, this.lagWait - dt); if (this.lagWait <= 0) this.lagHp += (goal - this.lagHp) * Math.min(1, dt * 4); if (this.lagHp < this.shownHp) this.lagHp = this.shownHp;
+    R(ctx, '#0a0820', 88, 6, 144, 10); R(ctx, '#3a3f5c', 90, 8, 140, 6); R(ctx, '#ffffff', 90, 8, 140 * this.lagHp / this.maxHp, 6); R(ctx, angry && Math.floor(t * 6) % 2 ? '#ff8a9a' : '#ff4d5e', 90, 8, 140 * this.shownHp / this.maxHp, 6); R(ctx, '#ffd16688', 90, 8, 140 * this.shownHp / this.maxHp, 1);
+    if (this.combo >= 2 && !this.dying) ptext(ctx, `COMBO x${this.combo}`, 240, 8, this.combo >= 3 ? '#ffd166' : '#8fe3c0', 1);
+    for (let i = 0; i < this.maxHearts; i++) spr(ctx, i < hearts ? SPR.heart : SPR.heartE, 8 + i * 18, 162, 2);
+    // 撃破の文字
+    if (this.dead) {
+      this.dead += dt; const k = Math.min(1, (this.dead - .25) / .25); if (k > 0) {
+        const z = 1 + .6 * (1 - k); ctx.save(); ctx.translate(W / 2, 74); ctx.scale(z, z); ctx.globalAlpha = k; ctx.font = 'bold 30px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#0a0820'; ctx.fillText('撃破！', 2, 2); ctx.fillStyle = Math.floor(this.dead * 8) % 2 ? '#ffd166' : '#ffffff'; ctx.fillText('撃破！', 0, 0); ctx.restore(); ctx.globalAlpha = 1; ctx.textAlign = 'left';
+        if (Math.random() < dt * 3 && this.dead < 4) this.burst(40 + Math.random() * 240, 20 + Math.random() * 60, 10, ['#ffd166', '#8fe3c0', '#66d4ff', '#ff8a9a'], 50, .9, 30, 2);
+      }
+    }
+  };
+  return sc;
+};
+
 /* ===================== 起動 ===================== */
 novaInit();
 document.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn||btn.disabled)return;audioInit();if(btn.closest('.study-shell')&&!btn.matches('[data-opt],#studyNum button[type=submit],#p8Form button[type=submit]'))SFX.tap();},true);
