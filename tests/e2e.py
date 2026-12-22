@@ -283,6 +283,13 @@ async def main():
             const btn = document.querySelector('.ux-scbtn'); btn?.click(); await wait(50); const replay = !!document.querySelector('.ux-scene'); document.getElementById('uxScSkip')?.click();
             S.stages = JSON.parse(keepSt); save(); if (keepUx === null) localStorage.removeItem('astra-ux-v1'); else localStorage.setItem('astra-ux-v1', keepUx); uxGo('home');
             return (ok1 && gone && again && replay) || [t1, gone, again, replay].join(' / '); }""") is True)
+        check('ほめる演出：ステージ修了・昇進の画面に金色の枠と紙吹雪が出て，経験値の数字は最後に正しい値になる（読み上げ用の数字も残る）', await p.evaluate("""async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('.ux-confetti').forEach(c => c.remove());
+            const host = document.createElement('div'); host.className = 'panel clear'; host.innerHTML = '<h3>テスト 修了</h3><p class="xpgain">経験値 +120（チップ +12）</p>'; app.append(host); await wait(60);
+            if (!host.classList.contains('ux-cele')) return 'no cele'; if (!REDUCED && !document.querySelector('.ux-confetti')) return 'no confetti';
+            await wait(1100); const vis = [...host.querySelectorAll('.ux-cu')].map(b => b.textContent).join(), sr = [...host.querySelectorAll('.ux-sr')].map(b => b.textContent).join(); host.remove();
+            if (vis !== '+120,+12') return 'count ' + vis; if (!REDUCED && sr !== '+120,+12') return 'sr ' + sr;
+            const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = '<div class="panel mbox"><p class="kick">昇進</p><h3>テスト</h3></div>'; document.body.append(m); await wait(60); const ok = m.querySelector('.mbox').classList.contains('ux-promo'); m.remove();
+            await wait(1600); return ok && !document.querySelector('.ux-confetti') ? true : 'promo ' + ok; }""") is True)
         check('ノヴァ：クラス用リンクがない生徒には「教材の解説・ヒントから答えます」と出し，開発者用の欄を見せない', await p.evaluate("""() => { try { sessionStorage.removeItem('astraDev'); } catch (e) {} novaStatus();
             return document.getElementById('novaMode').textContent === '教材の解説・ヒントから答えます' && getComputedStyle(document.getElementById('novaSettings')).display === 'none'; }"""))
         check('ノヴァ：登録済みの解説がない質問には，生成AIの話をせず「この質問を先生・クラスに聞く」でラウンジを開ける', await p.evaluate("""async () => { openStudyActivity('energy', 'concept'); novaShow(); await novaAsk('ズンドコ星の住人の好きな食べ物は？');
