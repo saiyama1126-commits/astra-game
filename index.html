@@ -20966,6 +20966,135 @@ showStudyUnit = function (id, ...rest) {
   } catch (e) { console.error(e); }
   return r;
 };
+/* ===================== 授業で使う：予想カード（2026-12-22） =====================
+   手を挙げるかわりに，iPad の画面いっぱいに自分の予想を出して掲げる．通信はしない・記録も残さない．
+   選ぶとカードは伏せた状態になり，先生の「せーの」でタップしてめくる（となりの答えに合わせにくくする）．
+   入口：マイページ「授業で使う」，または URL の末尾に #card（?card=1）． */
+const YC_SETS = {
+  abc: { label: 'A・B・C', opts: [['A', '●'], ['B', '▲'], ['C', '■']] },
+  abcd: { label: 'A〜D', opts: [['A', '●'], ['B', '▲'], ['C', '■'], ['D', '◆']] },
+  updown: { label: '増える・減る・変わらない', opts: [['増える', '↑'], ['減る', '↓'], ['変わらない', '＝']] },
+  ox: { label: '○・×', opts: [['○', ''], ['×', '']] },
+  text: { label: 'ことば・数値' }
+};
+const YC_COL = ['#2fbf71', '#3a86ff', '#ffbe0b', '#ff5d8f', '#9b8cff'];
+let YC = null;
+(() => {
+  const s = document.createElement('style');
+  s.textContent = `.yc{position:fixed;inset:0;z-index:9000;background:#0d0a22;color:#f3f1ff;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));overflow:auto}
+.yc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.yc-top b{font-size:20px;letter-spacing:.04em}
+.yc-modes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.yc-modes button{padding:7px 12px;font-size:15px}.yc-modes button[aria-pressed="true"]{border-color:#7ef0c1;color:#7ef0c1;background:#173a33}
+.yc-help{color:var(--mut);font-size:14px;margin:6px 0 10px;line-height:1.6}
+.yc-grid{flex:1;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));align-content:stretch;min-height:240px}
+.yc-grid button{font-size:clamp(28px,7vw,64px);font-weight:700;border:4px solid #0d0a22;box-shadow:0 0 0 3px var(--c),6px 6px 0 #000;background:var(--c);color:#0d0a22;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:120px}
+.yc-grid button small{font-size:.5em}
+.yc-text{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.yc-text input{flex:1;min-width:180px;font-size:22px;padding:10px}
+.yc-card{position:fixed;inset:0;z-index:9001;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.yc-card.down{background:repeating-linear-gradient(45deg,#1b1640 0 16px,#241e52 16px 32px);color:#f3f1ff}
+.yc-card .yc-big{font-size:min(42vw,52vh);font-weight:800;line-height:1}.yc-card .yc-big.long{font-size:min(15vw,26vh);line-height:1.15;word-break:break-all}
+.yc-card .yc-shape{font-size:min(14vw,14vh);line-height:1;margin-top:8px}
+.yc-card .yc-msg{font-size:clamp(20px,4vw,34px);font-weight:700;margin-top:14px}
+.yc-card .yc-bar{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px}
+.yc-card .yc-bar button{font-size:16px;padding:9px 16px;background:#0d0a22cc;color:#f3f1ff}`;
+  document.head.appendChild(s);
+})();
+async function ycWake(on) {
+  try {
+    if (on && 'wakeLock' in navigator && !YC?.lock) YC.lock = await navigator.wakeLock.request('screen');
+    if (!on && YC?.lock) { await YC.lock.release(); YC.lock = null; }
+  } catch (e) { /* 対応していない端末では画面の自動消灯を止めない */ }
+}
+function ycClose() {
+  if (!YC) return; ycWake(false);
+  YC.box.remove(); YC.card?.remove(); document.removeEventListener('keydown', YC.key);
+  const back = YC.back; YC = null;
+  try { back && back.focus(); } catch (e) {}
+}
+function ycOpen(mode) {
+  if (YC) ycClose();
+  const box = document.createElement('div');
+  box.className = 'yc'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '予想カード');
+  YC = { box, mode: YC_SETS[mode] ? mode : 'abc', card: null, lock: null, back: document.activeElement };
+  YC.key = e => { if (e.key === 'Escape') { if (YC?.card) ycHide(); else ycClose(); } };
+  document.addEventListener('keydown', YC.key);
+  document.body.append(box); ycDraw(); ycWake(true);
+}
+function ycDraw() {
+  const { box, mode } = YC, set = YC_SETS[mode];
+  box.innerHTML = `<div class="yc-top"><b>予想カード</b><button type="button" data-yc="x">とじる</button></div>
+    <div class="yc-modes" role="group" aria-label="カードの種類">${Object.entries(YC_SETS).map(([k, v]) => `<button type="button" data-ycm="${k}" aria-pressed="${k === mode}">${esc(v.label)}</button>`).join('')}</div>
+    <p class="yc-help">自分の予想を選ぶと，カードが伏せた状態になります．先生の「せーの」で画面をタップしてめくり，みんなで掲げましょう．答えはこの端末にも記録されません．</p>
+    ${set.opts ? `<div class="yc-grid">${set.opts.map(([t, sh], i) => `<button type="button" data-yco="${i}" style="--c:${YC_COL[i]}" aria-label="${esc(t)}を選ぶ"><span>${esc(t)}</span>${sh ? `<small aria-hidden="true">${sh}</small>` : ''}</button>`).join('')}</div>`
+      : `<form class="yc-text"><input id="ycIn" maxlength="12" aria-label="予想（12文字まで）" placeholder="例：2倍，右向き，0.5 s" autocomplete="off"><button type="submit">決める</button></form>`}`;
+  box.querySelector('[data-yc="x"]').onclick = () => ycClose();
+  box.querySelectorAll('[data-ycm]').forEach(b => b.onclick = () => { YC.mode = b.dataset.ycm; ycDraw(); box.querySelector(`[data-ycm="${YC.mode}"]`)?.focus(); });
+  box.querySelectorAll('[data-yco]').forEach(b => b.onclick = () => { const [t, sh] = set.opts[+b.dataset.yco]; ycShow(t, sh, YC_COL[+b.dataset.yco]); });
+  const f = box.querySelector('.yc-text');
+  if (f) f.onsubmit = e => { e.preventDefault(); const v = f.querySelector('input').value.trim(); if (v) ycShow(v, '', YC_COL[4]); };
+}
+function ycShow(text, shape, color) {
+  try { SFX.tap(); } catch (e) {}
+  YC.card?.remove();
+  const c = document.createElement('div');
+  c.className = 'yc-card down'; c.setAttribute('role', 'button'); c.tabIndex = 0;
+  c.setAttribute('aria-label', '伏せたカード．タップするとめくって答えを表示します');
+  c.innerHTML = `<div class="yc-shape" aria-hidden="true">？</div><div class="yc-msg">準備OK</div><p class="yc-msg" style="font-size:clamp(16px,3vw,24px);font-weight:400">先生の「せーの」でタップしてめくる</p>
+    <div class="yc-bar"><button type="button" data-yc="redo">選び直す</button></div>`;
+  let up = false;
+  const flip = () => {
+    up = !up;
+    if (up) {
+      c.classList.remove('down'); c.style.background = color; c.style.color = '#0d0a22';
+      c.setAttribute('aria-label', `答え：${text}．タップするとふたたび伏せます`);
+      c.innerHTML = `<div class="yc-big${[...text].length > 2 ? ' long' : ''}" role="status">${esc(text)}</div>${shape ? `<div class="yc-shape" aria-hidden="true">${shape}</div>` : ''}
+        <div class="yc-bar"><button type="button" data-yc="redo">選び直す</button></div>`;
+      try { SFX.ok(); } catch (e) {}
+    } else {
+      c.classList.add('down'); c.style.background = ''; c.style.color = '';
+      c.setAttribute('aria-label', '伏せたカード．タップするとめくって答えを表示します');
+      c.innerHTML = `<div class="yc-shape" aria-hidden="true">？</div><div class="yc-msg">伏せています</div><div class="yc-bar"><button type="button" data-yc="redo">選び直す</button></div>`;
+    }
+    bind();
+  };
+  const bind = () => { const r = c.querySelector('[data-yc="redo"]'); if (r) r.onclick = e => { e.stopPropagation(); ycHide(); }; };
+  c.onclick = flip;
+  c.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === c) { e.preventDefault(); flip(); } };
+  bind(); document.body.append(c); YC.card = c; c.focus();
+}
+function ycHide() { if (!YC?.card) return; YC.card.remove(); YC.card = null; YC.box.querySelector('[data-yco],#ycIn')?.focus(); }
+const _ycMy = uxMyPage;
+uxMyPage = function (...a) {
+  const r = _ycMy(...a);
+  try {
+    const b = document.getElementById('studyBody') || document.querySelector('#screen');
+    const host = b && b.querySelector('.nx-section'), sec = document.createElement('section');
+    if (host && !document.querySelector('[data-uxmy="yc"]')) {
+      sec.className = 'nx-section'; sec.innerHTML = '<h3>授業で使う</h3><div class="ux-mygrid"><button data-uxmy="yc"><b>予想カード</b><small>画面いっぱいに予想を出して掲げる（A〜D・増える減る・○×・ことば）</small></button></div>';
+      host.parentElement.append(sec); sec.querySelector('button').onclick = () => ycOpen('abc');
+    }
+  } catch (e) { console.error(e); }
+  return r;
+};
+const _ycTeacher = uxTeacherPage;
+uxTeacherPage = function (...a) {
+  const r = _ycTeacher(...a);
+  try {
+    const pane = document.querySelector('.ux-tpane[data-tpane="prep"]');
+    if (pane && !pane.querySelector('.yc-teach')) {
+      const url = location.origin + location.pathname + '#card', p = document.createElement('div');
+      p.className = 'panel yc-teach';
+      p.innerHTML = `<h4>授業で使う：予想カード</h4><p class="note">生徒が自分の予想（A〜D，増える・減る・変わらない，○×，短いことば）を画面いっぱいに出して掲げる機能です．選ぶとカードは伏せた状態になり，「せーの」でめくります．通信はせず，答えはどこにも記録されません（集計は教室で目で見て行います）．生徒はマイページの「授業で使う」から開けます．次のURLを配ると，最初から予想カードが開きます．</p>
+        <div class="yc-text"><input readonly value="${esc(url)}" aria-label="予想カードのURL"><button type="button" data-yc="copy">URLをコピー</button></div>`;
+      p.querySelector('[data-yc="copy"]').onclick = async e => { try { await navigator.clipboard.writeText(url); e.target.textContent = 'コピーしました'; } catch (er) { p.querySelector('input').select(); e.target.textContent = '選択しました．コピーしてください'; } };
+      pane.append(p);
+    }
+  } catch (e) { console.error(e); }
+  return r;
+};
+window.addEventListener('load', () => {
+  try { if (/^#card($|-)/.test(location.hash) || new URLSearchParams(location.search).get('card') === '1') setTimeout(() => ycOpen('abc'), 300); } catch (e) { console.error(e); }
+});
+
 /* ===================== 起動 ===================== */
 novaInit();
 document.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn||btn.disabled)return;audioInit();if(btn.closest('.study-shell')&&!btn.matches('[data-opt],#studyNum button[type=submit],#p8Form button[type=submit]'))SFX.tap();},true);
