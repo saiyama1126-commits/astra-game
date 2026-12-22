@@ -14391,7 +14391,7 @@ new MutationObserver(() => {
   if (!UX_BACK_TO) return;
   const bk = document.querySelector('#screen #studyBack'); if (!bk) return;
   const to = UX_BACK_TO; UX_BACK_TO = null;
-  bk.textContent = to.label; bk.classList.add('ux-back'); bk.classList.remove('ux-hide'); bk.dataset.uxb = '1'; bk.onclick = to.fn;
+  bk.textContent = String(to.label).replace(/へ戻る$|へ$/, ''); bk.classList.add('ux-back'); bk.classList.remove('ux-hide'); bk.dataset.uxb = '1'; bk.onclick = to.fn;
 }).observe(document.getElementById('screen'), { childList: true });
 (function () {
   const st = document.createElement('style');
@@ -17109,7 +17109,7 @@ function uxHistLab(H) {
   const b2 = document.getElementById('studyBody');
   for (const [lab, v] of Object.entries(H.set || {})) { const e = [...b2.querySelectorAll('input[type=range]')].find(x => !x.closest('#uxRec') && (x.getAttribute('aria-label') || '').startsWith(lab)); if (e) { e.value = v; fire(e); } }
   UX_BACK_TO = { label: '歴史の実験へ', fn: () => uxHistOpen(H.id, 2) };
-  try { const bk = document.getElementById('studyBack'); if (bk) { bk.textContent = '歴史の実験へ'; bk.onclick = () => uxHistOpen(H.id, 2); } } catch (e) {}
+  try { const bk = document.getElementById('studyBack'); if (bk) { bk.textContent = '歴史の実験'; bk.onclick = () => uxHistOpen(H.id, 2); } } catch (e) {}
   const guide = document.createElement('section'); guide.className = 'panel ux-hist-guide'; guide.id = 'uxHistGuide';
   const n = uxRecLoad(H.lab).rows.length;
   guide.innerHTML = `<p class="study-kicker">歴史の実験｜${esc(H.year)}｜${esc(H.who)}</p><h3>${esc(H.title)}を再現しよう</h3><ol>${H.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${n ? `<p class="note">前の記録が ${n} 行残っています．混ざらないように，測定ノートの「すべて消す」で消してから始めてもよい．</p>` : ''}<div class="row"><button class="sm" id="uxHistToRec">測定ノートへ</button><button class="go" id="uxHistToSort">記録できたら「整理」へ</button></div>`;
@@ -17583,6 +17583,21 @@ uxShipCard = function (from) {
 .ux-deck.full .ux-dh::after{content:'復旧完了';margin-left:auto;padding:1px 8px;font-size:12px;color:#2a1500;background:var(--wc)}
 @media (prefers-reduced-motion:reduce){.ux-sctitle.on{transition:none}}`;
   document.head.appendChild(st); })();
+
+/* ===================== 細部の調整（2026-12-22） =====================
+   上の「表示：〇〇（切替）」は，全訓練ページ（ハブ）でだけ出す．ストーリーやステージの途中では，同じ働きのコース切りかえが画面内にあるため出さない． */
+const _uxCourseBtn = updateCourseBtn;
+updateCourseBtn = function (...a) { const r = _uxCourseBtn(...a); setTimeout(() => { const b = document.getElementById('courseBtn'); if (b && !app.querySelector('.hub')) b.hidden = true; }, 0); return r; };
+
+/* 「ノヴァに質問」ボタン：スマートフォンでは顔だけの小さな丸ボタンにして，内容に重なりにくくする．文字を入力している間は隠す（読み上げ用の名前は残る）． */
+(() => { try {
+  let r = ''; SPR.nova.forEach((row, y) => { for (let x = 0; x < row.length; x++) { const c = PAL[row[x]]; if (c) r += `<rect x='${x}' y='${y}' width='1' height='1' fill='${c}'/>`; } });
+  const url = 'url("data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'>${r}</svg>`) + '")';
+  const st = document.createElement('style');
+  st.textContent = `body:has(textarea:focus,input[type=text]:focus,input[type=search]:focus,input[type=number]:focus,input:not([type]):focus) #novaBtn{display:none!important}
+@media(max-width:599px){#novaBtn{width:56px;height:56px;min-height:0;padding:0;font-size:0;border-radius:50%;background:#173a33 ${url} center/34px 34px no-repeat;image-rendering:pixelated}}`;
+  document.head.appendChild(st);
+} catch (e) {} })();
 
 /* ===================== 起動 ===================== */
 novaInit();

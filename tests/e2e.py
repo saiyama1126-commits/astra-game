@@ -174,7 +174,7 @@ async def main():
             S.course = 'kiso'; S.stages.energy = Object.assign(S.stages.energy || {}, { cleared: true }); save(); uxGo('story');
             const chip = document.querySelector('.ux-map [data-uxv="gz:cargo"]'); if (!chip || !/NEW/.test(chip.innerText)) return 'no chip';
             chip.click(); await wait(100);
-            const ok1 = /仕事と運動エネルギー/.test(document.querySelector('.ux-vt-phys')?.innerText || '') && document.getElementById('studyBack').innerText === '学習マップへ';
+            const ok1 = /仕事と運動エネルギー/.test(document.querySelector('.ux-vt-phys')?.innerText || '') && document.getElementById('studyBack').innerText === '学習マップ';
             const A = UX_VQ['gz:cargo'].ans(gzData().log.cargo.cur.g); document.getElementById('uxvq_F').value = String(A.F); document.getElementById('uxVtRun').click(); await wait(1600);
             const ok2 = /任務成功/.test(document.getElementById('uxVtRes').innerText) && gzBest('cargo') === 3 && 'voy:gz:cargo:first' in S.xp && /経験値 [+]/.test(document.getElementById('uxVtRes').innerText);
             document.getElementById('uxVtMap').click(); await wait(100);
@@ -274,7 +274,7 @@ async def main():
             room.click(); await wait(80); const shelf = !!document.querySelector('.ux-sheet .ux-shelf'); const lab = document.querySelector('.ux-sheet [data-ux="lab"]'); let back = 'no lab';
             if (lab) { lab.click(); await wait(80); back = document.getElementById('studyBack')?.innerText || ''; }
             S.stages = JSON.parse(keepSt); save(); if (keepUx === null) localStorage.removeItem('astra-ux-v1'); else localStorage.setItem('astra-ux-v1', keepUx); uxGo('home');
-            return (ok1 && ok2 && shelf && (back === 'no lab' || /艦内図へ/.test(back))) || [ok1, ok2, shelf, back].join(' / '); }""") is True)
+            return (ok1 && ok2 && shelf && (back === 'no lab' || /艦内図/.test(back))) || [ok1, ok2, shelf, back].join(' / '); }""") is True)
         check('区画の復旧の演出：部屋と主電源がそろった区画は，艦内図で場面と会話が自動で出て（2回目は出ない），「▶ 復旧の場面」で見直せる', await p.evaluate("""async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), keepUx = localStorage.getItem('astra-ux-v1'), keepSt = JSON.stringify(S.stages);
             uxSet({ ship: { lit: [], arch: [], full: [] } }); const sec = uxShipData().secs.find(s => s.field === '原子'); for (const f of [...sec.rooms, ...sec.bosses]) S.stages[f.id] = Object.assign({}, S.stages[f.id] || {}, { cleared: true });
             uxShipView('my'); await wait(2900); const sc = document.querySelector('.ux-scene'); const t1 = sc ? sc.querySelector('.ux-sctext').textContent : '';
