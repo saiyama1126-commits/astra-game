@@ -322,6 +322,14 @@ async def main():
             uxGo('lab'); document.querySelector('[data-nxfield="原子"]')?.click(); await wait(120); const ids = [...document.querySelectorAll('.ux-labcat .ux-lcard [data-lab]')].map(x => x.dataset.lab), at = k => ids.indexOf(k);
             const order = at('thomson') === at('matter') + 1 && at('oildrop') === at('thomson') + 1 && at('rutherford') === at('nucleus') + 1; uxGo('home');
             return (res.every(Boolean) && tl && order) || res.join() + ' ' + tl + ' ' + ids.join(','); }""") is True)
+        check('エンディング：最後の区画の復旧の場面を閉じると1回だけ流れ（2回目は出ない），全区画の復旧後はマイページから見直せる', await p.evaluate("""async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), keepUx = localStorage.getItem('astra-ux-v1'), keepSt = JSON.stringify(S.stages);
+            uxSet({ ed: 0 }); const sec = uxShipData().secs[0]; uxShipScene(Object.assign({}, sec, { allDone: true })); await wait(50); document.getElementById('uxScSkip').click(); await wait(500);
+            const shown = !!document.querySelector('.ux-ending canvas') && /物理バグ/.test(document.querySelector('.ux-opcap').textContent); document.getElementById('uxOpGo')?.click(); await wait(50);
+            const flag = uxGet().ed === 1; uxShipScene(Object.assign({}, sec, { allDone: true })); await wait(50); document.getElementById('uxScSkip').click(); await wait(500); const again = !!document.querySelector('.ux-ending');
+            uxGo('my'); const noBtn = !document.querySelector('[data-uxmy="ed"]') || uxGet().ed; const keepBoss = JSON.stringify(S.boss || null); S.boss = Object.assign({}, S.boss || {}, { cleared: true }); for (const s2 of uxShipData().secs) for (const f of [...s2.rooms, ...s2.bosses]) S.stages[f.id] = Object.assign({}, S.stages[f.id] || {}, { cleared: true });
+            uxSet({ ed: 0 }); uxGo('my'); const btn = document.querySelector('[data-uxmy="ed"]'); btn?.click(); await wait(80); const replay = !!document.querySelector('.ux-ending'); document.getElementById('uxOpGo')?.click();
+            S.stages = JSON.parse(keepSt); S.boss = JSON.parse(keepBoss) || undefined; save(); if (keepUx === null) localStorage.removeItem('astra-ux-v1'); else localStorage.setItem('astra-ux-v1', keepUx); uxGo('home');
+            return (shown && flag && !again && noBtn && !!btn && replay) || [shown, flag, again, noBtn, !!btn, replay].join(); }""") is True)
         check('ノヴァ：クラス用リンクがない生徒には「教材の解説・ヒントから答えます」と出し，開発者用の欄を見せない', await p.evaluate("""() => { try { sessionStorage.removeItem('astraDev'); } catch (e) {} novaStatus();
             return document.getElementById('novaMode').textContent === '教材の解説・ヒントから答えます' && getComputedStyle(document.getElementById('novaSettings')).display === 'none'; }"""))
         check('ノヴァ：登録済みの解説がない質問には，生成AIの話をせず「この質問を先生・クラスに聞く」でラウンジを開ける', await p.evaluate("""async () => { openStudyActivity('energy', 'concept'); novaShow(); await novaAsk('ズンドコ星の住人の好きな食べ物は？');

@@ -17728,33 +17728,35 @@ function uxOpDraw(x, t) {
     if (u < .3) { x.globalAlpha = 1 - u / .3; R(x, '#ffffff', 0, 0, W, H); x.globalAlpha = 1; }
   }
 }
-function uxOpening(after) {
-  document.querySelector('.ux-opening')?.remove();
-  const el = document.createElement('div'); el.className = 'ux-scene ux-opening'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'オープニング');
+// 映像の再生（オープニング・エンディング共通）：キャプションつき，とばせる，終わると「もう一度見る」
+function uxFilm(o) {
+  document.querySelectorAll('.ux-opening, .ux-ending').forEach(e => e.remove());
+  const el = document.createElement('div'); el.className = 'ux-scene ' + o.cls; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', o.label);
   el.innerHTML = `<div class="ux-scbox panel"><div class="ux-scstage"><canvas width="${W}" height="${H}" aria-hidden="true"></canvas></div>
     <p class="ux-opcap" aria-live="polite"></p>
     <div class="row"><button class="go" id="uxOpGo">とばす</button><button class="sm" id="uxOpAgain" hidden>もう一度見る</button></div></div>`;
   document.body.append(el);
-  const cv = el.querySelector('canvas'), x = cv.getContext('2d'), cap = el.querySelector('.ux-opcap'), go = el.querySelector('#uxOpGo'), again = el.querySelector('#uxOpAgain');
+  const cv = el.querySelector('canvas'), x = cv.getContext('2d'), cap = el.querySelector('.ux-opcap'), go = el.querySelector('#uxOpGo'), again = el.querySelector('#uxOpAgain'), CAP = o.caps, END = o.end;
   let t0 = performance.now(), raf = 0, closed = false, ci = -1, shot = -1;
-  const setCap = i => { if (i === ci) return; ci = i; cap.textContent = UX_OP_CAP[i][1]; cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on'); };
-  const finish = () => { go.textContent = 'はじめる'; again.hidden = false; setCap(UX_OP_CAP.length - 1); };
+  const setCap = i => { if (i === ci) return; ci = i; cap.textContent = CAP[i][1]; cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on'); };
+  const finish = () => { go.textContent = o.done || 'はじめる'; again.hidden = false; setCap(CAP.length - 1); };
   const loop = now => {
     if (closed) return; const t = (now - t0) / 1000;
-    try { uxOpDraw(x, Math.min(t, UX_OP_END)); } catch (e) { console.error(e); }
-    let i = 0; UX_OP_CAP.forEach(([s], k) => { if (t >= s) i = k; }); setCap(i);
+    try { o.draw(x, Math.min(t, END)); } catch (e) { console.error(e); }
+    let i = 0; CAP.forEach(([s], k) => { if (t >= s) i = k; }); setCap(i);
     if (i !== shot) { shot = i; try { if (i) SFX.blip(); } catch (e) {} }
-    if (t >= UX_OP_END) { finish(); try { SFX.clear(); } catch (e) {} return; }
+    if (t >= END) { finish(); try { SFX.clear(); } catch (e) {} return; }
     raf = requestAnimationFrame(loop);
   };
   const play = () => { cancelAnimationFrame(raf); go.textContent = 'とばす'; again.hidden = true; ci = -1; shot = -1;
-    if (REDUCED) { uxOpDraw(x, UX_OP_END); finish(); return; } t0 = performance.now(); raf = requestAnimationFrame(loop); };
-  const close = () => { if (closed) return; closed = true; cancelAnimationFrame(raf); el.remove(); document.removeEventListener('keydown', key, true); uxSet({ op: 1 }); if (after) after(); };
+    if (REDUCED) { o.draw(x, END); finish(); return; } t0 = performance.now(); raf = requestAnimationFrame(loop); };
+  const close = () => { if (closed) return; closed = true; cancelAnimationFrame(raf); el.remove(); document.removeEventListener('keydown', key, true); if (o.onClose) o.onClose(); };
   const key = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
-  go.onclick = close; again.onclick = () => { SFX.tap(); play(); go.focus(); };
+  go.onclick = close; again.onclick = () => { try { SFX.tap(); } catch (e) {} play(); go.focus(); };
   document.addEventListener('keydown', key, true);
   play(); go.focus();
 }
+function uxOpening(after) { uxFilm({ cls: 'ux-opening', label: 'オープニング', caps: UX_OP_CAP, end: UX_OP_END, draw: uxOpDraw, onClose: () => { uxSet({ op: 1 }); if (after) after(); } }); }
 function uxOpeningAuto() {
   if (uxGet().op || LESSON_MODE || (typeof teacherRoute === 'function' && teacherRoute()) || document.querySelector('.ux-scene')) return false;
   try { const q = new URLSearchParams(location.search); if (q.get('plan') || q.get('task') || q.get('class')) { uxSet({ op: 1 }); return false; } } catch (e) {}
@@ -18125,6 +18127,58 @@ Object.assign(UX_PIX, {
   rutherford(g) { const { R, L, C, A, K } = g; R(0, 36, 64, 4, K.gy3); R(2, 14, 10, 12, K.gy2); R(5, 18, 4, 4, K.ng); L(12, 20, 29, 20, K.ng); R(29, 8, 2, 24, K.gd);
     L(31, 20, 52, 20, K.ng); L(31, 20, 50, 11, K.co); L(31, 20, 49, 30, K.co); L(29, 19, 15, 7, K.co); A(30, 20, 23, -75, 75, '#1f5a46'); C(55, 6, 2.5, K.gy); R(54, 2, 3, 3, K.gy2); }
 });
+
+/* ===================== エンディング映像（2026-12-22） =====================
+   艦内のすべての区画を復旧すると，区画の場面のあとに約16秒のドット絵の映像を1回だけ流す（オープニングと対になる）．
+   全区画の復旧 → ブリッジ → 発進 → 航海 → 星系ルミナ．マイページの「エンディング」で見直せる（全区画の復旧後に出る）．
+   絵は既存のムービーの場面（SHOTS）を使う．動きを減らす設定では最後の絵だけを出す． */
+Object.assign(UX_OP_FONT, {
+  M: ['10001', '11011', '10101', '10101', '10001', '10001', '10001'], O: ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
+  N: ['10001', '11001', '10101', '10011', '10001', '10001', '10001'], L: ['10000', '10000', '10000', '10000', '10000', '10000', '11111'],
+  E: ['11111', '10000', '10000', '11110', '10000', '10000', '11111'], G: ['01111', '10000', '10000', '10111', '10001', '10001', '01111']
+});
+const UX_ED_CAP = [
+  [0, '全区画の復旧を確認．船の中に，もう物理バグはいない．'],
+  [3.4, 'ブリッジに，ノヴァとソラと，きみがそろった．'],
+  [6.6, '出航の日．エンジン点火！'],
+  [9.8, '物理の見方は，宇宙のどこへ行っても使える．'],
+  [12.6, '目的地は星系ルミナ．航海はつづく．']
+], UX_ED_END = 16;
+function uxEdDraw(x, t) {
+  const fade = (u, d = .3) => { if (u < d) { x.globalAlpha = 1 - u / d; R(x, '#000', 0, 0, W, H); x.globalAlpha = 1; } };
+  if (t < 3.4) { // 全区画が点灯して，緑のランプがそろう
+    sky(x, t, 0, H); hullOutline(x, 20, 40, 296, 132);
+    ROOMS.forEach(([a, b, c], i) => { const k = Math.min(1, Math.max(0, (t - .3 - i * .22) / .3));
+      R(x, k > 0 ? c + '55' : '#14112e', a, 46, b - a, 80); R(x, k > 0 ? c : '#3a3f5c', a, 46, b - a, 2);
+      for (let q = 0; q < 3; q++) { disc(x, '#0a0820', a + 10 + q * 14, 86, 6); disc(x, k >= 1 ? '#8fe3c0' : '#3a3f5c', a + 10 + q * 14, 86, 5); }
+      if (k > 0 && k < 1) { x.globalAlpha = 1 - k; R(x, '#ffffff', a, 46, b - a, 80); x.globalAlpha = 1; } });
+    if (t > 1.8) { const s = Math.min(1, (t - 1.8) / .3); x.globalAlpha = s; R(x, '#0a0820', 92, 140, 136, 24); uxOpWord(x, 'ALL GREEN', 160, 145, 2, '#8fe3c0', '#1f5a46'); x.globalAlpha = 1; }
+    fade(t, .4);
+  } else if (t < 6.6) { const u = t - 3.4; SHOTS.bridge(x, u, t); fade(u); }
+  else if (t < 9.8) { const u = t - 6.6; SHOTS.launch(x, u, t); fade(u); }
+  else if (t < 12.6) { const u = t - 9.8; SHOTS.voyage(x, u, t); fade(u); }
+  else { const u = t - 12.6; SHOTS.lumina(x, u, t);
+    const v = u - .6;
+    if (v > 0) { const n = Math.floor(v / .1) + 1, drop = k => { const d = v - k * .1; return Math.round(-Math.max(0, .25 - d) * 100); };
+      x.globalAlpha = .6; R(x, '#0a0820', 134, 20, 176, 66); x.globalAlpha = 1; uxOpWord(x, 'MISSION', 222, 26, 4, '#ffd166', '#5a3a10', n, drop); }
+    if (u > 1.6) uxOpWord(x, 'COMPLETE', 222, 62, 3, '#eef0ff', '#3b3566', Math.floor((u - 1.6) / .08) + 1);
+    fade(u); }
+}
+function uxEnding(after) { uxFilm({ cls: 'ux-ending', label: 'エンディング', caps: UX_ED_CAP, end: UX_ED_END, draw: uxEdDraw, done: '閉じる', onClose: () => { uxSet({ ed: 1 }); if (after) after(); } }); }
+const uxShipAllDone = () => { try { const d = uxShipData(); return d.secs.length > 0 && d.secs.every(uxShipFull); } catch (e) { return false; } };
+// 最後の区画の復旧の場面を閉じたら，はじめての1回だけエンディングを流す
+const _uxEdScene = uxShipScene;
+uxShipScene = function (sec, after, ...a) {
+  if (!sec || !sec.allDone || uxGet().ed) return _uxEdScene(sec, after, ...a);
+  return _uxEdScene(sec, () => { if (after) after(); setTimeout(() => uxEnding(), 300); }, ...a);
+};
+// マイページ：全区画の復旧後に「エンディング」を見直せる
+const _uxEdMy = uxMyPage;
+uxMyPage = function (...a) {
+  const r = _uxEdMy(...a);
+  try { const g = document.querySelector('#screen [data-uxmy="op"]')?.parentElement; if (g && (uxGet().ed || uxShipAllDone()) && !g.querySelector('[data-uxmy="ed"]')) { const bt = document.createElement('button'); bt.dataset.uxmy = 'ed'; bt.innerHTML = '<b>エンディング</b><small>アストラ号の出航を見直す</small>'; bt.onclick = () => { try { SFX.tap(); audioInit(); } catch (e) {} uxEnding(); }; g.append(bt); } } catch (e) { console.error(e); }
+  return r;
+};
 
 /* ===================== 起動 ===================== */
 novaInit();
