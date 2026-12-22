@@ -183,6 +183,16 @@ async def main():
             return ok1 && ok2 && ok3; }"""))
         check('ノヴァ：クラス用リンクがない生徒には「教材の解説・ヒントから答えます」と出し，開発者用の欄を見せない', await p.evaluate("""() => { try { sessionStorage.removeItem('astraDev'); } catch (e) {} novaStatus();
             return document.getElementById('novaMode').textContent === '教材の解説・ヒントから答えます' && getComputedStyle(document.getElementById('novaSettings')).display === 'none'; }"""))
+        check('ノヴァ：登録済みの解説がない質問には，生成AIの話をせず「この質問を先生・クラスに聞く」でラウンジを開ける', await p.evaluate("""async () => { openStudyActivity('energy', 'concept'); novaShow(); await novaAsk('ズンドコ星の住人の好きな食べ物は？');
+            const log = document.getElementById('novaLog'), b = log.querySelector('.ux-asklounge'); if (!b || /生成AI/.test(log.innerText)) return false;
+            b.click(); await new Promise(r => setTimeout(r, 300)); const d = document.getElementById('qlDialog'); const ok = !!d && d.open && /質問ラウンジ/.test(d.innerText); d?.close(); novaClose(); return ok; }"""))
+        check('ラウンジに参加済みなら，ノヴァで聞いた質問がラウンジの質問欄に入る（本文は空のときだけ）', await p.evaluate("""async () => { const real = qlShell; document.getElementById('qlDialog')?.remove(); let d = null;
+            qlShell = () => { d = document.getElementById('qlDialog') || document.body.appendChild(document.createElement('dialog')); d.id = 'qlDialog'; d.innerHTML = '<input placeholder="なぜ…？"><textarea placeholder="何が分からないか，自分の考えを書いてください．"></textarea>'; };
+            try { uxAskLounge('なぜ斜面で加速するの？'); await new Promise(r => setTimeout(r, 100)); d = document.getElementById('qlDialog');
+              return d.querySelector('textarea').value === 'なぜ斜面で加速するの？' && d.querySelector('input').value === 'なぜ斜面で加速するの？'; } finally { qlShell = real; document.getElementById('qlDialog')?.remove(); } }"""))
+        check('ホーム：4つの入口すべてに絵の帯があり，ストーリーの帯に「次の目的地」が出て，帯を押すと開く', await p.evaluate("""() => { showPortal(); const bs = [...document.querySelectorAll('.ux-pillars .ux-pban')];
+            if (bs.length !== 4 || !document.querySelector('.ux-pban-story .ux-sn.st-next')) return false; const imgs = [...document.querySelectorAll('.ux-pillars .ux-pban img')];
+            if (!imgs.length || imgs.some(i => !i.complete || !i.naturalWidth)) return false; document.querySelector('.ux-pban-lab').click(); return UX_TAB === 'lab'; }"""))
         # 先生の課題を今日のメニューの先頭に
         plan = {"v": 1, "id": "e2e-hw", "title": "E2E 課題", "steps": [["motion", "concept"], ["motion", "lab"]]}
         await p.goto(SITE + '?plan=' + urllib.parse.quote(json.dumps(plan, ensure_ascii=False)), wait_until='load'); await p.wait_for_timeout(700)
@@ -196,6 +206,7 @@ async def main():
             r.querySelector('button').click(); return TASK === 'E2E2' && /課題：E2E2/.test(document.getElementById('studyBody').innerText) && uxTasksOpen(Date.now() + 31 * 864e5).length === 0; }"""))
         # 先生用ページ
         await p.goto(SITE + '?teacher=1', wait_until='load'); await p.wait_for_timeout(700)
+        check('先生用ページ：生徒用の生成AIの枠は「停止中」として折りたたまれている（消していない）', await p.evaluate("() => { const d = document.querySelector('details.ux-aioff'); return !!d && !d.open && !!d.querySelector('#stuT') && /停止中/.test(d.querySelector('summary').textContent); }"))
         check('先生用ページに4つのタブがある', await p.evaluate("() => [...document.querySelectorAll('.ux-ttabs button')].map(b=>b.dataset.ttab).join()") == 'prep,collect,view,ops')
         tsv = 'タイムスタンプ\t出席番号\t名前\tコード\n2026/12/21 13:00:00\t1\t青木\t' + code + '\n2026/12/21 13:05:00\t2\t佐藤\t' + old + '\n'
         await p.fill('#tin', tsv); await p.click('#trun'); await p.wait_for_timeout(1000)

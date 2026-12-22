@@ -15588,17 +15588,68 @@ uxInquiry = function (...a) {
   } catch (e) { console.error(e); }
   return r;
 };
-// 学習ホーム：ラボ・探究の入口にも，実験の様子を小さく見せる
+// 学習ホーム：4つの入口の上に，開くと何が出てくるかを絵で見せる（帯の絵．2026-12-22 作り直し）
+//  ストーリー＝自分の現在地の道，ラボ＝実験の画面，探究＝変える量→測る量，トレーニング＝問題の例．文字を読まなくても違いが分かるように．
+UX_ICON.train = ['........', '.......#', '......##', '#....##.', '##..##..', '.####...', '..##....', '........'];
+function uxPBanStory() {
+  let c, path, n; try { c = trCourse(); path = trPath(c); n = trNext(c); } catch (e) { return ''; }
+  if (!path || !path.length) return '';
+  const num = {}; FIELDS.forEach((fd, i) => path.filter(f => f.field === fd).forEach((f, j) => { num[f.id] = `${i + 1}-${j + 1}`; }));
+  let k = n ? path.findIndex(f => f.id === n.id) : path.length - 1; if (k < 0) k = 0;
+  const a = Math.max(0, Math.min(path.length - 5, k - 2)), seg = path.slice(a, a + 5);
+  const nodes = seg.map(f => {
+    const st = uxNodeState(f, n), ic = st === 'done' ? '✓' : st === 'lock' ? UX_LOCK.replace('width="20" height="20"', 'width="14" height="14"') : f.isBoss ? '★' : num[f.id];
+    return `<span class="ux-sn st-${st}">${st === 'next' ? '<canvas class="pixel" width="24" height="28"></canvas>' : ''}<i>${ic}</i></span>`;
+  }).join('');
+  const fld = (n && seg.find(f => f.id === n.id) || seg[0]).field;
+  return `<span class="ux-pban ux-pban-story" aria-hidden="true"><span class="ux-snodes">${nodes}</span><span class="ux-pcap">CH.${FIELDS.indexOf(fld) + 1}　${esc(fld)}</span></span>`;
+}
 const _uxPillThumb = showPortal;
 showPortal = function (...a) {
   const r = _uxPillThumb(...a);
   try {
-    const put = (key, html) => { const btn = document.querySelector(`[data-uxp="${key}"]`), pill = btn && btn.closest('.ux-pill'); if (!pill || pill.querySelector('.ux-pthumbs')) return; const row = btn.closest('.row') || btn; row.insertAdjacentHTML('beforebegin', html); };
-    put('lab', `<span class="ux-pthumbs ux-pgrid" aria-hidden="true">${['proj', 'ripple', 'ohm', 'rad'].map(id => `<img src="${UX_LAB_THUMB[id]}" alt="" width="320" height="200">`).join('')}</span>`);
-    put('inquiry', `<span class="ux-pthumbs" aria-hidden="true"><img src="${UX_LAB_THUMB.track}" alt="" width="320" height="200"><span class="ux-iqflow ux-iqmini"><span class="ux-iqv"><b>質量</b></span><i>→</i><span class="ux-iqv ux-iqm"><b>加速度</b></span></span></span>`);
+    const nLab = Object.keys(UX_LAB_THUMB).length;
+    const bans = {
+      story: uxPBanStory(),
+      lab: `<span class="ux-pban ux-pban-lab" aria-hidden="true">${['proj', 'ripple', 'ohm'].map(id => `<img src="${UX_LAB_THUMB[id]}" alt="" width="320" height="200">`).join('')}<span class="ux-pcap">▶ ${nLab}の実験</span></span>`,
+      inquiry: `<span class="ux-pban ux-pban-iq" aria-hidden="true"><img src="${UX_LAB_THUMB.track}" alt="" width="320" height="200"><span class="ux-iqflow ux-iqmini"><span class="ux-iqv"><small>変える</small><b>質量</b></span><i>→</i><span class="ux-iqv ux-iqm"><small>測る</small><b>加速度</b></span></span></span>`,
+      train: `<span class="ux-pban ux-pban-train" aria-hidden="true"><span class="ux-tq"><span class="ux-tqq"><b>Q</b>{3.0 s} で速さが{2.0 m/s → 5.0 m/s}．加速度は？</span><span class="ux-tqa"><span class="ok"><i>A</i>{1.0 m/s²}<em>✓</em></span><span><i>B</i>{3.0 m/s²}</span><span><i>C</i>{7.0 m/s²}</span></span></span></span>`
+    };
+    for (const [key, html] of Object.entries(bans)) {
+      const btn = document.querySelector(`[data-uxp="${key}"]`), pill = btn && btn.closest('.ux-pill');
+      if (!pill || !html || pill.querySelector('.ux-pban')) continue;
+      pill.classList.add('ux-pb');
+      pill.insertAdjacentHTML('afterbegin', html.replace(/\{([^}]+)\}/g, '<span class="ux-nw">$1</span>'));
+      const ban = pill.querySelector('.ux-pban'); ban.onclick = () => btn.click();
+      const cv = ban.querySelector('canvas'); if (cv) { try { drawAvatarSmall(cv); } catch (e) {} }
+      const h = pill.querySelector('.ux-pillh'); if (key === 'train' && h && !h.querySelector('svg')) h.insertAdjacentHTML('afterbegin', uxIcon('train').replace('width="22" height="22"', 'width="26" height="26"'));
+    }
   } catch (e) { console.error(e); }
   return r;
 };
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `.ux-pillars .ux-pill.ux-pb{padding:0 0 14px!important;overflow:hidden}.ux-pill.ux-pb>*:not(.ux-pban){margin-left:16px;margin-right:16px}
+.ux-pban{position:relative;display:block;height:clamp(96px,12vw,140px);overflow:hidden;cursor:pointer;border-bottom:2px solid var(--ln);background:#0c0a24 radial-gradient(1px 1px at 12% 22%,#fff9,transparent) ,radial-gradient(1px 1px at 37% 70%,#fff7,transparent),radial-gradient(1px 1px at 64% 18%,#fff8,transparent),radial-gradient(1px 1px at 86% 62%,#fff6,transparent),radial-gradient(2px 2px at 76% 34%,#bfe6ff88,transparent),radial-gradient(1px 1px at 24% 84%,#fff5,transparent);background-size:220px 140px}
+.ux-pban img{display:block;width:100%;height:100%;object-fit:cover}
+.ux-pcap{position:absolute;left:8px;top:8px;font-size:12px;line-height:1.4;padding:1px 7px;background:rgba(10,8,32,.85);border:1px solid var(--ln);color:var(--ink);white-space:nowrap}
+.ux-pban-lab{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--ln)}.ux-pban-lab img{min-width:0}.ux-pban-lab .ux-pcap{left:auto;right:8px;top:auto;bottom:8px;border-color:var(--cy);color:var(--cy)}
+.ux-pban-iq{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:0}.ux-pban-iq img{border-right:2px solid var(--ln)}.ux-pban-iq .ux-iqmini{position:static;margin:0 10px;gap:4px}.ux-pban-iq .ux-iqmini .ux-iqv{padding:3px 8px}.ux-pban-iq .ux-iqmini small{font-size:10px}.ux-pban-iq .ux-iqmini .ux-iqv b{font-size:13px}
+.ux-pban-story{height:clamp(116px,12vw,140px)}.ux-snodes{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(14px,4vw,40px);padding-top:26px}
+.ux-snodes::before{content:'';position:absolute;left:8%;right:8%;top:calc(50% + 13px);border-top:3px dashed var(--ln)}
+.ux-sn{position:relative;z-index:1}.ux-sn i{font-style:normal;display:flex;align-items:center;justify-content:center;width:40px;height:40px;font-size:14px;font-weight:bold;background:var(--p2);border:3px solid var(--ln);color:var(--ink);box-shadow:0 3px 0 var(--sh)}
+.ux-sn.st-done i{background:#1e4a3c;border-color:var(--ac);color:var(--ac)}.ux-sn.st-lock i{background:#17142f;color:var(--mut);border-style:dashed}
+.ux-sn.st-next i{width:50px;height:50px;font-size:16px;background:#4a3d12;border-color:#ffd166;color:#ffd166;box-shadow:0 0 0 3px rgba(255,209,102,.25),0 3px 0 var(--sh)}
+.ux-sn canvas{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);width:27px;height:32px;margin-bottom:1px}
+.ux-pban-train{display:flex;align-items:center;justify-content:center;padding:10px 14px}
+.ux-tq{width:100%;max-width:440px;display:flex;flex-direction:column;gap:7px}
+.ux-tqq{display:block;font-size:13px;line-height:1.5;color:var(--ink)}.ux-tqq b{display:inline-block;margin-right:4px;padding:0 6px;background:var(--ac);color:#0c0a24}
+.ux-tqa{display:flex;gap:6px}.ux-tqa>span{flex:1 1 0;display:flex;align-items:center;gap:5px;padding:4px 6px;font-size:12px;background:var(--p2);border:2px solid var(--ln);white-space:nowrap;min-width:0}
+.ux-tqa i{font-style:normal;color:var(--mut)}.ux-tqa .ok{border-color:var(--ac);background:#1e4a3c}.ux-tqa .ok em{font-style:normal;margin-left:auto;color:var(--ac);font-weight:bold}
+.ux-nw{white-space:nowrap}
+@media(max-width:599px){.ux-pillars .ux-pill.ux-pb{padding:0 0 10px!important}.ux-pill.ux-pb>*:not(.ux-pban){margin-left:10px;margin-right:10px}.ux-pban{height:92px}.ux-pban-lab{grid-template-columns:1fr 1fr}.ux-pban-lab img:nth-child(3){display:none}.ux-pban-iq{display:block}.ux-pban-iq img{border-right:0}.ux-pban-iq .ux-iqmini{position:absolute;left:4px;right:4px;bottom:4px;margin:0;gap:2px}.ux-pban-iq .ux-iqmini small{display:none}.ux-pban-iq .ux-iqmini .ux-iqv{padding:1px 5px}.ux-pban-iq .ux-iqmini .ux-iqv b{font-size:12px}.ux-pban-story{height:104px}.ux-sn i{width:34px;height:34px;font-size:12px}.ux-sn.st-next i{width:42px;height:42px;font-size:14px}.ux-snodes{gap:14px}.ux-tqa>span{font-size:11px;padding:3px 4px}.ux-tqq{font-size:12px}}`;
+  document.head.append(st);
+})();
 (function () {
   const st = document.createElement('style');
   st.textContent = `.ux-steps{margin:0 0 12px;padding:0}.ux-steprow{list-style:none;display:flex;gap:6px;margin:0;padding:0;flex-wrap:wrap}
@@ -15643,6 +15694,63 @@ novaStatus = function (...a) {
   } catch (e) { console.error(e); }
   return r;
 };
+
+/* ===================== 質問は「質問ラウンジ（掲示板）」を中心に（2026-12-22） =====================
+   生成AIの回答は正確さを保証できないため，生徒の質問は先生・クラスの質問ラウンジで受けることを基本にする．
+   ノヴァは登録済みの解説・ヒントで答え，見つからないときは「この質問を先生・クラスに聞く」でラウンジに書き込めるようにする．
+   生成AIの機能と Worker はそのまま残し，先生用ページでは「停止中（必要なときだけ）」として折りたたむ． */
+function uxAskLounge(text) {
+  try { qlShell(false, novaContext()); } catch (e) { console.error(e); return; }
+  const q = String(text || '').trim(), seq = uxAskLounge.seq = (uxAskLounge.seq || 0) + 1; if (!q) return;
+  let n = 0;
+  const fill = () => {
+    if (seq !== uxAskLounge.seq) return;
+    const d = document.getElementById('qlDialog'), body = d && [...d.querySelectorAll('textarea')].find(t => /何が分からないか/.test(t.placeholder || ''));
+    if (body) { if (!body.value) body.value = q.slice(0, 500); const title = [...d.querySelectorAll('input')].find(t => t.placeholder === 'なぜ…？'); if (title && !title.value) title.value = q.slice(0, 100); return; }
+    if (++n < 40) setTimeout(fill, 250);
+  };
+  fill();
+}
+const _uxNovaAskLounge = novaAsk;
+novaAsk = async function (question, ...rest) {
+  const r = await _uxNovaAskLounge(question, ...rest);
+  try {
+    const last = novaThread[novaThread.length - 1];
+    if (last && last.role === 'assistant' && last.label === '未対応・生成AI未使用') {
+      last.text = 'この質問に合う解説は，まだ登録されていません．先生やクラスのみんなに聞いてみよう．'; last.label = 'ノヴァ'; last.lounge = String(question || ''); novaDraw();
+    }
+  } catch (e) { console.error(e); }
+  return r;
+};
+// 生成AIを使っていない生徒には「生成AIは不使用」の札を出さず「教材の解説」とだけ示す．ラウンジへのボタンは描き直しても残す．
+const _uxNovaDrawLounge = novaDraw;
+novaDraw = function (...a) {
+  const r = _uxNovaDrawLounge(...a);
+  try {
+    const log = document.getElementById('novaLog'); if (!log) return r;
+    const plain = !novaDev && !(typeof stuActive === 'function' && stuActive());
+    const msgs = [...log.querySelectorAll('.nova-msg')];
+    novaThread.forEach((m, i) => {
+      const d = msgs[i]; if (!d) return;
+      if (plain) { const sm = d.querySelector('small'); if (sm && d.classList.contains('nova-local')) sm.textContent = m.label === 'ノヴァ' ? 'ノヴァ' : sm.textContent.replace('【登録済み・生成AIは不使用】', '【教材の解説】'); }
+      if (m.lounge) { const b = document.createElement('button'); b.className = 'go sm ux-asklounge'; b.textContent = 'この質問を先生・クラスに聞く'; b.onclick = () => uxAskLounge(m.lounge); d.after(b); }
+    });
+    log.scrollTop = log.scrollHeight;
+  } catch (e) { console.error(e); }
+  return r;
+};
+const _uxStuTeacher = stuTeacherPanel;
+stuTeacherPanel = function (...a) {
+  const r = _uxStuTeacher(...a);
+  try {
+    const p = document.getElementById('stuT'); if (!p || p.closest('details.ux-aioff')) return r;
+    const d = document.createElement('details'); d.className = 'panel ux-aioff';
+    d.innerHTML = '<summary>生徒用の生成AI（停止中・必要なときだけ）</summary><p class="note">生成AIの回答は正確さを保証できないため，通常はクラス用リンクを配らず，生徒の質問は「質問ラウンジ」で受けます．試すときだけ，ここからクラス用リンクを作ってください．</p>';
+    p.replaceWith(d); p.classList.remove('panel'); d.append(p);
+  } catch (e) { console.error(e); }
+  return r;
+};
+(function () { const st = document.createElement('style'); st.textContent = '.ux-asklounge{margin:6px 0 2px;align-self:flex-start}.ux-aioff>summary{cursor:pointer;font-size:17px}'; document.head.append(st); })();
 
 /* ===================== 起動 ===================== */
 novaInit();
