@@ -17342,6 +17342,28 @@ const uxHistPixImg = (H, cls = '') => { const u = uxHistPix(H); return u ? `<img
 .ux-hist-strip{display:flex;gap:6px;margin:0 8px}.ux-hist-strip img{flex:1 1 0;min-width:0;max-width:96px;height:auto;aspect-ratio:16/10;border:2px solid #4b4680;background:#0d0b26}`;
   document.head.appendChild(st); })();
 
+/* ===================== 使っていない入口を隠す（2026-12-22） =====================
+   学習マップの「星の航海」（観測所の復旧）の枠，全訓練ページの「艦内探索・エンジニア任務」，部屋の「艦内マップへ」，
+   学習記録の「エンジニア任務の記録（航海章）」を出さない．機能とデータ（S.expedition など）は残す．
+   実地任務をすべて終えて最終任務が開いたときだけ，学習マップの最後に最終任務のボタンを出す． */
+const _uxHideVoy = uxVoyMap;
+uxVoyMap = function (...a) {
+  const r = _uxHideVoy(...a);
+  try {
+    const box = document.querySelector('.ux-map .ux-voyfin'); if (!box) return r;
+    if (!box.querySelector('.ux-vfinal')) { box.remove(); return r; }
+    const t = box.querySelector('.ux-wtitle'); if (t) t.innerHTML = '<b>最終任務</b><small>すべての実地任務を終えた．救難船を助けに行こう．</small>';
+    box.querySelector('.ux-wh > span')?.remove(); box.querySelector('.ux-vsites')?.remove();
+  } catch (e) { console.error(e); }
+  return r;
+};
+const _uxHideHub = showHub;
+showHub = function (...a) { const r = _uxHideHub(...a); try { document.getElementById('gxHubMap')?.remove(); } catch (e) {} return r; };
+const _uxHideRoom = showRoom;
+showRoom = function (...a) { const r = _uxHideRoom(...a); try { [...app.children].filter(x => x.tagName === 'BUTTON' && /艦内マップへ/.test(x.textContent)).forEach(x => x.remove()); } catch (e) {} return r; };
+const _uxHideRec = showRecord;
+showRecord = function (...a) { const r = _uxHideRec(...a); try { document.getElementById('gxRecordMap')?.closest('.panel')?.remove(); } catch (e) {} return r; };
+
 /* ===================== 起動 ===================== */
 novaInit();
 document.addEventListener('click',e=>{const btn=e.target.closest?.('button');if(!btn||btn.disabled)return;audioInit();if(btn.closest('.study-shell')&&!btn.matches('[data-opt],#studyNum button[type=submit],#p8Form button[type=submit]'))SFX.tap();},true);

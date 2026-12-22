@@ -178,7 +178,7 @@ async def main():
             const A = UX_VQ['gz:cargo'].ans(gzData().log.cargo.cur.g); document.getElementById('uxvq_F').value = String(A.F); document.getElementById('uxVtRun').click(); await wait(1600);
             const ok2 = /任務成功/.test(document.getElementById('uxVtRes').innerText) && gzBest('cargo') === 3 && 'voy:gz:cargo:first' in S.xp && /経験値 [+]/.test(document.getElementById('uxVtRes').innerText);
             document.getElementById('uxVtMap').click(); await wait(100);
-            const ok3 = /★★★/.test(document.querySelector('[data-uxv="gz:cargo"]')?.innerText || '') && !!document.querySelector('.ux-voyfin');
+            const ok3 = /★★★/.test(document.querySelector('[data-uxv="gz:cargo"]')?.innerText || '') && !document.querySelector('.ux-voyfin');
             const k = JSON.parse(keep); S.course = k.c; S.stages = k.st; if (k.ex) S.expedition = k.ex; else delete S.expedition; save();
             return ok1 && ok2 && ok3; }"""))
         check('実地任務：全22任務で，正しい答えなら目標どおり，±3 % ずれると失敗し，問題文・ヒント・解き方に欠けがない', await p.evaluate("""() => { if (Object.keys(UX_VQ).length !== 22) return 'n=' + Object.keys(UX_VQ).length;
@@ -260,6 +260,10 @@ async def main():
             const f = document.getElementById('uxRecFit'); f.value = 'prop'; f.dispatchEvent(new Event('change')); const out = document.getElementById('uxRecFitOut').textContent;
             if (keep === null) localStorage.removeItem('astra-ux-v1'); else localStorage.setItem('astra-ux-v1', keep);
             return /y = 4[.]19 x/.test(out) || out; }""") is True)
+        check('使っていない入口：学習マップに星の航海の枠がなく（最終任務が開いたときだけボタンが出る），全訓練ページ・部屋・学習記録に艦内探索の入口がない', await p.evaluate("""() => { uxGo('story'); const none = !document.querySelector('.ux-voyfin') && !/星の航海/.test(document.getElementById('app').innerText);
+            const keep = uxVoyFinalOpen; uxVoyFinalOpen = () => true; uxGo('story'); const fin = document.querySelector('.ux-voyfin'); const finOk = !!(fin && fin.querySelector('.ux-vfinal') && !fin.querySelector('.ux-vsites')); uxVoyFinalOpen = keep; uxGo('story');
+            showHub(); const hub = !document.getElementById('gxHubMap'); showRoom(); const room = ![...app.children].some(x => /艦内マップへ/.test(x.textContent || '')); showRecord(); const rec = !document.getElementById('gxRecordMap') && !/航海章/.test(document.getElementById('app').innerText);
+            uxGo('home'); return (none && finOk && hub && room && rec) || [none, finOk, hub, room, rec].join(','); }""") is True)
         check('ノヴァ：クラス用リンクがない生徒には「教材の解説・ヒントから答えます」と出し，開発者用の欄を見せない', await p.evaluate("""() => { try { sessionStorage.removeItem('astraDev'); } catch (e) {} novaStatus();
             return document.getElementById('novaMode').textContent === '教材の解説・ヒントから答えます' && getComputedStyle(document.getElementById('novaSettings')).display === 'none'; }"""))
         check('ノヴァ：登録済みの解説がない質問には，生成AIの話をせず「この質問を先生・クラスに聞く」でラウンジを開ける', await p.evaluate("""async () => { openStudyActivity('energy', 'concept'); novaShow(); await novaAsk('ズンドコ星の住人の好きな食べ物は？');
