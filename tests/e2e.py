@@ -181,6 +181,8 @@ async def main():
             const ok3 = /★★★/.test(document.querySelector('[data-uxv="gz:cargo"]')?.innerText || '') && !!document.querySelector('.ux-voyfin');
             const k = JSON.parse(keep); S.course = k.c; S.stages = k.st; if (k.ex) S.expedition = k.ex; else delete S.expedition; save();
             return ok1 && ok2 && ok3; }"""))
+        check('ノヴァ：クラス用リンクがない生徒には「教材の解説・ヒントから答えます」と出し，開発者用の欄を見せない', await p.evaluate("""() => { try { sessionStorage.removeItem('astraDev'); } catch (e) {} novaStatus();
+            return document.getElementById('novaMode').textContent === '教材の解説・ヒントから答えます' && getComputedStyle(document.getElementById('novaSettings')).display === 'none'; }"""))
         # 先生の課題を今日のメニューの先頭に
         plan = {"v": 1, "id": "e2e-hw", "title": "E2E 課題", "steps": [["motion", "concept"], ["motion", "lab"]]}
         await p.goto(SITE + '?plan=' + urllib.parse.quote(json.dumps(plan, ensure_ascii=False)), wait_until='load'); await p.wait_for_timeout(700)
