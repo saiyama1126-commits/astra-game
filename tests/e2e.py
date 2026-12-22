@@ -225,9 +225,10 @@ async def main():
             const out = document.getElementById('uxRecFitOut').textContent, rows = document.querySelectorAll('#uxRecTbl tbody tr').length, fixed = /変えていない条件：質量 m = 2 kg/.test(document.getElementById('uxRecTbl').innerText);
             if (keep === null) localStorage.removeItem('astra-ux-v1'); else localStorage.setItem('astra-ux-v1', keep);
             return /y = 0[.]5 x/.test(out) && /R² = 1[.]000/.test(out) && rows === 3 && fixed || [out, rows, fixed].join(' / '); }""") is True)
-        check('歴史の実験：探究タブに年表の入口があり，17の実験がそれぞれのラボを条件・軸をそろえて開ける', await p.evaluate("""() => { uxGo('inquiry'); if (!document.getElementById('uxHistOpen')) return 'no entry'; document.getElementById('uxHistOpen').click(); if (document.querySelectorAll('.ux-hist-card').length !== UX_HIST.length || UX_HIST.length !== 17) return 'list';
+        check('歴史の実験：探究タブに年表の入口があり，28の実験がそれぞれのラボを条件・軸をそろえて開ける', await p.evaluate("""() => { uxGo('inquiry'); if (!document.getElementById('uxHistOpen')) return 'no entry'; document.getElementById('uxHistOpen').click(); if (document.querySelectorAll('.ux-hist-card').length !== UX_HIST.length || UX_HIST.length !== 28) return 'list';
             for (const H of UX_HIST) { uxHistLab(H); const b = document.getElementById('studyBody'); if (!document.getElementById('uxHistGuide')) return 'guide ' + H.id; if (document.getElementById('uxRecX').value !== H.x || document.getElementById('uxRecY').value !== H.yk) return 'axes ' + H.id;
-              for (const [k, v] of Object.entries(H.set || {})) { const e = [...b.querySelectorAll('input[type=range]')].find(x => !x.closest('#uxRec') && (x.getAttribute('aria-label') || '').startsWith(k)); if (!e || Math.abs(Number(e.value) - v) > 1e-9) return 'set ' + H.id + ' ' + k; } }
+              for (const [k, v] of Object.entries(H.set || {})) { const e = [...b.querySelectorAll('input[type=range]')].find(x => !x.closest('#uxRec') && (x.getAttribute('aria-label') || '').startsWith(k)); if (!e || Math.abs(Number(e.value) - v) > 1e-9) return 'set ' + H.id + ' ' + k; }
+              for (const [k, v] of Object.entries(H.sel || {})) { const e = [...b.querySelectorAll('select')].find(x => !x.closest('#uxRec') && [...x.options].some(o => o.textContent.trim() === v)); if (!e || e.options[e.selectedIndex].textContent.trim() !== v) return 'sel ' + H.id + ' ' + k; } }
             return true; }""") is True)
         check('歴史の実験：ボイルを再現（3点以上の記録と整理の正解）すると「再現できた」になり，反比例の近似が pV ≒ nRT になる', await p.evaluate("""async () => { const keep = localStorage.getItem('astra-ux-v1'), xp = JSON.stringify(S.xp), wait = ms => new Promise(r => setTimeout(r, ms));
             const H = UX_HIST.find(h => h.id === 'boyle'), r0 = uxRecLoad('tank'); r0.rows = []; uxRecSave('tank', r0); uxHistPut('boyle', { ans: undefined, done: 0 }); uxHistLab(H); await wait(80);
@@ -237,6 +238,14 @@ async def main():
             uxHistOpen('boyle', 3); document.querySelector('[data-ha="2"]').click(); const done = uxHistDone('boyle') && /再現できた/.test(document.getElementById('studyBody').innerText) && S.xp['hist:boyle'] === 30;
             if (keep === null) localStorage.removeItem('astra-ux-v1'); else localStorage.setItem('astra-ux-v1', keep); S.xp = JSON.parse(xp); save();
             return (Math.abs(a - 0.1 * 8.314 * 300) < 3 && done) || [out, done].join(' / '); }""") is True)
+        check('歴史の実験：クントを再現すると，振動数と波長の反比例の近似が y = 340 / x（音速）になり，理論の実験には「理論」の印が付く', await p.evaluate("""async () => { const keep = localStorage.getItem('astra-ux-v1'), wait = ms => new Promise(r => setTimeout(r, ms));
+            const H = UX_HIST.find(h => h.id === 'kundt'), r0 = uxRecLoad('sound'); r0.rows = []; uxRecSave('sound', r0); uxHistLab(H); await wait(120);
+            const len = [...document.querySelectorAll('#studyBody input[type=range]')].find(x => !x.closest('#uxRec') && (x.getAttribute('aria-label') || '').startsWith('管の長さ'));
+            for (const L of [2, 1.5, 1, 0.7, 0.5]) { len.value = L; len.dispatchEvent(new Event('input', { bubbles: true })); await wait(150); document.getElementById('uxRecAdd').click(); await wait(30); }
+            const f = document.getElementById('uxRecFit'); f.value = 'inv'; f.dispatchEvent(new Event('change')); const out = document.getElementById('uxRecFitOut').textContent;
+            uxHistList(); const kinds = [...document.querySelectorAll('.ux-hist-kind')].length;
+            if (keep === null) localStorage.removeItem('astra-ux-v1'); else localStorage.setItem('astra-ux-v1', keep);
+            return (/y = 340 \/ x/.test(out) && kinds === 3) || [out, kinds].join(' / '); }""") is True)
         check('ノヴァ：クラス用リンクがない生徒には「教材の解説・ヒントから答えます」と出し，開発者用の欄を見せない', await p.evaluate("""() => { try { sessionStorage.removeItem('astraDev'); } catch (e) {} novaStatus();
             return document.getElementById('novaMode').textContent === '教材の解説・ヒントから答えます' && getComputedStyle(document.getElementById('novaSettings')).display === 'none'; }"""))
         check('ノヴァ：登録済みの解説がない質問には，生成AIの話をせず「この質問を先生・クラスに聞く」でラウンジを開ける', await p.evaluate("""async () => { openStudyActivity('energy', 'concept'); novaShow(); await novaAsk('ズンドコ星の住人の好きな食べ物は？');

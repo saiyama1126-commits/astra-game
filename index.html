@@ -16920,7 +16920,117 @@ const UX_HIST = [
     check: ['「べき乗」の近似で，b はいくつに近い？', ['−0.5', '−1', '−2'], 0, 'λ = h/√(2meV) なので λ ∝ V^(−0.5)．54 V なら約 0.167 nm．'],
     end: '電子も波としてふるまい，回折する（λ = h/p）．物質波の考えが確かめられた．',
     diff: 'ラボは電子の波長を計算するモデル．実際の実験は，結晶による回折の角度から波長を求めた．',
-    src: [['Davisson–Germer experiment（Wikipedia）', 'https://en.wikipedia.org/wiki/Davisson%E2%80%93Germer_experiment']] }
+    src: [['Davisson–Germer experiment（Wikipedia）', 'https://en.wikipedia.org/wiki/Davisson%E2%80%93Germer_experiment']] },
+  { id: 'archimedes', y: -250, year: '紀元前3世紀', who: 'アルキメデス', f: '力学', kind: '理論（証明）', title: 'てこのつり合い', lab: 'rigid',
+    q: '重さの違う2つのおもりを，てこでつり合わせるには，支点からの距離をどう選べばよいか．',
+    dev: '著書『平面のつり合いについて』で，「等しい重さが等しい距離にあればつり合う」などの仮定から出発し，2つの重さは，支点からの距離が重さに反比例するときにつり合うことを幾何学で証明した．実験の記録ではなく，理論として示した結果である．',
+    set: { '棒自身の重力': 0, '支点の位置': 2, 'Aのおもりの重力': 30, 'Aの位置': 1, 'Bのおもりの重力': 15, 'Bの位置': 3 },
+    steps: ['A（30 N）は支点から 1 m の位置に置いてある．Bの重さ 15 N のまま，「合計」が 0 N·m になるまで「Bの位置」を動かし，つり合ったら「いまの値を記録」．', 'Bの重さを 20，30，40，60 N に変えて，同じようにつり合う位置を探して記録．'],
+    x: 'Bのおもりの重力 [N]', yk: '時計回り [N·m]', fit: 'none',
+    check: ['つり合ったときの「時計回り」のモーメントは，Bの重さを変えるとどうなった？', ['いつも 30 N·m で同じ', '重さに比例して大きくなった', '重さに反比例して小さくなった'], 0, 'つり合うときは，Bの重さ × 支点からの距離 が A の 30 N × 1 m = 30 N·m と等しい．だから重さが2倍なら距離は半分（15 N なら 2 m，30 N なら 1 m，60 N なら 0.5 m）．'],
+    end: '重さ × 支点からの距離 が左右で等しいとき，てこはつり合う（W_A d_A = W_B d_B）．距離は重さに反比例する．今は「力のモーメントのつり合い」として学ぶ．',
+    diff: 'アルキメデスは実験ではなく，仮定から論理で証明した．ラボの棒は重さを 0 にした，曲がらない理想的な棒．',
+    src: [['Archimedes: The Law of the Lever（NYU）', 'https://math.nyu.edu/Archimedes/Lever/LeverLaw.html']] },
+  { id: 'parabola', y: 1638, year: '1638年', who: 'ガリレイ', f: '力学', title: '投げた物の道すじは放物線', lab: 'proj',
+    q: '水平に投げ出した物は，どんな道すじを描いて落ちていくのか．',
+    dev: '著書『新科学対話』（1638年）の第4日で，水平方向の一定の速さの運動と，鉛直方向のしだいに速くなる落下を組み合わせると，道すじは放物線（の半分）になることを示した．運動を「水平」と「鉛直」に分けて考える方法の始まりである．',
+    set: { '投射角': 0, '重力加速度': 9.8, '初速度': 10, '投射の高さ': 30 },
+    steps: ['時間 0 s で「いまの値を記録」．', '「+0.10 s」を3回押すごとに（0.3 s ごとに）記録．地面に着くまで続ける．', '余裕があれば，横軸を「時間」，縦軸を「水平位置」に変えて「比例」を選んでみよう（水平方向は等速）．'],
+    x: '水平位置 [m]', yk: '高さ [m]', fit: 'none',
+    check: ['水平位置が 3 m から 6 m へ2倍になると，投げた高さ（30 m）からの落下距離は何倍になった？', ['4倍', '2倍', '変わらない'], 0, '水平方向は等速なので，かかった時間も2倍．落下距離は時間の2乗に比例するので4倍（約 0.44 m → 約 1.76 m）．このような曲線が放物線．'],
+    end: '水平方向は等速直線運動，鉛直方向は自由落下．2つを組み合わせると，道すじは放物線になる．',
+    diff: 'ラボには空気抵抗がない．実際に速く投げた物は，空気抵抗のため放物線から少しずれる．',
+    src: [['Galileo on Projectiles（Michael Fowler, UVa）', 'https://galileoandeinstein.phys.virginia.edu/tns244.htm']] },
+  { id: 'pendulum', y: 1638, year: '1638年', who: 'ガリレイ', f: '力学', title: '途中で釘にかかる振り子', lab: 'energy',
+    q: '振り子の糸を途中で釘に引っかけて道すじを変えたら，おもりはどこまで上がるだろうか．',
+    dev: '壁の釘から糸でおもりをつるして振らせ，壁に引いた水平線と比べた．途中に別の釘を打って糸を引っかけ，振れる道すじを変えても，おもりは放した高さと同じ水平線まで上がった（『新科学対話』）．',
+    set: { '抵抗力の大きさ': 0, '質量': 2, '初速度': 0, '中央の高さ': 0, '右端の高さ': 6, '出発点の高さ': 4 },
+    steps: ['出発点 4 m，右の坂は 6 m．このまま「いまの値を記録」．', '「+0.10 s」を5回押すごとに（0.5 s ごとに）記録．球が止まるまで続ける．'],
+    x: '運動 K [J]', yk: '位置 U [J]', fit: 'lin',
+    check: ['右の坂は 6 m あるのに，球は何 m の高さまで上がった？', ['4 m（出発点と同じ）', '6 m（坂の上まで）', '2 m（半分）'], 0, '運動 K が 0 になったとき，位置 U = 78.4 J = 2 kg × 9.8 m/s² × 4 m．出発点と同じ高さ．「1次」の近似は傾き −1，切片 78.4 J になる．'],
+    end: '抵抗がなければ，運動 K と位置 U の和（力学的エネルギー）は一定．K が増えた分だけ U が減る．だから道すじを変えても，同じ高さまで上がる．エネルギーという考え方は，ガリレイよりずっと後の時代に生まれた．',
+    diff: 'ガリレイは糸の長さが途中で変わる振り子で示した．ラボは坂の上を動く小球で，道すじの形を変えても同じ高さまで上がるかを確かめる．',
+    src: [['Galileo, or Stopped, Pendulum（SFU Physics Demos）', 'https://www.sfu.ca/phys/demos/demoindex/mechanics/mech1m/galileop.html']] },
+  { id: 'huygens', y: 1659, year: '1659年', who: 'ホイヘンス', f: '力学', kind: '理論', title: '回る物が糸を引く力', lab: 'circ',
+    q: '物を糸につけて回すと，糸はぴんと張る．その力は，速さや半径でどう変わるのか．',
+    dev: '1659年，回転する物体が糸を引く力（ホイヘンスはこれを「遠心力」と名づけた）を幾何学で求め，速さの2乗に比例し，半径に反比例することを示した．論文『遠心力について』の出版は死後の1703年で，1673年の『振子時計』の巻末に定理だけを載せた．',
+    set: { '質量': 2, '半径': 2, '速さ': 1 },
+    steps: ['半径 2 m，速さ 1 m/s で「いまの値を記録」．', '速さを 2，3，4，5，6 m/s に変えて記録．', '余裕があれば，半径を 4 m にして同じことをし，近似の a を比べよう．'],
+    x: '速さ [m/s]', yk: '加速度の大きさ [m/s²]', fit: 'sq',
+    check: ['「2乗に比例」の近似 y = ax² の a（約 0.5）は何を表す？', ['1 ÷ 半径（1/2 m）', '半径（2 m）', '質量（2 kg）'], 0, '中心向きの加速度は a = v²/r．v² の係数は 1/r = 1/2．質量を変えても加速度は変わらない（糸の張力は m v²/r で，質量に比例する）．'],
+    end: '等速円運動の加速度は中心を向き，大きさは v²/r．糸が引く力（向心力）は m v²/r になる．',
+    diff: 'ホイヘンスは回転する側から見た「遠心力」として考えた．今の教科書では，外から見て中心向きの加速度 v²/r と向心力で考えることが多い．',
+    src: [['History of centrifugal and centripetal forces（Wikipedia）', 'https://en.wikipedia.org/wiki/History_of_centrifugal_and_centripetal_forces'], ["Huygens' Theory of Centrifugal Force（Tufts Digital Library）", 'https://dl.tufts.edu/concern/videos/rv0435512']] },
+  { id: 'amontons', y: 1699, year: '1699年', who: 'アモントン', f: '力学', title: '摩擦力は押しつける力に比例する', lab: 'balance',
+    q: '物をすべらせるときの摩擦力は，何で決まるのか．重さか，触れ合う面の広さか．',
+    dev: 'ばねで面を押しつけ，別のばねで横向きの抵抗の力を測った．鉄・銅・鉛・木を試し，摩擦力は押しつける力に比例し，見かけの接触面積にはよらないことを示した．レオナルド・ダ・ヴィンチがノートに残していた法則の再発見で，のちにクーロンが確かめた．',
+    set: { '斜面の角度': 0, '静止摩擦係数': 0.3, '動摩擦係数': 0.2, '斜面に沿う外力': 40, '質量': 1 },
+    steps: ['水平な面で，40 N で引いてすべらせる．質量 1 kg で「いまの値を記録」．', '質量を 2，3，4，5 kg に変えて記録．'],
+    x: '垂直抗力 [N]', yk: '摩擦力 [N]', fit: 'prop',
+    check: ['「比例」の近似の傾き a はいくつに近い？', ['−0.2', '−0.3', '−9.8'], 0, '摩擦力の大きさ = 0.2 × 垂直抗力．0.2 は動摩擦係数（0.3 は静止摩擦係数）．マイナスは，摩擦力が引く向きと逆向きという意味．'],
+    end: 'すべっているときの摩擦力の大きさは，垂直抗力 N に比例する（f = μ′N）．接触面積を広げても，押しつける力が同じなら摩擦力は変わらない．',
+    diff: 'アモントンの面には古い脂が塗ってあった．ラボは動摩擦係数が一定のモデルで，接触面積を変える操作はない．',
+    src: [["Amontons' Rules of Friction Formulated 300 Years Ago（MRS Bulletin）", 'https://link.springer.com/content/pdf/10.1557/S0883769400053756.pdf'], ['Guillaume Amontons（Wikipedia）', 'https://en.wikipedia.org/wiki/Guillaume_Amontons']] },
+  { id: 'leyden', y: 1745, year: '1745–1746年', who: 'クライスト／ミュッセンブルーク', f: '電磁気', title: '電気をためる瓶', lab: 'cap',
+    q: '電気を瓶にためておくことはできるか．ためた電気の量は何で決まるのか．',
+    dev: '1745年10月，クライストは釘を差した薬びんに電気をため，強い電撃を受けた．1746年1月，ライデンのミュッセンブルークらも独立に同じ現象を見つけ，瓶を手で持つ（外側にも導体がある）とよく電気がたまることを確かめた．ライデン瓶と呼ばれ，コンデンサーの始まりとなった．',
+    sel: { '回路': '充電（初めは電荷0）' }, set: { '電源': 6, '抵抗': 2, '電気容量': 500 },
+    steps: ['回路は「充電」．実験時刻 0 s で「いまの値を記録」．', '実験時刻を 0.5，1，2，3，5 s に変えて記録（充電の途中を測る）．'],
+    x: '極板間電圧 [V]', yk: '正極板の電荷 [mC]', fit: 'prop',
+    check: ['「比例」の近似の傾き a（mC/V）はいくつに近い？', ['0.5（電気容量 500 μF）', '2（抵抗 2 kΩ）', '6（電源 6 V）'], 0, 'Q = CV．C = 500 μF = 0.5 mC/V．充電の途中のどの瞬間でも，電荷と電圧は比例している．'],
+    end: 'コンデンサーにたまる電荷 Q は，極板間の電圧 V に比例する（Q = CV）．比例定数 C を電気容量という．',
+    diff: '1745年ごろは，電荷や電圧を数で測る方法がまだなかった．電荷と電圧が比例することは，のちにボルタらが整理した．ラボは電池から抵抗を通して充電する回路．',
+    src: [['Leyden jar（Wikipedia）', 'https://en.wikipedia.org/wiki/Leyden_jar'], ['Pieter van Musschenbroek（Linda Hall Library）', 'https://www.lindahall.org/about/news/scientist-of-the-day/pieter-van-musschenbroek/'], ['The singing arc: the oldest memristor?（arXiv：ボルタの関係式）', 'https://arxiv.org/abs/1408.5103']] },
+  { id: 'black', y: 1760, year: '1760年ごろ', who: 'ブラック', f: '熱', title: '熱と温度はちがう', lab: 'temp',
+    q: '温度の違う2つの物体を触れさせると，それぞれ何度変わるのか．熱と温度は同じものだろうか．',
+    dev: '水銀と水を混ぜる実験などから，同じ量の熱をやりとりしても，温度の変わり方は物質によって違うことに注目し，熱の量と温度を区別した．物質ごとに温まりにくさ（熱容量・比熱）が違うという考えを示し，1761年には，氷がとけるときは熱を受け取っても温度が上がらないこと（潜熱）も見いだした．',
+    set: { '物体Aの初期温度': 80, '物体Bの初期温度': 20, 'Aの熱容量': 200, 'Bの熱容量': 300, '熱コンダクタンス': 5 },
+    steps: ['実験時刻 0 s で「いまの値を記録」．', '実験時刻を 10，20，30，40，60，120 s に変えて記録．'],
+    x: 'Aの温度 [℃]', yk: 'Bの温度 [℃]', fit: 'lin',
+    check: ['「1次」の近似の傾きは約 −0.67．これは何の比？', ['−（Aの熱容量）÷（Bの熱容量）', '−（Bの熱容量）÷（Aの熱容量）', '−（Aの初期温度）÷（Bの初期温度）'], 0, 'Aが失った熱 C_A ΔT_A を，Bがそのまま受け取る．Bの温度変化は (C_A ÷ C_B) × ΔT_A = (200 ÷ 300) × ΔT_A．Aが下がるほどBが上がるので傾きは負．'],
+    end: 'Aが失った熱 = Bが得た熱（C_A ΔT_A = C_B ΔT_B）．熱容量の大きい物体ほど温度が変わりにくい．最後は平衡温度 (C_A T_A + C_B T_B) ÷ (C_A + C_B) = 44 ℃ になる．',
+    diff: 'ラボは2つの物体の間だけで熱が移り，外へ逃げない理想的なモデル．実際の混合実験では，容器や空気にも熱が逃げる．',
+    src: [['Joseph Black（Wikipedia）', 'https://en.wikipedia.org/wiki/Joseph_Black'], ['Heat: Its measurement from Galileo to Lavoisier（IUPAC）', 'https://publications.iupac.org/publications/pac/1987/pdf/5901x0091.pdf']] },
+  { id: 'carnot', y: 1824, year: '1824年', who: 'カルノー', f: '熱', kind: '理論', title: '熱機関の効率の上限', lab: 'engine',
+    q: '蒸気機関の効率は，工夫しだいでいくらでも上げられるのか．上限があるなら何で決まるのか．',
+    dev: '著書『火の動力についての考察』（1824年）で，熱が高温から低温へ移るときに仕事を取り出す理想的な機関（カルノーサイクル）を考えた．最大の効率は，水蒸気など作業物質の種類によらず，2つの熱源の温度だけで決まると論じた．当時の蒸気機関の効率は数%ほどだった．',
+    set: { '高温熱源': 600, '吸収熱量': 600, '低温熱源': 200 },
+    steps: ['高温熱源 600 K，低温熱源 200 K で「いまの値を記録」．', '低温熱源を 225，250，275，300，325，350 K に変えて記録．'],
+    x: '低温熱源 [K]', yk: 'カルノー効率（上限） [%]', fit: 'lin',
+    check: ['「1次」の近似線を，低温熱源 0 K まで延ばすと効率は？', ['100 %', '50 %', '0 %'], 0, '効率の上限は η = 1 − T低/T高．T低 = 0 K なら 100 % だが，0 K の熱源は実現できない．だから熱を100 %仕事に変える熱機関はつくれない．'],
+    end: '熱機関の効率には上限があり，2つの熱源の絶対温度だけで決まる（η = 1 − T低/T高）．低温側を冷たく，高温側を熱くするほど上限は上がる．',
+    diff: 'カルノーの時代は，熱を「熱素」という物質と考えていた．効率の式 1 − T低/T高 の形は，トムソン（のちのケルビン卿）が1848年にカルノーの理論をもとに絶対温度を定め，熱と仕事の関係がわかってから書かれるようになった．',
+    src: [['June 12, 1824: Sadi Carnot Publishes Treatise on Heat Engines（APS News）', 'https://aps.org/apsnews/2009/05/sadi-carnot-heat-engines'], ['W. Thomson, On an Absolute Thermometric Scale（1848）', 'https://web.lemoyne.edu/GIUNTA/kelvin.html']] },
+  { id: 'colladon', y: 1842, year: '1842年', who: 'コラドン', f: '波', title: '光の噴水（全反射）', lab: 'fiber',
+    q: '光は，曲がった道すじに沿って運べるだろうか．',
+    dev: '水そうの横の口から水を噴き出させ，反対側から光を入れると，光は水の流れに閉じ込められ，曲がった水流に沿って進んだ．1841年にジュネーブで行い，翌1842年にパリ科学アカデミーの報告に発表した．光ファイバーにつながる原理である．',
+    set: { '入射側の屈折率': 1.35, '透過側の屈折率': 1, '入射角': 10 },
+    steps: ['水（屈折率 約1.33）に近い 1.35 から空気（1.00）へ．入射角 10° で「いまの値を記録」．', '入射角を 20，30，40，45，50，60，70° に変えて記録．'],
+    x: '入射角（法線から） [°]', yk: '屈折角 [°]', fit: 'none',
+    check: ['入射角が約 48° をこえると，屈折角の点がなくなった．このとき光は？', ['すべて反射される（全反射）', 'すべて空気中へ出ていく', '吸収されて消える'], 0, '臨界角は sin θc = 1.00 ÷ 1.35 から約 47.8°．これより大きい入射角では屈折光がなくなり，光はすべて水の中へ反射される．'],
+    end: '屈折率の大きい物質から小さい物質へ進む光は，入射角が臨界角をこえると全反射する．曲がった水流の中では全反射がくり返され，光が流れに沿って運ばれる．',
+    diff: 'ラボは平らな境界での1回の屈折．コラドンの水流では，曲がった境界で何度も全反射が起こる．水の屈折率は約1.33だが，ラボは0.05刻みなので1.35で近似した．',
+    src: [['Colladon’s ‘light jet’ predates Tyndall’s ‘light pipe’（Laser Focus World）', 'https://laserfocusworld.com/home/article/16546267/colladons-light-jet-predates-tyndalls-light-pipe'], ['Jean-Daniel Colladon（Wikipedia）', 'https://en.wikipedia.org/wiki/Jean-Daniel_Colladon']] },
+  { id: 'kundt', y: 1866, year: '1866年', who: 'クント', f: '波', title: '粉の山で音速を測る', lab: 'sound',
+    q: '気体の中を伝わる音の速さを，実験室の管の中で精密に測るにはどうすればよいか．',
+    dev: 'ガラス管に細かい粉を入れて音の定常波をつくると，粉が一定の間隔で山をつくる．山の間隔は半波長なので，振動数がわかれば音速 v = fλ が求められる．管の中の気体を替えたり，鳴らした金属棒の中の音速と比べたりした．',
+    sel: { '管の種類': '両端開管' }, set: { '音速': 340, '共鳴モード': 1, '管の長さ': 2 },
+    steps: ['両端開管，いちばん低い共鳴（モード1）．管の長さ 2.0 m で「いまの値を記録」．', '管の長さを 1.5，1.0，0.7，0.5 m に変えて記録．'],
+    x: '波長 [m]', yk: '固有振動数 [Hz]', fit: 'inv',
+    check: ['「反比例」の近似 y = a/x の a（約 340）は何を表す？', ['音速 [m/s]', '管の長さ [m]', '倍音の次数'], 0, 'どの長さでも 振動数 × 波長 = 340 m/s．これが音速 v = fλ．'],
+    end: '管の中の定常波から波長を読み取れば，振動数とかけて音速がわかる（v = fλ）．',
+    diff: 'クントは粉の山の間隔（半波長）から波長を測った．ラボは音速を決めて固有振動数を計算するモデル．粉が山をつくる細かいしくみは「音響流」という効果による．',
+    src: [["Kundt's tube（Wikipedia）", 'https://en.wikipedia.org/wiki/Kundt%27s_tube']] },
+  { id: 'aston', y: 1919, year: '1919年〜1927年', who: 'アストン', f: '原子', title: '原子の質量のわずかなずれ', lab: 'nucleus',
+    q: '原子の質量は，ちょうど整数になるのだろうか．',
+    dev: '1919年，ケンブリッジのキャベンディッシュ研究所で質量分析器（マススペクトログラフ）をつくり，ネオンなど多くの元素に同位体があることを示した．原子の質量はほぼ整数になる（整数則）．さらに精度を上げた装置で，整数からのわずかなずれを元素ごとに測った（1927年）．',
+    sel: { '核種': '²H' }, set: {},
+    steps: ['核種 ²H で「いまの値を記録」．', '核種を ⁴He，¹²C，¹⁶O，⁵⁶Fe，²³⁸U に変えて，それぞれ記録．'],
+    x: '質量数', yk: '核子1個あたり [MeV]', fit: 'none',
+    check: ['この6つの中で，核子1個あたりの結合エネルギーが最も大きいのは？', ['⁵⁶Fe', '²³⁸U', '⁴He'], 0, '鉄やニッケルのあたりが山の頂上（いちばん安定）．それより重い核は分裂で，軽い核は融合で，核子1個あたりの結合エネルギーが大きい核に近づき，エネルギーを出す．'],
+    end: '質量欠損 Δm から結合エネルギー E = Δmc² を求めると，核子1個あたりの値は鉄のあたりで最大になる．',
+    diff: 'アストンの時代，原子核は陽子と電子でできていると考えられていた（中性子の発見は1932年）．ラボの値は現在の測定値にもとづく．',
+    src: [['F. W. Aston, Atoms and their Packing Fractions（Nature, 1927）', 'https://www.nature.com/articles/120956a0'], ['Francis W. Aston – Biographical（Nobel Prize）', 'https://www.nobelprize.org/prizes/chemistry/1922/aston/biographical/']] }
 ];
 const UX_HIST_XP = 30;
 let UX_HIST_FIELD = 'すべて', UX_HIST_ON = null;
@@ -16942,7 +17052,7 @@ function uxHistList() {
   const fs = ['すべて', ...FIELDS], list = UX_HIST.filter(H => UX_HIST_FIELD === 'すべて' || H.f === UX_HIST_FIELD).sort((a, c) => a.y - c.y), done = UX_HIST.filter(H => uxHistDone(H.id)).length;
   b.innerHTML = `<section class="panel ux-hist-top"><p>当時の科学者が向き合った「問い」から始めて，同じ関係をラボで測って確かめよう．<b>再現できた ${done} / ${UX_HIST.length}</b></p>
     <div class="ux-hist-chips" role="group" aria-label="分野でしぼる">${fs.map(f => `<button class="sm${f === UX_HIST_FIELD ? ' on' : ''}" aria-pressed="${f === UX_HIST_FIELD}" data-hf="${esc(f)}">${esc(f)}</button>`).join('')}</div></section>
-    <ol class="ux-hist-line">${list.map(H => `<li class="${uxHistDone(H.id) ? 'done' : ''}"><span class="ux-hist-yr">${esc(H.year)}</span><button class="ux-hist-card" data-hid="${H.id}"><span class="ux-hist-th" aria-hidden="true">${uxHistThumb(H)}</span><span class="ux-hist-tx"><small>${esc(H.f)}｜${esc(H.who)}</small><b>${esc(H.title)}</b><span class="ux-hist-q">${esc(H.q)}</span></span>${uxHistDone(H.id) ? '<span class="ux-hist-ok">再現できた ✓</span>' : ''}</button></li>`).join('')}</ol>`;
+    <ol class="ux-hist-line">${list.map(H => `<li class="${uxHistDone(H.id) ? 'done' : ''}"><span class="ux-hist-yr">${esc(H.year)}</span><button class="ux-hist-card" data-hid="${H.id}"><span class="ux-hist-th" aria-hidden="true">${uxHistThumb(H)}</span><span class="ux-hist-tx"><small>${esc(H.f)}｜${esc(H.who)}${H.kind ? `<em class="ux-hist-kind">${esc(H.kind)}</em>` : ''}</small><b>${esc(H.title)}</b><span class="ux-hist-q">${esc(H.q)}</span></span>${uxHistDone(H.id) ? '<span class="ux-hist-ok">再現できた ✓</span>' : ''}</button></li>`).join('')}</ol>`;
   b.querySelectorAll('[data-hf]').forEach(x => x.onclick = () => { UX_HIST_FIELD = x.dataset.hf; uxHistList(); });
   b.querySelectorAll('[data-hid]').forEach(x => x.onclick = () => uxHistOpen(x.dataset.hid));
   UX_ROOT = false; try { uxNavSync(); } catch (e) {}
@@ -16954,11 +17064,11 @@ function uxHistOpen(id, step) {
   UX_BACK_TO = { label: '年表へ', fn: uxHistList };
   const justDone = uxHistCheckDone(H), g = uxHistGet(id); let k = Number.isInteger(step) ? step : Number.isInteger(g.step) ? g.step : 0; k = Math.max(0, Math.min(4, k));
   const b = studyHead(H.title, `歴史の実験｜${H.year}｜${H.who}`);
-  const names = ['問い', '当時の装置', 'ラボで再現', '整理', '結論'];
+  const names = ['問い', H.kind ? '当時の考え' : '当時の装置', 'ラボで再現', '整理', '結論'];
   const pane = () => {
     const pts = uxHistPts(H), gg = uxHistGet(id), lab = sf(H.lab);
     if (k === 0) return `<h3>当時の問い</h3><p class="ux-hist-big">${esc(H.q)}</p><p class="note">まずは自分の予想を考えてから，次へ進もう．</p>`;
-    if (k === 1) return `<h3>当時の装置と方法</h3><p>${esc(H.dev)}</p><div class="ux-hist-lab"><span class="ux-hist-th" aria-hidden="true">${uxHistThumb(H)}</span><p>ASTRA では「${esc(lab ? sn(lab) : H.lab)}」の実験室で，同じ関係を確かめる．</p></div>`;
+    if (k === 1) return `<h3>${H.kind ? '当時の考え方' : '当時の装置と方法'}</h3>${H.kind ? `<p class="note">これは実験ではなく，${esc(H.kind)}として示された結果です．ラボでは，その関係を測って確かめます．</p>` : ''}<p>${esc(H.dev)}</p><div class="ux-hist-lab"><span class="ux-hist-th" aria-hidden="true">${uxHistThumb(H)}</span><p>ASTRA では「${esc(lab ? sn(lab) : H.lab)}」の実験室で，同じ関係を確かめる．</p></div>`;
     if (k === 2) return `<h3>ラボで再現する</h3><ol class="ux-hist-steps">${H.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol><p class="note">測定ノートの横軸は「${esc(H.x)}」，縦軸は「${esc(H.yk)}」に合わせてあります．</p><div class="row"><button class="go" id="uxHistGo">ラボを開いて再現する</button></div><p class="ux-hist-pts">いまの記録：<b>${pts}</b> 点${pts >= 3 ? '　→ 整理へ進もう' : '（3点以上集めよう）'}</p>`;
     if (k === 3) { const [qq, ch, ok, ex] = H.check, a = gg.ans; return `<h3>整理する</h3><p>${H.fit !== 'none' ? `測定ノートで近似「${esc((UX_REC_FITS.find(f => f[0] === H.fit) || ['', ''])[1])}」を選んで，記録と比べよう．` : '記録表の値を，下の問いと比べよう．'}</p><p class="ux-hist-big">${esc(qq)}</p><div class="ux-hist-ch" role="group" aria-label="答えを選ぶ">${ch.map((c, i) => `<button class="sm${a !== undefined && i === ok ? ' right' : a === i && i !== ok ? ' wrong' : ''}" data-ha="${i}">${esc(c)}</button>`).join('')}</div>${a !== undefined ? `<p class="ux-hist-ex ${a === ok ? 'good' : 'bad'}">${a === ok ? '正解．' : 'もう一度記録とグラフを見てみよう．正解は「' + esc(ch[ok]) + '」．'}${esc(ex)}</p>` : ''}${pts < 3 ? '<p class="note">まだ記録が3点そろっていません．「ラボで再現」に戻って測定しよう．</p>' : ''}`; }
     return `<h3>わかったこと</h3><p class="ux-hist-big">${esc(H.end)}</p><h4>ASTRA のラボとの違い</h4><p>${esc(H.diff)}</p>${gg.done ? '<p class="ux-hist-ok big">再現できた ✓</p>' : `<p class="note">記録を3点以上集め，「整理」の問いに答えると「再現できた」になります（経験値 +${UX_HIST_XP}）．</p>`}<h4>出典</h4><ul class="ux-hist-src">${H.src.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>`;
@@ -17033,7 +17143,7 @@ uxRecAttach = function (id, ...a) {
 .ux-hist-yr{text-align:right;color:#ffd166;font-size:15px;padding-top:12px;line-height:1.3}
 .ux-hist-card{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:start;width:100%;padding:8px;text-align:left;background:var(--p1);border:3px solid var(--ln);box-shadow:0 4px 0 var(--sh);position:relative;min-height:0}.ux-hist-card:hover{border-color:#ffd166}
 .ux-hist-th{display:block;aspect-ratio:16/10;overflow:hidden;border:2px solid var(--ln);background:#0a0820}.ux-hist-th img{display:block;width:100%;height:100%;object-fit:cover}
-.ux-hist-tx{display:flex;flex-direction:column;gap:3px;min-width:0}.ux-hist-tx small{color:var(--mut);font-size:12px}.ux-hist-tx b{font-weight:400;font-size:17px}.ux-hist-q{font-size:13px;color:var(--mut);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ux-hist-tx{display:flex;flex-direction:column;gap:3px;min-width:0}.ux-hist-tx small{color:var(--mut);font-size:12px}.ux-hist-kind{font-style:normal;margin-left:6px;padding:0 5px;border:1px solid #9fb4ff;color:#c9d4ff;font-size:11px}.ux-hist-tx b{font-weight:400;font-size:17px}.ux-hist-q{font-size:13px;color:var(--mut);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ux-hist-ok{position:absolute;right:8px;top:8px;font-size:12px;padding:1px 6px;border:1px solid var(--ac);color:var(--ac);background:rgba(10,8,32,.85)}.ux-hist-ok.big{position:static;display:inline-block;font-size:16px;padding:4px 10px}
 @media(max-width:599px){.ux-hist-line::before{left:6px}.ux-hist-line li{grid-template-columns:minmax(0,1fr);gap:4px;padding-left:24px}.ux-hist-line li::before{left:-1px;top:4px}.ux-hist-yr{text-align:left;padding-top:0}.ux-hist-card{grid-template-columns:88px minmax(0,1fr)}}
 .ux-hist-head{display:flex;align-items:center;gap:14px}.ux-hist-yrbig{font-size:26px;padding:6px 14px;background:#ffd166;color:#2a2100;box-shadow:0 4px 0 #8a6a1a;white-space:nowrap}.ux-hist-head small{display:block;color:var(--mut)}.ux-hist-head b{font-weight:400;font-size:18px}
